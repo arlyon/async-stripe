@@ -138,56 +138,43 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(accommodation),
-                Some(affiliate),
-                Some(booking_number),
-                Some(checkin_at),
-                Some(checkout_at),
-                Some(customer_service_phone_number),
-                Some(fire_safety_act_compliance_indicator),
-                Some(guests),
-                Some(host),
-                Some(insurances),
-                Some(no_show_indicator),
-                Some(renter_id_number),
-                Some(renter_name),
-                Some(total),
-            ) = (
-                self.accommodation.take(),
-                self.affiliate.take(),
-                self.booking_number.take(),
-                self.checkin_at,
-                self.checkout_at,
-                self.customer_service_phone_number.take(),
-                self.fire_safety_act_compliance_indicator,
-                self.guests.take(),
-                self.host.take(),
-                self.insurances.take(),
-                self.no_show_indicator,
-                self.renter_id_number.take(),
-                self.renter_name.take(),
-                self.total.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                accommodation,
-                affiliate,
-                booking_number,
-                checkin_at,
-                checkout_at,
-                customer_service_phone_number,
-                fire_safety_act_compliance_indicator,
-                guests,
-                host,
-                insurances,
-                no_show_indicator,
-                renter_id_number,
-                renter_name,
-                total,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    accommodation: Some(accommodation),
+                    affiliate: Some(affiliate),
+                    booking_number: Some(booking_number),
+                    checkin_at: Some(checkin_at),
+                    checkout_at: Some(checkout_at),
+                    customer_service_phone_number: Some(customer_service_phone_number),
+                    fire_safety_act_compliance_indicator: Some(fire_safety_act_compliance_indicator),
+                    guests: Some(guests),
+                    host: Some(host),
+                    insurances: Some(insurances),
+                    no_show_indicator: Some(no_show_indicator),
+                    renter_id_number: Some(renter_id_number),
+                    renter_name: Some(renter_name),
+                    total: Some(total),
+                } => Some(Self::Out {
+                    accommodation,
+                    affiliate,
+                    booking_number,
+                    checkin_at,
+                    checkout_at,
+                    customer_service_phone_number,
+                    fire_safety_act_compliance_indicator,
+                    guests,
+                    host,
+                    insurances,
+                    no_show_indicator,
+                    renter_id_number,
+                    renter_name,
+                    total,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

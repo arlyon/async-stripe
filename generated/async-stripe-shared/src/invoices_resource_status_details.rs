@@ -66,10 +66,13 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(uncollectible),) = (self.uncollectible.take(),) else {
-                return None;
-            };
-            Some(Self::Out { uncollectible })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { uncollectible: Some(uncollectible) } => Some(Self::Out { uncollectible }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

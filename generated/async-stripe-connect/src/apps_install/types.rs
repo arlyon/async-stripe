@@ -156,62 +156,47 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(account),
-                Some(app),
-                Some(approval_required),
-                Some(auth_code),
-                Some(channel),
-                Some(content_security_policy_granted),
-                Some(content_security_policy_pending),
-                Some(created),
-                Some(created_by),
-                Some(endpoints_granted),
-                Some(endpoints_pending),
-                Some(id),
-                Some(livemode),
-                Some(permissions_granted),
-                Some(permissions_pending),
-                Some(status),
-            ) = (
-                self.account.take(),
-                self.app.take(),
-                self.approval_required,
-                self.auth_code.take(),
-                self.channel.take(),
-                self.content_security_policy_granted.take(),
-                self.content_security_policy_pending.take(),
-                self.created,
-                self.created_by.take(),
-                self.endpoints_granted.take(),
-                self.endpoints_pending.take(),
-                self.id.take(),
-                self.livemode,
-                self.permissions_granted.take(),
-                self.permissions_pending.take(),
-                self.status.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                account,
-                app,
-                approval_required,
-                auth_code,
-                channel,
-                content_security_policy_granted,
-                content_security_policy_pending,
-                created,
-                created_by,
-                endpoints_granted,
-                endpoints_pending,
-                id,
-                livemode,
-                permissions_granted,
-                permissions_pending,
-                status,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    account: Some(account),
+                    app: Some(app),
+                    approval_required: Some(approval_required),
+                    auth_code: Some(auth_code),
+                    channel: Some(channel),
+                    content_security_policy_granted: Some(content_security_policy_granted),
+                    content_security_policy_pending: Some(content_security_policy_pending),
+                    created: Some(created),
+                    created_by: Some(created_by),
+                    endpoints_granted: Some(endpoints_granted),
+                    endpoints_pending: Some(endpoints_pending),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    permissions_granted: Some(permissions_granted),
+                    permissions_pending: Some(permissions_pending),
+                    status: Some(status),
+                } => Some(Self::Out {
+                    account,
+                    app,
+                    approval_required,
+                    auth_code,
+                    channel,
+                    content_security_policy_granted,
+                    content_security_policy_pending,
+                    created,
+                    created_by,
+                    endpoints_granted,
+                    endpoints_pending,
+                    id,
+                    livemode,
+                    permissions_granted,
+                    permissions_pending,
+                    status,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

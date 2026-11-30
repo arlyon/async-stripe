@@ -82,15 +82,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(accessible), Some(in_development), Some(restricted), Some(type_)) = (
-                self.accessible,
-                self.in_development.take(),
-                self.restricted.take(),
-                self.type_.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { accessible, in_development, restricted, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    accessible: Some(accessible),
+                    in_development: Some(in_development),
+                    restricted: Some(restricted),
+                    type_: Some(type_),
+                } => Some(Self::Out { accessible, in_development, restricted, type_ }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

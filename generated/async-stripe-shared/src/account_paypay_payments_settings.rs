@@ -76,12 +76,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(additional_files), Some(goods_type), Some(site)) =
-                (self.additional_files.take(), self.goods_type.take(), self.site.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { additional_files, goods_type, site })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    additional_files: Some(additional_files),
+                    goods_type: Some(goods_type),
+                    site: Some(site),
+                } => Some(Self::Out { additional_files, goods_type, site }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

@@ -111,35 +111,29 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount),
-                Some(currency),
-                Some(discounts),
-                Some(extra_charges),
-                Some(rate_per_unit),
-                Some(rate_unit),
-                Some(tax),
-            ) = (
-                self.amount,
-                self.currency.take(),
-                self.discounts.take(),
-                self.extra_charges.take(),
-                self.rate_per_unit,
-                self.rate_unit.take(),
-                self.tax.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount,
-                currency,
-                discounts,
-                extra_charges,
-                rate_per_unit,
-                rate_unit,
-                tax,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    currency: Some(currency),
+                    discounts: Some(discounts),
+                    extra_charges: Some(extra_charges),
+                    rate_per_unit: Some(rate_per_unit),
+                    rate_unit: Some(rate_unit),
+                    tax: Some(tax),
+                } => Some(Self::Out {
+                    amount,
+                    currency,
+                    discounts,
+                    extra_charges,
+                    rate_per_unit,
+                    rate_unit,
+                    tax,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

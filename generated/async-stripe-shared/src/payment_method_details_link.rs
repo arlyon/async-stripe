@@ -80,14 +80,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(country), Some(funding_source_group), Some(funding_sources)) = (
-                self.country.take(),
-                self.funding_source_group.take(),
-                self.funding_sources.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { country, funding_source_group, funding_sources })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    country: Some(country),
+                    funding_source_group: Some(funding_source_group),
+                    funding_sources: Some(funding_sources),
+                } => Some(Self::Out { country, funding_source_group, funding_sources }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

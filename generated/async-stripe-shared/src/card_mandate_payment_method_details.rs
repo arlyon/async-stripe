@@ -66,10 +66,13 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(india),) = (self.india.take(),) else {
-                return None;
-            };
-            Some(Self::Out { india })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { india: Some(india) } => Some(Self::Out { india }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

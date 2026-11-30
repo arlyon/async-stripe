@@ -77,12 +77,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(code), Some(network_details), Some(transaction)) =
-                (self.code.take(), self.network_details.take(), self.transaction.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { code, network_details, transaction })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    code: Some(code),
+                    network_details: Some(network_details),
+                    transaction: Some(transaction),
+                } => Some(Self::Out { code, network_details, transaction }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

@@ -95,23 +95,25 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(address_collection_precision),
-                Some(enabled),
-                Some(liability),
-                Some(provider),
-                Some(status),
-            ) = (
-                self.address_collection_precision.take(),
-                self.enabled,
-                self.liability.take(),
-                self.provider.take(),
-                self.status.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { address_collection_precision, enabled, liability, provider, status })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    address_collection_precision: Some(address_collection_precision),
+                    enabled: Some(enabled),
+                    liability: Some(liability),
+                    provider: Some(provider),
+                    status: Some(status),
+                } => Some(Self::Out {
+                    address_collection_precision,
+                    enabled,
+                    liability,
+                    provider,
+                    status,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

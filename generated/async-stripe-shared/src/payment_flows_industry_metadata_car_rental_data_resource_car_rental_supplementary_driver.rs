@@ -99,21 +99,23 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(date_of_birth),
-                Some(driver_identification_number),
-                Some(driver_tax_number),
-                Some(name),
-            ) = (
-                self.date_of_birth,
-                self.driver_identification_number.take(),
-                self.driver_tax_number.take(),
-                self.name.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { date_of_birth, driver_identification_number, driver_tax_number, name })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    date_of_birth: Some(date_of_birth),
+                    driver_identification_number: Some(driver_identification_number),
+                    driver_tax_number: Some(driver_tax_number),
+                    name: Some(name),
+                } => Some(Self::Out {
+                    date_of_birth,
+                    driver_identification_number,
+                    driver_tax_number,
+                    name,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

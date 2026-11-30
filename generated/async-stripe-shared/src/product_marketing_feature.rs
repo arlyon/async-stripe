@@ -77,11 +77,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(loss_message), Some(name)) = (self.loss_message.take(), self.name.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { loss_message, name })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { loss_message: Some(loss_message), name: Some(name) } => {
+                    Some(Self::Out { loss_message, name })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

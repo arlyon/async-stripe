@@ -79,12 +79,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(amount), Some(expiry), Some(interval), Some(interval_count)) =
-                (self.amount, self.expiry.take(), self.interval.take(), self.interval_count)
-            else {
-                return None;
-            };
-            Some(Self::Out { amount, expiry, interval, interval_count })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    expiry: Some(expiry),
+                    interval: Some(interval),
+                    interval_count: Some(interval_count),
+                } => Some(Self::Out { amount, expiry, interval, interval_count }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

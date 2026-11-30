@@ -79,14 +79,19 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(early_fraud_warning), Some(fraudulent_dispute), Some(fraudulent_payment)) = (
-                self.early_fraud_warning.take(),
-                self.fraudulent_dispute.take(),
-                self.fraudulent_payment.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { early_fraud_warning, fraudulent_dispute, fraudulent_payment })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    early_fraud_warning: Some(early_fraud_warning),
+                    fraudulent_dispute: Some(fraudulent_dispute),
+                    fraudulent_payment: Some(fraudulent_payment),
+                } => {
+                    Some(Self::Out { early_fraud_warning, fraudulent_dispute, fraudulent_payment })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

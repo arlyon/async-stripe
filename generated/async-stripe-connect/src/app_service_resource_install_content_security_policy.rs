@@ -71,12 +71,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(connect_src), Some(image_src)) =
-                (self.connect_src.take(), self.image_src.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { connect_src, image_src })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { connect_src: Some(connect_src), image_src: Some(image_src) } => {
+                    Some(Self::Out { connect_src, image_src })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

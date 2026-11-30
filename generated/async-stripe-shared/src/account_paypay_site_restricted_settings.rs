@@ -67,10 +67,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(payment_flow_file),) = (self.payment_flow_file.take(),) else {
-                return None;
-            };
-            Some(Self::Out { payment_flow_file })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { payment_flow_file: Some(payment_flow_file) } => {
+                    Some(Self::Out { payment_flow_file })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

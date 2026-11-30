@@ -85,16 +85,19 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(address), Some(description), Some(id), Some(livemode), Some(type_)) = (
-                self.address.take(),
-                self.description.take(),
-                self.id.take(),
-                self.livemode,
-                self.type_.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { address, description, id, livemode, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    address: Some(address),
+                    description: Some(description),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    type_: Some(type_),
+                } => Some(Self::Out { address, description, id, livemode, type_ }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

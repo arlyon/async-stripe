@@ -99,15 +99,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(amount), Some(currency), Some(insurance_company_name), Some(insurance_type)) = (
-                self.amount,
-                self.currency.take(),
-                self.insurance_company_name.take(),
-                self.insurance_type.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { amount, currency, insurance_company_name, insurance_type })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    currency: Some(currency),
+                    insurance_company_name: Some(insurance_company_name),
+                    insurance_type: Some(insurance_type),
+                } => Some(Self::Out { amount, currency, insurance_company_name, insurance_type }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

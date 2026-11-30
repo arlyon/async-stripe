@@ -72,11 +72,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(customer_login), Some(type_)) = (self.customer_login, self.type_.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { customer_login, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { customer_login: Some(customer_login), type_: Some(type_) } => {
+                    Some(Self::Out { customer_login, type_ })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

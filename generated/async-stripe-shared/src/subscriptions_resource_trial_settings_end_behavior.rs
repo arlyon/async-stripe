@@ -76,12 +76,16 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(billing_cycle_anchor), Some(missing_payment_method)) =
-                (self.billing_cycle_anchor.take(), self.missing_payment_method.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { billing_cycle_anchor, missing_payment_method })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    billing_cycle_anchor: Some(billing_cycle_anchor),
+                    missing_payment_method: Some(missing_payment_method),
+                } => Some(Self::Out { billing_cycle_anchor, missing_payment_method }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

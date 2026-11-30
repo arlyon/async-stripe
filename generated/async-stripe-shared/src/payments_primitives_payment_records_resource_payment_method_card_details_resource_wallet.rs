@@ -105,16 +105,19 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(apple_pay), Some(dynamic_last4), Some(google_pay), Some(link), Some(type_)) = (
-                self.apple_pay.take(),
-                self.dynamic_last4.take(),
-                self.google_pay,
-                self.link,
-                self.type_.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { apple_pay, dynamic_last4, google_pay, link, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    apple_pay: Some(apple_pay),
+                    dynamic_last4: Some(dynamic_last4),
+                    google_pay: Some(google_pay),
+                    link: Some(link),
+                    type_: Some(type_),
+                } => Some(Self::Out { apple_pay, dynamic_last4, google_pay, link, type_ }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

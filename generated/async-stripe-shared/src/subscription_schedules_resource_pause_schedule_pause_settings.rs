@@ -79,12 +79,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(bill_for), Some(invoicing_behavior), Some(type_)) =
-                (self.bill_for.take(), self.invoicing_behavior.take(), self.type_.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { bill_for, invoicing_behavior, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    bill_for: Some(bill_for),
+                    invoicing_behavior: Some(invoicing_behavior),
+                    type_: Some(type_),
+                } => Some(Self::Out { bill_for, invoicing_behavior, type_ }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

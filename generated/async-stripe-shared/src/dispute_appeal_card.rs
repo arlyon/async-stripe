@@ -71,12 +71,16 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(reason_for_filing), Some(supporting_files)) =
-                (self.reason_for_filing.take(), self.supporting_files.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { reason_for_filing, supporting_files })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    reason_for_filing: Some(reason_for_filing),
+                    supporting_files: Some(supporting_files),
+                } => Some(Self::Out { reason_for_filing, supporting_files }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

@@ -71,10 +71,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(duration), Some(enabled)) = (self.duration.take(), self.enabled) else {
-                return None;
-            };
-            Some(Self::Out { duration, enabled })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { duration: Some(duration), enabled: Some(enabled) } => {
+                    Some(Self::Out { duration, enabled })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

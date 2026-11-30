@@ -90,26 +90,23 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(mandate_options),
-                Some(network),
-                Some(request_three_d_secure),
-                Some(setup_credential_usage),
-            ) = (
-                self.mandate_options.take(),
-                self.network.take(),
-                self.request_three_d_secure.take(),
-                self.setup_credential_usage.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                mandate_options,
-                network,
-                request_three_d_secure,
-                setup_credential_usage,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    mandate_options: Some(mandate_options),
+                    network: Some(network),
+                    request_three_d_secure: Some(request_three_d_secure),
+                    setup_credential_usage: Some(setup_credential_usage),
+                } => Some(Self::Out {
+                    mandate_options,
+                    network,
+                    request_three_d_secure,
+                    setup_credential_usage,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

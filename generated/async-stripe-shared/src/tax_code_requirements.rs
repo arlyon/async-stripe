@@ -67,10 +67,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(performance_location),) = (self.performance_location.take(),) else {
-                return None;
-            };
-            Some(Self::Out { performance_location })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { performance_location: Some(performance_location) } => {
+                    Some(Self::Out { performance_location })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
