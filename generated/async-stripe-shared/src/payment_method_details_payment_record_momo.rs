@@ -72,11 +72,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(fingerprint), Some(mandate)) = (self.fingerprint.take(), self.mandate.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { fingerprint, mandate })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { fingerprint: Some(fingerprint), mandate: Some(mandate) } => {
+                    Some(Self::Out { fingerprint, mandate })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

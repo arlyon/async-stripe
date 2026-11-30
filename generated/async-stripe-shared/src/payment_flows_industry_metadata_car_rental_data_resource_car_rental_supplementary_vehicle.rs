@@ -115,32 +115,27 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(make),
-                Some(model),
-                Some(odometer),
-                Some(type_),
-                Some(vehicle_class),
-                Some(vehicle_identification_number),
-            ) = (
-                self.make.take(),
-                self.model.take(),
-                self.odometer,
-                self.type_.take(),
-                self.vehicle_class.take(),
-                self.vehicle_identification_number.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                make,
-                model,
-                odometer,
-                type_,
-                vehicle_class,
-                vehicle_identification_number,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    make: Some(make),
+                    model: Some(model),
+                    odometer: Some(odometer),
+                    type_: Some(type_),
+                    vehicle_class: Some(vehicle_class),
+                    vehicle_identification_number: Some(vehicle_identification_number),
+                } => Some(Self::Out {
+                    make,
+                    model,
+                    odometer,
+                    type_,
+                    vehicle_class,
+                    vehicle_identification_number,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

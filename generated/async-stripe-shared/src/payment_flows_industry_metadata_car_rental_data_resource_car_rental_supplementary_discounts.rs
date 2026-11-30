@@ -95,14 +95,21 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(corporate_client_code), Some(coupon), Some(maximum_free_miles_or_kilometers)) = (
-                self.corporate_client_code.take(),
-                self.coupon.take(),
-                self.maximum_free_miles_or_kilometers,
-            ) else {
-                return None;
-            };
-            Some(Self::Out { corporate_client_code, coupon, maximum_free_miles_or_kilometers })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    corporate_client_code: Some(corporate_client_code),
+                    coupon: Some(coupon),
+                    maximum_free_miles_or_kilometers: Some(maximum_free_miles_or_kilometers),
+                } => Some(Self::Out {
+                    corporate_client_code,
+                    coupon,
+                    maximum_free_miles_or_kilometers,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

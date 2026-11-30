@@ -74,12 +74,16 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(outstanding_usage_through), Some(unused_time_from)) =
-                (self.outstanding_usage_through.take(), self.unused_time_from.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { outstanding_usage_through, unused_time_from })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    outstanding_usage_through: Some(outstanding_usage_through),
+                    unused_time_from: Some(unused_time_from),
+                } => Some(Self::Out { outstanding_usage_through, unused_time_from }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

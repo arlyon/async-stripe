@@ -135,56 +135,43 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(affiliate),
-                Some(booking_number),
-                Some(carrier_name),
-                Some(customer_service_phone_number),
-                Some(days_rented),
-                Some(distance),
-                Some(drivers),
-                Some(drop_off),
-                Some(insurances),
-                Some(no_show_indicator),
-                Some(pickup),
-                Some(renter_name),
-                Some(total),
-                Some(vehicle),
-            ) = (
-                self.affiliate.take(),
-                self.booking_number.take(),
-                self.carrier_name.take(),
-                self.customer_service_phone_number.take(),
-                self.days_rented,
-                self.distance.take(),
-                self.drivers.take(),
-                self.drop_off.take(),
-                self.insurances.take(),
-                self.no_show_indicator,
-                self.pickup.take(),
-                self.renter_name.take(),
-                self.total.take(),
-                self.vehicle.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                affiliate,
-                booking_number,
-                carrier_name,
-                customer_service_phone_number,
-                days_rented,
-                distance,
-                drivers,
-                drop_off,
-                insurances,
-                no_show_indicator,
-                pickup,
-                renter_name,
-                total,
-                vehicle,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    affiliate: Some(affiliate),
+                    booking_number: Some(booking_number),
+                    carrier_name: Some(carrier_name),
+                    customer_service_phone_number: Some(customer_service_phone_number),
+                    days_rented: Some(days_rented),
+                    distance: Some(distance),
+                    drivers: Some(drivers),
+                    drop_off: Some(drop_off),
+                    insurances: Some(insurances),
+                    no_show_indicator: Some(no_show_indicator),
+                    pickup: Some(pickup),
+                    renter_name: Some(renter_name),
+                    total: Some(total),
+                    vehicle: Some(vehicle),
+                } => Some(Self::Out {
+                    affiliate,
+                    booking_number,
+                    carrier_name,
+                    customer_service_phone_number,
+                    days_rented,
+                    distance,
+                    drivers,
+                    drop_off,
+                    insurances,
+                    no_show_indicator,
+                    pickup,
+                    renter_name,
+                    total,
+                    vehicle,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

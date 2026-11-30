@@ -73,10 +73,13 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(error), Some(type_)) = (self.error.take(), self.type_.take()) else {
-                return None;
-            };
-            Some(Self::Out { error, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { error: Some(error), type_: Some(type_) } => Some(Self::Out { error, type_ }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

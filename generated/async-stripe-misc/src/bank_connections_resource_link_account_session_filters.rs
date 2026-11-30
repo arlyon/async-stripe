@@ -86,14 +86,21 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(account_subcategories), Some(country), Some(require_payment_method_support)) = (
-                self.account_subcategories.take(),
-                self.country.take(),
-                self.require_payment_method_support.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { account_subcategories, country, require_payment_method_support })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    account_subcategories: Some(account_subcategories),
+                    country: Some(country),
+                    require_payment_method_support: Some(require_payment_method_support),
+                } => Some(Self::Out {
+                    account_subcategories,
+                    country,
+                    require_payment_method_support,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

@@ -67,10 +67,13 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(paused),) = (self.paused.take(),) else {
-                return None;
-            };
-            Some(Self::Out { paused })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { paused: Some(paused) } => Some(Self::Out { paused }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

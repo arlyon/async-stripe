@@ -115,35 +115,29 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(accommodation_type),
-                Some(bed_type),
-                Some(daily_rate_amount),
-                Some(nights),
-                Some(number_of_rooms),
-                Some(rate_type),
-                Some(smoking_indicator),
-            ) = (
-                self.accommodation_type.take(),
-                self.bed_type.take(),
-                self.daily_rate_amount,
-                self.nights,
-                self.number_of_rooms,
-                self.rate_type.take(),
-                self.smoking_indicator,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                accommodation_type,
-                bed_type,
-                daily_rate_amount,
-                nights,
-                number_of_rooms,
-                rate_type,
-                smoking_indicator,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    accommodation_type: Some(accommodation_type),
+                    bed_type: Some(bed_type),
+                    daily_rate_amount: Some(daily_rate_amount),
+                    nights: Some(nights),
+                    number_of_rooms: Some(number_of_rooms),
+                    rate_type: Some(rate_type),
+                    smoking_indicator: Some(smoking_indicator),
+                } => Some(Self::Out {
+                    accommodation_type,
+                    bed_type,
+                    daily_rate_amount,
+                    nights,
+                    number_of_rooms,
+                    rate_type,
+                    smoking_indicator,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

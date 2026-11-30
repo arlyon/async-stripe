@@ -76,12 +76,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(end_date), Some(start_date), Some(trial_offer)) =
-                (self.end_date, self.start_date, self.trial_offer.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { end_date, start_date, trial_offer })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    end_date: Some(end_date),
+                    start_date: Some(start_date),
+                    trial_offer: Some(trial_offer),
+                } => Some(Self::Out { end_date, start_date, trial_offer }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

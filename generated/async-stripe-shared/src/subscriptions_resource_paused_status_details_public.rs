@@ -76,12 +76,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(subscription), Some(transitioned_at), Some(type_)) =
-                (self.subscription.take(), self.transitioned_at, self.type_.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { subscription, transitioned_at, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    subscription: Some(subscription),
+                    transitioned_at: Some(transitioned_at),
+                    type_: Some(type_),
+                } => Some(Self::Out { subscription, transitioned_at, type_ }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

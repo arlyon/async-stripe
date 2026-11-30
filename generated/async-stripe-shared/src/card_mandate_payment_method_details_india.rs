@@ -68,10 +68,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(inactive_reason),) = (self.inactive_reason.take(),) else {
-                return None;
-            };
-            Some(Self::Out { inactive_reason })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { inactive_reason: Some(inactive_reason) } => {
+                    Some(Self::Out { inactive_reason })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

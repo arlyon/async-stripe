@@ -70,12 +70,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(company_details), Some(reference)) =
-                (self.company_details.take(), self.reference.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { company_details, reference })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { company_details: Some(company_details), reference: Some(reference) } => {
+                    Some(Self::Out { company_details, reference })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

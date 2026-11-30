@@ -73,12 +73,16 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(previous_authentication), Some(type_)) =
-                (self.previous_authentication.take(), self.type_.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { previous_authentication, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    previous_authentication: Some(previous_authentication),
+                    type_: Some(type_),
+                } => Some(Self::Out { previous_authentication, type_ }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

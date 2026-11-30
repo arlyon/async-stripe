@@ -92,21 +92,23 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(car_rental_data),
-                Some(customer_reference),
-                Some(lodging_data),
-                Some(order_reference),
-            ) = (
-                self.car_rental_data.take(),
-                self.customer_reference.take(),
-                self.lodging_data.take(),
-                self.order_reference.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { car_rental_data, customer_reference, lodging_data, order_reference })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    car_rental_data: Some(car_rental_data),
+                    customer_reference: Some(customer_reference),
+                    lodging_data: Some(lodging_data),
+                    order_reference: Some(order_reference),
+                } => Some(Self::Out {
+                    car_rental_data,
+                    customer_reference,
+                    lodging_data,
+                    order_reference,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

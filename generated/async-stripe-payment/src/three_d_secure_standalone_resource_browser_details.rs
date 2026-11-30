@@ -115,44 +115,35 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(accept_header),
-                Some(color_depth),
-                Some(ip_address),
-                Some(java_enabled),
-                Some(javascript_enabled),
-                Some(language),
-                Some(screen_height),
-                Some(screen_width),
-                Some(timezone_offset),
-                Some(user_agent),
-            ) = (
-                self.accept_header.take(),
-                self.color_depth,
-                self.ip_address.take(),
-                self.java_enabled,
-                self.javascript_enabled,
-                self.language.take(),
-                self.screen_height,
-                self.screen_width,
-                self.timezone_offset,
-                self.user_agent.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                accept_header,
-                color_depth,
-                ip_address,
-                java_enabled,
-                javascript_enabled,
-                language,
-                screen_height,
-                screen_width,
-                timezone_offset,
-                user_agent,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    accept_header: Some(accept_header),
+                    color_depth: Some(color_depth),
+                    ip_address: Some(ip_address),
+                    java_enabled: Some(java_enabled),
+                    javascript_enabled: Some(javascript_enabled),
+                    language: Some(language),
+                    screen_height: Some(screen_height),
+                    screen_width: Some(screen_width),
+                    timezone_offset: Some(timezone_offset),
+                    user_agent: Some(user_agent),
+                } => Some(Self::Out {
+                    accept_header,
+                    color_depth,
+                    ip_address,
+                    java_enabled,
+                    javascript_enabled,
+                    language,
+                    screen_height,
+                    screen_width,
+                    timezone_offset,
+                    user_agent,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

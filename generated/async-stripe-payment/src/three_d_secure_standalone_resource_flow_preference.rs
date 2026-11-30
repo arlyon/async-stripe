@@ -83,15 +83,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(challenge), Some(data_share), Some(frictionless), Some(type_)) = (
-                self.challenge.take(),
-                self.data_share.take(),
-                self.frictionless.take(),
-                self.type_.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { challenge, data_share, frictionless, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    challenge: Some(challenge),
+                    data_share: Some(data_share),
+                    frictionless: Some(frictionless),
+                    type_: Some(type_),
+                } => Some(Self::Out { challenge, data_share, frictionless, type_ }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

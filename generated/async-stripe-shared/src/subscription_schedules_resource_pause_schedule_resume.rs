@@ -73,12 +73,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(resume_at), Some(settings), Some(status)) =
-                (self.resume_at, self.settings.take(), self.status.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { resume_at, settings, status })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    resume_at: Some(resume_at),
+                    settings: Some(settings),
+                    status: Some(status),
+                } => Some(Self::Out { resume_at, settings, status }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

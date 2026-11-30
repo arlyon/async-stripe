@@ -68,10 +68,13 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(iterations),) = (self.iterations,) else {
-                return None;
-            };
-            Some(Self::Out { iterations })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { iterations: Some(iterations) } => Some(Self::Out { iterations }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

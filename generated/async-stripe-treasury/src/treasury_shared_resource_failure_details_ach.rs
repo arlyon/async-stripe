@@ -71,12 +71,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(return_code), Some(return_reason)) =
-                (self.return_code.take(), self.return_reason.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { return_code, return_reason })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { return_code: Some(return_code), return_reason: Some(return_reason) } => {
+                    Some(Self::Out { return_code, return_reason })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

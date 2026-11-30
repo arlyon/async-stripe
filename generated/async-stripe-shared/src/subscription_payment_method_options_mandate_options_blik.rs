@@ -68,10 +68,13 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(expires_at),) = (self.expires_at,) else {
-                return None;
-            };
-            Some(Self::Out { expires_at })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { expires_at: Some(expires_at) } => Some(Self::Out { expires_at }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

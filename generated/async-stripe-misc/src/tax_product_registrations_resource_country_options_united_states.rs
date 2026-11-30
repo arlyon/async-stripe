@@ -164,62 +164,47 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(admissions_tax),
-                Some(attendance_tax),
-                Some(entertainment_tax),
-                Some(gross_receipts_tax),
-                Some(hospitality_tax),
-                Some(local_amusement_tax),
-                Some(local_lease_tax),
-                Some(luxury_tax),
-                Some(mass_transit_parking_tax),
-                Some(parking_tax),
-                Some(resort_tax),
-                Some(state),
-                Some(state_sales_tax),
-                Some(tourism_tax),
-                Some(type_),
-                Some(utility_users_tax),
-            ) = (
-                self.admissions_tax.take(),
-                self.attendance_tax.take(),
-                self.entertainment_tax.take(),
-                self.gross_receipts_tax.take(),
-                self.hospitality_tax.take(),
-                self.local_amusement_tax.take(),
-                self.local_lease_tax.take(),
-                self.luxury_tax.take(),
-                self.mass_transit_parking_tax.take(),
-                self.parking_tax.take(),
-                self.resort_tax.take(),
-                self.state.take(),
-                self.state_sales_tax.take(),
-                self.tourism_tax.take(),
-                self.type_.take(),
-                self.utility_users_tax.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                admissions_tax,
-                attendance_tax,
-                entertainment_tax,
-                gross_receipts_tax,
-                hospitality_tax,
-                local_amusement_tax,
-                local_lease_tax,
-                luxury_tax,
-                mass_transit_parking_tax,
-                parking_tax,
-                resort_tax,
-                state,
-                state_sales_tax,
-                tourism_tax,
-                type_,
-                utility_users_tax,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    admissions_tax: Some(admissions_tax),
+                    attendance_tax: Some(attendance_tax),
+                    entertainment_tax: Some(entertainment_tax),
+                    gross_receipts_tax: Some(gross_receipts_tax),
+                    hospitality_tax: Some(hospitality_tax),
+                    local_amusement_tax: Some(local_amusement_tax),
+                    local_lease_tax: Some(local_lease_tax),
+                    luxury_tax: Some(luxury_tax),
+                    mass_transit_parking_tax: Some(mass_transit_parking_tax),
+                    parking_tax: Some(parking_tax),
+                    resort_tax: Some(resort_tax),
+                    state: Some(state),
+                    state_sales_tax: Some(state_sales_tax),
+                    tourism_tax: Some(tourism_tax),
+                    type_: Some(type_),
+                    utility_users_tax: Some(utility_users_tax),
+                } => Some(Self::Out {
+                    admissions_tax,
+                    attendance_tax,
+                    entertainment_tax,
+                    gross_receipts_tax,
+                    hospitality_tax,
+                    local_amusement_tax,
+                    local_lease_tax,
+                    luxury_tax,
+                    mass_transit_parking_tax,
+                    parking_tax,
+                    resort_tax,
+                    state,
+                    state_sales_tax,
+                    tourism_tax,
+                    type_,
+                    utility_users_tax,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

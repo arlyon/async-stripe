@@ -90,12 +90,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(amount), Some(rate), Some(type_)) =
-                (self.amount, self.rate, self.type_.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { amount, rate, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { amount: Some(amount), rate: Some(rate), type_: Some(type_) } => {
+                    Some(Self::Out { amount, rate, type_ })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

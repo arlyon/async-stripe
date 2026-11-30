@@ -80,12 +80,16 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(tax_exempt_indicator), Some(tax_items)) =
-                (self.tax_exempt_indicator, self.tax_items.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { tax_exempt_indicator, tax_items })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    tax_exempt_indicator: Some(tax_exempt_indicator),
+                    tax_items: Some(tax_items),
+                } => Some(Self::Out { tax_exempt_indicator, tax_items }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

@@ -108,38 +108,31 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(address),
-                Some(country_of_domicile),
-                Some(host_reference),
-                Some(host_type),
-                Some(name),
-                Some(number_of_reservations),
-                Some(property_phone_number),
-                Some(registered_at),
-            ) = (
-                self.address.take(),
-                self.country_of_domicile.take(),
-                self.host_reference.take(),
-                self.host_type.take(),
-                self.name.take(),
-                self.number_of_reservations,
-                self.property_phone_number.take(),
-                self.registered_at,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                address,
-                country_of_domicile,
-                host_reference,
-                host_type,
-                name,
-                number_of_reservations,
-                property_phone_number,
-                registered_at,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    address: Some(address),
+                    country_of_domicile: Some(country_of_domicile),
+                    host_reference: Some(host_reference),
+                    host_type: Some(host_type),
+                    name: Some(name),
+                    number_of_reservations: Some(number_of_reservations),
+                    property_phone_number: Some(property_phone_number),
+                    registered_at: Some(registered_at),
+                } => Some(Self::Out {
+                    address,
+                    country_of_domicile,
+                    host_reference,
+                    host_type,
+                    name,
+                    number_of_reservations,
+                    property_phone_number,
+                    registered_at,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 

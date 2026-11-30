@@ -75,12 +75,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(installment), Some(recurring), Some(type_)) =
-                (self.installment.take(), self.recurring.take(), self.type_.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { installment, recurring, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    installment: Some(installment),
+                    recurring: Some(recurring),
+                    type_: Some(type_),
+                } => Some(Self::Out { installment, recurring, type_ }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
