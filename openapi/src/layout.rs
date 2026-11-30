@@ -1,9 +1,6 @@
 use std::collections::HashMap;
 
-use anyhow::Context;
-
 use crate::component_catalog::ComponentId;
-use crate::components::Components;
 use crate::crates::Crate;
 
 #[derive(Debug, Copy, Clone, Eq, PartialEq)]
@@ -31,34 +28,16 @@ pub struct ComponentLayout {
     placements: HashMap<ComponentId, ComponentPlacement>,
 }
 
-#[derive(Debug, Clone, Default)]
-pub(crate) struct ComponentLayoutDraft {
-    placements: HashMap<ComponentId, Option<ComponentPlacement>>,
+/// The crate that owns each component's requests, decided before any policy
+/// chooses whether the component's types live somewhere else.
+#[derive(Debug, Clone)]
+pub(crate) struct RequestOwners {
+    owners: HashMap<ComponentId, Crate>,
 }
 
-impl ComponentLayoutDraft {
-    pub fn insert_initial(&mut self, component: ComponentId, krate: Option<Crate>) {
-        let placement =
-            krate.map(|krate| ComponentPlacement { request_crate: krate, types_crate: krate });
-        assert!(self.placements.insert(component, placement).is_none());
-    }
-
-    pub fn placement(&self, component: ComponentId) -> Option<ComponentPlacement> {
-        self.placements[&component]
-    }
-
-    pub fn assign(&mut self, component: ComponentId, krate: Crate) {
-        let slot = self.placements.get_mut(&component).expect("component had no layout slot");
-        *slot = Some(ComponentPlacement { request_crate: krate, types_crate: krate });
-    }
-
-    pub fn share_types(&mut self, component: ComponentId) {
-        let placement = self
-            .placements
-            .get_mut(&component)
-            .and_then(Option::as_mut)
-            .expect("component had no crate assignment");
-        placement.types_crate = Crate::SHARED;
+impl RequestOwners {
+    pub(crate) fn new(owners: HashMap<ComponentId, Crate>) -> Self {
+        Self { owners }
     }
 }
 
@@ -75,22 +54,23 @@ impl ComponentLayout {
         }
     }
 
-    pub(crate) fn from_draft(
-        components: &Components,
-        draft: &ComponentLayoutDraft,
-    ) -> anyhow::Result<Self> {
-        let placements = components
-            .components
-            .keys()
-            .map(|&id| {
-                let name = components.component_name(id);
-                let placement = draft
-                    .placement(id)
-                    .with_context(|| format!("component had no crate assignment: {name}"))?;
-                Ok((id, placement))
+    /// Start with every component's types in the crate that owns its requests.
+    pub(crate) fn from_request_owners(owners: RequestOwners) -> Self {
+        let placements = owners
+            .owners
+            .into_iter()
+            .map(|(component, krate)| {
+                (component, ComponentPlacement { request_crate: krate, types_crate: krate })
             })
-            .collect::<anyhow::Result<HashMap<_, _>>>()?;
-        Ok(Self { placements })
+            .collect();
+        Self { placements }
+    }
+
+    #[track_caller]
+    pub(crate) fn share_types(&mut self, component: ComponentId) {
+        let placement =
+            self.placements.get_mut(&component).expect("component had no crate assignment");
+        placement.types_crate = Crate::SHARED;
     }
 
     #[track_caller]

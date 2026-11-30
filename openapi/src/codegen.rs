@@ -11,7 +11,6 @@ use crate::crate_dependencies::{crate_dependencies, validate_crate_dependencies}
 use crate::crate_inference::CrateInferenceWarning;
 use crate::crate_table::generate_crate_table;
 use crate::crates::{Crate, CrateConfig};
-pub use crate::dependencies::EdgePolicy;
 use crate::exports::legacy_facade_dependencies;
 use crate::item_catalog::{ItemCatalog, ItemMetadata};
 use crate::item_layout::{EmissionSite, ItemAddress, ItemLayout};
@@ -40,35 +39,29 @@ pub struct CodeGen {
     pub(crate) spec: Spec,
     pub(crate) version: String,
     pub(crate) crate_inference_warnings: Vec<CrateInferenceWarning>,
-    edge_policy: EdgePolicy,
 }
 
 impl CodeGen {
-    pub fn new(spec: Spec, url_finder: UrlFinder, version: String) -> anyhow::Result<Self> {
-        Self::with_config(
-            spec,
-            url_finder,
-            version,
-            EdgePolicy::default(),
-            CrateConfig::load(std::path::Path::new("gen_crates.toml"))?,
-        )
-    }
-
     pub fn with_config(
         spec: Spec,
         url_finder: UrlFinder,
         version: String,
-        edge_policy: EdgePolicy,
         config: CrateConfig,
     ) -> anyhow::Result<Self> {
-        let (mut components, mut request_owners) = infer_components(&spec, &config)?;
+        let mut components = infer_components(&spec)?;
         components.filter_unused_components();
-        components.validate_catalog()?;
+
+        // Component dependencies are parsed once during inference, so request
+        // ownership and the later Shared promotions read the same graph.
+        let component_graph = components.gen_component_dep_graph();
 
         // Service ownership is inferred before rewrites for compatibility. Final
         // model placement is selected separately, after Rust-model construction.
-        let crate_inference_warnings =
-            components.infer_request_owners(&mut request_owners, edge_policy, &config)?;
+        // A component with no inferable crate is auto-assigned with a warning
+        // rather than an error, so the scheduled spec-update job still produces
+        // a reviewable change; it reports these through `--emit-warnings`.
+        let (request_owners, crate_inference_warnings) =
+            components.infer_request_owners(&component_graph, &config)?;
         info!("Finished inferring request owners");
 
         components.apply_overrides()?;
@@ -90,7 +83,7 @@ impl CodeGen {
             ItemMetadata::new(object.ident().clone()).doc(doc_comment)
         })?;
         let component_layout =
-            components.legacy_model_layout(request_owners, edge_policy, &config)?;
+            components.legacy_model_layout(request_owners, &component_graph, &config)?;
         let item_layout = ItemLayout::from_component_layout(
             &components,
             model.items(),
@@ -118,7 +111,6 @@ impl CodeGen {
             spec,
             version,
             crate_inference_warnings,
-            edge_policy,
         })
     }
 
@@ -136,10 +128,6 @@ impl CodeGen {
 
     pub fn request_component_count(&self) -> usize {
         self.components.request_component_count()
-    }
-
-    pub(crate) const fn edge_policy(&self) -> EdgePolicy {
-        self.edge_policy
     }
 
     pub(crate) fn render_context(&self, emission_site: EmissionSite) -> RenderContext<'_> {

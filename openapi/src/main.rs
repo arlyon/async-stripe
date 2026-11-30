@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 use clap::{Args, Parser, Subcommand};
-use stripe_openapi_codegen::codegen::{CodeGen, EdgePolicy};
+use stripe_openapi_codegen::codegen::CodeGen;
 use stripe_openapi_codegen::crate_inference::CrateInferenceWarning;
 use stripe_openapi_codegen::crates::CrateConfig;
 use stripe_openapi_codegen::output::{GeneratedWorkspace, install_to_repository};
@@ -68,7 +68,7 @@ fn main() -> Result<()> {
         Command::Generate(args) => run_generate(args),
         Command::Graph(args) => {
             let spec = Spec::new(spec_fetch::load_pinned_spec()?);
-            let codegen = build_codegen(args.version, EdgePolicy::current_layout(), spec)?;
+            let codegen = build_codegen(args.version, spec)?;
             codegen.legacy_graphs()?.materialize(Path::new("out"))
         }
         Command::UpdateApiDocs(args) => run_update_api_docs(args),
@@ -77,7 +77,7 @@ fn main() -> Result<()> {
 
 fn run_generate(args: GenerateArgs) -> Result<()> {
     let spec = Spec::new(spec_fetch::load_generation_spec(args.update_spec)?);
-    let codegen = build_codegen(args.version.version, EdgePolicy::current_layout(), spec)?;
+    let codegen = build_codegen(args.version.version, spec)?;
     let workspace = codegen.render_workspace()?;
     print_summary(&codegen);
 
@@ -95,18 +95,17 @@ fn run_generate(args: GenerateArgs) -> Result<()> {
 
 fn run_update_api_docs(args: UpdateApiDocsArgs) -> Result<()> {
     let spec = Spec::new(spec_fetch::load_pinned_spec()?);
-    let codegen = build_codegen(None, EdgePolicy::current_layout(), spec)?;
+    let codegen = build_codegen(None, spec)?;
     update_api_doc_data(&args.api_docs_url, codegen.components())
 }
 
-fn build_codegen(version: Option<String>, edge_policy: EdgePolicy, spec: Spec) -> Result<CodeGen> {
+fn build_codegen(version: Option<String>, spec: Spec) -> Result<CodeGen> {
     let url_finder = UrlFinder::new().context("could not initialize URL finder")?;
     let version = version.map_or_else(parse_workspace_version, Ok)?;
     CodeGen::with_config(
         spec,
         url_finder,
         version,
-        edge_policy,
         CrateConfig::load(Path::new("gen_crates.toml"))?,
     )
 }

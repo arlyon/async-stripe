@@ -1,3 +1,5 @@
+use anyhow::Context;
+
 use crate::item_catalog::{ItemProperties, ItemRecord, RustItem};
 use crate::item_origin::TypeRoot;
 use crate::rust_object::RustObject;
@@ -5,14 +7,15 @@ use crate::rust_type::{Container, DeclarationRoot, RustType};
 
 /// Compute graph-derived declaration properties to a fixed point.
 ///
-/// Lifetime propagation is monotone from `false` to `true`; `Copy` and `Eq`
-/// propagation are monotone from `true` to `false`. Starting at those bounds
+/// Lifetime propagation only flips from `false` to `true`; `Copy` and `Eq`
+/// propagation only flips from `true` to `false`. Starting at those bounds
 /// gives cycles deterministic semantics without recursive model queries.
-pub(crate) fn infer(items: &[ItemRecord]) -> anyhow::Result<(Vec<ItemProperties>, usize)> {
+pub(crate) fn infer(items: &[ItemRecord]) -> anyhow::Result<Vec<ItemProperties>> {
     let mut properties =
         vec![ItemProperties { has_lifetime: false, is_copy: true, is_eq: true }; items.len()];
 
-    for round in 1..=items.len() + 1 {
+    // Arbitrary bound since this should converge much earlier
+    for _round in 1..=10 {
         let next = items
             .iter()
             .map(|item| match &item.item {
@@ -25,12 +28,12 @@ pub(crate) fn infer(items: &[ItemRecord]) -> anyhow::Result<(Vec<ItemProperties>
             })
             .collect::<anyhow::Result<Vec<_>>>()?;
         if next == properties {
-            return Ok((next, round));
+            return Ok(next);
         }
         properties = next;
     }
 
-    anyhow::bail!("canonical item property analysis did not converge")
+    anyhow::bail!("canonical item property analysis did not converge within 10 rounds")
 }
 
 fn object_properties(
@@ -68,19 +71,27 @@ pub(crate) fn resolve(
     properties: &[ItemProperties],
     typ: &RustType,
 ) -> anyhow::Result<ItemProperties> {
-    let scalar = |is_copy, is_eq| ItemProperties { has_lifetime: false, is_copy, is_eq };
     match typ {
         RustType::Object(object, _) => object_properties(object, items, properties),
-        RustType::Primitive(primitive) => Ok(scalar(primitive.is_copy(), primitive.is_eq())),
-        RustType::External(external) => Ok(scalar(external.is_copy(), external.is_eq())),
+        RustType::Primitive(primitive) => Ok(ItemProperties {
+            has_lifetime: false,
+            is_copy: primitive.is_copy(),
+            is_eq: primitive.is_eq(),
+        }),
+        RustType::External(external) => Ok(ItemProperties {
+            has_lifetime: false,
+            is_copy: external.is_copy(),
+            is_eq: external.is_eq(),
+        }),
         RustType::Item(item) => {
-            let target = items.get(item.index()).ok_or_else(|| {
-                anyhow::anyhow!("canonical type references missing item {item:?}")
-            })?;
+            let target = items
+                .get(item.index())
+                .with_context(|| format!("canonical type references missing item {item:?}"))?;
             let mut result = properties
                 .get(item.index())
                 .copied()
-                .ok_or_else(|| anyhow::anyhow!("canonical properties missing for item {item:?}"))?;
+                .with_context(|| format!("canonical properties missing for item {item:?}"))?;
+
             // Preserve the existing API rule that top-level components do not
             // carry lifetimes through references to other components.
             if target.origin.path.is_empty()

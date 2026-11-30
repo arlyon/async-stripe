@@ -123,6 +123,29 @@ impl Borrow<str> for ComponentName {
     }
 }
 
+/// Defines a dense, run-local identity for an entry in a catalog `Vec`.
+///
+/// Only the defining module can allocate IDs; everything else can read the
+/// index back to look the entry up.
+macro_rules! index_id {
+    ($(#[$meta:meta])* $name:ident) => {
+        $(#[$meta])*
+        #[derive(Debug, Copy, Clone, Eq, PartialEq, Hash, Ord, PartialOrd)]
+        pub struct $name(u32);
+
+        impl $name {
+            fn from_index(index: usize) -> Self {
+                Self(index.try_into().expect(concat!("too many ", stringify!($name), " values")))
+            }
+
+            pub const fn index(self) -> usize {
+                self.0 as usize
+            }
+        }
+    };
+}
+pub(crate) use index_id;
+
 #[cfg(test)]
 mod tests {
     use super::ComponentSchemaRef;

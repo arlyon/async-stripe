@@ -2,11 +2,8 @@ use indexmap::IndexMap;
 use tracing::debug;
 
 use crate::component_catalog::ComponentId;
-use crate::item_origin::{ItemOccurrence, ItemOrigin, TypeRoot};
 use crate::operations::RequestSpec;
-use crate::rust_object::{
-    EnumVariant, ObjectKind, ObjectMetadata, ObjectUsage, RustObject, StructField,
-};
+use crate::rust_object::{ObjectKind, ObjectMetadata, ObjectUsage, RustObject};
 use crate::rust_type::{DeclarationRoot, RustType};
 use crate::stripe_object::StripeObject;
 use crate::types::RustIdent;
@@ -15,36 +12,26 @@ use crate::visitor::{Visit, VisitMut};
 #[derive(Debug)]
 struct ObjectOccurrence {
     metadata: ObjectMetadata,
-    source: ItemOccurrence,
+    usage: ObjectUsage,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Default)]
 struct CollectDuplicateObjects {
     // For fieldless enums this compares only the variants, independently of
     // names, documentation, and usage. For composite objects, retain the
     // existing conservative equality (including nested names and field docs)
     // until their presentation and sharing rules are specified separately.
     objs: IndexMap<RustObject, Vec<ObjectOccurrence>>,
-    origin: ItemOrigin,
 }
 
 impl CollectDuplicateObjects {
-    fn new(component: ComponentId) -> Self {
-        Self {
-            objs: IndexMap::new(),
-            origin: ItemOrigin {
-                type_root: TypeRoot::Declaration(DeclarationRoot::Component(component)),
-                path: Vec::new(),
-            },
-        }
+    fn new() -> Self {
+        Self::default()
     }
 
     fn collect_request(&mut self, request: &RequestSpec) {
-        debug_assert!(self.origin.path.is_empty());
-        self.origin.type_root = TypeRoot::OperationReturn(request.operation_id);
         self.visit_typ(&request.returned, ObjectUsage::return_type());
         if let Some(params) = &request.params {
-            self.origin.type_root = TypeRoot::OperationParam(request.operation_id);
             self.visit_typ(params, ObjectUsage::request_param());
         }
     }
@@ -53,26 +40,12 @@ impl CollectDuplicateObjects {
 impl Visit<'_> for CollectDuplicateObjects {
     fn visit_obj(&mut self, obj: &RustObject, meta: Option<&ObjectMetadata>, usage: ObjectUsage) {
         if let Some(meta) = meta {
-            self.objs.entry(obj.clone()).or_default().push(ObjectOccurrence {
-                metadata: meta.clone(),
-                source: ItemOccurrence { origin: self.origin.clone(), usage },
-            });
+            self.objs
+                .entry(obj.clone())
+                .or_default()
+                .push(ObjectOccurrence { metadata: meta.clone(), usage });
         };
         obj.visit(self, usage);
-    }
-
-    fn visit_field(&mut self, field: &StructField, usage: ObjectUsage) {
-        self.origin.path.push(field.field_name.clone());
-        self.visit_typ(&field.rust_type, usage);
-        self.origin.path.pop();
-    }
-
-    fn visit_variant(&mut self, variant: &EnumVariant, usage: ObjectUsage) {
-        if let Some(typ) = &variant.rust_type {
-            self.origin.path.push(variant.variant.to_string());
-            self.visit_typ(typ, usage);
-            self.origin.path.pop();
-        }
     }
 }
 
@@ -89,16 +62,12 @@ pub enum SharingRule {
 struct SharingDecision {
     ident: RustIdent,
     usage: ObjectUsage,
-    rule: SharingRule,
-    occurrences: Vec<ItemOccurrence>,
 }
 
 #[derive(Debug, Clone, Eq, PartialEq, Hash)]
 pub struct DeduppedObject {
     pub usage: ObjectUsage,
     pub object: RustObject,
-    pub occurrences: Vec<ItemOccurrence>,
-    pub sharing_rule: SharingRule,
 }
 
 #[derive(Debug)]
@@ -148,10 +117,8 @@ fn implied_name_from_doc(doc: &str) -> Option<&str> {
 }
 
 fn model_field_enum_name(occurrences: &[ObjectOccurrence]) -> Option<RustIdent> {
-    let type_data = &occurrences
-        .iter()
-        .find(|occurrence| occurrence.source.usage.kind == ObjectKind::Type)?
-        .metadata;
+    let type_data =
+        &occurrences.iter().find(|occurrence| occurrence.usage.kind == ObjectKind::Type)?.metadata;
     let parent = type_data.parent.as_ref()?;
     let field_name = type_data.field_name.as_ref()?;
 
@@ -198,14 +165,14 @@ fn shared_usage(occurrences: &[ObjectOccurrence], rule: SharingRule) -> Option<O
         // reconcile. A model enum can also serialize as a request parameter.
         return Some(ObjectUsage {
             kind: ObjectKind::Type,
-            used_as_request_param: occurrences.iter().any(|o| o.source.usage.used_as_request_param),
+            used_as_request_param: occurrences.iter().any(|o| o.usage.used_as_request_param),
         });
     }
 
     // For composite objects, context affects field serialization, constructors,
     // and borrowing. Keep those declarations separate unless usage is identical.
-    let first_usage = occurrences.first()?.source.usage;
-    occurrences.iter().all(|o| o.source.usage == first_usage).then_some(first_usage)
+    let first_usage = occurrences.first()?.usage;
+    occurrences.iter().all(|o| o.usage == first_usage).then_some(first_usage)
 }
 
 fn choose_sharing(
@@ -217,12 +184,7 @@ fn choose_sharing(
     }
     let (ident, rule) = shared_name(object, occurrences)?;
     let usage = shared_usage(occurrences, rule)?;
-    Some(SharingDecision {
-        ident,
-        usage,
-        rule,
-        occurrences: occurrences.iter().map(|o| o.source.clone()).collect(),
-    })
+    Some(SharingDecision { ident, usage })
 }
 
 #[tracing::instrument(level = "debug", skip(comp), fields(path = %comp.path()))]
@@ -236,7 +198,7 @@ pub fn deduplicate_types(
     // We run deduplication passes until there are no further changes since one round
     // of deduplicating can enable another
     loop {
-        let mut collector = CollectDuplicateObjects::new(component);
+        let mut collector = CollectDuplicateObjects::new();
         comp.visit(&mut collector);
         for request in requests.iter() {
             collector.collect_request(request);
@@ -264,12 +226,7 @@ pub fn deduplicate_types(
         for (obj, info) in dedupper.objs {
             let ident = info.ident.clone();
             let usage = info.usage;
-            let shared = DeduppedObject {
-                usage,
-                object: obj,
-                occurrences: info.occurrences,
-                sharing_rule: info.rule,
-            };
+            let shared = DeduppedObject { usage, object: obj };
             if objs.insert(ident.clone(), shared).is_some() {
                 panic!("Tried to add duplicate ident {ident}");
             }
@@ -287,7 +244,6 @@ mod tests {
         CollectDuplicateObjects, SharingRule, choose_sharing, deduplicate_types, shared_name,
     };
     use crate::component_catalog::{ComponentCatalog, ComponentId};
-    use crate::item_origin::{ItemOrigin, TypeRoot};
     use crate::operations::{
         MethodType, OperationCatalog, OperationId, OperationType, RequestSpec, StripeOperation,
     };
@@ -390,7 +346,6 @@ mod tests {
         assert_eq!(declarations.len(), 1);
         let (ident, shared) = declarations.first().unwrap();
         assert_eq!(ident, &RustIdent::create("customer_status"));
-        assert_eq!(shared.sharing_rule, SharingRule::ModelFieldEnum);
         assert_eq!(shared.usage.kind, ObjectKind::Type);
         assert!(shared.usage.should_impl_serialize());
         assert!(shared.usage.should_impl_deserialize());
@@ -402,44 +357,11 @@ mod tests {
             requests[0].get_param_field("status").unwrap().with_option_stripped(),
             &reference
         );
-        let sources = shared
-            .occurrences
-            .iter()
-            .map(|source| (source.origin.clone(), source.usage))
-            .collect::<Vec<_>>();
-        assert_eq!(
-            sources,
-            vec![
-                (
-                    ItemOrigin {
-                        type_root: TypeRoot::Declaration(DeclarationRoot::Component(component)),
-                        path: vec!["status".to_string()],
-                    },
-                    ObjectUsage::type_def()
-                ),
-                (
-                    ItemOrigin {
-                        type_root: TypeRoot::OperationReturn(operation),
-                        path: Vec::new(),
-                    },
-                    ObjectUsage::return_type()
-                ),
-                (
-                    ItemOrigin {
-                        type_root: TypeRoot::OperationParam(operation),
-                        path: vec!["status".to_string()],
-                    },
-                    ObjectUsage::request_param()
-                ),
-            ]
-        );
     }
 
     #[test]
     fn keeps_structs_with_different_usage_separate_even_with_a_common_name() {
-        let catalog = catalog();
-        let component = catalog.id_str("customer").unwrap();
-        let mut collector = CollectDuplicateObjects::new(component);
+        let mut collector = CollectDuplicateObjects::new();
         let object = RustObject::Struct(Struct::new(vec![StructField::new(
             "value",
             RustType::option(RustType::string()),
@@ -447,7 +369,6 @@ mod tests {
         let mut meta = ObjectMetadata::new(RustIdent::create("details"));
         meta.title = Some("details".to_string());
         collector.visit_obj(&object, Some(&meta), ObjectUsage::type_def());
-        collector.origin.type_root = TypeRoot::OperationParam(operation(component));
         collector.visit_obj(&object, Some(&meta), ObjectUsage::request_param());
         let (object, occurrences) = collector.objs.first().unwrap();
 
@@ -457,32 +378,25 @@ mod tests {
 
     #[test]
     fn shares_composite_objects_only_with_matching_usage_and_an_identity_cue() {
-        let catalog = catalog();
-        let component = catalog.id_str("customer").unwrap();
         let object = RustObject::Struct(Struct::new(vec![StructField::new(
             "value",
             RustType::option(RustType::string()),
         )]));
         let mut meta = ObjectMetadata::new(RustIdent::create("details"));
         meta.title = Some("details".to_string());
-        let mut collector = CollectDuplicateObjects::new(component);
-        for path in ["first", "second"] {
-            collector.origin.path = vec![path.to_string()];
+        let mut collector = CollectDuplicateObjects::new();
+        for _ in 0..2 {
             collector.visit_obj(&object, Some(&meta), ObjectUsage::request_param());
         }
         let (object, occurrences) = collector.objs.first().unwrap();
         let decision = choose_sharing(object, occurrences).unwrap();
 
-        assert_eq!(decision.rule, SharingRule::CommonTitle);
         assert_eq!(decision.usage, ObjectUsage::request_param());
-        assert_eq!(decision.occurrences.len(), 2);
     }
 
     #[test]
     fn equal_enum_values_do_not_imply_shared_public_identity() {
-        let catalog = catalog();
-        let component = catalog.id_str("customer").unwrap();
-        let mut collector = CollectDuplicateObjects::new(component);
+        let mut collector = CollectDuplicateObjects::new();
         let object = status();
         for field in ["status", "phase"] {
             let meta = metadata(field, "customer", field);
@@ -495,9 +409,7 @@ mod tests {
 
     #[test]
     fn enum_usage_union_requires_the_model_field_rule() {
-        let catalog = catalog();
-        let component = catalog.id_str("customer").unwrap();
-        let mut collector = CollectDuplicateObjects::new(component);
+        let mut collector = CollectDuplicateObjects::new();
         let object = status();
         let mut meta = ObjectMetadata::new(RustIdent::create("status"));
         meta.title = Some("status".to_string());
@@ -512,8 +424,7 @@ mod tests {
     #[test]
     fn nominal_references_remain_part_of_definition_equality() {
         let catalog = catalog();
-        let component = catalog.id_str("customer").unwrap();
-        let mut collector = CollectDuplicateObjects::new(component);
+        let mut collector = CollectDuplicateObjects::new();
         let mut meta = ObjectMetadata::new(RustIdent::create("owner"));
         meta.title = Some("owner".to_string());
         for name in ["customer", "account"] {
@@ -534,9 +445,7 @@ mod tests {
     }
 
     #[test]
-    fn records_variant_and_field_paths_through_containers() {
-        let catalog = catalog();
-        let component = catalog.id_str("customer").unwrap();
+    fn collects_nested_objects_through_variants_and_containers() {
         let object = RustObject::Enum(vec![EnumVariant::new(
             RustIdent::create("payload"),
             RustType::Object(
@@ -550,18 +459,18 @@ mod tests {
                 ObjectMetadata::new(RustIdent::create("payload")),
             ),
         )]);
-        let mut collector = CollectDuplicateObjects::new(component);
+        let mut collector = CollectDuplicateObjects::new();
         collector.visit_obj(&object, None, ObjectUsage::type_def());
 
-        assert_eq!(collector.objs[&status()][0].source.origin.path, ["Payload", "statuses"]);
-        assert!(collector.origin.path.is_empty());
+        // The unnamed root is not a candidate; the payload and the enum
+        // nested inside its optional list both are.
+        assert_eq!(collector.objs.len(), 2);
+        assert_eq!(collector.objs[&status()].len(), 1);
     }
 
     #[test]
     fn retains_conservative_matching_for_composite_field_documentation() {
-        let catalog = catalog();
-        let component = catalog.id_str("customer").unwrap();
-        let mut collector = CollectDuplicateObjects::new(component);
+        let mut collector = CollectDuplicateObjects::new();
         let mut meta = ObjectMetadata::new(RustIdent::create("details"));
         meta.title = Some("details".to_string());
         for doc in ["Description from the model.", "Description from the request."] {

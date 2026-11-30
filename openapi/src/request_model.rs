@@ -2,6 +2,7 @@ use std::collections::HashMap;
 
 use anyhow::Context as _;
 
+use crate::component_catalog::ComponentId;
 use crate::components::Components;
 use crate::item_catalog::{CanonicalTypeRoot, ItemCatalog};
 use crate::item_origin::TypeRoot;
@@ -30,13 +31,11 @@ pub struct RequestModel {
 
 #[derive(Debug, Clone, Default)]
 pub struct RequestCatalog {
-    by_component: HashMap<crate::component_catalog::ComponentId, Vec<RequestModel>>,
+    by_component: HashMap<ComponentId, Vec<RequestModel>>,
 }
 
 impl RequestCatalog {
-    pub(crate) fn iter(
-        &self,
-    ) -> impl Iterator<Item = (crate::component_catalog::ComponentId, &[RequestModel])> {
+    pub(crate) fn iter(&self) -> impl Iterator<Item = (ComponentId, &[RequestModel])> {
         self.by_component.iter().map(|(&component, requests)| (component, requests.as_slice()))
     }
 
@@ -57,10 +56,7 @@ impl RequestCatalog {
     }
 
     #[track_caller]
-    pub fn for_component(
-        &self,
-        component: crate::component_catalog::ComponentId,
-    ) -> &[RequestModel] {
+    pub fn for_component(&self, component: ComponentId) -> &[RequestModel] {
         self.by_component
             .get(&component)
             .unwrap_or_else(|| panic!("component requests were not lowered: {component:?}"))

@@ -1,32 +1,22 @@
 use std::collections::{HashMap, HashSet};
 
+use anyhow::bail;
+
 use crate::component_catalog::ComponentId;
 use crate::components::Components;
-use crate::deduplication::SharingRule;
-use crate::item_origin::{ItemOccurrence, ItemOrigin, TypeRoot};
+use crate::item_origin::{ItemOrigin, TypeRoot};
 use crate::rust_object::{
     EnumOfObjects, ObjectIdentity, ObjectMetadata, ObjectUsage, RustObject, as_enum_of_objects,
 };
 use crate::rust_type::{DeclarationRoot, RustType};
-use crate::types::RustIdent;
+use crate::types::{RustIdent, index_id};
 
-/// Dense, run-local identity for a canonical Rust declaration.
-///
-/// IDs are allocated after overrides and deduplication, so one ID corresponds
-/// to one type declaration that will be generated.
-// TODO: macro for the id newtypes
-#[derive(Debug, Copy, Clone, Eq, PartialEq, Hash, Ord, PartialOrd)]
-pub struct ItemId(u32);
-
-impl ItemId {
-    fn from_index(index: usize) -> anyhow::Result<Self> {
-        anyhow::ensure!(index <= u32::MAX as usize, "too many generated Rust items");
-        Ok(Self(index as u32))
-    }
-
-    pub const fn index(self) -> usize {
-        self.0 as usize
-    }
+index_id! {
+    /// Dense, run-local identity for a canonical Rust declaration.
+    ///
+    /// IDs are allocated after overrides and deduplication, so one ID corresponds
+    /// to one type declaration that will be generated.
+    ItemId
 }
 
 /// The canonical type at one inference root and the declaration structurally
@@ -86,14 +76,8 @@ pub enum RustItem {
 
 #[derive(Debug, Clone)]
 pub struct ItemRecord {
-    /// Canonical declaration origin, used by the default placement policy. Original
-    /// inferred occurrences remain separate when a declaration is shared.
+    /// Canonical declaration origin, used by the default placement policy.
     pub origin: ItemOrigin,
-    pub occurrences: Vec<ItemOccurrence>,
-    /// The rule selecting this declaration for sharing. Nested declarations
-    /// can inherit several occurrences from a shared parent without having
-    /// been selected independently.
-    pub sharing_rule: Option<SharingRule>,
     pub metadata: ItemMetadata,
     /// Declarations structurally introduced by this item, in existing
     /// recursive emission order. Each child has its own placement; cross-item
@@ -152,7 +136,6 @@ pub struct ItemCatalog {
     items: Vec<ItemRecord>,
     roots: HashMap<TypeRoot, CanonicalTypeRoot>,
     properties: Vec<ItemProperties>,
-    property_analysis_rounds: usize,
 }
 
 /// Canonical declarations under construction. Representation changes belong
@@ -182,7 +165,7 @@ impl ItemCatalogDraft {
                 ObjectUsage::type_def(),
             )?;
             let RustItem::Object(item) = &mut builder.item_mut(item).item else {
-                unreachable!("component root was allocated as an object")
+                bail!("component root was allocated as an object");
             };
             item.identity = object.identity().cloned();
             if object
@@ -217,7 +200,7 @@ impl ItemCatalogDraft {
 
             for (ident, deduplicated) in &object.deduplicated_objects {
                 let metadata = ItemMetadata::new(ident.clone());
-                let item = builder.collect_root_object(
+                builder.collect_root_object(
                     TypeRoot::Declaration(DeclarationRoot::Deduplicated {
                         component,
                         ident: ident.clone(),
@@ -226,8 +209,6 @@ impl ItemCatalogDraft {
                     metadata,
                     deduplicated.usage,
                 )?;
-                builder.set_shared_occurrences(item, &deduplicated.occurrences);
-                builder.item_mut(item).sharing_rule = Some(deduplicated.sharing_rule);
             }
         }
 
@@ -265,7 +246,7 @@ impl ItemCatalogDraft {
         // must use the membership and shape of the final representation.
         catalog.classify_enums(components);
         catalog.validate_object_metadata()?;
-        catalog.analyze_properties()?;
+        catalog.infer_item_properties()?;
         catalog.validate_enum_rendering()?;
         catalog.validate_component_lifetimes(components)?;
         Ok(catalog)
@@ -273,18 +254,11 @@ impl ItemCatalogDraft {
 }
 
 impl ItemCatalog {
-    #[cfg(test)]
-    pub fn build(
-        components: &Components,
-        component_metadata: impl Fn(ComponentId) -> ItemMetadata,
-    ) -> anyhow::Result<Self> {
-        ItemCatalogDraft::build(components, component_metadata)?.finish(components)
-    }
-
     pub fn len(&self) -> usize {
         self.items.len()
     }
 
+    #[track_caller]
     pub fn get(&self, id: ItemId) -> &ItemRecord {
         &self.items[id.index()]
     }
@@ -317,15 +291,7 @@ impl ItemCatalog {
     }
 
     pub fn iter(&self) -> impl ExactSizeIterator<Item = (ItemId, &ItemRecord)> {
-        self.items.iter().enumerate().map(|(index, item)| {
-            let id = ItemId::from_index(index).expect("catalog length was already validated");
-            (id, item)
-        })
-    }
-
-    #[cfg(test)]
-    pub const fn property_analysis_rounds(&self) -> usize {
-        self.property_analysis_rounds
+        self.items.iter().enumerate().map(|(index, item)| (ItemId::from_index(index), item))
     }
 
     fn lower_named_references(&mut self) -> anyhow::Result<()> {
@@ -349,16 +315,15 @@ impl ItemCatalog {
         Ok(())
     }
 
-    fn analyze_properties(&mut self) -> anyhow::Result<()> {
-        let (inferred, rounds) = crate::item_properties::infer(&self.items)?;
+    fn infer_item_properties(&mut self) -> anyhow::Result<()> {
+        let inferred = crate::item_properties::infer(&self.items)?;
         self.properties = inferred;
-        self.property_analysis_rounds = rounds;
         Ok(())
     }
 
     fn validate_lowered_structure(&self) -> anyhow::Result<()> {
         for (index, item) in self.items.iter().enumerate() {
-            let id = ItemId::from_index(index)?;
+            let id = ItemId::from_index(index);
             if let RustItem::Object(object) = &item.item {
                 validate_lowered_object(&object.definition, self.items.len())
                     .map_err(|error| anyhow::anyhow!("invalid canonical item {id:?}: {error}"))?;
@@ -417,7 +382,7 @@ impl ItemCatalog {
                 }
                 (RustObject::Enum(_), Some(ObjectIdentity::ObjectUnion)) => {
                     let Some(EnumOfObjects::ObjectUnion(members)) = &object.enum_of_objects else {
-                        anyhow::bail!("object {ident} identity requires a tagged object union");
+                        bail!("object {ident} identity requires a tagged object union");
                     };
                     for component in members.values() {
                         let member = self.get(self.component_root(*component));
@@ -434,9 +399,9 @@ impl ItemCatalog {
                         );
                     }
                 }
-                _ => anyhow::bail!(
-                    "object {ident} identity is incompatible with its represented definition"
-                ),
+                _ => {
+                    bail!("object {ident} identity is incompatible with its represented definition")
+                }
             }
         }
         Ok(())
@@ -496,6 +461,14 @@ impl ItemCatalog {
                 object.enum_of_objects = classification;
             }
         }
+    }
+
+    #[cfg(test)]
+    pub fn build(
+        components: &Components,
+        component_metadata: impl Fn(ComponentId) -> ItemMetadata,
+    ) -> anyhow::Result<Self> {
+        ItemCatalogDraft::build(components, component_metadata)?.finish(components)
     }
 }
 
@@ -606,24 +579,8 @@ struct CatalogBuilder {
 }
 
 impl CatalogBuilder {
-    fn set_shared_occurrences(&mut self, item: ItemId, occurrences: &[ItemOccurrence]) {
-        let record = self.item_mut(item);
-        record.occurrences = occurrences
-            .iter()
-            .map(|source| {
-                let mut origin = source.origin.clone();
-                origin.path.extend(record.origin.path.iter().cloned());
-                ItemOccurrence { origin, usage: source.usage }
-            })
-            .collect();
-        let children = record.children.clone();
-        for child in children {
-            self.set_shared_occurrences(child, occurrences);
-        }
-    }
-
     fn reserve_item(&mut self, origin: ItemOrigin) -> anyhow::Result<ItemId> {
-        let id = ItemId::from_index(self.items.len())?;
+        let id = ItemId::from_index(self.items.len());
         anyhow::ensure!(
             self.origins.insert(origin.clone()),
             "multiple generated items had the same origin: {origin:?}"
@@ -676,8 +633,6 @@ impl CatalogBuilder {
             id,
             ItemRecord {
                 origin,
-                occurrences: Vec::new(),
-                sharing_rule: None,
                 metadata: ItemMetadata::new(ident),
                 children: Vec::new(),
                 item: RustItem::IdNewtype,
@@ -757,9 +712,7 @@ impl CatalogBuilder {
         self.complete_item(
             id,
             ItemRecord {
-                occurrences: vec![ItemOccurrence { origin: origin.clone(), usage }],
                 origin,
-                sharing_rule: None,
                 metadata,
                 children,
                 item: RustItem::Object(Box::new(ObjectItem {
@@ -831,8 +784,7 @@ mod finalization_tests;
 mod tests {
     use super::{CatalogBuilder, ItemMetadata, RustItem};
     use crate::component_catalog::ComponentCatalog;
-    use crate::deduplication::SharingRule;
-    use crate::item_origin::{ItemOccurrence, ItemOrigin, TypeRoot};
+    use crate::item_origin::TypeRoot;
     use crate::rust_object::{
         ObjectIdentity, ObjectMetadata, ObjectUsage, RustObject, Struct, StructField,
     };
@@ -871,7 +823,7 @@ mod tests {
     }
 
     #[test]
-    fn shared_parents_preserve_original_locations_for_nested_declarations() {
+    fn nested_declarations_keep_their_shared_root_and_field_path() {
         let components =
             ComponentCatalog::from_names([ComponentName::new("customer".to_string())]).unwrap();
         let component = components.id_str("customer").unwrap();
@@ -893,13 +845,6 @@ mod tests {
             "entries",
             RustType::vec(nested),
         )]));
-        let occurrences = ["first", "second"].map(|field| ItemOccurrence {
-            origin: ItemOrigin {
-                type_root: TypeRoot::Declaration(DeclarationRoot::Component(component)),
-                path: vec![field.to_string()],
-            },
-            usage: ObjectUsage::type_def(),
-        });
         let mut builder = CatalogBuilder::default();
         let shared = builder
             .collect_root_object(
@@ -909,29 +854,14 @@ mod tests {
                 ObjectUsage::type_def(),
             )
             .unwrap();
-        builder.set_shared_occurrences(shared, &occurrences);
-        builder.item_mut(shared).sharing_rule = Some(SharingRule::CommonTitle);
         let mut catalog = builder.finish().unwrap();
         catalog.lower_named_references().unwrap();
         catalog.validate_lowered_structure().unwrap();
 
         assert_eq!(catalog.len(), 3);
-        assert_eq!(catalog.get(shared).occurrences, occurrences);
-        assert_eq!(catalog.get(shared).sharing_rule, Some(SharingRule::CommonTitle));
         let grandchild = catalog.get(catalog.get(catalog.get(shared).children[0]).children[0]);
         assert_eq!(grandchild.origin.type_root, root);
         assert_eq!(grandchild.origin.path, ["entries", "value"]);
-        assert_eq!(
-            grandchild.occurrences,
-            ["first", "second"].map(|field| ItemOccurrence {
-                origin: ItemOrigin {
-                    type_root: TypeRoot::Declaration(DeclarationRoot::Component(component)),
-                    path: vec![field.to_string(), "entries".to_string(), "value".to_string()],
-                },
-                usage: ObjectUsage::type_def(),
-            })
-        );
-        assert!(grandchild.sharing_rule.is_none());
     }
 
     #[test]
@@ -1009,7 +939,7 @@ mod tests {
 
         catalog.lower_named_references().unwrap();
         catalog.validate_lowered_structure().unwrap();
-        catalog.analyze_properties().unwrap();
+        catalog.infer_item_properties().unwrap();
 
         assert_eq!(
             catalog
@@ -1069,13 +999,12 @@ mod tests {
 
         catalog.lower_named_references().unwrap();
         catalog.validate_lowered_structure().unwrap();
-        catalog.analyze_properties().unwrap();
+        catalog.infer_item_properties().unwrap();
 
         assert!(!catalog.properties(charge_item).is_copy);
         assert!(!catalog.properties(customer_item).is_copy);
         assert!(catalog.properties(charge_item).is_eq);
         assert!(catalog.properties(customer_item).is_eq);
-        assert!(catalog.property_analysis_rounds() >= 3);
     }
 
     #[test]

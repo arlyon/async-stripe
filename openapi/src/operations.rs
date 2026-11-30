@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 
 use anyhow::ensure;
 use indexmap::IndexMap;
@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use crate::component_catalog::ComponentId;
 use crate::rust_object::{ObjectUsage, RustObject, StructField};
 use crate::rust_type::RustType;
-use crate::types::RustIdent;
+use crate::types::{RustIdent, index_id};
 use crate::visitor::{Visit, VisitMut};
 
 #[derive(Debug, Clone, Eq, PartialEq, Serialize, Deserialize)]
@@ -39,19 +39,9 @@ pub enum OperationType {
     Delete,
 }
 
-/// Stable identity for one operation declaration within a codegen run.
-#[derive(Debug, Copy, Clone, Eq, PartialEq, Hash, Ord, PartialOrd)]
-pub struct OperationId(u32);
-
-impl OperationId {
-    fn from_index(index: usize) -> anyhow::Result<Self> {
-        ensure!(index <= u32::MAX as usize, "too many operation declarations");
-        Ok(Self(index as u32))
-    }
-
-    pub const fn index(self) -> usize {
-        self.0 as usize
-    }
+index_id! {
+    /// Stable identity for one operation declaration within a codegen run.
+    OperationId
 }
 
 #[derive(Debug, Clone)]
@@ -137,29 +127,23 @@ impl ComponentOperations {
 pub struct OperationCatalog {
     records: Vec<OperationRecord>,
     by_component: IndexMap<ComponentId, ComponentOperations>,
-    by_method_and_path: HashMap<OperationType, HashMap<String, Vec<OperationId>>>,
 }
 
 impl OperationCatalog {
     pub fn from_operations<'a>(
         components: impl IntoIterator<Item = (ComponentId, &'a [StripeOperation])>,
     ) -> anyhow::Result<Self> {
-        let mut catalog = Self {
-            records: Vec::new(),
-            by_component: IndexMap::new(),
-            by_method_and_path: HashMap::new(),
-        };
+        let mut catalog = Self { records: Vec::new(), by_component: IndexMap::new() };
         for (component, operations) in components {
             ensure!(
                 catalog.by_component.insert(component, ComponentOperations::default()).is_none(),
                 "component operations were cataloged twice: {component:?}"
             );
             for operation in operations {
-                let id = OperationId::from_index(catalog.records.len())?;
-                let path = normalize_path(&operation.path).to_string();
+                let id = OperationId::from_index(catalog.records.len());
                 catalog.records.push(OperationRecord {
                     component,
-                    path: path.clone(),
+                    path: normalize_path(&operation.path).to_string(),
                     method: operation.operation_type,
                 });
                 catalog
@@ -167,13 +151,6 @@ impl OperationCatalog {
                     .get_mut(&component)
                     .expect("component was inserted before its operations")
                     .declarations
-                    .push(id);
-                catalog
-                    .by_method_and_path
-                    .entry(operation.operation_type)
-                    .or_default()
-                    .entry(path)
-                    .or_default()
                     .push(id);
             }
         }
@@ -183,10 +160,6 @@ impl OperationCatalog {
     #[track_caller]
     pub fn record(&self, id: OperationId) -> &OperationRecord {
         &self.records[id.index()]
-    }
-
-    pub fn len(&self) -> usize {
-        self.records.len()
     }
 
     pub fn for_component(&self, component: ComponentId) -> &[OperationId] {
@@ -255,17 +228,15 @@ impl OperationCatalog {
         self.by_component.values().map(|operations| operations.requests().len()).sum()
     }
 
-    pub fn candidates(&self, selector: OperationSelector) -> &[OperationId] {
-        let candidates: &[OperationId] = self
-            .by_method_and_path
-            .get(&selector.method)
-            .and_then(|paths| paths.get(selector.path))
-            .map_or(&[], Vec::as_slice);
-        debug_assert!(candidates.iter().all(|id| {
-            let record = self.record(*id);
-            record.method == selector.method && record.path == selector.path
-        }));
-        candidates
+    /// Every declared operation with this method and path, in declaration
+    /// order. More than one component may declare the same endpoint.
+    pub fn candidates(&self, selector: OperationSelector) -> Vec<OperationId> {
+        self.records
+            .iter()
+            .enumerate()
+            .filter(|(_, record)| record.method == selector.method && record.path == selector.path)
+            .map(|(index, _)| OperationId::from_index(index))
+            .collect()
     }
 }
 

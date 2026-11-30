@@ -4,7 +4,6 @@ use petgraph::prelude::DiGraphMap;
 use crate::component_catalog::ComponentId;
 use crate::components::Components;
 use crate::crates::{Crate, CrateConfig};
-use crate::dependencies::EdgePolicy;
 use crate::exports::legacy_facade_dependencies;
 use crate::layout::ComponentPlacement;
 
@@ -12,37 +11,19 @@ pub type ComponentGraph = DiGraphMap<ComponentId, ()>;
 
 impl Components {
     /// Generate a dependency graph with an edge from A to B implying that A depends on B
-    pub fn gen_component_dep_graph(&self, policy: EdgePolicy) -> ComponentGraph {
+    pub fn gen_component_dep_graph(&self) -> ComponentGraph {
         let mut graph = DiGraphMap::new();
         for &component in self.components.keys() {
             graph.add_node(component);
         }
 
         for &component_id in self.components.keys() {
-            let deps = self.deps_for_component(component_id, policy);
+            let deps = self.deps_for_component(component_id);
             for dependency_id in deps {
                 // Don't clutter with self edges since they aren't particularly meaningful
                 // in this context
                 if dependency_id != component_id {
                     graph.add_edge(component_id, dependency_id, ());
-                }
-            }
-        }
-        graph
-    }
-
-    /// Generate dependencies between model type definitions, excluding request
-    /// parameters and return wrappers.
-    pub fn gen_component_type_dep_graph(&self, policy: EdgePolicy) -> ComponentGraph {
-        let mut graph = DiGraphMap::new();
-        for &component in self.components.keys() {
-            graph.add_node(component);
-        }
-
-        for &component_id in self.components.keys() {
-            for dependency in self.deps_for_component_type(component_id, policy) {
-                if dependency != component_id {
-                    graph.add_edge(component_id, dependency, ());
                 }
             }
         }
@@ -55,7 +36,6 @@ impl Components {
 pub(crate) fn gen_inferred_crate_dep_graph(
     components: &Components,
     config: &CrateConfig,
-    policy: EdgePolicy,
     placement: impl Fn(ComponentId) -> ComponentPlacement,
 ) -> DiGraphMap<Crate, ()> {
     let mut graph = DiGraphMap::new();
@@ -73,7 +53,7 @@ pub(crate) fn gen_inferred_crate_dep_graph(
         });
         let mut dependencies = IndexSet::new();
         for member in members {
-            dependencies.extend(components.deps_for_component(member, policy));
+            dependencies.extend(components.deps_for_component(member));
         }
         for dependency in dependencies {
             let dependent_crate = placement(dependency).types_crate();
@@ -100,7 +80,7 @@ impl crate::codegen::CodeGen {
             }
         }
 
-        let source = self.components.gen_component_dep_graph(self.edge_policy());
+        let source = self.components.gen_component_dep_graph();
         let mut components = DiGraphMap::<_, ()>::new();
         for node in source.nodes() {
             components.add_node(self.components.component_name(node));
@@ -112,12 +92,9 @@ impl crate::codegen::CodeGen {
                 (),
             );
         }
-        let source = gen_inferred_crate_dep_graph(
-            &self.components,
-            &self.config,
-            self.edge_policy(),
-            |component| self.output_locations().placement(component),
-        );
+        let source = gen_inferred_crate_dep_graph(&self.components, &self.config, |component| {
+            self.output_locations().placement(component)
+        });
         let mut crates = DiGraphMap::<_, ()>::new();
         for node in source.nodes() {
             crates.add_node(CrateLabel(node.base_name(&self.config)));

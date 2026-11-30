@@ -14,7 +14,7 @@ use crate::rust_type::DeclarationRoot;
 
 /// Dependencies required by lowered declarations, request APIs, and public facades.
 /// Unlike the spec graph used to choose placement, this includes ID references
-/// and references introduced by model rewrites, without applying an edge policy.
+/// and references introduced by model rewrites.
 pub(crate) fn crate_dependencies<'a>(
     items: &ItemCatalog,
     requests: impl IntoIterator<Item = (ComponentId, &'a [RequestModel])>,

@@ -209,10 +209,6 @@ impl Visibility {
     pub fn is_public(self) -> bool {
         matches!(self, Visibility::Public)
     }
-
-    pub fn is_private(self) -> bool {
-        matches!(self, Visibility::Private)
-    }
 }
 
 impl Display for Visibility {

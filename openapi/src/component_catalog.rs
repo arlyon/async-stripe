@@ -1,23 +1,14 @@
 use std::collections::HashMap;
 
-use anyhow::{Context, bail, ensure};
+use anyhow::bail;
 
-use crate::types::{ComponentName, ComponentSchemaRef};
+use crate::types::{ComponentName, ComponentSchemaRef, index_id};
 
-/// Stable identity for a top-level component schema within one codegen run.
-///
-/// IDs are allocated in the OpenAPI document's component order.
-#[derive(Debug, Copy, Clone, Eq, PartialEq, Hash, Ord, PartialOrd)]
-pub struct ComponentId(u32);
-
-impl ComponentId {
-    fn from_index(index: usize) -> anyhow::Result<Self> {
-        Ok(Self(index.try_into().context("impossible number of component schemas")?))
-    }
-
-    pub const fn index(self) -> usize {
-        self.0 as usize
-    }
+index_id! {
+    /// Stable identity for a top-level component schema within one codegen run.
+    ///
+    /// IDs are allocated in the OpenAPI document's component order.
+    ComponentId
 }
 
 /// Bidirectional mapping between component identities and their spec names.
@@ -35,7 +26,7 @@ impl ComponentCatalog {
     pub fn from_names(names: impl IntoIterator<Item = ComponentName>) -> anyhow::Result<Self> {
         let mut catalog = Self { names: Vec::new(), by_name: HashMap::new() };
         for name in names {
-            let id = ComponentId::from_index(catalog.names.len())?;
+            let id = ComponentId::from_index(catalog.names.len());
             if catalog.by_name.insert(name.clone(), id).is_some() {
                 bail!("duplicate component schema name: {name}");
             }
@@ -70,23 +61,9 @@ impl ComponentCatalog {
 
     pub fn iter(&self) -> impl ExactSizeIterator<Item = (ComponentId, &ComponentName)> {
         self.names.iter().enumerate().map(|(index, name)| {
-            let id = ComponentId::from_index(index).expect("catalog already validated its length");
+            let id = ComponentId::from_index(index);
             (id, name)
         })
-    }
-
-    // TODO: inline at usage?
-    pub fn validate_retained(
-        &self,
-        retained: impl IntoIterator<Item = ComponentId>,
-    ) -> anyhow::Result<()> {
-        for id in retained {
-            let name = self.names.get(id.index()).ok_or_else(|| {
-                anyhow::anyhow!("retained component ID was outside the catalog: {id:?}")
-            })?;
-            ensure!(self.id(name) == Some(id), "component catalog did not round trip {name}");
-        }
-        Ok(())
     }
 }
 

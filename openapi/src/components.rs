@@ -7,10 +7,8 @@ use petgraph::Direction;
 use tracing::debug;
 
 use crate::component_catalog::{ComponentCatalog, ComponentId};
-use crate::crates::{CrateConfig, ResolvedCrateConfig};
 use crate::deduplication::deduplicate_types;
-use crate::dependencies::{DependencyIndex, EdgePolicy};
-use crate::layout::ComponentLayoutDraft;
+use crate::dependencies::DependencyIndex;
 use crate::operations::{
     OperationCatalog, OperationId, OperationRecord, OperationSelector, RequestSpec, StripeOperation,
 };
@@ -35,6 +33,8 @@ pub struct Components {
     catalog: ComponentCatalog,
     operation_catalog: OperationCatalog,
     dependency_index: DependencyIndex,
+    /// The spec's `in_package` label for each component that declares one.
+    packages: HashMap<ComponentId, String>,
     pub components: IndexMap<ComponentId, StripeObject>,
     pub webhook_objs: Vec<WebhookObject>,
     pub extra_types: IndexMap<RustIdent, TypeSpec>,
@@ -58,21 +58,10 @@ impl Components {
             components,
             operation_catalog,
             dependency_index: DependencyIndex::default(),
+            packages: HashMap::new(),
             webhook_objs: Vec::new(),
             extra_types: IndexMap::new(),
         }
-    }
-
-    pub fn parsed_component_count(&self) -> usize {
-        self.catalog.len()
-    }
-
-    pub fn parsed_dependency_count(&self) -> usize {
-        self.dependency_index.facts().len()
-    }
-
-    pub fn declared_operation_count(&self) -> usize {
-        self.operation_catalog.len()
     }
 
     pub(crate) fn operation_record(&self, operation: OperationId) -> &OperationRecord {
@@ -91,8 +80,12 @@ impl Components {
         self.components.keys().filter(|component| self.has_requests(**component)).count()
     }
 
-    pub(crate) fn validate_catalog(&self) -> anyhow::Result<()> {
-        self.catalog.validate_retained(self.components.keys().copied())
+    pub(crate) fn catalog(&self) -> &ComponentCatalog {
+        &self.catalog
+    }
+
+    pub(crate) fn package(&self, id: ComponentId) -> Option<&str> {
+        self.packages.get(&id).map(String::as_str)
     }
 
     #[track_caller]
@@ -105,20 +98,8 @@ impl Components {
         &self.components[&id]
     }
 
-    pub(crate) fn deps_for_component(
-        &self,
-        component: ComponentId,
-        policy: EdgePolicy,
-    ) -> IndexSet<ComponentId> {
-        self.dependency_index.component_targets(component, policy)
-    }
-
-    pub(crate) fn deps_for_component_type(
-        &self,
-        component: ComponentId,
-        policy: EdgePolicy,
-    ) -> IndexSet<ComponentId> {
-        self.dependency_index.component_model_targets(component, policy)
+    pub(crate) fn deps_for_component(&self, component: ComponentId) -> IndexSet<ComponentId> {
+        self.dependency_index.component_targets(component)
     }
 
     pub fn deps_for_webhooks(&self) -> IndexSet<ComponentId> {
@@ -129,9 +110,7 @@ impl Components {
         loop {
             let mut unused = vec![];
             let webhook_deps = self.deps_for_webhooks();
-            // Expandable targets still need to be retained even when crate-placement
-            // analysis treats the corresponding type edges as removable.
-            let graph = self.gen_component_dep_graph(EdgePolicy::current_layout());
+            let graph = self.gen_component_dep_graph();
             for &component_id in self.components.keys() {
                 let path = self.component_name(component_id);
                 // The `error` component is a false positive since we don't include the error
@@ -239,16 +218,13 @@ impl Components {
 }
 
 #[tracing::instrument(skip_all)]
-pub(crate) fn infer_components(
-    spec: &Spec,
-    config: &CrateConfig,
-) -> anyhow::Result<(Components, ComponentLayoutDraft)> {
+pub(crate) fn infer_components(spec: &Spec) -> anyhow::Result<Components> {
     let mut webhook_objs = vec![];
     let mut components = IndexMap::with_capacity(spec.component_schemas().len());
 
     let mut parsed_components = IndexMap::new();
     let mut id_map = HashMap::new();
-    let mut component_layout = ComponentLayoutDraft::default();
+    let mut packages = HashMap::new();
     let mut catalog_names = Vec::new();
     for path in spec.component_schemas().keys() {
         let path = ComponentName::new(path.clone());
@@ -258,7 +234,6 @@ pub(crate) fn infer_components(
         }
     }
     let catalog = ComponentCatalog::from_names(catalog_names)?;
-    let crate_config = ResolvedCrateConfig::from_catalog(config, &catalog)?;
 
     for path in spec.component_schemas().keys() {
         let path = ComponentName::new(path.clone());
@@ -307,19 +282,9 @@ pub(crate) fn infer_components(
     )?;
 
     for (component_id, parsed) in parsed_components {
-        let path = parsed.object.path();
-
-        if parsed.in_package.is_none() {
-            tracing::debug!("No package for {path}. Using path name for inference instead");
+        if let Some(package) = parsed.in_package {
+            packages.insert(component_id, package);
         }
-
-        let inferred_crate = parsed
-            .in_package
-            .as_ref()
-            .map(|package| crate_config.crate_for_package(package))
-            .transpose()?
-            .or_else(|| crate_config.crate_for_component(component_id));
-        component_layout.insert_initial(component_id, inferred_crate);
 
         let reqs = parse_requests(
             parsed.operations,
@@ -333,16 +298,17 @@ pub(crate) fn infer_components(
         components.insert(component_id, parsed.object);
     }
 
-    let mut inferred = Components {
+    let dependency_index = DependencyIndex::build(&components, &operation_catalog, &webhook_objs);
+    let inferred = Components {
         catalog,
         operation_catalog,
-        dependency_index: DependencyIndex::default(),
+        dependency_index,
+        packages,
         components,
         webhook_objs,
         extra_types: Default::default(),
     };
-    inferred.dependency_index = DependencyIndex::build(&inferred);
-    Ok((inferred, component_layout))
+    Ok(inferred)
 }
 
 #[derive(Debug, Copy, Clone)]
