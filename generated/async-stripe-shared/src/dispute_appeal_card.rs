@@ -101,18 +101,7 @@ const _: () = {
 
     impl FromValueOpt for DisputeAppealCard {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = DisputeAppealCardBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "reason_for_filing" => b.reason_for_filing = FromValueOpt::from_value(v),
-                    "supporting_files" => b.supporting_files = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

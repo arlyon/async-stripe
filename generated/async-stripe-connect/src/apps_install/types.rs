@@ -217,36 +217,7 @@ const _: () = {
 
     impl FromValueOpt for AppsInstall {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = AppsInstallBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "account" => b.account = FromValueOpt::from_value(v),
-                    "app" => b.app = FromValueOpt::from_value(v),
-                    "approval_required" => b.approval_required = FromValueOpt::from_value(v),
-                    "auth_code" => b.auth_code = FromValueOpt::from_value(v),
-                    "channel" => b.channel = FromValueOpt::from_value(v),
-                    "content_security_policy_granted" => {
-                        b.content_security_policy_granted = FromValueOpt::from_value(v)
-                    }
-                    "content_security_policy_pending" => {
-                        b.content_security_policy_pending = FromValueOpt::from_value(v)
-                    }
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "created_by" => b.created_by = FromValueOpt::from_value(v),
-                    "endpoints_granted" => b.endpoints_granted = FromValueOpt::from_value(v),
-                    "endpoints_pending" => b.endpoints_pending = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "permissions_granted" => b.permissions_granted = FromValueOpt::from_value(v),
-                    "permissions_pending" => b.permissions_pending = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };
