@@ -195,35 +195,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentFlowsIndustryMetadataLodgingDataResourceLodging {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b =
-                PaymentFlowsIndustryMetadataLodgingDataResourceLodgingBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "accommodation" => b.accommodation = FromValueOpt::from_value(v),
-                    "affiliate" => b.affiliate = FromValueOpt::from_value(v),
-                    "booking_number" => b.booking_number = FromValueOpt::from_value(v),
-                    "checkin_at" => b.checkin_at = FromValueOpt::from_value(v),
-                    "checkout_at" => b.checkout_at = FromValueOpt::from_value(v),
-                    "customer_service_phone_number" => {
-                        b.customer_service_phone_number = FromValueOpt::from_value(v)
-                    }
-                    "fire_safety_act_compliance_indicator" => {
-                        b.fire_safety_act_compliance_indicator = FromValueOpt::from_value(v)
-                    }
-                    "guests" => b.guests = FromValueOpt::from_value(v),
-                    "host" => b.host = FromValueOpt::from_value(v),
-                    "insurances" => b.insurances = FromValueOpt::from_value(v),
-                    "no_show_indicator" => b.no_show_indicator = FromValueOpt::from_value(v),
-                    "renter_id_number" => b.renter_id_number = FromValueOpt::from_value(v),
-                    "renter_name" => b.renter_name = FromValueOpt::from_value(v),
-                    "total" => b.total = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };
