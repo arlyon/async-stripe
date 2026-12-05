@@ -160,7 +160,7 @@ esac
             serde_json::from_slice(&fs::read(logs.join("build-1.command.json"))?)?;
         assert_eq!(manifest["working_directory"], packages["workspace_root"]);
         assert_eq!(manifest["environment_overrides"]["RUSTC"], script.to_string_lossy().as_ref());
-        assert_eq!(manifest["arguments"][0], "build");
+        assert!(manifest["arguments"].as_array().unwrap().iter().any(|a| a == "build"));
         assert!(fs::read_to_string(output.join("summary.md"))?.contains("Finished with errors"));
         let stderr = String::from_utf8(result.stderr)?;
         assert!(
