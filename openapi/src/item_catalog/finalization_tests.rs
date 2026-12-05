@@ -2,7 +2,7 @@ use super::{CatalogBuilder, ItemCatalog, ItemCatalogDraft, ItemId, ItemMetadata}
 use crate::component_catalog::{ComponentCatalog, ComponentId};
 use crate::components::Components;
 use crate::item_origin::TypeRoot;
-use crate::operations::{OperationCatalog, StripeOperation};
+use crate::operations::OperationCatalog;
 use crate::rust_object::{EnumOfObjects, EnumVariant, ObjectMetadata, ObjectUsage, RustObject};
 use crate::rust_type::{DeclarationRoot, RustType};
 use crate::stripe_object::{StripeObject, StripeResource};
@@ -13,8 +13,7 @@ fn empty_components() -> Components {
     Components::for_test(
         ComponentCatalog::from_names(std::iter::empty::<ComponentName>()).unwrap(),
         Default::default(),
-        OperationCatalog::from_operations(std::iter::empty::<(ComponentId, &[StripeOperation])>())
-            .unwrap(),
+        OperationCatalog::default(),
     )
 }
 
@@ -70,12 +69,9 @@ fn object_union_draft() -> (Components, ItemCatalogDraft, ItemId, ComponentId) {
             (component, StripeObject::from_schema(&schema, &resource, &catalog))
         })
         .collect();
-    let mut operations = OperationCatalog::from_operations(
-        [customer, charge].map(|component| (component, &[] as &[StripeOperation])),
-    )
-    .unwrap();
+    let mut operations = OperationCatalog::default();
     for component in [customer, charge] {
-        operations.attach_requests(component, vec![]).unwrap();
+        operations.add_component(component, &[], |_| Ok(Vec::new())).unwrap();
     }
     let mut components = Components::for_test(catalog, objects, operations);
     components.webhook_objs.push(WebhookObject {

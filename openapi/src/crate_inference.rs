@@ -10,7 +10,7 @@ use tracing::{debug, trace, warn};
 use crate::component_catalog::ComponentId;
 use crate::components::Components;
 use crate::crates::{Crate, CrateConfig, ResolvedCrateConfig};
-use crate::graph::{ComponentGraph, gen_inferred_crate_dep_graph};
+use crate::graph::{ComponentReferenceGraph, projected_crate_dependencies};
 use crate::layout::{ComponentLayout, RequestOwners};
 use crate::types::ComponentName;
 
@@ -46,7 +46,7 @@ impl Components {
     #[tracing::instrument(skip_all)]
     pub(crate) fn infer_request_owners(
         &self,
-        component_graph: &ComponentGraph,
+        reference_graph: &ComponentReferenceGraph,
         config: &CrateConfig,
     ) -> anyhow::Result<(RequestOwners, Vec<CrateInferenceWarning>)> {
         let mut owners = self.configured_request_owners(config)?;
@@ -88,19 +88,19 @@ impl Components {
             owners.insert(component, Some(krate));
         }
 
-        infer_crates_using_deps(
+        infer_crates_using_references(
             self,
             &mut owners,
-            component_graph,
-            Self::maybe_infer_crate_by_what_depends_on_it,
+            reference_graph,
+            Self::maybe_infer_crate_by_what_references_it,
         );
-        infer_crates_using_deps(
+        infer_crates_using_references(
             self,
             &mut owners,
-            component_graph,
-            Self::maybe_infer_crate_by_deps,
+            reference_graph,
+            Self::maybe_infer_crate_by_what_it_references,
         );
-        let warnings = self.resolve_missing_crates(&mut owners, component_graph, config);
+        let warnings = self.resolve_missing_crates(&mut owners, reference_graph, config);
 
         let owners = owners
             .into_iter()
@@ -133,17 +133,17 @@ impl Components {
         Ok(owners)
     }
 
-    /// Preserve the historical Shared promotions using the immutable parsed
-    /// dependency facts. Other placement policies can instead inspect the
+    /// Preserve the historical Shared promotions using the component
+    /// references parsed from the spec. Other placement policies can instead inspect the
     /// finalized Rust model without first applying these promotions.
     pub(crate) fn legacy_model_layout(
         &self,
         request_owners: RequestOwners,
-        component_graph: &ComponentGraph,
+        reference_graph: &ComponentReferenceGraph,
         config: &CrateConfig,
     ) -> anyhow::Result<ComponentLayout> {
         let mut layout = ComponentLayout::from_request_owners(request_owners);
-        self.assign_paths_required_to_share_types(&mut layout, component_graph);
+        self.assign_paths_required_to_share_types(&mut layout, reference_graph);
         self.validate_crate_assignment(&layout, config)?;
         Ok(layout)
     }
@@ -153,7 +153,7 @@ impl Components {
     fn resolve_missing_crates(
         &self,
         owners: &mut PartialOwners,
-        graph: &ComponentGraph,
+        graph: &ComponentReferenceGraph,
         config: &CrateConfig,
     ) -> Vec<CrateInferenceWarning> {
         let components_without_crates: Vec<ComponentId> = self
@@ -231,7 +231,7 @@ impl Components {
         config: &CrateConfig,
     ) -> anyhow::Result<()> {
         let graph =
-            gen_inferred_crate_dep_graph(self, config, |component| layout.placement(component));
+            projected_crate_dependencies(self, config, |component| layout.placement(component));
         let deps_for_shared_crate =
             graph.neighbors(Crate::SHARED).map(|krate| krate.base_name(config)).collect::<Vec<_>>();
         if !deps_for_shared_crate.is_empty() {
@@ -260,7 +260,7 @@ impl Components {
     fn assign_paths_required_to_share_types(
         &self,
         layout: &mut ComponentLayout,
-        graph: &ComponentGraph,
+        graph: &ComponentReferenceGraph,
     ) {
         // Paths for components required to live in the `async-stripe-shared` crate. Adding `event` is
         // used for webhooks
@@ -301,11 +301,11 @@ impl Components {
         }
     }
 
-    fn maybe_infer_crate_by_what_depends_on_it(
+    fn maybe_infer_crate_by_what_references_it(
         &self,
         owners: &PartialOwners,
         component: ComponentId,
-        graph: &ComponentGraph,
+        graph: &ComponentReferenceGraph,
     ) -> Option<Crate> {
         let depended_on_by = graph
             .neighbors_directed(component, Direction::Incoming)
@@ -316,11 +316,11 @@ impl Components {
         if depended_on_by.iter().all(|d| d == first) { Some(*first) } else { None }
     }
 
-    fn maybe_infer_crate_by_deps(
+    fn maybe_infer_crate_by_what_it_references(
         &self,
         owners: &PartialOwners,
         component: ComponentId,
-        graph: &ComponentGraph,
+        graph: &ComponentReferenceGraph,
     ) -> Option<Crate> {
         let known_dependents =
             graph.neighbors(component).map(|id| owners[&id]).collect::<Option<IndexSet<_>>>()?;
@@ -330,11 +330,16 @@ impl Components {
     }
 }
 
-fn infer_crates_using_deps(
+fn infer_crates_using_references(
     components: &Components,
     owners: &mut PartialOwners,
-    graph: &ComponentGraph,
-    infer_test: fn(&Components, &PartialOwners, ComponentId, &ComponentGraph) -> Option<Crate>,
+    graph: &ComponentReferenceGraph,
+    infer_test: fn(
+        &Components,
+        &PartialOwners,
+        ComponentId,
+        &ComponentReferenceGraph,
+    ) -> Option<Crate>,
 ) {
     loop {
         let mut new_assignments: IndexMap<ComponentId, Crate> = IndexMap::new();

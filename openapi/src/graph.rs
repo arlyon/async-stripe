@@ -7,23 +7,23 @@ use crate::crates::{Crate, CrateConfig};
 use crate::exports::legacy_facade_dependencies;
 use crate::layout::ComponentPlacement;
 
-pub type ComponentGraph = DiGraphMap<ComponentId, ()>;
+pub type ComponentReferenceGraph = DiGraphMap<ComponentId, ()>;
 
 impl Components {
-    /// Generate a dependency graph with an edge from A to B implying that A depends on B
-    pub fn gen_component_dep_graph(&self) -> ComponentGraph {
+    /// Build the reference graph: an edge from A to B means A refers to B's model
+    pub fn component_reference_graph(&self) -> ComponentReferenceGraph {
         let mut graph = DiGraphMap::new();
         for &component in self.components.keys() {
             graph.add_node(component);
         }
 
         for &component_id in self.components.keys() {
-            let deps = self.deps_for_component(component_id);
-            for dependency_id in deps {
+            let targets = self.referenced_components(component_id);
+            for target_id in targets {
                 // Don't clutter with self edges since they aren't particularly meaningful
                 // in this context
-                if dependency_id != component_id {
-                    graph.add_edge(component_id, dependency_id, ());
+                if target_id != component_id {
+                    graph.add_edge(component_id, target_id, ());
                 }
             }
         }
@@ -31,9 +31,10 @@ impl Components {
     }
 }
 
-/// Project component dependencies through a placement into workspace crate
-/// dependencies for layout inference. Emission uses lowered Rust dependencies.
-pub(crate) fn gen_inferred_crate_dep_graph(
+/// Project component references through a placement into the crate
+/// dependencies they imply, for layout inference. Emission instead uses
+/// `crate_dependencies`, computed from the finished Rust model.
+pub(crate) fn projected_crate_dependencies(
     components: &Components,
     config: &CrateConfig,
     placement: impl Fn(ComponentId) -> ComponentPlacement,
@@ -51,12 +52,12 @@ pub(crate) fn gen_inferred_crate_dep_graph(
             let placement = placement(*component);
             placement.request_crate() == krate || placement.types_crate() == krate
         });
-        let mut dependencies = IndexSet::new();
+        let mut referenced = IndexSet::new();
         for member in members {
-            dependencies.extend(components.deps_for_component(member));
+            referenced.extend(components.referenced_components(member));
         }
-        for dependency in dependencies {
-            let dependent_crate = placement(dependency).types_crate();
+        for target in referenced {
+            let dependent_crate = placement(target).types_crate();
             if dependent_crate != krate {
                 graph.add_edge(krate, dependent_crate, ());
             }
@@ -80,7 +81,7 @@ impl crate::codegen::CodeGen {
             }
         }
 
-        let source = self.components.gen_component_dep_graph();
+        let source = self.components.component_reference_graph();
         let mut components = DiGraphMap::<_, ()>::new();
         for node in source.nodes() {
             components.add_node(self.components.component_name(node));
@@ -92,7 +93,7 @@ impl crate::codegen::CodeGen {
                 (),
             );
         }
-        let source = gen_inferred_crate_dep_graph(&self.components, &self.config, |component| {
+        let source = projected_crate_dependencies(&self.components, &self.config, |component| {
             self.output_locations().placement(component)
         });
         let mut crates = DiGraphMap::<_, ()>::new();

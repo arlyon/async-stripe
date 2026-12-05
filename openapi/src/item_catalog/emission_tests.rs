@@ -63,11 +63,6 @@ impl Fixture {
             operation_type: OperationType::Get,
             path: "/v1/customers".to_string(),
         };
-        let mut operations = OperationCatalog::from_operations([
-            (customer, std::slice::from_ref(&operation)),
-            (charge, &[]),
-        ])
-        .unwrap();
         let mode = RustType::Object(
             RustObject::FieldlessEnum(vec![FieldlessVariant::new(
                 "simple".to_string(),
@@ -88,11 +83,11 @@ impl Fixture {
             RustObject::Struct(Struct::new(vec![])),
             ObjectMetadata::new(RustIdent::create("customer_response")),
         );
+        let mut operations = OperationCatalog::default();
         operations
-            .attach_requests(
-                customer,
-                vec![RequestSpec {
-                    operation_id: operations.for_component(customer)[0],
+            .add_component(customer, std::slice::from_ref(&operation), |ids| {
+                Ok(vec![RequestSpec {
+                    operation_id: ids[0],
                     ident: RustIdent::create("retrieve_customer"),
                     path_params: vec![],
                     params: Some(params),
@@ -100,10 +95,10 @@ impl Fixture {
                     returned,
                     doc_comment: None,
                     req_path: "/customers".to_string(),
-                }],
-            )
+                }])
+            })
             .unwrap();
-        operations.attach_requests(charge, vec![]).unwrap();
+        operations.add_component(charge, &[], |_| Ok(Vec::new())).unwrap();
         let components = Components::for_test(catalog, objects, operations);
         let items = ItemCatalog::build(&components, |component| {
             ItemMetadata::new(components.get_by_id(component).ident().clone())
@@ -647,10 +642,6 @@ fn object_union_draft() -> (Fixture, super::ItemCatalogDraft, ItemId) {
         .unwrap()
         .declaration
         .unwrap();
-    assert!(matches!(
-        draft.catalog.get(union).object().unwrap().enum_of_objects,
-        Some(crate::rust_object::EnumOfObjects::ObjectUnion(_))
-    ));
     (fixture, draft, union)
 }
 
@@ -681,37 +672,6 @@ fn finalization_refreshes_object_enum_membership_before_rendering() {
     emitter.emit(union, &mut output).unwrap();
     let rendered = contents(&output, "async-stripe-webhook/mod.rs");
     assert!(rendered.contains("Customer(stripe_core::Customer)"));
-    assert!(!rendered.contains("stripe_billing::Charge"));
-}
-
-#[test]
-fn finalization_clears_object_enum_classification_after_shape_changes() {
-    let (fixture, mut draft, union) = object_union_draft();
-    let RustItem::Object(object) = &mut draft.catalog.items[union.index()].item else {
-        panic!("expected object enum");
-    };
-    let mut payload = StructField::new("payload", RustType::string());
-    payload.required = true;
-    object.definition = RustObject::Struct(Struct::new(vec![payload]));
-    let model = crate::rust_model::RustModel::from_draft(&fixture.components, draft).unwrap();
-    assert!(model.items().get(union).object().unwrap().enum_of_objects.is_none());
-    let layout = ItemLayout::from_component_layout(
-        &fixture.components,
-        model.items(),
-        &fixture.component_layout,
-        &fixture.config,
-    )
-    .unwrap();
-    let mut output = GeneratedWorkspace::default();
-    let mut emitter = ItemEmitter::new(
-        model.items(),
-        &layout,
-        OutputLocations::new(&fixture.components, &fixture.component_layout, &fixture.config),
-    );
-    emitter.emit(union, &mut output).unwrap();
-    let rendered = contents(&output, "async-stripe-webhook/mod.rs");
-    assert!(rendered.contains("pub struct TestCreated"));
-    assert!(rendered.contains("pub payload: String"));
     assert!(!rendered.contains("stripe_billing::Charge"));
 }
 

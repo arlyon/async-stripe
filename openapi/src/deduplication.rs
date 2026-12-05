@@ -272,10 +272,15 @@ mod tests {
             operation_type: OperationType::Post,
             path: "/v1/customers/{customer}".to_string(),
         };
-        let operations =
-            OperationCatalog::from_operations([(component, std::slice::from_ref(&operation))])
-                .unwrap();
-        operations.for_component(component)[0]
+        let mut operations = OperationCatalog::default();
+        let mut id = None;
+        operations
+            .add_component(component, std::slice::from_ref(&operation), |ids| {
+                id = Some(ids[0]);
+                Ok(Vec::new())
+            })
+            .unwrap();
+        id.unwrap()
     }
 
     fn status() -> RustObject {

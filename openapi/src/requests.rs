@@ -145,19 +145,15 @@ fn get_req_details<'a>(
 }
 
 pub fn parse_requests(
-    operations: Vec<StripeOperation>,
+    operations: &[StripeOperation],
     operation_ids: &[OperationId],
     spec: &Spec,
     ident: &RustIdent,
     path_id_map: &HashMap<String, ComponentId>,
     catalog: &ComponentCatalog,
 ) -> anyhow::Result<Vec<RequestSpec>> {
-    anyhow::ensure!(
-        operations.len() == operation_ids.len(),
-        "operation catalog did not match the component's declarations"
-    );
     let mut req_details = Vec::with_capacity(operations.len());
-    for (operation_id, op) in operation_ids.iter().copied().zip(&operations) {
+    for (operation_id, op) in operation_ids.iter().copied().zip(operations) {
         if should_skip_request(op) {
             debug!("Skipping request at path {} with name {}", op.path, op.method_name);
             continue;

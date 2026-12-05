@@ -46,6 +46,16 @@ are available. Use `cargo run -- --help` or a subcommand's `--help` for the comp
 CI verifies output compatibility by running `generate` and requiring the entire Git worktree to remain clean. This
 exercises the same input synchronization, formatting, and installation path used to update generated code.
 
+To confirm locally that a generator change leaves the output unchanged, run the same check. The checked-in `generated`
+tree is the baseline, so start with it clean:
+
+```sh
+cargo run --release -- generate
+git -C .. status --porcelain --untracked-files=all -- ':(exclude)openapi'
+```
+
+No output means nothing changed. Otherwise `git diff` shows exactly what the change did to the generated code.
+
 ## Pipeline
 
 Code generation has explicit stages:
@@ -63,7 +73,7 @@ Code generation has explicit stages:
    `RustModel::from_draft` consumes it, validates the represented declarations and Object identities, refreshes enum
    rendering metadata from represented declarations, computes lifetime/`Copy`/`Eq` properties, validates the supported
    enum rendering forms, and builds canonical requests together. Completed models provide read-only access.
-6. **Final placement** selects the legacy Shared promotions using the parsed component dependencies, preserving
+6. **Final placement** selects the legacy Shared promotions using the parsed component references, preserving
    existing output, then freezes component and item placement. Another policy can inspect the finalized representation
    before choosing placement. Each item has an explicit emission site and either local or crate-root addressability.
    Crate dependencies follow represented declarations, associated IDs, request signatures and constructor fields. Public
@@ -142,13 +152,13 @@ the current layout promotes types as needed into `async-stripe-shared`; request 
 can be feature-gated per resource.
 
 An ID-typed, opaque representation of expandable references could remove those model edges. Placement currently reads
-the parsed component dependencies, which do not reflect representation changes, so using such a representation to change
+the parsed component references, which do not reflect representation changes, so using such a representation to change
 the layout also requires choosing placement from the finalized model.
 
 `gen_crates.toml` declares generated crates and the explicit package or component assignments that seed inference. It is
 resolved once against the full component catalog. Duplicate crate names, package owners, component owners, missing
 `shared`, and unknown component names are errors; unknown names include nearby candidates. This file should state only
-intentional seed assignments—the remaining placement is derived from the dependency graph.
+intentional seed assignments—the remaining placement is derived from the reference graph.
 
 Rare model exceptions live in `src/overrides.rs`. Each override selects one generated operation and request field,
 declares its output name, and includes a reason. Selectors, fields, and output names are validated before any rewrite is

@@ -7,8 +7,8 @@ use petgraph::Direction;
 use tracing::debug;
 
 use crate::component_catalog::{ComponentCatalog, ComponentId};
+use crate::component_references::ComponentReferences;
 use crate::deduplication::deduplicate_types;
-use crate::dependencies::DependencyIndex;
 use crate::operations::{
     OperationCatalog, OperationId, OperationRecord, OperationSelector, RequestSpec, StripeOperation,
 };
@@ -32,7 +32,7 @@ pub struct TypeSpec {
 pub struct Components {
     catalog: ComponentCatalog,
     operation_catalog: OperationCatalog,
-    dependency_index: DependencyIndex,
+    references: ComponentReferences,
     /// The spec's `in_package` label for each component that declares one.
     packages: HashMap<ComponentId, String>,
     pub components: IndexMap<ComponentId, StripeObject>,
@@ -42,7 +42,6 @@ pub struct Components {
 
 struct ParsedComponent {
     object: StripeObject,
-    in_package: Option<String>,
     operations: Vec<StripeOperation>,
 }
 
@@ -57,7 +56,7 @@ impl Components {
             catalog,
             components,
             operation_catalog,
-            dependency_index: DependencyIndex::default(),
+            references: ComponentReferences::default(),
             packages: HashMap::new(),
             webhook_objs: Vec::new(),
             extra_types: IndexMap::new(),
@@ -98,24 +97,24 @@ impl Components {
         &self.components[&id]
     }
 
-    pub(crate) fn deps_for_component(&self, component: ComponentId) -> IndexSet<ComponentId> {
-        self.dependency_index.component_targets(component)
+    pub(crate) fn referenced_components(&self, component: ComponentId) -> IndexSet<ComponentId> {
+        self.references.component_targets(component)
     }
 
-    pub fn deps_for_webhooks(&self) -> IndexSet<ComponentId> {
-        self.dependency_index.webhook_targets()
+    pub fn components_referenced_by_webhooks(&self) -> IndexSet<ComponentId> {
+        self.references.webhook_targets()
     }
 
     pub fn filter_unused_components(&mut self) {
         loop {
             let mut unused = vec![];
-            let webhook_deps = self.deps_for_webhooks();
-            let graph = self.gen_component_dep_graph();
+            let webhook_targets = self.components_referenced_by_webhooks();
+            let graph = self.component_reference_graph();
             for &component_id in self.components.keys() {
                 let path = self.component_name(component_id);
                 // The `error` component is a false positive since we don't include the error
-                // type in dependency calculations, but every request depends on `error`
-                if path.as_ref() == "error" || webhook_deps.contains(&component_id) {
+                // type when collecting references, but every request refers to `error`
+                if path.as_ref() == "error" || webhook_targets.contains(&component_id) {
                     continue;
                 }
 
@@ -261,48 +260,37 @@ pub(crate) fn infer_components(spec: &Spec) -> anyhow::Result<Components> {
             }
         }
         let component = catalog.id(&path).expect("inferred component was missing from catalog");
-        parsed_components.insert(
-            component,
-            ParsedComponent {
-                object,
-                in_package: resource.in_package,
-                operations: resource.operations,
-            },
-        );
+        if let Some(package) = resource.in_package {
+            packages.insert(component, package);
+        }
+        parsed_components
+            .insert(component, ParsedComponent { object, operations: resource.operations });
     }
 
     debug_assert_eq!(
         catalog.iter().map(|(component, _)| component).collect::<Vec<_>>(),
         parsed_components.keys().copied().collect::<Vec<_>>()
     );
-    let mut operation_catalog = OperationCatalog::from_operations(
-        parsed_components
-            .iter()
-            .map(|(component, parsed)| (*component, parsed.operations.as_slice())),
-    )?;
-
+    let mut operation_catalog = OperationCatalog::default();
     for (component_id, parsed) in parsed_components {
-        if let Some(package) = parsed.in_package {
-            packages.insert(component_id, package);
-        }
-
-        let reqs = parse_requests(
-            parsed.operations,
-            operation_catalog.for_component(component_id),
-            spec,
-            parsed.object.ident(),
-            &id_map,
-            &catalog,
-        )?;
-        operation_catalog.attach_requests(component_id, reqs)?;
+        operation_catalog.add_component(component_id, &parsed.operations, |operation_ids| {
+            parse_requests(
+                &parsed.operations,
+                operation_ids,
+                spec,
+                parsed.object.ident(),
+                &id_map,
+                &catalog,
+            )
+        })?;
         components.insert(component_id, parsed.object);
     }
 
-    let dependency_index = DependencyIndex::build(&components, &operation_catalog, &webhook_objs);
+    let references = ComponentReferences::build(&components, &operation_catalog, &webhook_objs);
     let inferred = Components {
         catalog,
         operation_catalog,
-        dependency_index,
+        references,
         packages,
         components,
         webhook_objs,

@@ -235,15 +235,14 @@ impl ItemCatalogDraft {
 
         let mut catalog = builder.finish()?;
         catalog.lower_named_references()?;
-        catalog.classify_enums(components);
         Ok(Self { catalog })
     }
 
     pub(crate) fn finish(self, components: &Components) -> anyhow::Result<ItemCatalog> {
         let mut catalog = self.catalog;
         catalog.validate_lowered_structure()?;
-        // Transforms can inspect the original classification, but rendering
-        // must use the membership and shape of the final representation.
+        // Enum classification is derived here, from the membership and shape
+        // of the final representation, like the item properties below.
         catalog.classify_enums(components);
         catalog.validate_object_metadata()?;
         catalog.infer_item_properties()?;

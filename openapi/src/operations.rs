@@ -1,5 +1,3 @@
-use std::collections::HashSet;
-
 use anyhow::ensure;
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
@@ -107,54 +105,42 @@ pub struct OperationRecord {
     pub method: OperationType,
 }
 
+/// Every operation the spec declares, and the requests generated from them.
+///
+/// A component's operations and requests are added together, so a cataloged
+/// component always has its requests.
 #[derive(Debug, Clone, Default)]
-struct ComponentOperations {
-    declarations: Vec<OperationId>,
-    requests: Option<Vec<RequestSpec>>,
-}
-
-impl ComponentOperations {
-    fn requests(&self) -> &[RequestSpec] {
-        self.requests.as_deref().expect("component requests were not attached")
-    }
-
-    fn requests_mut(&mut self) -> &mut [RequestSpec] {
-        self.requests.as_deref_mut().expect("component requests were not attached")
-    }
-}
-
-#[derive(Debug, Clone)]
 pub struct OperationCatalog {
     records: Vec<OperationRecord>,
-    by_component: IndexMap<ComponentId, ComponentOperations>,
+    requests: IndexMap<ComponentId, Vec<RequestSpec>>,
 }
 
 impl OperationCatalog {
-    pub fn from_operations<'a>(
-        components: impl IntoIterator<Item = (ComponentId, &'a [StripeOperation])>,
-    ) -> anyhow::Result<Self> {
-        let mut catalog = Self { records: Vec::new(), by_component: IndexMap::new() };
-        for (component, operations) in components {
-            ensure!(
-                catalog.by_component.insert(component, ComponentOperations::default()).is_none(),
-                "component operations were cataloged twice: {component:?}"
-            );
-            for operation in operations {
-                let id = OperationId::from_index(catalog.records.len());
-                catalog.records.push(OperationRecord {
-                    component,
-                    path: normalize_path(&operation.path).to_string(),
-                    method: operation.operation_type,
-                });
-                catalog
-                    .by_component
-                    .get_mut(&component)
-                    .expect("component was inserted before its operations")
-                    .declarations
-                    .push(id);
-            }
-        }
-        Ok(catalog)
+    /// Allocates an identity for each of the component's declared operations,
+    /// in declaration order, and stores the requests `parse_requests` builds
+    /// from those identities. An operation may be skipped, so there can be
+    /// fewer requests than operations.
+    pub fn add_component(
+        &mut self,
+        component: ComponentId,
+        operations: &[StripeOperation],
+        parse_requests: impl FnOnce(&[OperationId]) -> anyhow::Result<Vec<RequestSpec>>,
+    ) -> anyhow::Result<()> {
+        ensure!(
+            !self.requests.contains_key(&component),
+            "component operations were cataloged twice: {component:?}"
+        );
+        let first = self.records.len();
+        self.records.extend(operations.iter().map(|operation| OperationRecord {
+            component,
+            path: normalize_path(&operation.path).to_string(),
+            method: operation.operation_type,
+        }));
+        let ids = (first..self.records.len()).map(OperationId::from_index).collect::<Vec<_>>();
+        let requests = parse_requests(&ids)?;
+        debug_assert!(requests.iter().all(|request| ids.contains(&request.operation_id)));
+        self.requests.insert(component, requests);
+        Ok(())
     }
 
     #[track_caller]
@@ -162,70 +148,28 @@ impl OperationCatalog {
         &self.records[id.index()]
     }
 
-    pub fn for_component(&self, component: ComponentId) -> &[OperationId] {
-        self.by_component
-            .get(&component)
-            .unwrap_or_else(|| panic!("component operations were not cataloged: {component:?}"))
-            .declarations
-            .as_slice()
-    }
-
-    pub fn attach_requests(
-        &mut self,
-        component: ComponentId,
-        requests: Vec<RequestSpec>,
-    ) -> anyhow::Result<()> {
-        let component_operations = self.by_component.get_mut(&component).ok_or_else(|| {
-            anyhow::anyhow!("generated requests referenced an unknown component: {component:?}")
-        })?;
-        let mut seen = HashSet::with_capacity(requests.len());
-        for request in &requests {
-            let operation = request.operation_id;
-            let record = self.records.get(operation.index()).ok_or_else(|| {
-                anyhow::anyhow!("generated request referenced unknown operation: {operation:?}")
-            })?;
-            ensure!(
-                record.component == component,
-                "generated request owner differed from its operation: {operation:?}"
-            );
-            ensure!(
-                seen.insert(operation),
-                "operation generated more than one request: {operation:?}"
-            );
-        }
-        ensure!(
-            component_operations.requests.replace(requests).is_none(),
-            "component requests were attached twice: {component:?}"
-        );
-        Ok(())
-    }
-
     pub fn request(&self, operation: OperationId) -> Option<&RequestSpec> {
         let owner = self.record(operation).component;
         self.requests_for_component(owner).iter().find(|request| request.operation_id == operation)
     }
 
+    #[track_caller]
     pub fn requests_for_component(&self, component: ComponentId) -> &[RequestSpec] {
-        self.by_component
-            .get(&component)
-            .map(ComponentOperations::requests)
-            .unwrap_or_else(|| panic!("component requests were not attached: {component:?}"))
+        &self.requests[&component]
     }
 
+    #[track_caller]
     pub fn requests_for_component_mut(&mut self, component: ComponentId) -> &mut [RequestSpec] {
-        self.by_component
-            .get_mut(&component)
-            .map(ComponentOperations::requests_mut)
-            .unwrap_or_else(|| panic!("component requests were not attached: {component:?}"))
+        &mut self.requests[&component]
     }
 
     pub fn requests_mut(&mut self) -> impl Iterator<Item = &mut RequestSpec> {
-        self.by_component.values_mut().flat_map(|operations| operations.requests_mut().iter_mut())
+        self.requests.values_mut().flatten()
     }
 
     #[cfg(test)]
     pub fn request_count(&self) -> usize {
-        self.by_component.values().map(|operations| operations.requests().len()).sum()
+        self.requests.values().map(Vec::len).sum()
     }
 
     /// Every declared operation with this method and path, in declaration
@@ -292,11 +236,9 @@ mod tests {
         let person = component_id(&components, "person");
         let account_ops = [operation("/v1/accounts/{account}")];
         let person_ops = [operation("/v1/accounts/{account}")];
-        let operations = OperationCatalog::from_operations([
-            (account, &account_ops[..]),
-            (person, &person_ops[..]),
-        ])
-        .unwrap();
+        let mut operations = OperationCatalog::default();
+        operations.add_component(account, &account_ops, |_| Ok(Vec::new())).unwrap();
+        operations.add_component(person, &person_ops, |_| Ok(Vec::new())).unwrap();
         let candidates = operations.candidates(OperationSelector {
             path: "/accounts/{account}",
             method: OperationType::Get,
@@ -319,17 +261,16 @@ mod tests {
         let person = component_id(&components, "person");
         let account_ops = [operation("/v1/accounts/{account}")];
         let person_ops = [operation("/v1/accounts/{account}/persons/{person}")];
-        let mut operations = OperationCatalog::from_operations([
-            (account, &account_ops[..]),
-            (person, &person_ops[..]),
-        ])
-        .unwrap();
-        let account_operation = operations.for_component(account)[0];
-
+        let mut operations = OperationCatalog::default();
+        let mut account_operation = None;
         operations
-            .attach_requests(account, vec![request(account_operation, "RetrieveAccount")])
+            .add_component(account, &account_ops, |ids| {
+                account_operation = Some(ids[0]);
+                Ok(vec![request(ids[0], "RetrieveAccount")])
+            })
             .unwrap();
-        operations.attach_requests(person, Vec::new()).unwrap();
+        operations.add_component(person, &person_ops, |_| Ok(Vec::new())).unwrap();
+        let account_operation = account_operation.unwrap();
 
         assert_eq!(operations.request_count(), 1);
         assert_eq!(operations.requests_for_component(account).len(), 1);

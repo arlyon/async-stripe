@@ -51,17 +51,19 @@ impl CodeGen {
         let mut components = infer_components(&spec)?;
         components.filter_unused_components();
 
-        // Component dependencies are parsed once during inference, so request
+        // Component references are collected once during inference, so request
         // ownership and the later Shared promotions read the same graph.
-        let component_graph = components.gen_component_dep_graph();
+        let reference_graph = components.component_reference_graph();
 
-        // Service ownership is inferred before rewrites for compatibility. Final
-        // model placement is selected separately, after Rust-model construction.
+        // Request ownership reads only parsed spec facts (names, request paths,
+        // the graph above), so the rewrites below cannot change it. Where each
+        // component's types live is decided later, once the Rust model exists.
+        //
         // A component with no inferable crate is auto-assigned with a warning
         // rather than an error, so the scheduled spec-update job still produces
         // a reviewable change; it reports these through `--emit-warnings`.
         let (request_owners, crate_inference_warnings) =
-            components.infer_request_owners(&component_graph, &config)?;
+            components.infer_request_owners(&reference_graph, &config)?;
         info!("Finished inferring request owners");
 
         components.apply_overrides()?;
@@ -83,7 +85,7 @@ impl CodeGen {
             ItemMetadata::new(object.ident().clone()).doc(doc_comment)
         })?;
         let component_layout =
-            components.legacy_model_layout(request_owners, &component_graph, &config)?;
+            components.legacy_model_layout(request_owners, &reference_graph, &config)?;
         let item_layout = ItemLayout::from_component_layout(
             &components,
             model.items(),

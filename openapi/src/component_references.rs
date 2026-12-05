@@ -12,16 +12,16 @@ use crate::webhook::WebhookObject;
 /// The components whose models each component and the webhooks refer to, as
 /// parsed from the spec before overrides and deduplication.
 ///
-/// References to a component's ID newtype are not dependencies on its model.
+/// References to a component's ID newtype are not references to its model.
 /// Targets keep the order in which they are first referenced; crate inference
 /// iterates them, so that order affects the generated layout.
 #[derive(Debug, Clone, Default)]
-pub struct DependencyIndex {
+pub struct ComponentReferences {
     by_component: HashMap<ComponentId, IndexSet<ComponentId>>,
     webhooks: IndexSet<ComponentId>,
 }
 
-impl DependencyIndex {
+impl ComponentReferences {
     pub fn build(
         components: &IndexMap<ComponentId, StripeObject>,
         operations: &OperationCatalog,
@@ -111,7 +111,7 @@ mod tests {
     }
 
     #[test]
-    fn model_references_are_dependencies_through_wrappers_and_variants() {
+    fn model_references_are_found_through_wrappers_and_variants() {
         let catalog = catalog();
         let customer = catalog.id_str("customer").unwrap();
         let invoice = catalog.id_str("invoice").unwrap();
@@ -142,7 +142,7 @@ mod tests {
     }
 
     #[test]
-    fn id_references_are_not_model_dependencies() {
+    fn id_references_are_not_model_references() {
         let catalog = catalog();
         let customer = catalog.id_str("customer").unwrap();
         let object = RustObject::Struct(Struct::new(vec![StructField::new(
