@@ -5,6 +5,7 @@ use stripe_core::{charge, customer, payment_intent, refund, setup_intent};
 use stripe_payment::payment_method;
 use stripe_product::{price, product};
 
+#[allow(clippy::large_stack_frames, reason = "Compile-only workload")]
 #[tokio::main]
 async fn main() -> Result<(), stripe::StripeError> {
     // Compilation fixture: preserve awaited request and pagination code paths.
