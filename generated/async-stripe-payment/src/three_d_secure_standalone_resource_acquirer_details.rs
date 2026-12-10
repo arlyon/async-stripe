@@ -138,22 +138,7 @@ const _: () = {
 
     impl FromValueOpt for ThreeDSecureStandaloneResourceAcquirerDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ThreeDSecureStandaloneResourceAcquirerDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "acquirer_bin" => b.acquirer_bin = FromValueOpt::from_value(v),
-                    "acquirer_country" => b.acquirer_country = FromValueOpt::from_value(v),
-                    "acquirer_merchant_id" => b.acquirer_merchant_id = FromValueOpt::from_value(v),
-                    "mcc" => b.mcc = FromValueOpt::from_value(v),
-                    "merchant_name" => b.merchant_name = FromValueOpt::from_value(v),
-                    "requestor_id" => b.requestor_id = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

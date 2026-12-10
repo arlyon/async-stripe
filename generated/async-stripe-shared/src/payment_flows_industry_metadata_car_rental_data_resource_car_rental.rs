@@ -192,33 +192,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentFlowsIndustryMetadataCarRentalDataResourceCarRental {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b =
-                PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "affiliate" => b.affiliate = FromValueOpt::from_value(v),
-                    "booking_number" => b.booking_number = FromValueOpt::from_value(v),
-                    "carrier_name" => b.carrier_name = FromValueOpt::from_value(v),
-                    "customer_service_phone_number" => {
-                        b.customer_service_phone_number = FromValueOpt::from_value(v)
-                    }
-                    "days_rented" => b.days_rented = FromValueOpt::from_value(v),
-                    "distance" => b.distance = FromValueOpt::from_value(v),
-                    "drivers" => b.drivers = FromValueOpt::from_value(v),
-                    "drop_off" => b.drop_off = FromValueOpt::from_value(v),
-                    "insurances" => b.insurances = FromValueOpt::from_value(v),
-                    "no_show_indicator" => b.no_show_indicator = FromValueOpt::from_value(v),
-                    "pickup" => b.pickup = FromValueOpt::from_value(v),
-                    "renter_name" => b.renter_name = FromValueOpt::from_value(v),
-                    "total" => b.total = FromValueOpt::from_value(v),
-                    "vehicle" => b.vehicle = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

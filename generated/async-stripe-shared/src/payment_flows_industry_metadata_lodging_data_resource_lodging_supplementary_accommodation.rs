@@ -163,23 +163,7 @@ const _: () = {
         for PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryAccommodation
     {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryAccommodationBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "accommodation_type" => b.accommodation_type = FromValueOpt::from_value(v),
-                    "bed_type" => b.bed_type = FromValueOpt::from_value(v),
-                    "daily_rate_amount" => b.daily_rate_amount = FromValueOpt::from_value(v),
-                    "nights" => b.nights = FromValueOpt::from_value(v),
-                    "number_of_rooms" => b.number_of_rooms = FromValueOpt::from_value(v),
-                    "rate_type" => b.rate_type = FromValueOpt::from_value(v),
-                    "smoking_indicator" => b.smoking_indicator = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };
