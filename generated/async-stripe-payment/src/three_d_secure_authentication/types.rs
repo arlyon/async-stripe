@@ -232,36 +232,7 @@ const _: () = {
 
     impl FromValueOpt for ThreeDSecureAuthentication {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ThreeDSecureAuthenticationBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "acquirer_details" => b.acquirer_details = FromValueOpt::from_value(v),
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "challenge_url" => b.challenge_url = FromValueOpt::from_value(v),
-                    "channel" => b.channel = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "directory_server" => b.directory_server = FromValueOpt::from_value(v),
-                    "fingerprinting_url" => b.fingerprinting_url = FromValueOpt::from_value(v),
-                    "flow_preference" => b.flow_preference = FromValueOpt::from_value(v),
-                    "future_usage" => b.future_usage = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "message_category" => b.message_category = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "outcome" => b.outcome = FromValueOpt::from_value(v),
-                    "outcome_details" => b.outcome_details = FromValueOpt::from_value(v),
-                    "payment_method" => b.payment_method = FromValueOpt::from_value(v),
-                    "reason" => b.reason = FromValueOpt::from_value(v),
-                    "shipping_address" => b.shipping_address = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

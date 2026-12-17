@@ -145,21 +145,7 @@ const _: () = {
         for PaymentFlowsPrivatePaymentMethodsBilliePaymentMethodOptionsResourceCompanyDetails
     {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentFlowsPrivatePaymentMethodsBilliePaymentMethodOptionsResourceCompanyDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "registered_address" => b.registered_address = FromValueOpt::from_value(v),
-                    "registered_name" => b.registered_name = FromValueOpt::from_value(v),
-                    "registration_number" => b.registration_number = FromValueOpt::from_value(v),
-                    "registration_type" => b.registration_type = FromValueOpt::from_value(v),
-                    "vat" => b.vat = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

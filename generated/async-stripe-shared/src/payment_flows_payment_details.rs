@@ -129,20 +129,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentFlowsPaymentDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentFlowsPaymentDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "car_rental_data" => b.car_rental_data = FromValueOpt::from_value(v),
-                    "customer_reference" => b.customer_reference = FromValueOpt::from_value(v),
-                    "lodging_data" => b.lodging_data = FromValueOpt::from_value(v),
-                    "order_reference" => b.order_reference = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

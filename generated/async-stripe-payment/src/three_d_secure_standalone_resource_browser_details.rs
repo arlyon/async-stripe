@@ -164,26 +164,7 @@ const _: () = {
 
     impl FromValueOpt for ThreeDSecureStandaloneResourceBrowserDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ThreeDSecureStandaloneResourceBrowserDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "accept_header" => b.accept_header = FromValueOpt::from_value(v),
-                    "color_depth" => b.color_depth = FromValueOpt::from_value(v),
-                    "ip_address" => b.ip_address = FromValueOpt::from_value(v),
-                    "java_enabled" => b.java_enabled = FromValueOpt::from_value(v),
-                    "javascript_enabled" => b.javascript_enabled = FromValueOpt::from_value(v),
-                    "language" => b.language = FromValueOpt::from_value(v),
-                    "screen_height" => b.screen_height = FromValueOpt::from_value(v),
-                    "screen_width" => b.screen_width = FromValueOpt::from_value(v),
-                    "timezone_offset" => b.timezone_offset = FromValueOpt::from_value(v),
-                    "user_agent" => b.user_agent = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

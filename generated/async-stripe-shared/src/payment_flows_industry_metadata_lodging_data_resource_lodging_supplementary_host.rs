@@ -154,28 +154,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryHost {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryHostBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "address" => b.address = FromValueOpt::from_value(v),
-                    "country_of_domicile" => b.country_of_domicile = FromValueOpt::from_value(v),
-                    "host_reference" => b.host_reference = FromValueOpt::from_value(v),
-                    "host_type" => b.host_type = FromValueOpt::from_value(v),
-                    "name" => b.name = FromValueOpt::from_value(v),
-                    "number_of_reservations" => {
-                        b.number_of_reservations = FromValueOpt::from_value(v)
-                    }
-                    "property_phone_number" => {
-                        b.property_phone_number = FromValueOpt::from_value(v)
-                    }
-                    "registered_at" => b.registered_at = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

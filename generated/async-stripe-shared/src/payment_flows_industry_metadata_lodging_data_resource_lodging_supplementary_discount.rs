@@ -113,20 +113,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryDiscount {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryDiscountBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "corporate_client_code" => {
-                        b.corporate_client_code = FromValueOpt::from_value(v)
-                    }
-                    "coupon" => b.coupon = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -161,24 +161,7 @@ const _: () = {
         for PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryVehicle
     {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryVehicleBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "make" => b.make = FromValueOpt::from_value(v),
-                    "model" => b.model = FromValueOpt::from_value(v),
-                    "odometer" => b.odometer = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    "vehicle_class" => b.vehicle_class = FromValueOpt::from_value(v),
-                    "vehicle_identification_number" => {
-                        b.vehicle_identification_number = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

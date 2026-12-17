@@ -114,19 +114,7 @@ const _: () = {
 
     impl FromValueOpt for ThreeDSecureStandaloneResourceCartesBancaires {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ThreeDSecureStandaloneResourceCartesBancairesBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "avalgo" => b.avalgo = FromValueOpt::from_value(v),
-                    "cb_exemption" => b.cb_exemption = FromValueOpt::from_value(v),
-                    "cb_score" => b.cb_score = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

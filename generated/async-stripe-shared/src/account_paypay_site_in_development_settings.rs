@@ -100,18 +100,7 @@ const _: () = {
 
     impl FromValueOpt for AccountPaypaySiteInDevelopmentSettings {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = AccountPaypaySiteInDevelopmentSettingsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "password_provided" => b.password_provided = FromValueOpt::from_value(v),
-                    "username" => b.username = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

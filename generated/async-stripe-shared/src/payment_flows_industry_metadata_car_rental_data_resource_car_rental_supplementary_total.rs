@@ -155,23 +155,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryTotal {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryTotalBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "discounts" => b.discounts = FromValueOpt::from_value(v),
-                    "extra_charges" => b.extra_charges = FromValueOpt::from_value(v),
-                    "rate_per_unit" => b.rate_per_unit = FromValueOpt::from_value(v),
-                    "rate_unit" => b.rate_unit = FromValueOpt::from_value(v),
-                    "tax" => b.tax = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

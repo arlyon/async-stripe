@@ -185,32 +185,7 @@ const _: () = {
 
     impl FromValueOpt for ThreeDSecureStandaloneResourceOutcomeDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ThreeDSecureStandaloneResourceOutcomeDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "acs_transaction_id" => b.acs_transaction_id = FromValueOpt::from_value(v),
-                    "ares" => b.ares = FromValueOpt::from_value(v),
-                    "ares_trans_status" => b.ares_trans_status = FromValueOpt::from_value(v),
-                    "cryptogram" => b.cryptogram = FromValueOpt::from_value(v),
-                    "ds_transaction_id" => b.ds_transaction_id = FromValueOpt::from_value(v),
-                    "eci" => b.eci = FromValueOpt::from_value(v),
-                    "network_details" => b.network_details = FromValueOpt::from_value(v),
-                    "protocol_version" => b.protocol_version = FromValueOpt::from_value(v),
-                    "requestor_challenge_indicator" => {
-                        b.requestor_challenge_indicator = FromValueOpt::from_value(v)
-                    }
-                    "rreq" => b.rreq = FromValueOpt::from_value(v),
-                    "rreq_trans_status" => b.rreq_trans_status = FromValueOpt::from_value(v),
-                    "three_ds_server_transaction_id" => {
-                        b.three_ds_server_transaction_id = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };
