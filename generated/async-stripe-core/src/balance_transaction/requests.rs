@@ -99,11 +99,13 @@ impl ListBalanceTransaction {
         self
     }
     /// For automatic Stripe payouts only, only returns transactions that were paid out on the specified payout ID.
+    /// You can't combine this parameter with `source`.
     pub fn payout(mut self, payout: impl Into<String>) -> Self {
         self.inner.payout = Some(payout.into());
         self
     }
     /// Only returns transactions associated with the given object.
+    /// You can't combine this parameter with `payout`.
     pub fn source(mut self, source: impl Into<String>) -> Self {
         self.inner.source = Some(source.into());
         self

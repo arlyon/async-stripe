@@ -3,7 +3,7 @@
 #[cfg_attr(feature = "serialize", derive(serde::Serialize))]
 #[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
 pub struct TreasuryReceivedDebitsResourceStatusTransitions {
-    /// Timestamp describing when the DebitReversal changed status to `completed`.
+    /// Timestamp describing when the DebitReversal reached its final status.
     pub completed_at: Option<stripe_types::Timestamp>,
 }
 #[cfg(feature = "redact-generated-debug")]

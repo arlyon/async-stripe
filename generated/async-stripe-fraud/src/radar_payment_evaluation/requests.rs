@@ -14,6 +14,8 @@ struct CreateRadarPaymentEvaluationBuilder {
     #[serde(skip_serializing_if = "Option::is_none")]
     metadata: Option<std::collections::HashMap<String, String>>,
     payment_details: CreateRadarPaymentEvaluationPaymentDetails,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    requested_signals: Option<Vec<CreateRadarPaymentEvaluationRequestedSignals>>,
 }
 #[cfg(feature = "redact-generated-debug")]
 impl std::fmt::Debug for CreateRadarPaymentEvaluationBuilder {
@@ -32,6 +34,7 @@ impl CreateRadarPaymentEvaluationBuilder {
             expand: None,
             metadata: None,
             payment_details: payment_details.into(),
+            requested_signals: None,
         }
     }
 }
@@ -563,6 +566,90 @@ impl Default for CreateRadarPaymentEvaluationPaymentDetailsShippingDetails {
         Self::new()
     }
 }
+/// The signals to return in the Payment Evaluation response.
+/// Must include `fraudulent_payment`.
+/// If omitted for a tokenized card payment, the default signals are `fraudulent_payment`, `fraudulent_dispute`, and `early_fraud_warning`.
+#[derive(Clone, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum CreateRadarPaymentEvaluationRequestedSignals {
+    Bot,
+    CardTesting,
+    EarlyFraudWarning,
+    FraudulentDispute,
+    FraudulentPayment,
+    /// An unrecognized value from Stripe. Should not be used as a request parameter.
+    Unknown(String),
+}
+impl CreateRadarPaymentEvaluationRequestedSignals {
+    pub fn as_str(&self) -> &str {
+        use CreateRadarPaymentEvaluationRequestedSignals::*;
+        match self {
+            Bot => "bot",
+            CardTesting => "card_testing",
+            EarlyFraudWarning => "early_fraud_warning",
+            FraudulentDispute => "fraudulent_dispute",
+            FraudulentPayment => "fraudulent_payment",
+            Unknown(v) => v,
+        }
+    }
+}
+
+impl std::str::FromStr for CreateRadarPaymentEvaluationRequestedSignals {
+    type Err = std::convert::Infallible;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        use CreateRadarPaymentEvaluationRequestedSignals::*;
+        match s {
+            "bot" => Ok(Bot),
+            "card_testing" => Ok(CardTesting),
+            "early_fraud_warning" => Ok(EarlyFraudWarning),
+            "fraudulent_dispute" => Ok(FraudulentDispute),
+            "fraudulent_payment" => Ok(FraudulentPayment),
+            v => {
+                tracing::warn!(
+                    "Unknown value '{}' for enum '{}'",
+                    v,
+                    "CreateRadarPaymentEvaluationRequestedSignals"
+                );
+                Ok(Unknown(v.to_owned()))
+            }
+        }
+    }
+}
+impl std::fmt::Display for CreateRadarPaymentEvaluationRequestedSignals {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+#[cfg(not(feature = "redact-generated-debug"))]
+impl std::fmt::Debug for CreateRadarPaymentEvaluationRequestedSignals {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for CreateRadarPaymentEvaluationRequestedSignals {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct(stringify!(CreateRadarPaymentEvaluationRequestedSignals))
+            .finish_non_exhaustive()
+    }
+}
+impl serde::Serialize for CreateRadarPaymentEvaluationRequestedSignals {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+#[cfg(feature = "deserialize")]
+impl<'de> serde::Deserialize<'de> for CreateRadarPaymentEvaluationRequestedSignals {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        use std::str::FromStr;
+        let s: std::borrow::Cow<'de, str> = serde::Deserialize::deserialize(deserializer)?;
+        Ok(Self::from_str(&s).expect("infallible"))
+    }
+}
 /// Request a Radar API fraud risk score from Stripe for a payment before sending it for external processor authorization.
 #[derive(Clone)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
@@ -613,6 +700,16 @@ impl CreateRadarPaymentEvaluation {
         metadata: impl Into<std::collections::HashMap<String, String>>,
     ) -> Self {
         self.inner.metadata = Some(metadata.into());
+        self
+    }
+    /// The signals to return in the Payment Evaluation response.
+    /// Must include `fraudulent_payment`.
+    /// If omitted for a tokenized card payment, the default signals are `fraudulent_payment`, `fraudulent_dispute`, and `early_fraud_warning`.
+    pub fn requested_signals(
+        mut self,
+        requested_signals: impl Into<Vec<CreateRadarPaymentEvaluationRequestedSignals>>,
+    ) -> Self {
+        self.inner.requested_signals = Some(requested_signals.into());
         self
     }
 }

@@ -146,7 +146,7 @@
       "created": 1234567890,
       "expires_at": 1234567890,
       "object": "account_link",
-      "url": "https://sangeekp-15t6ai--manage-mydev.dev.stripe.me/setup/s/acct_1PgafTB7WZ01zgkW/MerI6itPZo2K"
+      "url": "https://sangeekp-15t6ai--dashboard-dev.dev.stripe.me/setup/s/acct_1PgafTB7WZ01zgkW/MerI6itPZo2K"
     },
     "account_session": {
       "account": "acct_1Pgc7HKmsySxIypT",
@@ -446,6 +446,7 @@
       "object": "balance_settings",
       "payments": {
         "debit_negative_balances": null,
+        "default_settlement_currency": "usd",
         "payouts": {
           "automatic_transfer_rules_by_currency": null,
           "minimum_balance_by_currency": null,
@@ -455,6 +456,7 @@
           "statement_descriptor": null,
           "status": "disabled"
         },
+        "settlement_currencies": null,
         "settlement_timing": {
           "delay_days": 1647351405,
           "start_of_day": {
@@ -1061,7 +1063,7 @@
       },
       "receipt_email": null,
       "receipt_number": null,
-      "receipt_url": "https://sangeekp-15t6ai--manage-mydev.dev.stripe.me/receipts/payment/CAcaFwoVYWNjdF8xUGdhZlRCN1daMDF6Z2tXKI_ei7UGMgZv2S_KfiY6LCJrxC7awazgQA9I88krZKw5uuCkZ5Nup2tomEtAbSpdfzjVZHO3ZYP5KFZP",
+      "receipt_url": "https://sangeekp-15t6ai--dashboard-dev.dev.stripe.me/receipts/payment/CAcaFwoVYWNjdF8xUGdhZlRCN1daMDF6Z2tXKI_ei7UGMgZv2S_KfiY6LCJrxC7awazgQA9I88krZKw5uuCkZ5Nup2tomEtAbSpdfzjVZHO3ZYP5KFZP",
       "refunded": false,
       "refunds": {
         "data": [],
@@ -1857,7 +1859,7 @@
       "number": "ABCD-1234-CN-01",
       "object": "credit_note",
       "out_of_band_amount": null,
-      "pdf": "https://sangeekp-15t6ai--manage-mydev.dev.stripe.me/credit_notes/acct_1PgafTB7WZ01zgkW/cnst_123456789/pdf?s=ap",
+      "pdf": "https://sangeekp-15t6ai--dashboard-dev.dev.stripe.me/credit_notes/acct_1PgafTB7WZ01zgkW/cnst_123456789/pdf?s=ap",
       "post_payment_amount": 1355257296,
       "pre_payment_amount": 251024947,
       "pretax_credit_amounts": [
@@ -2188,6 +2190,11 @@
       "deleted": true,
       "id": "tmc_ElVUAjF8xXG3hj",
       "object": "terminal.configuration"
+    },
+    "deleted_terminal.device_deploy_group": {
+      "deleted": true,
+      "id": "obj_123",
+      "object": "terminal.device_deploy_group"
     },
     "deleted_terminal.location": {
       "deleted": true,
@@ -3731,7 +3738,7 @@
     "login_link": {
       "created": 1234567890,
       "object": "login_link",
-      "url": "https://sangeekp-15t6ai--manage-mydev.dev.stripe.me/express/acct_1PgafTB7WZ01zgkW/ehJImT2clfHr"
+      "url": "https://sangeekp-15t6ai--dashboard-dev.dev.stripe.me/express/acct_1PgafTB7WZ01zgkW/ehJImT2clfHr"
     },
     "mandate": {
       "customer_acceptance": {
@@ -4946,6 +4953,8 @@
       "object": "radar.payment_evaluation",
       "recommended_action": "block",
       "signals": {
+        "bot": null,
+        "card_testing": null,
         "early_fraud_warning": {
           "evaluated_at": 403283463,
           "risk_level": "low",
@@ -5076,6 +5085,7 @@
       "source_type": "card"
     },
     "reserve.plan": {
+      "collection_threshold": 1002266634,
       "created": 1028554472,
       "created_by": "application",
       "currency": null,
@@ -6222,6 +6232,127 @@
       "object": "terminal.connection_token",
       "secret": "pst_test_iPPfmBn7kZ0gIJ4xpehqTnC"
     },
+    "terminal.deploy_plan": {
+      "activated_rollout_stages": [
+        {
+          "connected_device_count": 1697425244,
+          "cumulative_served_device_count": 779055460,
+          "rollout_percent": 1729311817,
+          "served_device_count": 486239568,
+          "started_at": 1568090959
+        }
+      ],
+      "created": 1028554472,
+      "current_rollout_stage": {
+        "connected_device_count": 1697425244,
+        "cumulative_served_device_count": 779055460,
+        "rollout_percent": 1729311817,
+        "served_device_count": 486239568,
+        "started_at": 1568090959
+      },
+      "description": null,
+      "device_asset_versions_to_install": [
+        "device_asset_versions_to_install"
+      ],
+      "device_assets_to_uninstall": [
+        "device_assets_to_uninstall"
+      ],
+      "device_deploy_group": "device_deploy_group",
+      "id": "obj_123",
+      "install_deploy_statuses": [
+        {
+          "device_asset_version": "device_asset_version",
+          "progress": {
+            "applied": 793235331,
+            "error": 96784904,
+            "pending": 682587753,
+            "served": 905826507
+          }
+        }
+      ],
+      "livemode": true,
+      "mandatory_update_configuration": {
+        "type": "deferred"
+      },
+      "name": "name",
+      "object": "terminal.deploy_plan",
+      "preferred_device_assets": {
+        "android_apk": {
+          "default_launch_app": null
+        }
+      },
+      "rollout_percentages": [
+        2043658123
+      ],
+      "status": "active",
+      "total_device_count": 161073407,
+      "uninstall_deploy_statuses": [
+        {
+          "device_asset": "device_asset",
+          "progress": {
+            "applied": 793235331,
+            "error": 96784904,
+            "pending": 682587753,
+            "served": 905826507
+          }
+        }
+      ]
+    },
+    "terminal.device_asset": {
+      "created": 1028554472,
+      "id": "obj_123",
+      "livemode": true,
+      "name": "name",
+      "object": "terminal.device_asset",
+      "status": "active",
+      "type": "android_apk"
+    },
+    "terminal.device_asset_version": {
+      "compatible_device_types": [
+        "verifone_v660p_devkit"
+      ],
+      "created": 1028554472,
+      "device_asset": "device_asset",
+      "file": "file",
+      "id": "obj_123",
+      "livemode": true,
+      "object": "terminal.device_asset_version",
+      "status": "awaiting_review",
+      "type": "android_apk"
+    },
+    "terminal.device_deploy_group": {
+      "compatible_device_types": [
+        "verifone_v660p_devkit"
+      ],
+      "connected_devices_last_24_hours_count": 513393555,
+      "created": 1028554472,
+      "current_device_asset_versions": [
+        {
+          "compatible_device_types": [
+            "verifone_v660p_devkit"
+          ],
+          "created": 1028554472,
+          "device_asset": "device_asset",
+          "file": "file",
+          "id": "obj_123",
+          "livemode": true,
+          "object": "terminal.device_asset_version",
+          "status": "awaiting_review",
+          "type": "android_apk"
+        }
+      ],
+      "id": "obj_123",
+      "is_default": true,
+      "livemode": true,
+      "name": "name",
+      "object": "terminal.device_deploy_group",
+      "preferred_device_assets": {
+        "android_apk": {
+          "default_launch_app": null
+        }
+      },
+      "total_device_count": 161073407
+    },
     "terminal.location": {
       "address": {
         "city": "San Francisco",
@@ -6259,17 +6390,21 @@
         "status": "failed",
         "type": "refund_payment"
       },
+      "deployment_details": null,
+      "device_deploy_group": null,
       "device_sw_version": null,
       "device_type": "bbpos_wisepos_e",
       "id": "tmr_iGOgDOlmFAot3zIp2JzEqXYs",
       "ip_address": "192.168.2.2",
       "label": "Blue Rabbit",
+      "last_reported_at": null,
       "last_seen_at": null,
       "livemode": false,
       "location": null,
       "metadata": {},
       "object": "terminal.reader",
       "serial_number": "123-456-789",
+      "software": null,
       "status": "online"
     },
     "terminal.refund": {
@@ -6981,5 +7116,5 @@
       "url": "https://example.com/my/webhook/endpoint"
     }
   },
-  "version": "v2604"
+  "version": "v2608"
 }

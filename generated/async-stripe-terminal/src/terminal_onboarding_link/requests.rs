@@ -82,6 +82,7 @@ impl CreateTerminalOnboardingLinkLinkOptionsAppleTermsAndConditions {
     }
 }
 /// Creates a new `OnboardingLink` object that contains a redirect_url used for onboarding onto Tap to Pay on iPhone.
+/// The returned URL expires 30 minutes after creation.
 #[derive(Clone)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]

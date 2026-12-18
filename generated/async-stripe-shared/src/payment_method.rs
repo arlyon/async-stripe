@@ -53,7 +53,7 @@ pub struct PaymentMethod {
     pub kr_card: Option<stripe_shared::PaymentMethodKrCard>,
     pub link: Option<stripe_shared::PaymentMethodLink>,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     pub mb_way: Option<stripe_shared::PaymentMethodMbWay>,
     /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object.
@@ -92,6 +92,7 @@ pub struct PaymentMethod {
     pub upi: Option<stripe_shared::PaymentMethodUpi>,
     pub us_bank_account: Option<stripe_shared::PaymentMethodUsBankAccount>,
     pub wechat_pay: Option<stripe_shared::PaymentMethodWechatPay>,
+    pub wero: Option<stripe_shared::PaymentMethodWero>,
     pub zip: Option<stripe_shared::PaymentMethodZip>,
 }
 #[cfg(feature = "redact-generated-debug")]
@@ -170,6 +171,7 @@ pub struct PaymentMethodBuilder {
     upi: Option<Option<stripe_shared::PaymentMethodUpi>>,
     us_bank_account: Option<Option<stripe_shared::PaymentMethodUsBankAccount>>,
     wechat_pay: Option<Option<stripe_shared::PaymentMethodWechatPay>>,
+    wero: Option<Option<stripe_shared::PaymentMethodWero>>,
     zip: Option<Option<stripe_shared::PaymentMethodZip>>,
 }
 
@@ -281,6 +283,7 @@ const _: () = {
                 "upi" => Deserialize::begin(&mut self.upi),
                 "us_bank_account" => Deserialize::begin(&mut self.us_bank_account),
                 "wechat_pay" => Deserialize::begin(&mut self.wechat_pay),
+                "wero" => Deserialize::begin(&mut self.wero),
                 "zip" => Deserialize::begin(&mut self.zip),
                 _ => <dyn Visitor>::ignore(),
             })
@@ -356,6 +359,7 @@ const _: () = {
                 upi: Some(None),
                 us_bank_account: Some(None),
                 wechat_pay: Some(None),
+                wero: Some(None),
                 zip: Some(None),
             }
         }
@@ -431,6 +435,7 @@ const _: () = {
                     upi: Some(upi),
                     us_bank_account: Some(us_bank_account),
                     wechat_pay: Some(wechat_pay),
+                    wero: Some(wero),
                     zip: Some(zip),
                 } => Some(Self::Out {
                     acss_debit,
@@ -501,6 +506,7 @@ const _: () = {
                     upi,
                     us_bank_account,
                     wechat_pay,
+                    wero,
                     zip,
                 }),
                 builder => {
@@ -536,7 +542,7 @@ const _: () = {
 impl serde::Serialize for PaymentMethod {
     fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
         use serde::ser::SerializeStruct;
-        let mut s = s.serialize_struct("PaymentMethod", 70)?;
+        let mut s = s.serialize_struct("PaymentMethod", 71)?;
         s.serialize_field("acss_debit", &self.acss_debit)?;
         s.serialize_field("affirm", &self.affirm)?;
         s.serialize_field("afterpay_clearpay", &self.afterpay_clearpay)?;
@@ -605,6 +611,7 @@ impl serde::Serialize for PaymentMethod {
         s.serialize_field("upi", &self.upi)?;
         s.serialize_field("us_bank_account", &self.us_bank_account)?;
         s.serialize_field("wechat_pay", &self.wechat_pay)?;
+        s.serialize_field("wero", &self.wero)?;
         s.serialize_field("zip", &self.zip)?;
 
         s.serialize_field("object", "payment_method")?;
@@ -675,6 +682,7 @@ pub enum PaymentMethodType {
     Upi,
     UsBankAccount,
     WechatPay,
+    Wero,
     Zip,
     /// An unrecognized value from Stripe. Should not be used as a request parameter.
     Unknown(String),
@@ -741,6 +749,7 @@ impl PaymentMethodType {
             Upi => "upi",
             UsBankAccount => "us_bank_account",
             WechatPay => "wechat_pay",
+            Wero => "wero",
             Zip => "zip",
             Unknown(v) => v,
         }
@@ -810,6 +819,7 @@ impl std::str::FromStr for PaymentMethodType {
             "upi" => Ok(Upi),
             "us_bank_account" => Ok(UsBankAccount),
             "wechat_pay" => Ok(WechatPay),
+            "wero" => Ok(Wero),
             "zip" => Ok(Zip),
             v => {
                 tracing::warn!("Unknown value '{}' for enum '{}'", v, "PaymentMethodType");

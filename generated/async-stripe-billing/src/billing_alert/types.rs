@@ -9,7 +9,7 @@ pub struct BillingAlert {
     /// Unique identifier for the object.
     pub id: stripe_billing::BillingAlertId,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// Status of the alert. This can be active, inactive or archived.
     pub status: Option<BillingAlertStatus>,

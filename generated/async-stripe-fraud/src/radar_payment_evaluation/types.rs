@@ -5,6 +5,8 @@
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
 pub struct RadarPaymentEvaluation {
+    pub additional_details:
+        Option<stripe_fraud::InsightsResourcesPaymentEvaluationAdditionalDetails>,
     pub client_device_metadata_details:
         Option<stripe_fraud::InsightsResourcesPaymentEvaluationClientDeviceMetadata>,
     /// Time at which the object was created. Measured in seconds since the Unix epoch.
@@ -15,7 +17,7 @@ pub struct RadarPaymentEvaluation {
     /// Unique identifier for the object.
     pub id: stripe_fraud::RadarPaymentEvaluationId,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object.
     /// This can be useful for storing additional information about the object in a structured format.
@@ -35,6 +37,8 @@ impl std::fmt::Debug for RadarPaymentEvaluation {
 }
 #[doc(hidden)]
 pub struct RadarPaymentEvaluationBuilder {
+    additional_details:
+        Option<Option<stripe_fraud::InsightsResourcesPaymentEvaluationAdditionalDetails>>,
     client_device_metadata_details:
         Option<Option<stripe_fraud::InsightsResourcesPaymentEvaluationClientDeviceMetadata>>,
     created_at: Option<stripe_types::Timestamp>,
@@ -90,6 +94,7 @@ const _: () = {
         type Out = RadarPaymentEvaluation;
         fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
             Ok(match k {
+                "additional_details" => Deserialize::begin(&mut self.additional_details),
                 "client_device_metadata_details" => {
                     Deserialize::begin(&mut self.client_device_metadata_details)
                 }
@@ -109,6 +114,7 @@ const _: () = {
 
         fn deser_default() -> Self {
             Self {
+                additional_details: Some(None),
                 client_device_metadata_details: Some(None),
                 created_at: None,
                 customer_details: Some(None),
@@ -126,6 +132,7 @@ const _: () = {
         fn take_out(&mut self) -> Option<Self::Out> {
             match core::mem::replace(self, Self::deser_default()) {
                 Self {
+                    additional_details: Some(additional_details),
                     client_device_metadata_details: Some(client_device_metadata_details),
                     created_at: Some(created_at),
                     customer_details: Some(customer_details),
@@ -138,6 +145,7 @@ const _: () = {
                     recommended_action: Some(recommended_action),
                     signals: Some(signals),
                 } => Some(Self::Out {
+                    additional_details,
                     client_device_metadata_details,
                     created_at,
                     customer_details,
@@ -183,7 +191,8 @@ const _: () = {
 impl serde::Serialize for RadarPaymentEvaluation {
     fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
         use serde::ser::SerializeStruct;
-        let mut s = s.serialize_struct("RadarPaymentEvaluation", 12)?;
+        let mut s = s.serialize_struct("RadarPaymentEvaluation", 13)?;
+        s.serialize_field("additional_details", &self.additional_details)?;
         s.serialize_field("client_device_metadata_details", &self.client_device_metadata_details)?;
         s.serialize_field("created_at", &self.created_at)?;
         s.serialize_field("customer_details", &self.customer_details)?;

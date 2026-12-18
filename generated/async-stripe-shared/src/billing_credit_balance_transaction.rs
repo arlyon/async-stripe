@@ -16,7 +16,7 @@ pub struct BillingCreditBalanceTransaction {
     /// Unique identifier for the object.
     pub id: stripe_shared::BillingCreditBalanceTransactionId,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// ID of the test clock this credit balance transaction belongs to.
     pub test_clock: Option<stripe_types::Expandable<stripe_shared::TestHelpersTestClock>>,

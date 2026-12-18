@@ -1318,6 +1318,12 @@ pub enum EventObject {
     TaxRateCreated(Box<stripe_shared::TaxRate>),
     /// Occurs whenever a tax rate is updated.
     TaxRateUpdated(Box<stripe_shared::TaxRate>),
+    /// Occurs whenever a device asset version has been reviewed and approved.
+    #[cfg(feature = "async-stripe-terminal")]
+    TerminalDeviceAssetVersionAppReviewApproved(Box<stripe_terminal::TerminalDeviceAssetVersion>),
+    /// Occurs whenever a device asset version has been reviewed and rejected.
+    #[cfg(feature = "async-stripe-terminal")]
+    TerminalDeviceAssetVersionAppReviewRejected(Box<stripe_terminal::TerminalDeviceAssetVersion>),
     /// Occurs whenever an action sent to a Terminal reader failed.
     #[cfg(feature = "async-stripe-terminal")]
     TerminalReaderActionFailed(Box<stripe_terminal::TerminalReader>),
@@ -1327,6 +1333,15 @@ pub enum EventObject {
     /// Occurs whenever an action sent to a Terminal reader is updated.
     #[cfg(feature = "async-stripe-terminal")]
     TerminalReaderActionUpdated(Box<stripe_terminal::TerminalReader>),
+    /// Occurs whenever a reader's asset deployment has deferred
+    #[cfg(feature = "async-stripe-terminal")]
+    TerminalReaderDeploymentDeferred(Box<stripe_terminal::TerminalReader>),
+    /// Occurs whenever a reader's asset deployment has failed.
+    #[cfg(feature = "async-stripe-terminal")]
+    TerminalReaderDeploymentFailed(Box<stripe_terminal::TerminalReader>),
+    /// Occurs whenever a reader's asset deployment has succeeded.
+    #[cfg(feature = "async-stripe-terminal")]
+    TerminalReaderDeploymentSucceeded(Box<stripe_terminal::TerminalReader>),
     /// Occurs whenever a test clock starts advancing.
     TestHelpersTestClockAdvancing(Box<stripe_shared::TestHelpersTestClock>),
     /// Occurs whenever a test clock is created.
@@ -2227,6 +2242,14 @@ impl EventObject {
             return parse_and_box(data).map(Self::TaxRateUpdated);
         }
         #[cfg(feature = "async-stripe-terminal")]
+        if typ == "terminal.device_asset_version.app_review_approved" {
+            return parse_and_box(data).map(Self::TerminalDeviceAssetVersionAppReviewApproved);
+        }
+        #[cfg(feature = "async-stripe-terminal")]
+        if typ == "terminal.device_asset_version.app_review_rejected" {
+            return parse_and_box(data).map(Self::TerminalDeviceAssetVersionAppReviewRejected);
+        }
+        #[cfg(feature = "async-stripe-terminal")]
         if typ == "terminal.reader.action_failed" {
             return parse_and_box(data).map(Self::TerminalReaderActionFailed);
         }
@@ -2237,6 +2260,18 @@ impl EventObject {
         #[cfg(feature = "async-stripe-terminal")]
         if typ == "terminal.reader.action_updated" {
             return parse_and_box(data).map(Self::TerminalReaderActionUpdated);
+        }
+        #[cfg(feature = "async-stripe-terminal")]
+        if typ == "terminal.reader.deployment_deferred" {
+            return parse_and_box(data).map(Self::TerminalReaderDeploymentDeferred);
+        }
+        #[cfg(feature = "async-stripe-terminal")]
+        if typ == "terminal.reader.deployment_failed" {
+            return parse_and_box(data).map(Self::TerminalReaderDeploymentFailed);
+        }
+        #[cfg(feature = "async-stripe-terminal")]
+        if typ == "terminal.reader.deployment_succeeded" {
+            return parse_and_box(data).map(Self::TerminalReaderDeploymentSucceeded);
         }
         if typ == "test_helpers.test_clock.advancing" {
             return parse_and_box(data).map(Self::TestHelpersTestClockAdvancing);
@@ -3188,6 +3223,14 @@ impl EventObject {
             return parse_and_box(data).map(Self::TaxRateUpdated);
         }
         #[cfg(feature = "async-stripe-terminal")]
+        if typ == "terminal.device_asset_version.app_review_approved" {
+            return parse_and_box(data).map(Self::TerminalDeviceAssetVersionAppReviewApproved);
+        }
+        #[cfg(feature = "async-stripe-terminal")]
+        if typ == "terminal.device_asset_version.app_review_rejected" {
+            return parse_and_box(data).map(Self::TerminalDeviceAssetVersionAppReviewRejected);
+        }
+        #[cfg(feature = "async-stripe-terminal")]
         if typ == "terminal.reader.action_failed" {
             return parse_and_box(data).map(Self::TerminalReaderActionFailed);
         }
@@ -3198,6 +3241,18 @@ impl EventObject {
         #[cfg(feature = "async-stripe-terminal")]
         if typ == "terminal.reader.action_updated" {
             return parse_and_box(data).map(Self::TerminalReaderActionUpdated);
+        }
+        #[cfg(feature = "async-stripe-terminal")]
+        if typ == "terminal.reader.deployment_deferred" {
+            return parse_and_box(data).map(Self::TerminalReaderDeploymentDeferred);
+        }
+        #[cfg(feature = "async-stripe-terminal")]
+        if typ == "terminal.reader.deployment_failed" {
+            return parse_and_box(data).map(Self::TerminalReaderDeploymentFailed);
+        }
+        #[cfg(feature = "async-stripe-terminal")]
+        if typ == "terminal.reader.deployment_succeeded" {
+            return parse_and_box(data).map(Self::TerminalReaderDeploymentSucceeded);
         }
         if typ == "test_helpers.test_clock.advancing" {
             return parse_and_box(data).map(Self::TestHelpersTestClockAdvancing);

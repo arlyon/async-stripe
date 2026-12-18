@@ -9,6 +9,8 @@ pub struct TerminalOnboardingLink {
     /// Stripe account ID to generate the link for.
     pub on_behalf_of: Option<String>,
     /// The link passed back to the user for their onboarding.
+    /// This URL expires 30 minutes after creation.
+    /// If it expires, create a new onboarding link.
     pub redirect_url: String,
 }
 #[cfg(feature = "redact-generated-debug")]

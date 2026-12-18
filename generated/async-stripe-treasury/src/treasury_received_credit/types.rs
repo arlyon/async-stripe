@@ -28,7 +28,7 @@ pub id: stripe_treasury::TreasuryReceivedCreditId,
 pub initiating_payment_method_details: stripe_treasury::TreasurySharedResourceInitiatingPaymentMethodDetailsInitiatingPaymentMethodDetails,
 pub linked_flows: stripe_treasury::TreasuryReceivedCreditsResourceLinkedFlows,
         /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
 pub livemode: bool,
     /// The rails used to send the funds.
 pub network: TreasuryReceivedCreditNetwork,

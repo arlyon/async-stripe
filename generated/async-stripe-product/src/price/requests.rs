@@ -230,7 +230,7 @@ impl<'de> serde::Deserialize<'de> for ListPriceRecurringUsageType {
         Ok(Self::from_str(&s).expect("infallible"))
     }
 }
-/// Returns a list of your active prices, excluding [inline prices](https://stripe.com/docs/products-prices/pricing-models#inline-pricing).
+/// Returns a list of your active prices, excluding [inline prices](https://stripe.com/docs/products-prices/how-products-and-prices-work#inline-pricing).
 /// For the list of inactive prices, set `active` to false.
 #[derive(Clone)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
@@ -595,7 +595,7 @@ pub struct CreatePriceCurrencyOptions {
     /// When set, provides configuration for the amount to be adjusted by the customer during Checkout Sessions and Payment Links.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub custom_unit_amount: Option<CustomUnitAmount>,
-    /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-categories-tax-behavior#setting-a-default-tax-behavior-(recommended)) was not provided in the Stripe Tax settings.
+    /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior#set-default-tax-behavior) was not provided in the Stripe Tax settings.
     /// Specifies whether the price is considered inclusive of taxes or exclusive of taxes.
     /// One of `inclusive`, `exclusive`, or `unspecified`.
     /// Once specified as either `inclusive` or `exclusive`, it cannot be changed.
@@ -763,7 +763,7 @@ impl CreatePriceProductData {
 #[derive(serde::Serialize)]
 pub struct CreatePriceProductDataTaxDetails {
     /// A tax location ID.
-    /// Depending on the [tax code](/tax/tax-for-tickets/reference/tax-location-performance), this is required, optional, or not supported.
+    /// Depending on the [tax code](/tax/tax-codes), this is required, optional, or not supported.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub performance_location: Option<String>,
     /// A [tax code](https://docs.stripe.com/tax/tax-categories) ID.
@@ -807,7 +807,7 @@ pub struct CreatePriceRecurring {
     /// Configures how the quantity per period should be determined.
     /// Can be either `metered` or `licensed`.
     /// `licensed` automatically bills the `quantity` set when adding it to a subscription.
-    /// `metered` aggregates the total usage based on usage records.
+    /// `metered` bills the total usage reported for the period, such as meter events sent to the [meter](https://docs.stripe.com/api/billing/meter) attached to the price.
     /// Defaults to `licensed`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub usage_type: Option<CreatePriceRecurringUsageType>,
@@ -910,7 +910,7 @@ impl<'de> serde::Deserialize<'de> for CreatePriceRecurringInterval {
 /// Configures how the quantity per period should be determined.
 /// Can be either `metered` or `licensed`.
 /// `licensed` automatically bills the `quantity` set when adding it to a subscription.
-/// `metered` aggregates the total usage based on usage records.
+/// `metered` bills the total usage reported for the period, such as meter events sent to the [meter](https://docs.stripe.com/api/billing/meter) attached to the price.
 /// Defaults to `licensed`.
 #[derive(Clone, Eq, PartialEq)]
 #[non_exhaustive]
@@ -1234,7 +1234,7 @@ impl CreatePrice {
         self.inner.recurring = Some(recurring.into());
         self
     }
-    /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-categories-tax-behavior#setting-a-default-tax-behavior-(recommended)) was not provided in the Stripe Tax settings.
+    /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior#set-default-tax-behavior) was not provided in the Stripe Tax settings.
     /// Specifies whether the price is considered inclusive of taxes or exclusive of taxes.
     /// One of `inclusive`, `exclusive`, or `unspecified`.
     /// Once specified as either `inclusive` or `exclusive`, it cannot be changed.
@@ -1361,7 +1361,7 @@ pub struct UpdatePriceCurrencyOptions {
     /// When set, provides configuration for the amount to be adjusted by the customer during Checkout Sessions and Payment Links.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub custom_unit_amount: Option<CustomUnitAmount>,
-    /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-categories-tax-behavior#setting-a-default-tax-behavior-(recommended)) was not provided in the Stripe Tax settings.
+    /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior#set-default-tax-behavior) was not provided in the Stripe Tax settings.
     /// Specifies whether the price is considered inclusive of taxes or exclusive of taxes.
     /// One of `inclusive`, `exclusive`, or `unspecified`.
     /// Once specified as either `inclusive` or `exclusive`, it cannot be changed.
@@ -1526,7 +1526,7 @@ impl UpdatePrice {
         self.inner.nickname = Some(nickname.into());
         self
     }
-    /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-categories-tax-behavior#setting-a-default-tax-behavior-(recommended)) was not provided in the Stripe Tax settings.
+    /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior#set-default-tax-behavior) was not provided in the Stripe Tax settings.
     /// Specifies whether the price is considered inclusive of taxes or exclusive of taxes.
     /// One of `inclusive`, `exclusive`, or `unspecified`.
     /// Once specified as either `inclusive` or `exclusive`, it cannot be changed.

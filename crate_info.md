@@ -120,6 +120,10 @@
 | [ShippingRate](https://stripe.com/docs/api/shipping_rates/object)                                | async-stripe-product  | shipping_rate                           |
 | [TaxCode](https://stripe.com/docs/api/tax_codes/object)                                          | async-stripe-product  | tax_code                                |
 | [TaxRate](https://stripe.com/docs/api/tax_rates/object)                                          | async-stripe-product  | tax_rate                                |
+| TerminalDeployPlan                                                                               | async-stripe-terminal | terminal_deploy_plan                    |
+| TerminalDeviceAsset                                                                              | async-stripe-terminal | terminal_device_asset                   |
+| TerminalDeviceAssetVersion                                                                       | async-stripe-terminal | terminal_device_asset_version           |
+| TerminalDeviceDeployGroup                                                                        | async-stripe-terminal | terminal_device_deploy_group            |
 | TerminalOnboardingLink                                                                           | async-stripe-terminal | terminal_onboarding_link                |
 | [TerminalConfiguration](https://stripe.com/docs/api/terminal/configuration/object)               | async-stripe-terminal | terminal_configuration                  |
 | [TerminalConnectionToken](https://stripe.com/docs/api/terminal/connection_tokens/object)         | async-stripe-terminal | terminal_connection_token               |

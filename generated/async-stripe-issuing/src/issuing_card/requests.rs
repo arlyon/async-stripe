@@ -8380,7 +8380,6 @@ impl UpdateIssuingCard {
     }
     /// Dictates whether authorizations can be approved on this card.
     /// May be blocked from activating cards depending on past-due Cardholder requirements.
-    /// Defaults to `inactive`.
     /// If this card is being canceled because it was lost or stolen, this information should be provided as `cancellation_reason`.
     pub fn status(mut self, status: impl Into<stripe_shared::IssuingCardStatus>) -> Self {
         self.inner.status = Some(status.into());

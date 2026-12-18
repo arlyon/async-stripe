@@ -8,7 +8,8 @@
 #[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
 pub struct CashBalance {
     /// A hash of all cash balances available to this customer.
-    /// You cannot delete a customer with any cash balances, even if the balance is 0.
+    /// You can't delete a customer that has a positive cash balance in any currency.
+    /// You can delete it after all of its cash balances are 0.
     /// Amounts are represented in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal).
     pub available: Option<std::collections::HashMap<String, i64>>,
     /// The ID of the customer whose cash balance this object represents.
@@ -16,7 +17,7 @@ pub struct CashBalance {
     /// The ID of an Account representing a customer whose cash balance this object represents.
     pub customer_account: Option<String>,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     pub settings: stripe_shared::CustomerBalanceCustomerBalanceSettings,
 }

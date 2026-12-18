@@ -5,7 +5,7 @@
 pub struct ReceivedPaymentMethodDetailsFinancialAccount {
     /// The FinancialAccount ID.
     pub id: String,
-    /// The rails the ReceivedCredit was sent over. A FinancialAccount can only send funds over `stripe`.
+    /// The rails used to move the funds. A FinancialAccount can only move funds over `stripe`.
     pub network: ReceivedPaymentMethodDetailsFinancialAccountNetwork,
 }
 #[cfg(feature = "redact-generated-debug")]
@@ -102,7 +102,7 @@ const _: () = {
         }
     }
 };
-/// The rails the ReceivedCredit was sent over. A FinancialAccount can only send funds over `stripe`.
+/// The rails used to move the funds. A FinancialAccount can only move funds over `stripe`.
 #[derive(Clone, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum ReceivedPaymentMethodDetailsFinancialAccountNetwork {

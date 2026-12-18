@@ -6,7 +6,7 @@
 /// You can send funds over ACH rails or through a domestic wire transfer to a user's own external bank account.
 ///
 /// Simulate OutboundTransfer state changes with the `/v1/test_helpers/treasury/outbound_transfers` endpoints.
-/// These methods can only be called on test mode objects.
+/// These methods can only be called on objects in a sandbox.
 ///
 /// Related guide: [Moving money with Treasury using OutboundTransfer objects](https://docs.stripe.com/docs/treasury/moving-money/financial-accounts/out-of/outbound-transfers).
 #[derive(Clone)]
@@ -36,7 +36,7 @@ pub struct TreasuryOutboundTransfer {
     /// Unique identifier for the object.
     pub id: stripe_treasury::TreasuryOutboundTransferId,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object.
     /// This can be useful for storing additional information about the object in a structured format.

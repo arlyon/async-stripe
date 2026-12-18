@@ -572,7 +572,9 @@ impl ArchiveBillingAlertBuilder {
         Self { expand: None }
     }
 }
-/// Archives this alert, removing it from the list view and APIs. This is non-reversible.
+/// Archives this alert, removing it from the list view and list results.
+/// You can still retrieve an archived alert, but you can’t reactivate it.
+/// This is non-reversible.
 #[derive(Clone)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]

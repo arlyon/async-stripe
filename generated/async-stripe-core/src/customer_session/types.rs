@@ -25,7 +25,7 @@ pub struct CustomerSession {
     /// The timestamp at which this Customer Session will expire.
     pub expires_at: stripe_types::Timestamp,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
 }
 #[cfg(feature = "redact-generated-debug")]

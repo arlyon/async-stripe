@@ -16,7 +16,7 @@ pub struct TerminalConfiguration {
     /// Whether this Configuration is the default for your account
     pub is_account_default: Option<bool>,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// String indicating the name of the Configuration object, set by the user
     pub name: Option<String>,

@@ -117,7 +117,10 @@ const _: () = {
 #[non_exhaustive]
 pub enum FundingInstructionsBankTransferType {
     EuBankTransfer,
+    GbBankTransfer,
     JpBankTransfer,
+    MxBankTransfer,
+    UsBankTransfer,
     /// An unrecognized value from Stripe. Should not be used as a request parameter.
     Unknown(String),
 }
@@ -126,7 +129,10 @@ impl FundingInstructionsBankTransferType {
         use FundingInstructionsBankTransferType::*;
         match self {
             EuBankTransfer => "eu_bank_transfer",
+            GbBankTransfer => "gb_bank_transfer",
             JpBankTransfer => "jp_bank_transfer",
+            MxBankTransfer => "mx_bank_transfer",
+            UsBankTransfer => "us_bank_transfer",
             Unknown(v) => v,
         }
     }
@@ -138,7 +144,10 @@ impl std::str::FromStr for FundingInstructionsBankTransferType {
         use FundingInstructionsBankTransferType::*;
         match s {
             "eu_bank_transfer" => Ok(EuBankTransfer),
+            "gb_bank_transfer" => Ok(GbBankTransfer),
             "jp_bank_transfer" => Ok(JpBankTransfer),
+            "mx_bank_transfer" => Ok(MxBankTransfer),
+            "us_bank_transfer" => Ok(UsBankTransfer),
             v => {
                 tracing::warn!(
                     "Unknown value '{}' for enum '{}'",

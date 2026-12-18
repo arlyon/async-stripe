@@ -1,0 +1,529 @@
+#[derive(Clone, Eq, PartialEq)]
+#[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
+#[cfg_attr(feature = "serialize", derive(serde::Serialize))]
+#[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
+pub struct PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCard {
+    /// The authorization code of the payment.
+pub authorization_code: Option<String>,
+        /// Card brand.
+    /// Can be `amex`, `cartes_bancaires`, `diners`, `discover`, `eftpos_au`, `jcb`, `link`, `mastercard`, `unionpay`, `visa` or `unknown`.
+pub brand: Option<PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardBrand>,
+    /// Check results by Card networks on Card address and CVC at time of payment.
+pub checks: Option<stripe_shared::PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecks>,
+        /// Two-letter ISO code representing the country of the card.
+    /// You could use this attribute to get a sense of the international breakdown of cards you've collected.
+pub country: Option<String>,
+    /// A high-level description of the type of cards issued in this range.
+pub description: Option<String>,
+    /// Two-digit number representing the card's expiration month.
+pub exp_month: Option<i64>,
+    /// Four-digit number representing the card's expiration year.
+pub exp_year: Option<i64>,
+        /// Uniquely identifies this particular card number.
+    /// You can use this attribute to check whether two customers who’ve signed up with you are using the same card number, for example.
+    /// For payment methods that tokenize card information (Apple Pay, Google Pay), the tokenized number might be provided instead of the underlying card number.
+    ///
+        /// *As of May 1, 2021, card fingerprint in India for Connect changed to allow two fingerprints for the same card---one for India and one for the rest of the world.*.
+pub fingerprint: Option<String>,
+    /// Card funding type. Can be `credit`, `debit`, `prepaid`, or `unknown`.
+pub funding: Option<PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardFunding>,
+    /// Issuer identification number of the card.
+pub iin: Option<String>,
+    /// The name of the card's issuing bank.
+pub issuer: Option<String>,
+    /// The last four digits of the card.
+pub last4: Option<String>,
+        /// Identifies which network this charge was processed on.
+    /// Can be `amex`, `cartes_bancaires`, `diners`, `discover`, `eftpos_au`, `interac`, `jcb`, `link`, `mastercard`, `unionpay`, `visa`, or `unknown`.
+pub network: Option<PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardNetwork>,
+    /// Advice code from the card network for the failed payment.
+pub network_advice_code: Option<String>,
+    /// Decline code from the card network for the failed payment.
+pub network_decline_code: Option<String>,
+        /// If this card has network token credentials, this contains the details of the network token credentials.
+pub network_token: Option<stripe_shared::PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceNetworkToken>,
+        /// This is used by the financial networks to identify a transaction.
+    /// Visa calls this the Transaction ID, Mastercard calls this the Trace ID, and American Express calls this the Acquirer Reference Data.
+    /// This value will be present if it is returned by the financial network in the authorization response, and null otherwise.
+pub network_transaction_id: Option<String>,
+    /// Populated if this transaction used 3D Secure authentication.
+pub three_d_secure: Option<stripe_shared::PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecure>,
+
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCard {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct("PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCard").finish_non_exhaustive()
+    }
+}
+#[doc(hidden)]
+pub struct PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardBuilder {
+    authorization_code: Option<Option<String>>,
+brand: Option<Option<PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardBrand>>,
+checks: Option<Option<stripe_shared::PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecks>>,
+country: Option<Option<String>>,
+description: Option<Option<String>>,
+exp_month: Option<Option<i64>>,
+exp_year: Option<Option<i64>>,
+fingerprint: Option<Option<String>>,
+funding: Option<Option<PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardFunding>>,
+iin: Option<Option<String>>,
+issuer: Option<Option<String>>,
+last4: Option<Option<String>>,
+network: Option<Option<PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardNetwork>>,
+network_advice_code: Option<Option<String>>,
+network_decline_code: Option<Option<String>>,
+network_token: Option<Option<stripe_shared::PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceNetworkToken>>,
+network_transaction_id: Option<Option<String>>,
+three_d_secure: Option<Option<stripe_shared::PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecure>>,
+
+}
+
+#[allow(
+    unused_variables,
+    irrefutable_let_patterns,
+    clippy::let_unit_value,
+    clippy::match_single_binding,
+    clippy::single_match
+)]
+const _: () = {
+    use miniserde::de::{Map, Visitor};
+    use miniserde::json::Value;
+    use miniserde::{Deserialize, Result, make_place};
+    use stripe_types::miniserde_helpers::FromValueOpt;
+    use stripe_types::{MapBuilder, ObjectDeser};
+
+    make_place!(Place);
+
+    impl Deserialize for PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCard {
+    fn begin(out: &mut Option<Self>) -> &mut dyn Visitor {
+       Place::new(out)
+    }
+}
+
+    struct Builder<'a> {
+    out: &'a mut Option<PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCard>,
+    builder: PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardBuilder,
+}
+
+    impl Visitor for Place<PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCard> {
+    fn map(&mut self) -> Result<Box<dyn Map + '_>> {
+        Ok(Box::new(Builder {
+            out: &mut self.out,
+            builder: PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardBuilder::deser_default(),
+        }))
+    }
+}
+
+    impl MapBuilder for PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardBuilder {
+    type Out = PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCard;
+    fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
+        Ok(match k {
+            "authorization_code" => Deserialize::begin(&mut self.authorization_code),
+            "brand" => Deserialize::begin(&mut self.brand),
+            "checks" => Deserialize::begin(&mut self.checks),
+            "country" => Deserialize::begin(&mut self.country),
+            "description" => Deserialize::begin(&mut self.description),
+            "exp_month" => Deserialize::begin(&mut self.exp_month),
+            "exp_year" => Deserialize::begin(&mut self.exp_year),
+            "fingerprint" => Deserialize::begin(&mut self.fingerprint),
+            "funding" => Deserialize::begin(&mut self.funding),
+            "iin" => Deserialize::begin(&mut self.iin),
+            "issuer" => Deserialize::begin(&mut self.issuer),
+            "last4" => Deserialize::begin(&mut self.last4),
+            "network" => Deserialize::begin(&mut self.network),
+            "network_advice_code" => Deserialize::begin(&mut self.network_advice_code),
+            "network_decline_code" => Deserialize::begin(&mut self.network_decline_code),
+            "network_token" => Deserialize::begin(&mut self.network_token),
+            "network_transaction_id" => Deserialize::begin(&mut self.network_transaction_id),
+            "three_d_secure" => Deserialize::begin(&mut self.three_d_secure),
+            _ => <dyn Visitor>::ignore(),
+        })
+    }
+
+    fn deser_default() -> Self {
+        Self { authorization_code: Some(None),
+brand: Some(None),
+checks: Some(None),
+country: Some(None),
+description: Some(None),
+exp_month: Some(None),
+exp_year: Some(None),
+fingerprint: Some(None),
+funding: Some(None),
+iin: Some(None),
+issuer: Some(None),
+last4: Some(None),
+network: Some(None),
+network_advice_code: Some(None),
+network_decline_code: Some(None),
+network_token: Some(None),
+network_transaction_id: Some(None),
+three_d_secure: Some(None),
+ }
+    }
+
+    fn take_out(&mut self) -> Option<Self::Out> {
+        match core::mem::replace(self, Self::deser_default()) {
+                Self { authorization_code: Some(authorization_code),
+brand: Some(brand),
+checks: Some(checks),
+country: Some(country),
+description: Some(description),
+exp_month: Some(exp_month),
+exp_year: Some(exp_year),
+fingerprint: Some(fingerprint),
+funding: Some(funding),
+iin: Some(iin),
+issuer: Some(issuer),
+last4: Some(last4),
+network: Some(network),
+network_advice_code: Some(network_advice_code),
+network_decline_code: Some(network_decline_code),
+network_token: Some(network_token),
+network_transaction_id: Some(network_transaction_id),
+three_d_secure: Some(three_d_secure),
+ } => Some(Self::Out { authorization_code,brand,checks,country,description,exp_month,exp_year,fingerprint,funding,iin,issuer,last4,network,network_advice_code,network_decline_code,network_token,network_transaction_id,three_d_secure }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
+    }
+}
+
+    impl Map for Builder<'_> {
+        fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
+            self.builder.key(k)
+        }
+
+        fn finish(&mut self) -> Result<()> {
+            *self.out = Some(self.builder.take_out().ok_or(miniserde::Error)?);
+            Ok(())
+        }
+    }
+
+    impl ObjectDeser for PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCard {
+    type Builder = PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardBuilder;
+}
+
+    impl FromValueOpt for PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCard {
+    fn from_value(v: Value) -> Option<Self> {
+        stripe_types::miniserde_helpers::from_value_via_deserialize(v)
+    }
+}
+};
+/// Card brand.
+/// Can be `amex`, `cartes_bancaires`, `diners`, `discover`, `eftpos_au`, `jcb`, `link`, `mastercard`, `unionpay`, `visa` or `unknown`.
+#[derive(Clone, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardBrand
+{
+    Amex,
+    CartesBancaires,
+    Diners,
+    Discover,
+    EftposAu,
+    Interac,
+    Jcb,
+    Link,
+    Mastercard,
+    Unionpay,
+    Unknown,
+    Visa,
+    /// An unrecognized value from Stripe. Should not be used as a request parameter.
+    /// This variant is prefixed with an underscore to avoid conflicts with Stripe's 'Unknown' variant.
+    _Unknown(String),
+}
+impl PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardBrand {
+    pub fn as_str(&self) -> &str {
+        use PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardBrand::*;
+        match self {
+Amex => "amex",
+CartesBancaires => "cartes_bancaires",
+Diners => "diners",
+Discover => "discover",
+EftposAu => "eftpos_au",
+Interac => "interac",
+Jcb => "jcb",
+Link => "link",
+Mastercard => "mastercard",
+Unionpay => "unionpay",
+Unknown => "unknown",
+Visa => "visa",
+_Unknown(v) => v,
+
+        }
+    }
+}
+
+impl std::str::FromStr for PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardBrand {
+    type Err = std::convert::Infallible;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        use PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardBrand::*;
+        match s {
+    "amex" => Ok(Amex),
+"cartes_bancaires" => Ok(CartesBancaires),
+"diners" => Ok(Diners),
+"discover" => Ok(Discover),
+"eftpos_au" => Ok(EftposAu),
+"interac" => Ok(Interac),
+"jcb" => Ok(Jcb),
+"link" => Ok(Link),
+"mastercard" => Ok(Mastercard),
+"unionpay" => Ok(Unionpay),
+"unknown" => Ok(Unknown),
+"visa" => Ok(Visa),
+v => { tracing::warn!("Unknown value '{}' for enum '{}'", v, "PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardBrand"); Ok(_Unknown(v.to_owned())) }
+
+        }
+    }
+}
+impl std::fmt::Display for PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardBrand {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+#[cfg(not(feature = "redact-generated-debug"))]
+impl std::fmt::Debug for PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardBrand {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardBrand {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct(stringify!(PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardBrand)).finish_non_exhaustive()
+    }
+}
+#[cfg(feature = "serialize")]
+impl serde::Serialize for PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardBrand {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error> where S: serde::Serializer {
+        serializer.serialize_str(self.as_str())
+    }
+}
+impl miniserde::Deserialize for PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardBrand {
+    fn begin(out: &mut Option<Self>) -> &mut dyn miniserde::de::Visitor {
+        crate::Place::new(out)
+    }
+}
+
+impl miniserde::de::Visitor for crate::Place<PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardBrand> {
+    fn string(&mut self, s: &str) -> miniserde::Result<()> {
+        use std::str::FromStr;
+        self.out = Some(PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardBrand::from_str(s).expect("infallible"));
+        Ok(())
+    }
+}
+
+stripe_types::impl_from_val_with_from_str!(PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardBrand);
+#[cfg(feature = "deserialize")]
+impl<'de> serde::Deserialize<'de> for PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardBrand {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        use std::str::FromStr;
+        let s: std::borrow::Cow<'de, str> = serde::Deserialize::deserialize(deserializer)?;
+        Ok(Self::from_str(&s).expect("infallible"))
+    }
+}
+/// Card funding type. Can be `credit`, `debit`, `prepaid`, or `unknown`.
+#[derive(Clone, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardFunding
+{
+    Credit,
+    Debit,
+    Prepaid,
+    Unknown,
+    /// An unrecognized value from Stripe. Should not be used as a request parameter.
+    /// This variant is prefixed with an underscore to avoid conflicts with Stripe's 'Unknown' variant.
+    _Unknown(String),
+}
+impl PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardFunding {
+    pub fn as_str(&self) -> &str {
+        use PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardFunding::*;
+        match self {
+Credit => "credit",
+Debit => "debit",
+Prepaid => "prepaid",
+Unknown => "unknown",
+_Unknown(v) => v,
+
+        }
+    }
+}
+
+impl std::str::FromStr for PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardFunding {
+    type Err = std::convert::Infallible;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        use PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardFunding::*;
+        match s {
+    "credit" => Ok(Credit),
+"debit" => Ok(Debit),
+"prepaid" => Ok(Prepaid),
+"unknown" => Ok(Unknown),
+v => { tracing::warn!("Unknown value '{}' for enum '{}'", v, "PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardFunding"); Ok(_Unknown(v.to_owned())) }
+
+        }
+    }
+}
+impl std::fmt::Display for PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardFunding {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+#[cfg(not(feature = "redact-generated-debug"))]
+impl std::fmt::Debug for PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardFunding {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardFunding {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct(stringify!(PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardFunding)).finish_non_exhaustive()
+    }
+}
+#[cfg(feature = "serialize")]
+impl serde::Serialize for PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardFunding {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error> where S: serde::Serializer {
+        serializer.serialize_str(self.as_str())
+    }
+}
+impl miniserde::Deserialize for PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardFunding {
+    fn begin(out: &mut Option<Self>) -> &mut dyn miniserde::de::Visitor {
+        crate::Place::new(out)
+    }
+}
+
+impl miniserde::de::Visitor for crate::Place<PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardFunding> {
+    fn string(&mut self, s: &str) -> miniserde::Result<()> {
+        use std::str::FromStr;
+        self.out = Some(PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardFunding::from_str(s).expect("infallible"));
+        Ok(())
+    }
+}
+
+stripe_types::impl_from_val_with_from_str!(PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardFunding);
+#[cfg(feature = "deserialize")]
+impl<'de> serde::Deserialize<'de> for PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardFunding {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        use std::str::FromStr;
+        let s: std::borrow::Cow<'de, str> = serde::Deserialize::deserialize(deserializer)?;
+        Ok(Self::from_str(&s).expect("infallible"))
+    }
+}
+/// Identifies which network this charge was processed on.
+/// Can be `amex`, `cartes_bancaires`, `diners`, `discover`, `eftpos_au`, `interac`, `jcb`, `link`, `mastercard`, `unionpay`, `visa`, or `unknown`.
+#[derive(Clone, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardNetwork
+{
+    Amex,
+    CartesBancaires,
+    Diners,
+    Discover,
+    EftposAu,
+    Interac,
+    Jcb,
+    Link,
+    Mastercard,
+    Unionpay,
+    Unknown,
+    Visa,
+    /// An unrecognized value from Stripe. Should not be used as a request parameter.
+    /// This variant is prefixed with an underscore to avoid conflicts with Stripe's 'Unknown' variant.
+    _Unknown(String),
+}
+impl PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardNetwork {
+    pub fn as_str(&self) -> &str {
+        use PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardNetwork::*;
+        match self {
+Amex => "amex",
+CartesBancaires => "cartes_bancaires",
+Diners => "diners",
+Discover => "discover",
+EftposAu => "eftpos_au",
+Interac => "interac",
+Jcb => "jcb",
+Link => "link",
+Mastercard => "mastercard",
+Unionpay => "unionpay",
+Unknown => "unknown",
+Visa => "visa",
+_Unknown(v) => v,
+
+        }
+    }
+}
+
+impl std::str::FromStr for PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardNetwork {
+    type Err = std::convert::Infallible;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        use PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardNetwork::*;
+        match s {
+    "amex" => Ok(Amex),
+"cartes_bancaires" => Ok(CartesBancaires),
+"diners" => Ok(Diners),
+"discover" => Ok(Discover),
+"eftpos_au" => Ok(EftposAu),
+"interac" => Ok(Interac),
+"jcb" => Ok(Jcb),
+"link" => Ok(Link),
+"mastercard" => Ok(Mastercard),
+"unionpay" => Ok(Unionpay),
+"unknown" => Ok(Unknown),
+"visa" => Ok(Visa),
+v => { tracing::warn!("Unknown value '{}' for enum '{}'", v, "PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardNetwork"); Ok(_Unknown(v.to_owned())) }
+
+        }
+    }
+}
+impl std::fmt::Display for PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardNetwork {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+#[cfg(not(feature = "redact-generated-debug"))]
+impl std::fmt::Debug for PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardNetwork {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardNetwork {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct(stringify!(PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardNetwork)).finish_non_exhaustive()
+    }
+}
+#[cfg(feature = "serialize")]
+impl serde::Serialize for PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardNetwork {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error> where S: serde::Serializer {
+        serializer.serialize_str(self.as_str())
+    }
+}
+impl miniserde::Deserialize for PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardNetwork {
+    fn begin(out: &mut Option<Self>) -> &mut dyn miniserde::de::Visitor {
+        crate::Place::new(out)
+    }
+}
+
+impl miniserde::de::Visitor for crate::Place<PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardNetwork> {
+    fn string(&mut self, s: &str) -> miniserde::Result<()> {
+        use std::str::FromStr;
+        self.out = Some(PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardNetwork::from_str(s).expect("infallible"));
+        Ok(())
+    }
+}
+
+stripe_types::impl_from_val_with_from_str!(PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardNetwork);
+#[cfg(feature = "deserialize")]
+impl<'de> serde::Deserialize<'de> for PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardNetwork {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        use std::str::FromStr;
+        let s: std::borrow::Cow<'de, str> = serde::Deserialize::deserialize(deserializer)?;
+        Ok(Self::from_str(&s).expect("infallible"))
+    }
+}

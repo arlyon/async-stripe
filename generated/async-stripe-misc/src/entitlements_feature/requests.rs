@@ -321,7 +321,8 @@ impl UpdateEntitlementsFeature {
     pub fn new(id: impl Into<stripe_shared::EntitlementsFeatureId>) -> Self {
         Self { id: id.into(), inner: UpdateEntitlementsFeatureBuilder::new() }
     }
-    /// Inactive features cannot be attached to new products and will not be returned from the features list endpoint.
+    /// Inactive features cannot be attached to new products.
+    /// The features list endpoint returns them unless you set `archived` to `false`.
     pub fn active(mut self, active: impl Into<bool>) -> Self {
         self.inner.active = Some(active.into());
         self

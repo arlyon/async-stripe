@@ -187,7 +187,7 @@ pub struct Invoice {
     /// `lines` is sorted as follows: (1) pending invoice items (including prorations) in reverse chronological order, (2) subscription items in reverse chronological order, and (3) invoice items added after invoice creation in chronological order.
     pub lines: stripe_types::List<stripe_shared::InvoiceLineItem>,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object.
     /// This can be useful for storing additional information about the object in a structured format.
@@ -233,7 +233,7 @@ pub struct Invoice {
     /// Extra information about an invoice for the customer's credit card statement.
     pub statement_descriptor: Option<String>,
     /// The status of the invoice, one of `draft`, `open`, `paid`, `uncollectible`, or `void`.
-    /// [Learn more](https://docs.stripe.com/billing/invoices/workflow#workflow-overview).
+    /// [Learn more](https://docs.stripe.com/invoicing/overview#invoice-statuses).
     pub status: Option<stripe_shared::InvoiceStatus>,
     pub status_details: Option<stripe_shared::InvoicesResourceStatusDetails>,
     pub status_transitions: stripe_shared::InvoicesResourceStatusTransitions,

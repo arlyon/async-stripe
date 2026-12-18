@@ -334,9 +334,11 @@ impl CreateReversalTaxTransactionBuilder {
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]
 pub struct CreateReversalTaxTransactionLineItems {
-    /// The amount to reverse, in the [smallest currency unit](https://docs.stripe.com/currencies#minor-units) in negative.
+    /// The amount to reverse, in the [smallest currency unit](https://docs.stripe.com/currencies#minor-units), as a negative integer or zero.
+    /// At least one of `amount` or `amount_tax` must be nonzero.
     pub amount: i64,
-    /// The amount of tax to reverse, in the [smallest currency unit](https://docs.stripe.com/currencies#minor-units) in negative.
+    /// The amount of tax to reverse, in the [smallest currency unit](https://docs.stripe.com/currencies#minor-units), as a negative integer or zero.
+    /// At least one of `amount` or `amount_tax` must be nonzero.
     pub amount_tax: i64,
     /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object.
     /// This can be useful for storing additional information about the object in a structured format.
@@ -452,9 +454,9 @@ impl<'de> serde::Deserialize<'de> for CreateReversalTaxTransactionMode {
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]
 pub struct CreateReversalTaxTransactionShippingCost {
-    /// The amount to reverse, in the [smallest currency unit](https://docs.stripe.com/currencies#minor-units) in negative.
+    /// The amount to reverse, in the [smallest currency unit](https://docs.stripe.com/currencies#minor-units), as a negative integer or zero.
     pub amount: i64,
-    /// The amount of tax to reverse, in the [smallest currency unit](https://docs.stripe.com/currencies#minor-units) in negative.
+    /// The amount of tax to reverse, in the [smallest currency unit](https://docs.stripe.com/currencies#minor-units), as a negative integer or zero.
     pub amount_tax: i64,
 }
 #[cfg(feature = "redact-generated-debug")]

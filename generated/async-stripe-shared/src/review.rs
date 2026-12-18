@@ -25,7 +25,7 @@ pub struct Review {
     /// Note that this information is an approximation and attempts to locate the nearest population center - it should not be used to determine a specific address.
     pub ip_address_location: Option<stripe_shared::RadarReviewResourceLocation>,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// If `true`, the review needs action.
     pub open: bool,

@@ -23,7 +23,7 @@ pub struct PaymentMethodDomain {
     pub klarna: stripe_payment::PaymentMethodDomainResourcePaymentMethodStatus,
     pub link: stripe_payment::PaymentMethodDomainResourcePaymentMethodStatus,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     pub paypal: stripe_payment::PaymentMethodDomainResourcePaymentMethodStatus,
 }

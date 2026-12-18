@@ -21,7 +21,7 @@ pub struct BillingPortalConfiguration {
     /// If `true`, this configuration can be managed in the Dashboard and portal sessions will use this configuration unless it is overriden when creating the session.
     pub is_default: bool,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     pub login_page: stripe_billing::PortalLoginPage,
     /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object.

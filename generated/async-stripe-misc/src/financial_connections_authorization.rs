@@ -8,7 +8,7 @@ pub struct FinancialConnectionsAuthorization {
     /// The name of the institution that this authorization belongs to.
     pub institution_name: String,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// The status of the connection to the Authorization.
     pub status: FinancialConnectionsAuthorizationStatus,

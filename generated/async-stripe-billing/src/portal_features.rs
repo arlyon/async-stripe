@@ -3,6 +3,7 @@
 #[cfg_attr(feature = "serialize", derive(serde::Serialize))]
 #[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
 pub struct PortalFeatures {
+    pub browser_binding: Option<stripe_billing::PortalBrowserBinding>,
     pub customer_update: stripe_billing::PortalCustomerUpdate,
     pub invoice_history: stripe_billing::PortalInvoiceList,
     pub payment_method_update: stripe_billing::PortalPaymentMethodUpdate,
@@ -18,6 +19,7 @@ impl std::fmt::Debug for PortalFeatures {
 }
 #[doc(hidden)]
 pub struct PortalFeaturesBuilder {
+    browser_binding: Option<Option<stripe_billing::PortalBrowserBinding>>,
     customer_update: Option<stripe_billing::PortalCustomerUpdate>,
     invoice_history: Option<stripe_billing::PortalInvoiceList>,
     payment_method_update: Option<stripe_billing::PortalPaymentMethodUpdate>,
@@ -66,6 +68,7 @@ const _: () = {
         type Out = PortalFeatures;
         fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
             Ok(match k {
+                "browser_binding" => Deserialize::begin(&mut self.browser_binding),
                 "customer_update" => Deserialize::begin(&mut self.customer_update),
                 "invoice_history" => Deserialize::begin(&mut self.invoice_history),
                 "payment_method_update" => Deserialize::begin(&mut self.payment_method_update),
@@ -78,6 +81,7 @@ const _: () = {
 
         fn deser_default() -> Self {
             Self {
+                browser_binding: Some(None),
                 customer_update: None,
                 invoice_history: None,
                 payment_method_update: None,
@@ -90,6 +94,7 @@ const _: () = {
         fn take_out(&mut self) -> Option<Self::Out> {
             match core::mem::replace(self, Self::deser_default()) {
                 Self {
+                    browser_binding: Some(browser_binding),
                     customer_update: Some(customer_update),
                     invoice_history: Some(invoice_history),
                     payment_method_update: Some(payment_method_update),
@@ -97,6 +102,7 @@ const _: () = {
                     subscription_pause: Some(subscription_pause),
                     subscription_update: Some(subscription_update),
                 } => Some(Self::Out {
+                    browser_binding,
                     customer_update,
                     invoice_history,
                     payment_method_update,

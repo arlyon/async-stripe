@@ -4,7 +4,7 @@ use stripe_client_core::{
 
 /// With <a href="/connect">Connect</a>, you can delete accounts you manage.
 ///
-/// Test-mode accounts can be deleted at any time.
+/// Sandbox accounts can be deleted at any time.
 ///
 /// Live-mode accounts that have access to the standard dashboard and Stripe is responsible for negative account balances cannot be deleted, which includes Standard accounts.
 /// All other Live-mode accounts, can be deleted when all <a href="/api/balance/balance_object">balances</a> are zero.
@@ -1048,6 +1048,9 @@ pub struct CreateAccountCapabilities {
     /// The us_bank_transfer_payments capability.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub us_bank_transfer_payments: Option<CreateAccountCapabilitiesUsBankTransferPayments>,
+    /// The vipps_payments capability.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub vipps_payments: Option<CreateAccountCapabilitiesVippsPayments>,
     /// The wero_payments capability.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub wero_payments: Option<CreateAccountCapabilitiesWeroPayments>,
@@ -1132,6 +1135,7 @@ impl CreateAccountCapabilities {
             upi_payments: None,
             us_bank_account_ach_payments: None,
             us_bank_transfer_payments: None,
+            vipps_payments: None,
             wero_payments: None,
             zip_payments: None,
         }
@@ -2980,6 +2984,33 @@ impl Default for CreateAccountCapabilitiesUsBankTransferPayments {
         Self::new()
     }
 }
+/// The vipps_payments capability.
+#[derive(Copy, Clone, Eq, PartialEq)]
+#[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
+#[derive(serde::Serialize)]
+pub struct CreateAccountCapabilitiesVippsPayments {
+    /// Passing true requests the capability for the account, if it is not already requested.
+    /// A requested capability may not immediately become active.
+    /// Any requirements to activate the capability are returned in the `requirements` arrays.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub requested: Option<bool>,
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for CreateAccountCapabilitiesVippsPayments {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct("CreateAccountCapabilitiesVippsPayments").finish_non_exhaustive()
+    }
+}
+impl CreateAccountCapabilitiesVippsPayments {
+    pub fn new() -> Self {
+        Self { requested: None }
+    }
+}
+impl Default for CreateAccountCapabilitiesVippsPayments {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 /// The wero_payments capability.
 #[derive(Copy, Clone, Eq, PartialEq)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
@@ -3662,8 +3693,9 @@ pub struct CreateAccountController {
     /// A hash of configuration for products that have negative balance liability, and whether Stripe or a Connect application is responsible for them.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub losses: Option<CreateAccountControllerLosses>,
-    /// A value indicating responsibility for collecting updated information when requirements on the account are due or change.
+    /// Who collects updated information when the account's requirements are due or change.
     /// Defaults to `stripe`.
+    /// Setting this to `application` can require you to acknowledge responsibility for collecting requirements in your [Platform profile](https://dashboard.stripe.com/settings/connect/platform-profile) before you create the account.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub requirement_collection: Option<CreateAccountControllerRequirementCollection>,
     /// A hash of configuration for Stripe-hosted dashboards.
@@ -3894,8 +3926,9 @@ impl<'de> serde::Deserialize<'de> for CreateAccountControllerLossesPayments {
         Ok(Self::from_str(&s).expect("infallible"))
     }
 }
-/// A value indicating responsibility for collecting updated information when requirements on the account are due or change.
+/// Who collects updated information when the account's requirements are due or change.
 /// Defaults to `stripe`.
+/// Setting this to `application` can require you to acknowledge responsibility for collecting requirements in your [Platform profile](https://dashboard.stripe.com/settings/connect/platform-profile) before you create the account.
 #[derive(Clone, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum CreateAccountControllerRequirementCollection {
@@ -4102,6 +4135,9 @@ pub struct CreateAccountDocuments {
     /// One or more documents that demonstrate proof of business presence.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub proof_of_business_presence: Option<DocumentsParam>,
+    /// One or more documents showing the company’s proof of registration with the national business registry.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub proof_of_registration: Option<SignerParam>,
     /// One or more documents that demonstrate proof of ultimate beneficial ownership.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub proof_of_ultimate_beneficial_ownership: Option<SignerParam>,
@@ -4123,6 +4159,7 @@ impl CreateAccountDocuments {
             company_tax_id_verification: None,
             proof_of_address: None,
             proof_of_business_presence: None,
+            proof_of_registration: None,
             proof_of_ultimate_beneficial_ownership: None,
         }
     }
@@ -4684,7 +4721,7 @@ pub struct CreateAccountSettingsPayouts {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub debit_negative_balances: Option<bool>,
     /// Details on when funds from charges are available, and when they are paid out to an external account.
-    /// For details, see our [Setting Bank and Debit Card Payouts](/connect/bank-transfers#payout-information) documentation.
+    /// For details, see [Manage payout schedule](/connect/manage-payout-schedule).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub schedule: Option<CreateAccountSettingsPayoutsSchedule>,
     /// The text that appears on the bank account statement for payouts.
@@ -4709,7 +4746,7 @@ impl Default for CreateAccountSettingsPayouts {
     }
 }
 /// Details on when funds from charges are available, and when they are paid out to an external account.
-/// For details, see our [Setting Bank and Debit Card Payouts](/connect/bank-transfers#payout-information) documentation.
+/// For details, see [Manage payout schedule](/connect/manage-payout-schedule).
 #[derive(Clone, Eq, PartialEq)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]
@@ -4728,7 +4765,7 @@ pub struct CreateAccountSettingsPayoutsSchedule {
     pub interval: Option<CreateAccountSettingsPayoutsScheduleInterval>,
     /// The day of the month when available funds are paid out, specified as a number between 1--31.
     /// Payouts nominally scheduled between the 29th and 31st of the month are instead sent on the last day of a shorter month.
-    /// Required and applicable only if `interval` is `monthly`.
+    /// Required and applicable only if `interval` is `monthly` and `monthly_payout_days` is not set.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub monthly_anchor: Option<u8>,
     /// The days of the month when available funds are paid out, specified as an array of numbers between 1--31.
@@ -4737,11 +4774,11 @@ pub struct CreateAccountSettingsPayoutsSchedule {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub monthly_payout_days: Option<Vec<u32>>,
     /// The day of the week when available funds are paid out, specified as `monday`, `tuesday`, etc.
-    /// Required and applicable only if `interval` is `weekly`.
+    /// Required and applicable only if `interval` is `weekly` and `weekly_payout_days` is not set.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub weekly_anchor: Option<CreateAccountSettingsPayoutsScheduleWeeklyAnchor>,
     /// The days of the week when available funds are paid out, specified as an array, e.g., [`monday`, `tuesday`].
-    /// Required and applicable only if `interval` is `weekly`.
+    /// Required and applicable only if `interval` is `weekly` and `weekly_anchor` is not set.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub weekly_payout_days: Option<Vec<CreateAccountSettingsPayoutsScheduleWeeklyPayoutDays>>,
 }
@@ -4870,7 +4907,7 @@ impl<'de> serde::Deserialize<'de> for CreateAccountSettingsPayoutsScheduleInterv
     }
 }
 /// The day of the week when available funds are paid out, specified as `monday`, `tuesday`, etc.
-/// Required and applicable only if `interval` is `weekly`.
+/// Required and applicable only if `interval` is `weekly` and `weekly_payout_days` is not set.
 #[derive(Clone, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum CreateAccountSettingsPayoutsScheduleWeeklyAnchor {
@@ -4959,7 +4996,7 @@ impl<'de> serde::Deserialize<'de> for CreateAccountSettingsPayoutsScheduleWeekly
     }
 }
 /// The days of the week when available funds are paid out, specified as an array, e.g., [`monday`, `tuesday`].
-/// Required and applicable only if `interval` is `weekly`.
+/// Required and applicable only if `interval` is `weekly` and `weekly_anchor` is not set.
 #[derive(Clone, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum CreateAccountSettingsPayoutsScheduleWeeklyPayoutDays {
@@ -5998,6 +6035,9 @@ pub struct UpdateAccountCapabilities {
     /// The us_bank_transfer_payments capability.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub us_bank_transfer_payments: Option<UpdateAccountCapabilitiesUsBankTransferPayments>,
+    /// The vipps_payments capability.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub vipps_payments: Option<UpdateAccountCapabilitiesVippsPayments>,
     /// The wero_payments capability.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub wero_payments: Option<UpdateAccountCapabilitiesWeroPayments>,
@@ -6082,6 +6122,7 @@ impl UpdateAccountCapabilities {
             upi_payments: None,
             us_bank_account_ach_payments: None,
             us_bank_transfer_payments: None,
+            vipps_payments: None,
             wero_payments: None,
             zip_payments: None,
         }
@@ -7930,6 +7971,33 @@ impl Default for UpdateAccountCapabilitiesUsBankTransferPayments {
         Self::new()
     }
 }
+/// The vipps_payments capability.
+#[derive(Copy, Clone, Eq, PartialEq)]
+#[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
+#[derive(serde::Serialize)]
+pub struct UpdateAccountCapabilitiesVippsPayments {
+    /// Passing true requests the capability for the account, if it is not already requested.
+    /// A requested capability may not immediately become active.
+    /// Any requirements to activate the capability are returned in the `requirements` arrays.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub requested: Option<bool>,
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for UpdateAccountCapabilitiesVippsPayments {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct("UpdateAccountCapabilitiesVippsPayments").finish_non_exhaustive()
+    }
+}
+impl UpdateAccountCapabilitiesVippsPayments {
+    pub fn new() -> Self {
+        Self { requested: None }
+    }
+}
+impl Default for UpdateAccountCapabilitiesVippsPayments {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 /// The wero_payments capability.
 #[derive(Copy, Clone, Eq, PartialEq)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
@@ -9220,7 +9288,7 @@ pub struct UpdateAccountSettingsPayouts {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub debit_negative_balances: Option<bool>,
     /// Details on when funds from charges are available, and when they are paid out to an external account.
-    /// For details, see our [Setting Bank and Debit Card Payouts](/connect/bank-transfers#payout-information) documentation.
+    /// For details, see [Manage payout schedule](/connect/manage-payout-schedule).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub schedule: Option<UpdateAccountSettingsPayoutsSchedule>,
     /// The text that appears on the bank account statement for payouts.
@@ -9245,7 +9313,7 @@ impl Default for UpdateAccountSettingsPayouts {
     }
 }
 /// Details on when funds from charges are available, and when they are paid out to an external account.
-/// For details, see our [Setting Bank and Debit Card Payouts](/connect/bank-transfers#payout-information) documentation.
+/// For details, see [Manage payout schedule](/connect/manage-payout-schedule).
 #[derive(Clone, Eq, PartialEq)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]
@@ -9264,7 +9332,7 @@ pub struct UpdateAccountSettingsPayoutsSchedule {
     pub interval: Option<UpdateAccountSettingsPayoutsScheduleInterval>,
     /// The day of the month when available funds are paid out, specified as a number between 1--31.
     /// Payouts nominally scheduled between the 29th and 31st of the month are instead sent on the last day of a shorter month.
-    /// Required and applicable only if `interval` is `monthly`.
+    /// Required and applicable only if `interval` is `monthly` and `monthly_payout_days` is not set.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub monthly_anchor: Option<u8>,
     /// The days of the month when available funds are paid out, specified as an array of numbers between 1--31.
@@ -9273,11 +9341,11 @@ pub struct UpdateAccountSettingsPayoutsSchedule {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub monthly_payout_days: Option<Vec<u32>>,
     /// The day of the week when available funds are paid out, specified as `monday`, `tuesday`, etc.
-    /// Required and applicable only if `interval` is `weekly`.
+    /// Required and applicable only if `interval` is `weekly` and `weekly_payout_days` is not set.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub weekly_anchor: Option<UpdateAccountSettingsPayoutsScheduleWeeklyAnchor>,
     /// The days of the week when available funds are paid out, specified as an array, e.g., [`monday`, `tuesday`].
-    /// Required and applicable only if `interval` is `weekly`.
+    /// Required and applicable only if `interval` is `weekly` and `weekly_anchor` is not set.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub weekly_payout_days: Option<Vec<UpdateAccountSettingsPayoutsScheduleWeeklyPayoutDays>>,
 }
@@ -9406,7 +9474,7 @@ impl<'de> serde::Deserialize<'de> for UpdateAccountSettingsPayoutsScheduleInterv
     }
 }
 /// The day of the week when available funds are paid out, specified as `monday`, `tuesday`, etc.
-/// Required and applicable only if `interval` is `weekly`.
+/// Required and applicable only if `interval` is `weekly` and `weekly_payout_days` is not set.
 #[derive(Clone, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum UpdateAccountSettingsPayoutsScheduleWeeklyAnchor {
@@ -9495,7 +9563,7 @@ impl<'de> serde::Deserialize<'de> for UpdateAccountSettingsPayoutsScheduleWeekly
     }
 }
 /// The days of the week when available funds are paid out, specified as an array, e.g., [`monday`, `tuesday`].
-/// Required and applicable only if `interval` is `weekly`.
+/// Required and applicable only if `interval` is `weekly` and `weekly_anchor` is not set.
 #[derive(Clone, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum UpdateAccountSettingsPayoutsScheduleWeeklyPayoutDays {

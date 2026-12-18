@@ -2,6 +2,8 @@
 /// to your server for confirming a PaymentIntent or SetupIntent. If the confirmation
 /// is successful, values present on the ConfirmationToken are written onto the Intent.
 ///
+/// If unused, the ConfirmationToken expires 12 hours after creation.
+///
 /// To learn more about how to use ConfirmationToken, visit the related guides:
 /// - [Finalize payments on the server](https://docs.stripe.com/payments/finalize-payments-on-the-server).
 /// - [Build two-step confirmation](https://docs.stripe.com/payments/build-a-two-step-confirmation).
@@ -12,11 +14,12 @@ pub struct ConfirmationToken {
     /// Time at which the object was created. Measured in seconds since the Unix epoch.
     pub created: stripe_types::Timestamp,
     /// Time at which this ConfirmationToken expires and can no longer be used to confirm a PaymentIntent or SetupIntent.
+    /// If unused, the ConfirmationToken expires 12 hours after creation.
     pub expires_at: Option<stripe_types::Timestamp>,
     /// Unique identifier for the object.
     pub id: stripe_payment::ConfirmationTokenId,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// Data used for generating a Mandate.
     pub mandate_data: Option<stripe_payment::ConfirmationTokensResourceMandateData>,

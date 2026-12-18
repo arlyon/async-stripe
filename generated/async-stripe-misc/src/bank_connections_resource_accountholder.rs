@@ -3,14 +3,14 @@
 #[cfg_attr(feature = "serialize", derive(serde::Serialize))]
 #[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
 pub struct BankConnectionsResourceAccountholder {
-    /// The ID of the Stripe account that this account belongs to.
+    /// The ID of the Stripe account that is the account holder.
     /// Only available when `account_holder.type` is `account`.
     pub account: Option<stripe_types::Expandable<stripe_shared::Account>>,
-    /// The ID for an Account representing a customer that this account belongs to.
+    /// The ID for an Account representing a customer that is the account holder.
     /// Only available when `account_holder.type` is `customer`.
     pub customer: Option<stripe_types::Expandable<stripe_shared::Customer>>,
     pub customer_account: Option<String>,
-    /// Type of account holder that this account belongs to.
+    /// Type of account holder.
     #[cfg_attr(any(feature = "deserialize", feature = "serialize"), serde(rename = "type"))]
     pub type_: BankConnectionsResourceAccountholderType,
 }
@@ -122,7 +122,7 @@ const _: () = {
         }
     }
 };
-/// Type of account holder that this account belongs to.
+/// Type of account holder.
 #[derive(Clone, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum BankConnectionsResourceAccountholderType {

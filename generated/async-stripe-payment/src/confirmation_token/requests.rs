@@ -345,6 +345,10 @@ pub struct CreateConfirmationTokenPaymentMethodData {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default, with = "stripe_types::with_serde_json_opt")]
     pub wechat_pay: Option<miniserde::json::Value>,
+    /// If this is a Wero PaymentMethod, this hash contains details about the Wero payment method.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, with = "stripe_types::with_serde_json_opt")]
+    pub wero: Option<miniserde::json::Value>,
     /// If this is a `zip` PaymentMethod, this hash contains details about the Zip payment method.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default, with = "stripe_types::with_serde_json_opt")]
@@ -419,6 +423,7 @@ impl CreateConfirmationTokenPaymentMethodData {
             upi: None,
             us_bank_account: None,
             wechat_pay: None,
+            wero: None,
             zip: None,
         }
     }
@@ -1853,6 +1858,7 @@ pub enum CreateConfirmationTokenPaymentMethodDataType {
     Upi,
     UsBankAccount,
     WechatPay,
+    Wero,
     Zip,
     /// An unrecognized value from Stripe. Should not be used as a request parameter.
     Unknown(String),
@@ -1915,6 +1921,7 @@ impl CreateConfirmationTokenPaymentMethodDataType {
             Upi => "upi",
             UsBankAccount => "us_bank_account",
             WechatPay => "wechat_pay",
+            Wero => "wero",
             Zip => "zip",
             Unknown(v) => v,
         }
@@ -1980,6 +1987,7 @@ impl std::str::FromStr for CreateConfirmationTokenPaymentMethodDataType {
             "upi" => Ok(Upi),
             "us_bank_account" => Ok(UsBankAccount),
             "wechat_pay" => Ok(WechatPay),
+            "wero" => Ok(Wero),
             "zip" => Ok(Zip),
             v => {
                 tracing::warn!(
@@ -2189,6 +2197,9 @@ pub struct CreateConfirmationTokenPaymentMethodDataUsBankAccount {
     /// Routing number of the bank account.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub routing_number: Option<String>,
+    /// The ID of a bank account [Token](/api/tokens/object) to use as a payment method.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub token: Option<String>,
 }
 #[cfg(feature = "redact-generated-debug")]
 impl std::fmt::Debug for CreateConfirmationTokenPaymentMethodDataUsBankAccount {
@@ -2205,6 +2216,7 @@ impl CreateConfirmationTokenPaymentMethodDataUsBankAccount {
             account_type: None,
             financial_connections_account: None,
             routing_number: None,
+            token: None,
         }
     }
 }
@@ -2694,7 +2706,7 @@ impl Default for CreateConfirmationTokenShippingAddress {
         Self::new()
     }
 }
-/// Creates a test mode Confirmation Token server side for your integration tests.
+/// Creates a test Confirmation Token server side for your integration tests.
 #[derive(Clone)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]

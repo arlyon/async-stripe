@@ -3,7 +3,7 @@
 #[cfg_attr(feature = "serialize", derive(serde::Serialize))]
 #[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
 pub struct PortalSubscriptionUpdateProductAdjustableQuantity {
-    /// If true, the quantity can be adjusted to any non-negative integer.
+    /// If true, the quantity can be adjusted to any integer between `minimum` and `maximum`.
     pub enabled: bool,
     /// The maximum quantity that can be set for the product.
     pub maximum: Option<i64>,

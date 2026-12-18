@@ -91,6 +91,10 @@ pub fn check_fixtures(resources: &serde_json::Value) {
         resources,
         "deleted_terminal.configuration",
     );
+    check_object::<stripe_terminal::DeletedTerminalDeviceDeployGroup>(
+        resources,
+        "deleted_terminal.device_deploy_group",
+    );
     check_object::<stripe_terminal::DeletedTerminalLocation>(
         resources,
         "deleted_terminal.location",
@@ -241,6 +245,16 @@ pub fn check_fixtures(resources: &serde_json::Value) {
     check_object::<stripe_terminal::TerminalConnectionToken>(
         resources,
         "terminal.connection_token",
+    );
+    check_object::<stripe_terminal::TerminalDeployPlan>(resources, "terminal.deploy_plan");
+    check_object::<stripe_terminal::TerminalDeviceAsset>(resources, "terminal.device_asset");
+    check_object::<stripe_terminal::TerminalDeviceAssetVersion>(
+        resources,
+        "terminal.device_asset_version",
+    );
+    check_object::<stripe_terminal::TerminalDeviceDeployGroup>(
+        resources,
+        "terminal.device_deploy_group",
     );
     check_object::<stripe_terminal::TerminalLocation>(resources, "terminal.location");
     check_object::<stripe_terminal::TerminalOnboardingLink>(resources, "terminal.onboarding_link");

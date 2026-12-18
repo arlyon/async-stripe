@@ -16,7 +16,7 @@ pub struct IssuingPersonalizationDesign {
     /// Unique identifier for the object.
     pub id: stripe_shared::IssuingPersonalizationDesignId,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// A lookup key used to retrieve personalization designs dynamically from a static string.
     /// This may be up to 200 characters.

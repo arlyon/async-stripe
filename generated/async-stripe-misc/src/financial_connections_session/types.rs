@@ -17,7 +17,7 @@ pub struct FinancialConnectionsSession {
     pub id: stripe_misc::FinancialConnectionsSessionId,
     pub limits: Option<stripe_misc::BankConnectionsResourceLinkAccountSessionLimits>,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     pub manual_entry: Option<stripe_misc::BankConnectionsResourceLinkAccountSessionManualEntry>,
     /// Permissions requested for accounts collected during this session.

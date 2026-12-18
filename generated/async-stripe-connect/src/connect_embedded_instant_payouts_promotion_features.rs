@@ -13,7 +13,7 @@ pub struct ConnectEmbeddedInstantPayoutsPromotionFeatures {
     /// The default value for this feature is `true`.
     pub external_account_collection: bool,
     /// Whether to allow creation of instant payouts.
-    /// The default value is `enabled` when Stripe is responsible for negative account balances, and `use_dashboard_rules` otherwise.
+    /// Defaults to `true` when `controller.losses.payments` is set to `stripe` for the account, otherwise `false`.
     pub instant_payouts: bool,
 }
 #[cfg(feature = "redact-generated-debug")]

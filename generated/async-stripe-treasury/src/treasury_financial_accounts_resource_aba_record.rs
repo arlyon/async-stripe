@@ -7,12 +7,14 @@ pub struct TreasuryFinancialAccountsResourceAbaRecord {
     /// The name of the person or business that owns the bank account.
     pub account_holder_name: String,
     /// The account number.
+    /// If your request doesn't have permission to read full FinancialAccount credentials, we will redact the account number on read requests.
     pub account_number: Option<String>,
     /// The last four characters of the account number.
     pub account_number_last4: String,
     /// Name of the bank.
     pub bank_name: String,
-    /// Routing number for the account.
+    /// The routing number for the account.
+    /// If your request doesn't have permission to read full FinancialAccount credentials, we will redact the routing number on read requests.
     pub routing_number: String,
 }
 #[cfg(feature = "redact-generated-debug")]

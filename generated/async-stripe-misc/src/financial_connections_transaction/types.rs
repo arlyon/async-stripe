@@ -15,7 +15,7 @@ pub struct FinancialConnectionsTransaction {
     /// Unique identifier for the object.
     pub id: stripe_misc::FinancialConnectionsTransactionId,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// The status of the transaction.
     pub status: FinancialConnectionsTransactionStatus,

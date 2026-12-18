@@ -11,7 +11,7 @@ pub struct TaxSettings {
     /// The place where your business is located.
     pub head_office: Option<stripe_misc::TaxProductResourceTaxSettingsHeadOffice>,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// Whether these settings have the information Stripe Tax needs to calculate tax.
     /// It doesn't reflect whether your integration is ready to collect tax.

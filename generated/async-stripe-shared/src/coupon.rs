@@ -31,7 +31,7 @@ pub struct Coupon {
     /// Unique identifier for the object.
     pub id: stripe_shared::CouponId,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// Maximum number of times this coupon can be redeemed, in total, across all customers, before it is no longer valid.
     pub max_redemptions: Option<i64>,

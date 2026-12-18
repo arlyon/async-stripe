@@ -37,7 +37,7 @@ pub struct IssuingCard {
     /// Refer to our [documentation](/issuing/controls/lifecycle-controls) for more details.
     pub lifecycle_controls: Option<stripe_shared::IssuingCardLifecycleControls>,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object.
     /// This can be useful for storing additional information about the object in a structured format.

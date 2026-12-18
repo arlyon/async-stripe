@@ -1,7 +1,7 @@
 /// Invoice Payments represent payments made against invoices. Invoice Payments can
 /// be accessed in two ways:
 /// 1.
-/// By expanding the `payments` field on the [Invoice](https://docs.stripe.com/api#invoice) resource.
+/// By expanding the `payments` field on the [Invoice](/api/invoices/object#invoice_object-payments) resource.
 /// 2. By using the Invoice Payment retrieve and list endpoints.
 ///
 /// Invoice Payments include the mapping between payment objects, such as Payment Intent, and Invoices.
@@ -30,7 +30,7 @@ pub struct InvoicePayment {
     /// The PaymentIntent associated with the default payment can’t be edited or canceled directly.
     pub is_default: bool,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     pub payment: stripe_shared::InvoicesPaymentsInvoicePaymentAssociatedPayment,
     /// The status of the payment, one of `open`, `paid`, or `canceled`.

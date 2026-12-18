@@ -22,7 +22,7 @@ pub struct TaxCalculation {
     /// The list of items the customer is purchasing.
     pub line_items: Option<stripe_types::List<stripe_misc::TaxCalculationLineItem>>,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// The details of the ship from location, such as the address.
     pub ship_from_details: Option<stripe_misc::TaxProductResourceShipFromDetails>,
@@ -34,7 +34,8 @@ pub struct TaxCalculation {
     pub tax_amount_inclusive: i64,
     /// Breakdown of individual tax amounts that add up to the total.
     pub tax_breakdown: Vec<stripe_misc::TaxProductResourceTaxBreakdown>,
-    /// The calculation uses the tax rules and rates that are in effect at this timestamp.
+    /// The calculation uses the tax rules and rates that are in effect at this timestamp, expressed in seconds since the Unix epoch (January 1, 1970, at 00:00 UTC).
+    /// Stripe Tax interprets this timestamp in each taxing jurisdiction's timezone to determine the applicable rules and rates.
     /// You can use a date up to 31 days in the past or up to 31 days in the future.
     /// If you use a future date, Stripe doesn't guarantee that the expected tax rules and rate being used match the actual rules and rate that will be in effect on that date.
     /// We deploy tax changes before their effective date, but not within a fixed window.

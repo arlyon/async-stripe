@@ -12,6 +12,14 @@ pub struct TerminalLocation {
     pub address_kanji: Option<stripe_shared::LegalEntityJapanAddress>,
     /// The ID of a configuration that will be used to customize all readers in this location.
     pub configuration_overrides: Option<String>,
+    /// A hash with key as device_type, value as ID of a device deploy group.
+    #[cfg_attr(
+        feature = "deserialize",
+        serde(default, with = "stripe_types::with_serde_json_opt")
+    )]
+    pub device_deploy_group_details: Option<miniserde::json::Value>,
+    /// An array of device deploy groups.
+    pub device_deploy_groups: Option<Vec<String>>,
     /// The display name of the location.
     pub display_name: String,
     /// The Kana variation of the display name of the location.
@@ -21,7 +29,7 @@ pub struct TerminalLocation {
     /// Unique identifier for the object.
     pub id: stripe_terminal::TerminalLocationId,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object.
     /// This can be useful for storing additional information about the object in a structured format.
@@ -41,6 +49,8 @@ pub struct TerminalLocationBuilder {
     address_kana: Option<Option<stripe_shared::LegalEntityJapanAddress>>,
     address_kanji: Option<Option<stripe_shared::LegalEntityJapanAddress>>,
     configuration_overrides: Option<Option<String>>,
+    device_deploy_group_details: Option<Option<miniserde::json::Value>>,
+    device_deploy_groups: Option<Option<Vec<String>>>,
     display_name: Option<String>,
     display_name_kana: Option<Option<String>>,
     display_name_kanji: Option<Option<String>>,
@@ -94,6 +104,10 @@ const _: () = {
                 "address_kana" => Deserialize::begin(&mut self.address_kana),
                 "address_kanji" => Deserialize::begin(&mut self.address_kanji),
                 "configuration_overrides" => Deserialize::begin(&mut self.configuration_overrides),
+                "device_deploy_group_details" => {
+                    Deserialize::begin(&mut self.device_deploy_group_details)
+                }
+                "device_deploy_groups" => Deserialize::begin(&mut self.device_deploy_groups),
                 "display_name" => Deserialize::begin(&mut self.display_name),
                 "display_name_kana" => Deserialize::begin(&mut self.display_name_kana),
                 "display_name_kanji" => Deserialize::begin(&mut self.display_name_kanji),
@@ -111,6 +125,8 @@ const _: () = {
                 address_kana: Some(None),
                 address_kanji: Some(None),
                 configuration_overrides: Some(None),
+                device_deploy_group_details: Some(None),
+                device_deploy_groups: Some(None),
                 display_name: None,
                 display_name_kana: Some(None),
                 display_name_kanji: Some(None),
@@ -128,6 +144,8 @@ const _: () = {
                     address_kana: Some(address_kana),
                     address_kanji: Some(address_kanji),
                     configuration_overrides: Some(configuration_overrides),
+                    device_deploy_group_details: Some(device_deploy_group_details),
+                    device_deploy_groups: Some(device_deploy_groups),
                     display_name: Some(display_name),
                     display_name_kana: Some(display_name_kana),
                     display_name_kanji: Some(display_name_kanji),
@@ -140,6 +158,8 @@ const _: () = {
                     address_kana,
                     address_kanji,
                     configuration_overrides,
+                    device_deploy_group_details,
+                    device_deploy_groups,
                     display_name,
                     display_name_kana,
                     display_name_kanji,
@@ -181,11 +201,13 @@ const _: () = {
 impl serde::Serialize for TerminalLocation {
     fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
         use serde::ser::SerializeStruct;
-        let mut s = s.serialize_struct("TerminalLocation", 12)?;
+        let mut s = s.serialize_struct("TerminalLocation", 14)?;
         s.serialize_field("address", &self.address)?;
         s.serialize_field("address_kana", &self.address_kana)?;
         s.serialize_field("address_kanji", &self.address_kanji)?;
         s.serialize_field("configuration_overrides", &self.configuration_overrides)?;
+        s.serialize_field("device_deploy_group_details", &self.device_deploy_group_details)?;
+        s.serialize_field("device_deploy_groups", &self.device_deploy_groups)?;
         s.serialize_field("display_name", &self.display_name)?;
         s.serialize_field("display_name_kana", &self.display_name_kana)?;
         s.serialize_field("display_name_kanji", &self.display_name_kanji)?;

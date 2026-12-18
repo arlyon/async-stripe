@@ -1,1 +1,1 @@
-pub const VERSION: crate::ApiVersion = crate::ApiVersion::V2026_11_18_endive;
+pub const VERSION: crate::ApiVersion = crate::ApiVersion::V2026_12_16_endive;

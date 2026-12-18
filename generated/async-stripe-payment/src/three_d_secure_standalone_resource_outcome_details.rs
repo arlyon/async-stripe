@@ -21,7 +21,7 @@ pub struct ThreeDSecureStandaloneResourceOutcomeDetails {
     /// The 3DS protocol version used for this 3DS Authentication.
     pub protocol_version: ThreeDSecureStandaloneResourceOutcomeDetailsProtocolVersion,
     /// The indicator provided to the issuer by Stripe in the AReq that indicates whether a challenge is requested for this Authentication.
-    /// This indicator should match the flow_preference you specified but may be overridden (for compliance reasons for example).
+    /// This indicator should match the flow_preference you specified but may be overridden (for compliance reasons or protocol version supportability for example).
     pub requestor_challenge_indicator:
         Option<ThreeDSecureStandaloneResourceOutcomeDetailsRequestorChallengeIndicator>,
     /// The Results Request Message (RReq) communicates the results of the authentication or verification.
@@ -406,7 +406,7 @@ impl<'de> serde::Deserialize<'de> for ThreeDSecureStandaloneResourceOutcomeDetai
     }
 }
 /// The indicator provided to the issuer by Stripe in the AReq that indicates whether a challenge is requested for this Authentication.
-/// This indicator should match the flow_preference you specified but may be overridden (for compliance reasons for example).
+/// This indicator should match the flow_preference you specified but may be overridden (for compliance reasons or protocol version supportability for example).
 #[derive(Clone, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum ThreeDSecureStandaloneResourceOutcomeDetailsRequestorChallengeIndicator {

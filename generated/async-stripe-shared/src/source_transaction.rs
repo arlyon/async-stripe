@@ -19,7 +19,7 @@ pub struct SourceTransaction {
     /// Unique identifier for the object.
     pub id: stripe_shared::SourceTransactionId,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     pub paper_check: Option<stripe_shared::SourceTransactionPaperCheckData>,
     pub sepa_credit_transfer: Option<stripe_shared::SourceTransactionSepaCreditTransferData>,

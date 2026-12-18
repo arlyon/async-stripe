@@ -4,6 +4,12 @@
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
 pub struct ReservePlan {
+    /// The amount, in the smallest unit of the plan's currency, at or above which the plan pauses collection.
+    /// Stripe compares the threshold with the amount in the plan's destination balance in that currency.
+    /// The plan stays `active` and resumes collection when the balance falls below the threshold.
+    /// Omitted if no threshold is set.
+    /// The plan may briefly collect above the threshold while the collection status update propagates.
+    pub collection_threshold: Option<i64>,
     /// Time at which the object was created. Measured in seconds since the Unix epoch.
     pub created: stripe_types::Timestamp,
     /// Indicates which party created this ReservePlan.
@@ -20,7 +26,7 @@ pub struct ReservePlan {
     /// Unique identifier for the object.
     pub id: stripe_reserve::ReservePlanId,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     pub manual_release: Option<stripe_reserve::ReservesReservePlansResourcesManualRelease>,
     /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object.
@@ -43,6 +49,7 @@ impl std::fmt::Debug for ReservePlan {
 }
 #[doc(hidden)]
 pub struct ReservePlanBuilder {
+    collection_threshold: Option<Option<i64>>,
     created: Option<stripe_types::Timestamp>,
     created_by: Option<ReservePlanCreatedBy>,
     currency: Option<Option<stripe_types::Currency>>,
@@ -99,6 +106,7 @@ const _: () = {
         type Out = ReservePlan;
         fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
             Ok(match k {
+                "collection_threshold" => Deserialize::begin(&mut self.collection_threshold),
                 "created" => Deserialize::begin(&mut self.created),
                 "created_by" => Deserialize::begin(&mut self.created_by),
                 "currency" => Deserialize::begin(&mut self.currency),
@@ -119,6 +127,7 @@ const _: () = {
 
         fn deser_default() -> Self {
             Self {
+                collection_threshold: Some(None),
                 created: None,
                 created_by: None,
                 currency: Some(None),
@@ -139,6 +148,7 @@ const _: () = {
         fn take_out(&mut self) -> Option<Self::Out> {
             match core::mem::replace(self, Self::deser_default()) {
                 Self {
+                    collection_threshold: Some(collection_threshold),
                     created: Some(created),
                     created_by: Some(created_by),
                     currency: Some(currency),
@@ -154,6 +164,7 @@ const _: () = {
                     status: Some(status),
                     type_: Some(type_),
                 } => Some(Self::Out {
+                    collection_threshold,
                     created,
                     created_by,
                     currency,
@@ -202,7 +213,8 @@ const _: () = {
 impl serde::Serialize for ReservePlan {
     fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
         use serde::ser::SerializeStruct;
-        let mut s = s.serialize_struct("ReservePlan", 15)?;
+        let mut s = s.serialize_struct("ReservePlan", 16)?;
+        s.serialize_field("collection_threshold", &self.collection_threshold)?;
         s.serialize_field("created", &self.created)?;
         s.serialize_field("created_by", &self.created_by)?;
         s.serialize_field("currency", &self.currency)?;

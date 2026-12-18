@@ -14,7 +14,7 @@ pub struct PromotionCode {
     pub active: bool,
     /// The customer-facing code.
     /// Regardless of case, this code must be unique across all active promotion codes for each customer.
-    /// Valid characters are lower case letters (a-z), upper case letters (A-Z), digits (0-9), and dashes (-).
+    /// Valid characters are lower case letters (a-z), upper case letters (A-Z), digits (0-9), dashes (-), and underscores (_).
     pub code: String,
     /// Time at which the object was created. Measured in seconds since the Unix epoch.
     pub created: stripe_types::Timestamp,
@@ -27,7 +27,7 @@ pub struct PromotionCode {
     /// Unique identifier for the object.
     pub id: stripe_shared::PromotionCodeId,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// Maximum number of times this promotion code can be redeemed.
     pub max_redemptions: Option<i64>,

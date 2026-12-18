@@ -7,7 +7,7 @@
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
 pub struct BillingMeterEventSummary {
-    /// Aggregated value of all the events within `start_time` (inclusive) and `end_time` (inclusive).
+    /// Aggregated value of all the events within `start_time` (inclusive) and `end_time` (exclusive).
     /// The aggregation strategy is defined on meter via `default_aggregation`.
     pub aggregated_value: f64,
     /// End timestamp for this event summary (exclusive). Must be aligned with minute boundaries.
@@ -15,7 +15,7 @@ pub struct BillingMeterEventSummary {
     /// Unique identifier for the object.
     pub id: stripe_billing::BillingMeterEventSummaryId,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// The meter associated with this event summary.
     pub meter: String,

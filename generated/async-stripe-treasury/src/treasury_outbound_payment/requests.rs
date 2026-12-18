@@ -1082,6 +1082,9 @@ pub struct CreateTreasuryOutboundPaymentDestinationPaymentMethodDataUsBankAccoun
     /// Routing number of the bank account.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub routing_number: Option<String>,
+    /// The ID of a bank account [Token](/api/tokens/object) to use as a payment method.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub token: Option<String>,
 }
 #[cfg(feature = "redact-generated-debug")]
 impl std::fmt::Debug for CreateTreasuryOutboundPaymentDestinationPaymentMethodDataUsBankAccount {
@@ -1098,6 +1101,7 @@ impl CreateTreasuryOutboundPaymentDestinationPaymentMethodDataUsBankAccount {
             account_type: None,
             financial_connections_account: None,
             routing_number: None,
+            token: None,
         }
     }
 }
