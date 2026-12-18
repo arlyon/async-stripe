@@ -3,11 +3,14 @@
 #[cfg_attr(feature = "serialize", derive(serde::Serialize))]
 #[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
 pub struct PaymentMethodDetailsPaymentRecordLink {
-    /// Two-letter ISO code representing the funding source country beneath the Link payment.
+        /// Two-letter ISO code representing the funding source country beneath the Link payment.
     /// You could use this attribute to get a sense of international fees.
-    pub country: Option<String>,
-    /// The [funding source group code](https://docs.stripe.com/payments/link/link-payment-methods) applied to this Link payment at confirmation time.
-    pub funding_source_group: Option<String>,
+pub country: Option<String>,
+        /// The [funding source group code](https://docs.stripe.com/payments/link/link-payment-methods) applied to this Link payment at confirmation time.
+pub funding_source_group: Option<String>,
+    /// The underlying funding sources used to fund the Link payment.
+pub funding_sources: Option<Vec<stripe_shared::PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSources>>,
+
 }
 #[cfg(feature = "redact-generated-debug")]
 impl std::fmt::Debug for PaymentMethodDetailsPaymentRecordLink {
@@ -18,7 +21,9 @@ impl std::fmt::Debug for PaymentMethodDetailsPaymentRecordLink {
 #[doc(hidden)]
 pub struct PaymentMethodDetailsPaymentRecordLinkBuilder {
     country: Option<Option<String>>,
-    funding_source_group: Option<Option<String>>,
+funding_source_group: Option<Option<String>>,
+funding_sources: Option<Option<Vec<stripe_shared::PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSources>>>,
+
 }
 
 #[allow(
@@ -63,12 +68,17 @@ const _: () = {
             Ok(match k {
                 "country" => Deserialize::begin(&mut self.country),
                 "funding_source_group" => Deserialize::begin(&mut self.funding_source_group),
+                "funding_sources" => Deserialize::begin(&mut self.funding_sources),
                 _ => <dyn Visitor>::ignore(),
             })
         }
 
         fn deser_default() -> Self {
-            Self { country: Some(None), funding_source_group: Some(None) }
+            Self {
+                country: Some(None),
+                funding_source_group: Some(None),
+                funding_sources: Some(None),
+            }
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
@@ -76,7 +86,8 @@ const _: () = {
                 Self {
                     country: Some(country),
                     funding_source_group: Some(funding_source_group),
-                } => Some(Self::Out { country, funding_source_group }),
+                    funding_sources: Some(funding_sources),
+                } => Some(Self::Out { country, funding_source_group, funding_sources }),
                 builder => {
                     *self = builder;
                     None

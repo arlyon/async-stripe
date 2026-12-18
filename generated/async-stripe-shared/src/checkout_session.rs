@@ -102,7 +102,7 @@ pub struct CheckoutSession {
     /// The line items purchased by the customer.
     pub line_items: Option<stripe_types::List<stripe_shared::CheckoutSessionItem>>,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// The IETF language tag of the locale Checkout is displayed in.
     /// If blank or `auto`, the browser's locale is used.
@@ -175,7 +175,8 @@ pub struct CheckoutSession {
     pub status: Option<stripe_shared::CheckoutSessionStatus>,
     /// Describes the type of transaction being performed by Checkout in order to customize
     /// relevant text on the page, such as the submit button. `submit_type` can only be
-    /// specified on Checkout Sessions in `payment` mode. If blank or `auto`, `pay` is used.
+    /// specified on Checkout Sessions in `payment` or `subscription` mode. If blank or `auto`,
+    /// `pay` is used for `payment` mode sessions and `subscribe` for `subscription` mode sessions.
     pub submit_type: Option<stripe_shared::CheckoutSessionSubmitType>,
     /// The ID of the [Subscription](https://docs.stripe.com/api/subscriptions) for Checkout Sessions in `subscription` mode.
     pub subscription: Option<stripe_types::Expandable<stripe_shared::Subscription>>,
@@ -1102,6 +1103,7 @@ impl<'de> serde::Deserialize<'de> for CheckoutSessionBillingAddressCollection {
 #[derive(Clone, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum CheckoutSessionLocale {
+    Ar,
     Auto,
     Bg,
     Cs,
@@ -1117,6 +1119,7 @@ pub enum CheckoutSessionLocale {
     Fil,
     Fr,
     FrMinusCa,
+    He,
     HiMinusIn,
     Hr,
     Hu,
@@ -1151,6 +1154,7 @@ impl CheckoutSessionLocale {
     pub fn as_str(&self) -> &str {
         use CheckoutSessionLocale::*;
         match self {
+            Ar => "ar",
             Auto => "auto",
             Bg => "bg",
             Cs => "cs",
@@ -1166,6 +1170,7 @@ impl CheckoutSessionLocale {
             Fil => "fil",
             Fr => "fr",
             FrMinusCa => "fr-CA",
+            He => "he",
             HiMinusIn => "hi-IN",
             Hr => "hr",
             Hu => "hu",
@@ -1203,6 +1208,7 @@ impl std::str::FromStr for CheckoutSessionLocale {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         use CheckoutSessionLocale::*;
         match s {
+            "ar" => Ok(Ar),
             "auto" => Ok(Auto),
             "bg" => Ok(Bg),
             "cs" => Ok(Cs),
@@ -1218,6 +1224,7 @@ impl std::str::FromStr for CheckoutSessionLocale {
             "fil" => Ok(Fil),
             "fr" => Ok(Fr),
             "fr-CA" => Ok(FrMinusCa),
+            "he" => Ok(He),
             "hi-IN" => Ok(HiMinusIn),
             "hr" => Ok(Hr),
             "hu" => Ok(Hu),

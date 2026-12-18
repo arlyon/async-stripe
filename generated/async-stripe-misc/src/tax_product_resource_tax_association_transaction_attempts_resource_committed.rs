@@ -3,7 +3,7 @@
 #[cfg_attr(feature = "serialize", derive(serde::Serialize))]
 #[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
 pub struct TaxProductResourceTaxAssociationTransactionAttemptsResourceCommitted {
-    /// The [Tax Transaction](https://docs.stripe.com/api/tax/transaction/object)
+    /// The [Tax Transaction](https://docs.stripe.com/api/tax/transactions/object)
     pub transaction: String,
 }
 #[cfg(feature = "redact-generated-debug")]

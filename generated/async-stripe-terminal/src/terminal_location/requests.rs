@@ -52,6 +52,8 @@ impl StripeRequest for DeleteTerminalLocation {
 #[derive(serde::Serialize)]
 struct ListTerminalLocationBuilder {
     #[serde(skip_serializing_if = "Option::is_none")]
+    device_deploy_group: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     ending_before: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     expand: Option<Vec<String>>,
@@ -68,7 +70,13 @@ impl std::fmt::Debug for ListTerminalLocationBuilder {
 }
 impl ListTerminalLocationBuilder {
     fn new() -> Self {
-        Self { ending_before: None, expand: None, limit: None, starting_after: None }
+        Self {
+            device_deploy_group: None,
+            ending_before: None,
+            expand: None,
+            limit: None,
+            starting_after: None,
+        }
     }
 }
 /// Returns a list of `Location` objects.
@@ -88,6 +96,11 @@ impl ListTerminalLocation {
     /// Construct a new `ListTerminalLocation`.
     pub fn new() -> Self {
         Self { inner: ListTerminalLocationBuilder::new() }
+    }
+    /// If present, filter locations by DeviceDeployGroup ID.
+    pub fn device_deploy_group(mut self, device_deploy_group: impl Into<String>) -> Self {
+        self.inner.device_deploy_group = Some(device_deploy_group.into());
+        self
     }
     /// A cursor for use in pagination.
     /// `ending_before` is an object ID that defines your place in the list.
@@ -626,6 +639,8 @@ struct UpdateTerminalLocationBuilder {
     #[serde(skip_serializing_if = "Option::is_none")]
     configuration_overrides: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    device_deploy_groups: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     display_name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     display_name_kana: Option<String>,
@@ -651,6 +666,7 @@ impl UpdateTerminalLocationBuilder {
             address_kana: None,
             address_kanji: None,
             configuration_overrides: None,
+            device_deploy_groups: None,
             display_name: None,
             display_name_kana: None,
             display_name_kanji: None,
@@ -850,6 +866,11 @@ impl UpdateTerminalLocation {
     /// The ID of a configuration that will be used to customize all readers in this location.
     pub fn configuration_overrides(mut self, configuration_overrides: impl Into<String>) -> Self {
         self.inner.configuration_overrides = Some(configuration_overrides.into());
+        self
+    }
+    /// An array of device deploy groups.
+    pub fn device_deploy_groups(mut self, device_deploy_groups: impl Into<Vec<String>>) -> Self {
+        self.inner.device_deploy_groups = Some(device_deploy_groups.into());
         self
     }
     /// A name for the location.

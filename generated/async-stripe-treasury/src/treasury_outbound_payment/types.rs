@@ -5,7 +5,7 @@
 /// To send money to an account belonging to the same user, use an [OutboundTransfer](https://docs.stripe.com/api#outbound_transfers).
 ///
 /// Simulate OutboundPayment state changes with the `/v1/test_helpers/treasury/outbound_payments` endpoints.
-/// These methods can only be called on test mode objects.
+/// These methods can only be called on objects in a sandbox.
 ///
 /// Related guide: [Moving money with Treasury using OutboundPayment objects](https://docs.stripe.com/docs/treasury/moving-money/financial-accounts/out-of/outbound-payments).
 #[derive(Clone)]
@@ -44,7 +44,7 @@ pub struct TreasuryOutboundPayment {
     /// Unique identifier for the object.
     pub id: stripe_treasury::TreasuryOutboundPaymentId,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object.
     /// This can be useful for storing additional information about the object in a structured format.

@@ -139,6 +139,8 @@ pub struct AccountCapabilities {
     pub us_bank_account_ach_payments: Option<stripe_shared::AccountCapabilitiesStatus>,
     /// The status of the US customer_balance payments (USD currency) capability of the account, or whether the account can directly process US customer_balance charges.
     pub us_bank_transfer_payments: Option<stripe_shared::AccountCapabilitiesStatus>,
+    /// The status of the Vipps capability of the account, or whether the account can directly process Vipps payments.
+    pub vipps_payments: Option<stripe_shared::AccountCapabilitiesStatus>,
     /// The status of the Wero capability of the account, or whether the account can directly process Wero payments.
     pub wero_payments: Option<stripe_shared::AccountCapabilitiesStatus>,
     /// The status of the Zip capability of the account, or whether the account can directly process Zip charges.
@@ -220,6 +222,7 @@ pub struct AccountCapabilitiesBuilder {
     upi_payments: Option<Option<stripe_shared::AccountCapabilitiesStatus>>,
     us_bank_account_ach_payments: Option<Option<stripe_shared::AccountCapabilitiesStatus>>,
     us_bank_transfer_payments: Option<Option<stripe_shared::AccountCapabilitiesStatus>>,
+    vipps_payments: Option<Option<stripe_shared::AccountCapabilitiesStatus>>,
     wero_payments: Option<Option<stripe_shared::AccountCapabilitiesStatus>>,
     zip_payments: Option<Option<stripe_shared::AccountCapabilitiesStatus>>,
 }
@@ -354,6 +357,7 @@ const _: () = {
                 "us_bank_transfer_payments" => {
                     Deserialize::begin(&mut self.us_bank_transfer_payments)
                 }
+                "vipps_payments" => Deserialize::begin(&mut self.vipps_payments),
                 "wero_payments" => Deserialize::begin(&mut self.wero_payments),
                 "zip_payments" => Deserialize::begin(&mut self.zip_payments),
                 _ => <dyn Visitor>::ignore(),
@@ -430,6 +434,7 @@ const _: () = {
                 upi_payments: Some(None),
                 us_bank_account_ach_payments: Some(None),
                 us_bank_transfer_payments: Some(None),
+                vipps_payments: Some(None),
                 wero_payments: Some(None),
                 zip_payments: Some(None),
             }
@@ -506,6 +511,7 @@ const _: () = {
                     upi_payments: Some(upi_payments),
                     us_bank_account_ach_payments: Some(us_bank_account_ach_payments),
                     us_bank_transfer_payments: Some(us_bank_transfer_payments),
+                    vipps_payments: Some(vipps_payments),
                     wero_payments: Some(wero_payments),
                     zip_payments: Some(zip_payments),
                 } => Some(Self::Out {
@@ -577,6 +583,7 @@ const _: () = {
                     upi_payments,
                     us_bank_account_ach_payments,
                     us_bank_transfer_payments,
+                    vipps_payments,
                     wero_payments,
                     zip_payments,
                 }),

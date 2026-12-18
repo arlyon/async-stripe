@@ -278,12 +278,15 @@ impl Default for CreateBillingPortalConfigurationBusinessProfile {
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]
 pub struct CreateBillingPortalConfigurationFeatures {
+    /// Information about binding new portal sessions to their first browser.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub browser_binding: Option<CreateBillingPortalConfigurationFeaturesBrowserBinding>,
     /// Information about updating the customer details in the portal.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub customer_update: Option<CreateBillingPortalConfigurationFeaturesCustomerUpdate>,
     /// Information about showing the billing history in the portal.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub invoice_history: Option<InvoiceListParam>,
+    pub invoice_history: Option<CreateBillingPortalConfigurationFeaturesInvoiceHistory>,
     /// Information about updating payment methods in the portal.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub payment_method_update: Option<PaymentMethodUpdateParam>,
@@ -306,6 +309,7 @@ impl std::fmt::Debug for CreateBillingPortalConfigurationFeatures {
 impl CreateBillingPortalConfigurationFeatures {
     pub fn new() -> Self {
         Self {
+            browser_binding: None,
             customer_update: None,
             invoice_history: None,
             payment_method_update: None,
@@ -318,6 +322,26 @@ impl CreateBillingPortalConfigurationFeatures {
 impl Default for CreateBillingPortalConfigurationFeatures {
     fn default() -> Self {
         Self::new()
+    }
+}
+/// Information about binding new portal sessions to their first browser.
+#[derive(Copy, Clone, Eq, PartialEq)]
+#[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
+#[derive(serde::Serialize)]
+pub struct CreateBillingPortalConfigurationFeaturesBrowserBinding {
+    /// Whether the feature is enabled.
+    pub enabled: bool,
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for CreateBillingPortalConfigurationFeaturesBrowserBinding {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct("CreateBillingPortalConfigurationFeaturesBrowserBinding")
+            .finish_non_exhaustive()
+    }
+}
+impl CreateBillingPortalConfigurationFeaturesBrowserBinding {
+    pub fn new(enabled: impl Into<bool>) -> Self {
+        Self { enabled: enabled.into() }
     }
 }
 /// Information about updating the customer details in the portal.
@@ -431,6 +455,26 @@ impl<'de> serde::Deserialize<'de>
         use std::str::FromStr;
         let s: std::borrow::Cow<'de, str> = serde::Deserialize::deserialize(deserializer)?;
         Ok(Self::from_str(&s).expect("infallible"))
+    }
+}
+/// Information about showing the billing history in the portal.
+#[derive(Copy, Clone, Eq, PartialEq)]
+#[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
+#[derive(serde::Serialize)]
+pub struct CreateBillingPortalConfigurationFeaturesInvoiceHistory {
+    /// Whether the feature is enabled.
+    pub enabled: bool,
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for CreateBillingPortalConfigurationFeaturesInvoiceHistory {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct("CreateBillingPortalConfigurationFeaturesInvoiceHistory")
+            .finish_non_exhaustive()
+    }
+}
+impl CreateBillingPortalConfigurationFeaturesInvoiceHistory {
+    pub fn new(enabled: impl Into<bool>) -> Self {
+        Self { enabled: enabled.into() }
     }
 }
 /// Information about canceling subscriptions in the portal.
@@ -1602,7 +1646,7 @@ impl<'de> serde::Deserialize<'de>
     }
 }
 /// The hosted login page for this configuration.
-/// Learn more about the portal login page in our [integration docs](https://stripe.com/docs/billing/subscriptions/integrating-customer-portal#share).
+/// Learn more about the portal login page in our [integration docs](https://docs.stripe.com/customer-management/activate-no-code-customer-portal#share).
 #[derive(Copy, Clone, Eq, PartialEq)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]
@@ -1659,7 +1703,7 @@ impl CreateBillingPortalConfiguration {
         self
     }
     /// The hosted login page for this configuration.
-    /// Learn more about the portal login page in our [integration docs](https://stripe.com/docs/billing/subscriptions/integrating-customer-portal#share).
+    /// Learn more about the portal login page in our [integration docs](https://docs.stripe.com/customer-management/activate-no-code-customer-portal#share).
     pub fn login_page(
         mut self,
         login_page: impl Into<CreateBillingPortalConfigurationLoginPage>,
@@ -1786,12 +1830,15 @@ impl Default for UpdateBillingPortalConfigurationBusinessProfile {
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]
 pub struct UpdateBillingPortalConfigurationFeatures {
+    /// Information about binding new portal sessions to their first browser.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub browser_binding: Option<UpdateBillingPortalConfigurationFeaturesBrowserBinding>,
     /// Information about updating the customer details in the portal.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub customer_update: Option<UpdateBillingPortalConfigurationFeaturesCustomerUpdate>,
     /// Information about showing the billing history in the portal.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub invoice_history: Option<InvoiceListParam>,
+    pub invoice_history: Option<UpdateBillingPortalConfigurationFeaturesInvoiceHistory>,
     /// Information about updating payment methods in the portal.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub payment_method_update: Option<PaymentMethodUpdateParam>,
@@ -1814,6 +1861,7 @@ impl std::fmt::Debug for UpdateBillingPortalConfigurationFeatures {
 impl UpdateBillingPortalConfigurationFeatures {
     pub fn new() -> Self {
         Self {
+            browser_binding: None,
             customer_update: None,
             invoice_history: None,
             payment_method_update: None,
@@ -1826,6 +1874,26 @@ impl UpdateBillingPortalConfigurationFeatures {
 impl Default for UpdateBillingPortalConfigurationFeatures {
     fn default() -> Self {
         Self::new()
+    }
+}
+/// Information about binding new portal sessions to their first browser.
+#[derive(Copy, Clone, Eq, PartialEq)]
+#[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
+#[derive(serde::Serialize)]
+pub struct UpdateBillingPortalConfigurationFeaturesBrowserBinding {
+    /// Whether the feature is enabled.
+    pub enabled: bool,
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for UpdateBillingPortalConfigurationFeaturesBrowserBinding {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct("UpdateBillingPortalConfigurationFeaturesBrowserBinding")
+            .finish_non_exhaustive()
+    }
+}
+impl UpdateBillingPortalConfigurationFeaturesBrowserBinding {
+    pub fn new(enabled: impl Into<bool>) -> Self {
+        Self { enabled: enabled.into() }
     }
 }
 /// Information about updating the customer details in the portal.
@@ -1945,6 +2013,26 @@ impl<'de> serde::Deserialize<'de>
         use std::str::FromStr;
         let s: std::borrow::Cow<'de, str> = serde::Deserialize::deserialize(deserializer)?;
         Ok(Self::from_str(&s).expect("infallible"))
+    }
+}
+/// Information about showing the billing history in the portal.
+#[derive(Copy, Clone, Eq, PartialEq)]
+#[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
+#[derive(serde::Serialize)]
+pub struct UpdateBillingPortalConfigurationFeaturesInvoiceHistory {
+    /// Whether the feature is enabled.
+    pub enabled: bool,
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for UpdateBillingPortalConfigurationFeaturesInvoiceHistory {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct("UpdateBillingPortalConfigurationFeaturesInvoiceHistory")
+            .finish_non_exhaustive()
+    }
+}
+impl UpdateBillingPortalConfigurationFeaturesInvoiceHistory {
+    pub fn new(enabled: impl Into<bool>) -> Self {
+        Self { enabled: enabled.into() }
     }
 }
 /// Information about canceling subscriptions in the portal.
@@ -3118,7 +3206,7 @@ impl<'de> serde::Deserialize<'de>
     }
 }
 /// The hosted login page for this configuration.
-/// Learn more about the portal login page in our [integration docs](https://stripe.com/docs/billing/subscriptions/integrating-customer-portal#share).
+/// Learn more about the portal login page in our [integration docs](https://docs.stripe.com/customer-management/activate-no-code-customer-portal#share).
 #[derive(Copy, Clone, Eq, PartialEq)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]
@@ -3194,7 +3282,7 @@ impl UpdateBillingPortalConfiguration {
         self
     }
     /// The hosted login page for this configuration.
-    /// Learn more about the portal login page in our [integration docs](https://stripe.com/docs/billing/subscriptions/integrating-customer-portal#share).
+    /// Learn more about the portal login page in our [integration docs](https://docs.stripe.com/customer-management/activate-no-code-customer-portal#share).
     pub fn login_page(
         mut self,
         login_page: impl Into<UpdateBillingPortalConfigurationLoginPage>,
@@ -3250,24 +3338,6 @@ impl StripeRequest for UpdateBillingPortalConfiguration {
     }
 }
 
-#[derive(Copy, Clone, Eq, PartialEq)]
-#[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
-#[derive(serde::Serialize)]
-pub struct InvoiceListParam {
-    /// Whether the feature is enabled.
-    pub enabled: bool,
-}
-#[cfg(feature = "redact-generated-debug")]
-impl std::fmt::Debug for InvoiceListParam {
-    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        f.debug_struct("InvoiceListParam").finish_non_exhaustive()
-    }
-}
-impl InvoiceListParam {
-    pub fn new(enabled: impl Into<bool>) -> Self {
-        Self { enabled: enabled.into() }
-    }
-}
 #[derive(Clone, Eq, PartialEq)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]
@@ -3295,7 +3365,7 @@ impl PaymentMethodUpdateParam {
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]
 pub struct SubscriptionUpdateProductAdjustableQuantityParam {
-    /// Set to true if the quantity can be adjusted to any non-negative integer.
+    /// Set to true if the quantity can be adjusted within the `minimum` and `maximum` bounds.
     pub enabled: bool,
     /// The maximum quantity that can be set for the product.
     #[serde(skip_serializing_if = "Option::is_none")]

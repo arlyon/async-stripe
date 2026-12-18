@@ -415,7 +415,7 @@ pub payment_method_remove: Option<CreateCustomerSessionComponentsMobilePaymentEl
     /// For PaymentIntents, the [`setup_future_usage`](https://docs.stripe.com/api/payment_intents/object#payment_intent_object-setup_future_usage) value is also set to the value defined in `payment_method_save_usage`.
 #[serde(skip_serializing_if = "Option::is_none")]
 pub payment_method_save: Option<CreateCustomerSessionComponentsMobilePaymentElementFeaturesPaymentMethodSave>,
-        /// Allows overriding the value of allow_override when saving a new payment method when payment_method_save is set to disabled.
+        /// Allows overriding the value of [`allow_redisplay`](https://docs.stripe.com/api/payment_methods/object#payment_method_object-allow_redisplay) when saving a new payment method when payment_method_save is set to disabled.
     /// Use values: "always", "limited", or "unspecified".
     ///
     /// If not specified, defaults to `nil` (no override value).
@@ -783,7 +783,7 @@ impl<'de> serde::Deserialize<'de>
         Ok(Self::from_str(&s).expect("infallible"))
     }
 }
-/// Allows overriding the value of allow_override when saving a new payment method when payment_method_save is set to disabled.
+/// Allows overriding the value of [`allow_redisplay`](https://docs.stripe.com/api/payment_methods/object#payment_method_object-allow_redisplay) when saving a new payment method when payment_method_save is set to disabled.
 /// Use values: "always", "limited", or "unspecified".
 ///
 /// If not specified, defaults to `nil` (no override value).

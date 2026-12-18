@@ -1,4 +1,4 @@
-/// A credit grant is an API resource that documents the allocation of some billing credits to a customer.
+/// A credit grant is an API resource that documents the allocation of billing credits to a customer you invoice for a metered subscription.
 ///
 /// Related guide: [Billing credits](https://docs.stripe.com/billing/subscriptions/usage-based/billing-credits).
 #[derive(Clone)]
@@ -23,7 +23,7 @@ pub struct BillingCreditGrant {
     /// Unique identifier for the object.
     pub id: stripe_shared::BillingCreditGrantId,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object.
     /// This can be useful for storing additional information about the object in a structured format.

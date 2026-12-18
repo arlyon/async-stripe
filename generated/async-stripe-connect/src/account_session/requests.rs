@@ -37,7 +37,7 @@ pub struct CreateAccountSessionComponents {
     /// Configuration for the [account onboarding](/connect/supported-embedded-components/account-onboarding/) embedded component.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub account_onboarding: Option<CreateAccountSessionComponentsAccountOnboarding>,
-    /// Configuration for the [balance report](/connect/supported-embedded-components/financial-reports#balance-report) embedded component.
+    /// Configuration for the [balance report](/connect/supported-embedded-components/balance-report/) embedded component.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub balance_report: Option<BaseConfigParam>,
     /// Configuration for the [balances](/connect/supported-embedded-components/balances/) embedded component.
@@ -71,7 +71,7 @@ pub struct CreateAccountSessionComponents {
     /// Configuration for the [payment details](/connect/supported-embedded-components/payment-details/) embedded component.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub payment_details: Option<CreateAccountSessionComponentsPaymentDetails>,
-    /// Configuration for the [payment disputes](/connect/supported-embedded-components/payment-disputes/) embedded component.
+    /// Configuration for the [payment disputes](/connect/supported-embedded-components/disputes-for-a-payment/) embedded component.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub payment_disputes: Option<CreateAccountSessionComponentsPaymentDisputes>,
     /// Configuration for the [payment method settings](/connect/supported-embedded-components/payment-method-settings/) embedded component.
@@ -83,7 +83,7 @@ pub struct CreateAccountSessionComponents {
     /// Configuration for the [payout details](/connect/supported-embedded-components/payout-details/) embedded component.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub payout_details: Option<BaseConfigParam>,
-    /// Configuration for the [payout reconciliation report](/connect/supported-embedded-components/financial-reports#payout-reconciliation-report) embedded component.
+    /// Configuration for the [payout reconciliation report](/connect/supported-embedded-components/payout-reconciliation-report/) embedded component.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub payout_reconciliation_report: Option<BaseConfigParam>,
     /// Configuration for the [payouts](/connect/supported-embedded-components/payouts/) embedded component.
@@ -765,7 +765,7 @@ impl Default for CreateAccountSessionComponentsPaymentDetailsFeatures {
         Self::new()
     }
 }
-/// Configuration for the [payment disputes](/connect/supported-embedded-components/payment-disputes/) embedded component.
+/// Configuration for the [payment disputes](/connect/supported-embedded-components/disputes-for-a-payment/) embedded component.
 #[derive(Copy, Clone, Eq, PartialEq)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]

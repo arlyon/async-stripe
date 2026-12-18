@@ -4,15 +4,15 @@
 #[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
 pub struct PaymentIntentNextActionPixDisplayQrCode {
     /// The raw data string used to generate QR code, it should be used together with QR code library.
-    pub data: Option<String>,
+    pub data: String,
     /// The date (unix timestamp) when the PIX expires.
-    pub expires_at: Option<i64>,
+    pub expires_at: i64,
     /// The URL to the hosted pix instructions page, which allows customers to view the pix QR code.
-    pub hosted_instructions_url: Option<String>,
+    pub hosted_instructions_url: String,
     /// The image_url_png string used to render png QR code
-    pub image_url_png: Option<String>,
+    pub image_url_png: String,
     /// The image_url_svg string used to render svg QR code
-    pub image_url_svg: Option<String>,
+    pub image_url_svg: String,
 }
 #[cfg(feature = "redact-generated-debug")]
 impl std::fmt::Debug for PaymentIntentNextActionPixDisplayQrCode {
@@ -22,11 +22,11 @@ impl std::fmt::Debug for PaymentIntentNextActionPixDisplayQrCode {
 }
 #[doc(hidden)]
 pub struct PaymentIntentNextActionPixDisplayQrCodeBuilder {
-    data: Option<Option<String>>,
-    expires_at: Option<Option<i64>>,
-    hosted_instructions_url: Option<Option<String>>,
-    image_url_png: Option<Option<String>>,
-    image_url_svg: Option<Option<String>>,
+    data: Option<String>,
+    expires_at: Option<i64>,
+    hosted_instructions_url: Option<String>,
+    image_url_png: Option<String>,
+    image_url_svg: Option<String>,
 }
 
 #[allow(
@@ -80,11 +80,11 @@ const _: () = {
 
         fn deser_default() -> Self {
             Self {
-                data: Some(None),
-                expires_at: Some(None),
-                hosted_instructions_url: Some(None),
-                image_url_png: Some(None),
-                image_url_svg: Some(None),
+                data: None,
+                expires_at: None,
+                hosted_instructions_url: None,
+                image_url_png: None,
+                image_url_svg: None,
             }
         }
 

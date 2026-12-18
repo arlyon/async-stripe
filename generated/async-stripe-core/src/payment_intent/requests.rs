@@ -182,7 +182,7 @@ impl RetrievePaymentIntent {
         Self { intent: intent.into(), inner: RetrievePaymentIntentBuilder::new() }
     }
     /// The client secret of the PaymentIntent.
-    /// We require it if you use a publishable key to retrieve the source.
+    /// We require it if you use a publishable key to retrieve the PaymentIntent.
     pub fn client_secret(mut self, client_secret: impl Into<String>) -> Self {
         self.inner.client_secret = Some(client_secret.into());
         self
@@ -2892,6 +2892,10 @@ pub struct CreatePaymentIntentPaymentMethodData {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default, with = "stripe_types::with_serde_json_opt")]
     pub wechat_pay: Option<miniserde::json::Value>,
+    /// If this is a Wero PaymentMethod, this hash contains details about the Wero payment method.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, with = "stripe_types::with_serde_json_opt")]
+    pub wero: Option<miniserde::json::Value>,
     /// If this is a `zip` PaymentMethod, this hash contains details about the Zip payment method.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default, with = "stripe_types::with_serde_json_opt")]
@@ -2966,6 +2970,7 @@ impl CreatePaymentIntentPaymentMethodData {
             upi: None,
             us_bank_account: None,
             wechat_pay: None,
+            wero: None,
             zip: None,
         }
     }
@@ -4339,6 +4344,7 @@ pub enum CreatePaymentIntentPaymentMethodDataType {
     Upi,
     UsBankAccount,
     WechatPay,
+    Wero,
     Zip,
     /// An unrecognized value from Stripe. Should not be used as a request parameter.
     Unknown(String),
@@ -4401,6 +4407,7 @@ impl CreatePaymentIntentPaymentMethodDataType {
             Upi => "upi",
             UsBankAccount => "us_bank_account",
             WechatPay => "wechat_pay",
+            Wero => "wero",
             Zip => "zip",
             Unknown(v) => v,
         }
@@ -4466,6 +4473,7 @@ impl std::str::FromStr for CreatePaymentIntentPaymentMethodDataType {
             "upi" => Ok(Upi),
             "us_bank_account" => Ok(UsBankAccount),
             "wechat_pay" => Ok(WechatPay),
+            "wero" => Ok(Wero),
             "zip" => Ok(Zip),
             v => {
                 tracing::warn!(
@@ -4672,6 +4680,9 @@ pub struct CreatePaymentIntentPaymentMethodDataUsBankAccount {
     /// Routing number of the bank account.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub routing_number: Option<String>,
+    /// The ID of a bank account [Token](/api/tokens/object) to use as a payment method.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub token: Option<String>,
 }
 #[cfg(feature = "redact-generated-debug")]
 impl std::fmt::Debug for CreatePaymentIntentPaymentMethodDataUsBankAccount {
@@ -4687,6 +4698,7 @@ impl CreatePaymentIntentPaymentMethodDataUsBankAccount {
             account_type: None,
             financial_connections_account: None,
             routing_number: None,
+            token: None,
         }
     }
 }
@@ -5025,6 +5037,9 @@ pub struct CreatePaymentIntentPaymentMethodOptions {
     /// If this is a `wechat_pay` PaymentMethod, this sub-hash contains details about the WeChat Pay payment method options.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub wechat_pay: Option<CreatePaymentIntentPaymentMethodOptionsWechatPay>,
+    /// If this is a `wero` PaymentMethod, this sub-hash contains details about the Wero payment method options.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub wero: Option<CreatePaymentIntentPaymentMethodOptionsWero>,
     /// If this is a `zip` PaymentMethod, this sub-hash contains details about the Zip payment method options.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub zip: Option<CreatePaymentIntentPaymentMethodOptionsZip>,
@@ -5095,6 +5110,7 @@ impl CreatePaymentIntentPaymentMethodOptions {
             upi: None,
             us_bank_account: None,
             wechat_pay: None,
+            wero: None,
             zip: None,
         }
     }
@@ -18090,6 +18106,119 @@ impl<'de> serde::Deserialize<'de>
         Ok(Self::from_str(&s).expect("infallible"))
     }
 }
+/// If this is a `wero` PaymentMethod, this sub-hash contains details about the Wero payment method options.
+#[derive(Clone, Eq, PartialEq)]
+#[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
+#[derive(serde::Serialize)]
+pub struct CreatePaymentIntentPaymentMethodOptionsWero {
+    /// Indicates that you intend to make future payments with this PaymentIntent's payment method.
+    ///
+    /// If you provide a Customer with the PaymentIntent, you can use this parameter to [attach the payment method](/payments/save-during-payment) to the Customer after the PaymentIntent is confirmed and the customer completes any required actions.
+    /// If you don't provide a Customer, you can still [attach](/api/payment_methods/attach) the payment method to a Customer after the transaction completes.
+    ///
+    /// If the payment method is `card_present` and isn't a digital wallet, Stripe creates and attaches a [generated_card](/api/charges/object#charge_object-payment_method_details-card_present-generated_card) payment method representing the card to the Customer instead.
+    ///
+    /// When processing card payments, Stripe uses `setup_future_usage` to help you comply with regional legislation and network rules, such as [SCA](/strong-customer-authentication).
+    ///
+    /// If you've already set `setup_future_usage` and you're performing a request using a publishable key, you can only update the value from `on_session` to `off_session`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub setup_future_usage: Option<CreatePaymentIntentPaymentMethodOptionsWeroSetupFutureUsage>,
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for CreatePaymentIntentPaymentMethodOptionsWero {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct("CreatePaymentIntentPaymentMethodOptionsWero").finish_non_exhaustive()
+    }
+}
+impl CreatePaymentIntentPaymentMethodOptionsWero {
+    pub fn new() -> Self {
+        Self { setup_future_usage: None }
+    }
+}
+impl Default for CreatePaymentIntentPaymentMethodOptionsWero {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+/// Indicates that you intend to make future payments with this PaymentIntent's payment method.
+///
+/// If you provide a Customer with the PaymentIntent, you can use this parameter to [attach the payment method](/payments/save-during-payment) to the Customer after the PaymentIntent is confirmed and the customer completes any required actions.
+/// If you don't provide a Customer, you can still [attach](/api/payment_methods/attach) the payment method to a Customer after the transaction completes.
+///
+/// If the payment method is `card_present` and isn't a digital wallet, Stripe creates and attaches a [generated_card](/api/charges/object#charge_object-payment_method_details-card_present-generated_card) payment method representing the card to the Customer instead.
+///
+/// When processing card payments, Stripe uses `setup_future_usage` to help you comply with regional legislation and network rules, such as [SCA](/strong-customer-authentication).
+///
+/// If you've already set `setup_future_usage` and you're performing a request using a publishable key, you can only update the value from `on_session` to `off_session`.
+#[derive(Clone, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum CreatePaymentIntentPaymentMethodOptionsWeroSetupFutureUsage {
+    None,
+    /// An unrecognized value from Stripe. Should not be used as a request parameter.
+    Unknown(String),
+}
+impl CreatePaymentIntentPaymentMethodOptionsWeroSetupFutureUsage {
+    pub fn as_str(&self) -> &str {
+        use CreatePaymentIntentPaymentMethodOptionsWeroSetupFutureUsage::*;
+        match self {
+            None => "none",
+            Unknown(v) => v,
+        }
+    }
+}
+
+impl std::str::FromStr for CreatePaymentIntentPaymentMethodOptionsWeroSetupFutureUsage {
+    type Err = std::convert::Infallible;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        use CreatePaymentIntentPaymentMethodOptionsWeroSetupFutureUsage::*;
+        match s {
+            "none" => Ok(None),
+            v => {
+                tracing::warn!(
+                    "Unknown value '{}' for enum '{}'",
+                    v,
+                    "CreatePaymentIntentPaymentMethodOptionsWeroSetupFutureUsage"
+                );
+                Ok(Unknown(v.to_owned()))
+            }
+        }
+    }
+}
+impl std::fmt::Display for CreatePaymentIntentPaymentMethodOptionsWeroSetupFutureUsage {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+#[cfg(not(feature = "redact-generated-debug"))]
+impl std::fmt::Debug for CreatePaymentIntentPaymentMethodOptionsWeroSetupFutureUsage {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for CreatePaymentIntentPaymentMethodOptionsWeroSetupFutureUsage {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct(stringify!(CreatePaymentIntentPaymentMethodOptionsWeroSetupFutureUsage))
+            .finish_non_exhaustive()
+    }
+}
+impl serde::Serialize for CreatePaymentIntentPaymentMethodOptionsWeroSetupFutureUsage {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+#[cfg(feature = "deserialize")]
+impl<'de> serde::Deserialize<'de> for CreatePaymentIntentPaymentMethodOptionsWeroSetupFutureUsage {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        use std::str::FromStr;
+        let s: std::borrow::Cow<'de, str> = serde::Deserialize::deserialize(deserializer)?;
+        Ok(Self::from_str(&s).expect("infallible"))
+    }
+}
 /// If this is a `zip` PaymentMethod, this sub-hash contains details about the Zip payment method options.
 #[derive(Clone, Eq, PartialEq)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
@@ -20955,6 +21084,10 @@ pub struct UpdatePaymentIntentPaymentMethodData {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default, with = "stripe_types::with_serde_json_opt")]
     pub wechat_pay: Option<miniserde::json::Value>,
+    /// If this is a Wero PaymentMethod, this hash contains details about the Wero payment method.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, with = "stripe_types::with_serde_json_opt")]
+    pub wero: Option<miniserde::json::Value>,
     /// If this is a `zip` PaymentMethod, this hash contains details about the Zip payment method.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default, with = "stripe_types::with_serde_json_opt")]
@@ -21029,6 +21162,7 @@ impl UpdatePaymentIntentPaymentMethodData {
             upi: None,
             us_bank_account: None,
             wechat_pay: None,
+            wero: None,
             zip: None,
         }
     }
@@ -22402,6 +22536,7 @@ pub enum UpdatePaymentIntentPaymentMethodDataType {
     Upi,
     UsBankAccount,
     WechatPay,
+    Wero,
     Zip,
     /// An unrecognized value from Stripe. Should not be used as a request parameter.
     Unknown(String),
@@ -22464,6 +22599,7 @@ impl UpdatePaymentIntentPaymentMethodDataType {
             Upi => "upi",
             UsBankAccount => "us_bank_account",
             WechatPay => "wechat_pay",
+            Wero => "wero",
             Zip => "zip",
             Unknown(v) => v,
         }
@@ -22529,6 +22665,7 @@ impl std::str::FromStr for UpdatePaymentIntentPaymentMethodDataType {
             "upi" => Ok(Upi),
             "us_bank_account" => Ok(UsBankAccount),
             "wechat_pay" => Ok(WechatPay),
+            "wero" => Ok(Wero),
             "zip" => Ok(Zip),
             v => {
                 tracing::warn!(
@@ -22735,6 +22872,9 @@ pub struct UpdatePaymentIntentPaymentMethodDataUsBankAccount {
     /// Routing number of the bank account.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub routing_number: Option<String>,
+    /// The ID of a bank account [Token](/api/tokens/object) to use as a payment method.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub token: Option<String>,
 }
 #[cfg(feature = "redact-generated-debug")]
 impl std::fmt::Debug for UpdatePaymentIntentPaymentMethodDataUsBankAccount {
@@ -22750,6 +22890,7 @@ impl UpdatePaymentIntentPaymentMethodDataUsBankAccount {
             account_type: None,
             financial_connections_account: None,
             routing_number: None,
+            token: None,
         }
     }
 }
@@ -23088,6 +23229,9 @@ pub struct UpdatePaymentIntentPaymentMethodOptions {
     /// If this is a `wechat_pay` PaymentMethod, this sub-hash contains details about the WeChat Pay payment method options.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub wechat_pay: Option<UpdatePaymentIntentPaymentMethodOptionsWechatPay>,
+    /// If this is a `wero` PaymentMethod, this sub-hash contains details about the Wero payment method options.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub wero: Option<UpdatePaymentIntentPaymentMethodOptionsWero>,
     /// If this is a `zip` PaymentMethod, this sub-hash contains details about the Zip payment method options.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub zip: Option<UpdatePaymentIntentPaymentMethodOptionsZip>,
@@ -23158,6 +23302,7 @@ impl UpdatePaymentIntentPaymentMethodOptions {
             upi: None,
             us_bank_account: None,
             wechat_pay: None,
+            wero: None,
             zip: None,
         }
     }
@@ -36153,6 +36298,119 @@ impl<'de> serde::Deserialize<'de>
         Ok(Self::from_str(&s).expect("infallible"))
     }
 }
+/// If this is a `wero` PaymentMethod, this sub-hash contains details about the Wero payment method options.
+#[derive(Clone, Eq, PartialEq)]
+#[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
+#[derive(serde::Serialize)]
+pub struct UpdatePaymentIntentPaymentMethodOptionsWero {
+    /// Indicates that you intend to make future payments with this PaymentIntent's payment method.
+    ///
+    /// If you provide a Customer with the PaymentIntent, you can use this parameter to [attach the payment method](/payments/save-during-payment) to the Customer after the PaymentIntent is confirmed and the customer completes any required actions.
+    /// If you don't provide a Customer, you can still [attach](/api/payment_methods/attach) the payment method to a Customer after the transaction completes.
+    ///
+    /// If the payment method is `card_present` and isn't a digital wallet, Stripe creates and attaches a [generated_card](/api/charges/object#charge_object-payment_method_details-card_present-generated_card) payment method representing the card to the Customer instead.
+    ///
+    /// When processing card payments, Stripe uses `setup_future_usage` to help you comply with regional legislation and network rules, such as [SCA](/strong-customer-authentication).
+    ///
+    /// If you've already set `setup_future_usage` and you're performing a request using a publishable key, you can only update the value from `on_session` to `off_session`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub setup_future_usage: Option<UpdatePaymentIntentPaymentMethodOptionsWeroSetupFutureUsage>,
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for UpdatePaymentIntentPaymentMethodOptionsWero {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct("UpdatePaymentIntentPaymentMethodOptionsWero").finish_non_exhaustive()
+    }
+}
+impl UpdatePaymentIntentPaymentMethodOptionsWero {
+    pub fn new() -> Self {
+        Self { setup_future_usage: None }
+    }
+}
+impl Default for UpdatePaymentIntentPaymentMethodOptionsWero {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+/// Indicates that you intend to make future payments with this PaymentIntent's payment method.
+///
+/// If you provide a Customer with the PaymentIntent, you can use this parameter to [attach the payment method](/payments/save-during-payment) to the Customer after the PaymentIntent is confirmed and the customer completes any required actions.
+/// If you don't provide a Customer, you can still [attach](/api/payment_methods/attach) the payment method to a Customer after the transaction completes.
+///
+/// If the payment method is `card_present` and isn't a digital wallet, Stripe creates and attaches a [generated_card](/api/charges/object#charge_object-payment_method_details-card_present-generated_card) payment method representing the card to the Customer instead.
+///
+/// When processing card payments, Stripe uses `setup_future_usage` to help you comply with regional legislation and network rules, such as [SCA](/strong-customer-authentication).
+///
+/// If you've already set `setup_future_usage` and you're performing a request using a publishable key, you can only update the value from `on_session` to `off_session`.
+#[derive(Clone, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum UpdatePaymentIntentPaymentMethodOptionsWeroSetupFutureUsage {
+    None,
+    /// An unrecognized value from Stripe. Should not be used as a request parameter.
+    Unknown(String),
+}
+impl UpdatePaymentIntentPaymentMethodOptionsWeroSetupFutureUsage {
+    pub fn as_str(&self) -> &str {
+        use UpdatePaymentIntentPaymentMethodOptionsWeroSetupFutureUsage::*;
+        match self {
+            None => "none",
+            Unknown(v) => v,
+        }
+    }
+}
+
+impl std::str::FromStr for UpdatePaymentIntentPaymentMethodOptionsWeroSetupFutureUsage {
+    type Err = std::convert::Infallible;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        use UpdatePaymentIntentPaymentMethodOptionsWeroSetupFutureUsage::*;
+        match s {
+            "none" => Ok(None),
+            v => {
+                tracing::warn!(
+                    "Unknown value '{}' for enum '{}'",
+                    v,
+                    "UpdatePaymentIntentPaymentMethodOptionsWeroSetupFutureUsage"
+                );
+                Ok(Unknown(v.to_owned()))
+            }
+        }
+    }
+}
+impl std::fmt::Display for UpdatePaymentIntentPaymentMethodOptionsWeroSetupFutureUsage {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+#[cfg(not(feature = "redact-generated-debug"))]
+impl std::fmt::Debug for UpdatePaymentIntentPaymentMethodOptionsWeroSetupFutureUsage {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for UpdatePaymentIntentPaymentMethodOptionsWeroSetupFutureUsage {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct(stringify!(UpdatePaymentIntentPaymentMethodOptionsWeroSetupFutureUsage))
+            .finish_non_exhaustive()
+    }
+}
+impl serde::Serialize for UpdatePaymentIntentPaymentMethodOptionsWeroSetupFutureUsage {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+#[cfg(feature = "deserialize")]
+impl<'de> serde::Deserialize<'de> for UpdatePaymentIntentPaymentMethodOptionsWeroSetupFutureUsage {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        use std::str::FromStr;
+        let s: std::borrow::Cow<'de, str> = serde::Deserialize::deserialize(deserializer)?;
+        Ok(Self::from_str(&s).expect("infallible"))
+    }
+}
 /// If this is a `zip` PaymentMethod, this sub-hash contains details about the Zip payment method options.
 #[derive(Clone, Eq, PartialEq)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
@@ -36690,7 +36948,7 @@ impl ApplyCustomerBalancePaymentIntent {
     /// If the PaymentIntent was created by an Invoice, the full amount of the PaymentIntent is applied regardless of this parameter.
     ///
     /// A positive integer representing how much to charge in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal) (for example, 100 cents to charge 1 USD or 100 to charge 100 JPY, a zero-decimal currency).
-    /// The maximum amount is the amount of the PaymentIntent.
+    /// The maximum amount is the amount remaining on the PaymentIntent.
     ///
     /// When you omit the amount, it defaults to the remaining amount requested on the PaymentIntent.
     pub fn amount(mut self, amount: impl Into<i64>) -> Self {
@@ -39033,12 +39291,11 @@ impl CapturePaymentIntent {
         self.inner.payment_details = Some(payment_details.into());
         self
     }
-    /// Text that appears on the customer's statement as the statement descriptor for a non-card charge.
+    /// For a non-card charge, text that appears on the customer's statement as the statement descriptor.
     /// This value overrides the account's default statement descriptor.
     /// For information about requirements, including the 22-character limit, see [the Statement Descriptor docs](https://docs.stripe.com/get-started/account/statement-descriptors).
     ///
-    /// Setting this value for a card charge returns an error.
-    /// For card charges, set the [statement_descriptor_suffix](https://docs.stripe.com/get-started/account/statement-descriptors#dynamic) instead.
+    /// For a card charge, this value is ignored unless neither this request nor the PaymentIntent specifies a `statement_descriptor_suffix`, in which case this value is used as the suffix.
     pub fn statement_descriptor(mut self, statement_descriptor: impl Into<String>) -> Self {
         self.inner.statement_descriptor = Some(statement_descriptor.into());
         self
@@ -41683,6 +41940,10 @@ pub struct ConfirmPaymentIntentPaymentMethodData {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default, with = "stripe_types::with_serde_json_opt")]
     pub wechat_pay: Option<miniserde::json::Value>,
+    /// If this is a Wero PaymentMethod, this hash contains details about the Wero payment method.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, with = "stripe_types::with_serde_json_opt")]
+    pub wero: Option<miniserde::json::Value>,
     /// If this is a `zip` PaymentMethod, this hash contains details about the Zip payment method.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default, with = "stripe_types::with_serde_json_opt")]
@@ -41757,6 +42018,7 @@ impl ConfirmPaymentIntentPaymentMethodData {
             upi: None,
             us_bank_account: None,
             wechat_pay: None,
+            wero: None,
             zip: None,
         }
     }
@@ -43131,6 +43393,7 @@ pub enum ConfirmPaymentIntentPaymentMethodDataType {
     Upi,
     UsBankAccount,
     WechatPay,
+    Wero,
     Zip,
     /// An unrecognized value from Stripe. Should not be used as a request parameter.
     Unknown(String),
@@ -43193,6 +43456,7 @@ impl ConfirmPaymentIntentPaymentMethodDataType {
             Upi => "upi",
             UsBankAccount => "us_bank_account",
             WechatPay => "wechat_pay",
+            Wero => "wero",
             Zip => "zip",
             Unknown(v) => v,
         }
@@ -43258,6 +43522,7 @@ impl std::str::FromStr for ConfirmPaymentIntentPaymentMethodDataType {
             "upi" => Ok(Upi),
             "us_bank_account" => Ok(UsBankAccount),
             "wechat_pay" => Ok(WechatPay),
+            "wero" => Ok(Wero),
             "zip" => Ok(Zip),
             v => {
                 tracing::warn!(
@@ -43465,6 +43730,9 @@ pub struct ConfirmPaymentIntentPaymentMethodDataUsBankAccount {
     /// Routing number of the bank account.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub routing_number: Option<String>,
+    /// The ID of a bank account [Token](/api/tokens/object) to use as a payment method.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub token: Option<String>,
 }
 #[cfg(feature = "redact-generated-debug")]
 impl std::fmt::Debug for ConfirmPaymentIntentPaymentMethodDataUsBankAccount {
@@ -43480,6 +43748,7 @@ impl ConfirmPaymentIntentPaymentMethodDataUsBankAccount {
             account_type: None,
             financial_connections_account: None,
             routing_number: None,
+            token: None,
         }
     }
 }
@@ -43820,6 +44089,9 @@ pub struct ConfirmPaymentIntentPaymentMethodOptions {
     /// If this is a `wechat_pay` PaymentMethod, this sub-hash contains details about the WeChat Pay payment method options.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub wechat_pay: Option<ConfirmPaymentIntentPaymentMethodOptionsWechatPay>,
+    /// If this is a `wero` PaymentMethod, this sub-hash contains details about the Wero payment method options.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub wero: Option<ConfirmPaymentIntentPaymentMethodOptionsWero>,
     /// If this is a `zip` PaymentMethod, this sub-hash contains details about the Zip payment method options.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub zip: Option<ConfirmPaymentIntentPaymentMethodOptionsZip>,
@@ -43890,6 +44162,7 @@ impl ConfirmPaymentIntentPaymentMethodOptions {
             upi: None,
             us_bank_account: None,
             wechat_pay: None,
+            wero: None,
             zip: None,
         }
     }
@@ -56932,6 +57205,119 @@ impl<'de> serde::Deserialize<'de>
         Ok(Self::from_str(&s).expect("infallible"))
     }
 }
+/// If this is a `wero` PaymentMethod, this sub-hash contains details about the Wero payment method options.
+#[derive(Clone, Eq, PartialEq)]
+#[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
+#[derive(serde::Serialize)]
+pub struct ConfirmPaymentIntentPaymentMethodOptionsWero {
+    /// Indicates that you intend to make future payments with this PaymentIntent's payment method.
+    ///
+    /// If you provide a Customer with the PaymentIntent, you can use this parameter to [attach the payment method](/payments/save-during-payment) to the Customer after the PaymentIntent is confirmed and the customer completes any required actions.
+    /// If you don't provide a Customer, you can still [attach](/api/payment_methods/attach) the payment method to a Customer after the transaction completes.
+    ///
+    /// If the payment method is `card_present` and isn't a digital wallet, Stripe creates and attaches a [generated_card](/api/charges/object#charge_object-payment_method_details-card_present-generated_card) payment method representing the card to the Customer instead.
+    ///
+    /// When processing card payments, Stripe uses `setup_future_usage` to help you comply with regional legislation and network rules, such as [SCA](/strong-customer-authentication).
+    ///
+    /// If you've already set `setup_future_usage` and you're performing a request using a publishable key, you can only update the value from `on_session` to `off_session`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub setup_future_usage: Option<ConfirmPaymentIntentPaymentMethodOptionsWeroSetupFutureUsage>,
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for ConfirmPaymentIntentPaymentMethodOptionsWero {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct("ConfirmPaymentIntentPaymentMethodOptionsWero").finish_non_exhaustive()
+    }
+}
+impl ConfirmPaymentIntentPaymentMethodOptionsWero {
+    pub fn new() -> Self {
+        Self { setup_future_usage: None }
+    }
+}
+impl Default for ConfirmPaymentIntentPaymentMethodOptionsWero {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+/// Indicates that you intend to make future payments with this PaymentIntent's payment method.
+///
+/// If you provide a Customer with the PaymentIntent, you can use this parameter to [attach the payment method](/payments/save-during-payment) to the Customer after the PaymentIntent is confirmed and the customer completes any required actions.
+/// If you don't provide a Customer, you can still [attach](/api/payment_methods/attach) the payment method to a Customer after the transaction completes.
+///
+/// If the payment method is `card_present` and isn't a digital wallet, Stripe creates and attaches a [generated_card](/api/charges/object#charge_object-payment_method_details-card_present-generated_card) payment method representing the card to the Customer instead.
+///
+/// When processing card payments, Stripe uses `setup_future_usage` to help you comply with regional legislation and network rules, such as [SCA](/strong-customer-authentication).
+///
+/// If you've already set `setup_future_usage` and you're performing a request using a publishable key, you can only update the value from `on_session` to `off_session`.
+#[derive(Clone, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum ConfirmPaymentIntentPaymentMethodOptionsWeroSetupFutureUsage {
+    None,
+    /// An unrecognized value from Stripe. Should not be used as a request parameter.
+    Unknown(String),
+}
+impl ConfirmPaymentIntentPaymentMethodOptionsWeroSetupFutureUsage {
+    pub fn as_str(&self) -> &str {
+        use ConfirmPaymentIntentPaymentMethodOptionsWeroSetupFutureUsage::*;
+        match self {
+            None => "none",
+            Unknown(v) => v,
+        }
+    }
+}
+
+impl std::str::FromStr for ConfirmPaymentIntentPaymentMethodOptionsWeroSetupFutureUsage {
+    type Err = std::convert::Infallible;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        use ConfirmPaymentIntentPaymentMethodOptionsWeroSetupFutureUsage::*;
+        match s {
+            "none" => Ok(None),
+            v => {
+                tracing::warn!(
+                    "Unknown value '{}' for enum '{}'",
+                    v,
+                    "ConfirmPaymentIntentPaymentMethodOptionsWeroSetupFutureUsage"
+                );
+                Ok(Unknown(v.to_owned()))
+            }
+        }
+    }
+}
+impl std::fmt::Display for ConfirmPaymentIntentPaymentMethodOptionsWeroSetupFutureUsage {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+#[cfg(not(feature = "redact-generated-debug"))]
+impl std::fmt::Debug for ConfirmPaymentIntentPaymentMethodOptionsWeroSetupFutureUsage {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for ConfirmPaymentIntentPaymentMethodOptionsWeroSetupFutureUsage {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct(stringify!(ConfirmPaymentIntentPaymentMethodOptionsWeroSetupFutureUsage))
+            .finish_non_exhaustive()
+    }
+}
+impl serde::Serialize for ConfirmPaymentIntentPaymentMethodOptionsWeroSetupFutureUsage {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+#[cfg(feature = "deserialize")]
+impl<'de> serde::Deserialize<'de> for ConfirmPaymentIntentPaymentMethodOptionsWeroSetupFutureUsage {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        use std::str::FromStr;
+        let s: std::borrow::Cow<'de, str> = serde::Deserialize::deserialize(deserializer)?;
+        Ok(Self::from_str(&s).expect("infallible"))
+    }
+}
 /// If this is a `zip` PaymentMethod, this sub-hash contains details about the Zip payment method options.
 #[derive(Clone, Eq, PartialEq)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
@@ -58231,7 +58617,7 @@ pub struct DateOfBirth {
     pub day: i64,
     /// Month of birth (1-12).
     pub month: i64,
-    /// Year of birth (must be greater than 1900).
+    /// Year of birth (1900 or later).
     pub year: i64,
 }
 #[cfg(feature = "redact-generated-debug")]
@@ -58581,6 +58967,12 @@ impl SubscriptionNextBillingParam {
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]
 pub struct RadarOptionsWithPevalOptions {
+    /// Whether this transaction starts a free trial.
+    /// Set to `true` for a free trial or `false` otherwise.
+    /// If omitted, retains the previously set value.
+    /// If never set, Stripe uses Billing or metadata to determine trial status.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_free_trial: Option<bool>,
     /// The referrer URL of the current checkout session.
     /// You can use this to supply session-level referrer data when a Radar Session isn't available or doesn't contain a referrer.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -58597,7 +58989,7 @@ impl std::fmt::Debug for RadarOptionsWithPevalOptions {
 }
 impl RadarOptionsWithPevalOptions {
     pub fn new() -> Self {
-        Self { referrer: None, session: None }
+        Self { is_free_trial: None, referrer: None, session: None }
     }
 }
 impl Default for RadarOptionsWithPevalOptions {

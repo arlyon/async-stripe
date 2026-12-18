@@ -36,7 +36,7 @@ pub struct Event {
     /// Unique identifier for the object.
     pub id: stripe_shared::EventId,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// Number of webhooks that haven't been successfully delivered (for example, to return a 20x response).
     /// This count can include deliveries to endpoints that belong to Connect platforms or apps with access to your account.
@@ -435,9 +435,14 @@ pub enum EventType {
     TaxSettingsUpdated,
     TaxRateCreated,
     TaxRateUpdated,
+    TerminalDeviceAssetVersionAppReviewApproved,
+    TerminalDeviceAssetVersionAppReviewRejected,
     TerminalReaderActionFailed,
     TerminalReaderActionSucceeded,
     TerminalReaderActionUpdated,
+    TerminalReaderDeploymentDeferred,
+    TerminalReaderDeploymentFailed,
+    TerminalReaderDeploymentSucceeded,
     TestHelpersTestClockAdvancing,
     TestHelpersTestClockCreated,
     TestHelpersTestClockDeleted,
@@ -747,9 +752,18 @@ impl EventType {
             TaxSettingsUpdated => "tax.settings.updated",
             TaxRateCreated => "tax_rate.created",
             TaxRateUpdated => "tax_rate.updated",
+            TerminalDeviceAssetVersionAppReviewApproved => {
+                "terminal.device_asset_version.app_review_approved"
+            }
+            TerminalDeviceAssetVersionAppReviewRejected => {
+                "terminal.device_asset_version.app_review_rejected"
+            }
             TerminalReaderActionFailed => "terminal.reader.action_failed",
             TerminalReaderActionSucceeded => "terminal.reader.action_succeeded",
             TerminalReaderActionUpdated => "terminal.reader.action_updated",
+            TerminalReaderDeploymentDeferred => "terminal.reader.deployment_deferred",
+            TerminalReaderDeploymentFailed => "terminal.reader.deployment_failed",
+            TerminalReaderDeploymentSucceeded => "terminal.reader.deployment_succeeded",
             TestHelpersTestClockAdvancing => "test_helpers.test_clock.advancing",
             TestHelpersTestClockCreated => "test_helpers.test_clock.created",
             TestHelpersTestClockDeleted => "test_helpers.test_clock.deleted",
@@ -1092,9 +1106,18 @@ impl std::str::FromStr for EventType {
             "tax.settings.updated" => Ok(TaxSettingsUpdated),
             "tax_rate.created" => Ok(TaxRateCreated),
             "tax_rate.updated" => Ok(TaxRateUpdated),
+            "terminal.device_asset_version.app_review_approved" => {
+                Ok(TerminalDeviceAssetVersionAppReviewApproved)
+            }
+            "terminal.device_asset_version.app_review_rejected" => {
+                Ok(TerminalDeviceAssetVersionAppReviewRejected)
+            }
             "terminal.reader.action_failed" => Ok(TerminalReaderActionFailed),
             "terminal.reader.action_succeeded" => Ok(TerminalReaderActionSucceeded),
             "terminal.reader.action_updated" => Ok(TerminalReaderActionUpdated),
+            "terminal.reader.deployment_deferred" => Ok(TerminalReaderDeploymentDeferred),
+            "terminal.reader.deployment_failed" => Ok(TerminalReaderDeploymentFailed),
+            "terminal.reader.deployment_succeeded" => Ok(TerminalReaderDeploymentSucceeded),
             "test_helpers.test_clock.advancing" => Ok(TestHelpersTestClockAdvancing),
             "test_helpers.test_clock.created" => Ok(TestHelpersTestClockCreated),
             "test_helpers.test_clock.deleted" => Ok(TestHelpersTestClockDeleted),

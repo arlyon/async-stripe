@@ -107,6 +107,12 @@ pub struct UpdateBalanceSettingsPayments {
     /// Settings specific to the account's payouts.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub payouts: Option<UpdateBalanceSettingsPaymentsPayouts>,
+    /// A hash of settlement currencies to update.
+    /// Each key is an ISO 4217 currency code, and the value is either `enabled` or `disabled`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub settlement_currencies: Option<
+        std::collections::HashMap<String, UpdateBalanceSettingsPaymentsSettlementCurrencies>,
+    >,
     /// Settings related to the account's balance settlement timing.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub settlement_timing: Option<UpdateBalanceSettingsPaymentsSettlementTiming>,
@@ -119,7 +125,12 @@ impl std::fmt::Debug for UpdateBalanceSettingsPayments {
 }
 impl UpdateBalanceSettingsPayments {
     pub fn new() -> Self {
-        Self { debit_negative_balances: None, payouts: None, settlement_timing: None }
+        Self {
+            debit_negative_balances: None,
+            payouts: None,
+            settlement_currencies: None,
+            settlement_timing: None,
+        }
     }
 }
 impl Default for UpdateBalanceSettingsPayments {
@@ -146,7 +157,7 @@ pub struct UpdateBalanceSettingsPaymentsPayouts {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub minimum_balance_by_currency: Option<std::collections::HashMap<String, i64>>,
     /// Details on when funds from charges are available, and when they are paid out to an external account.
-    /// For details, see our [Setting Bank and Debit Card Payouts](/connect/bank-transfers#payout-information) documentation.
+    /// For details, see [Manage payout schedule](/connect/manage-payout-schedule).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub schedule: Option<UpdateBalanceSettingsPaymentsPayoutsSchedule>,
     /// The text that appears on the bank account statement for payouts.
@@ -291,7 +302,7 @@ impl<'de> serde::Deserialize<'de>
     }
 }
 /// Details on when funds from charges are available, and when they are paid out to an external account.
-/// For details, see our [Setting Bank and Debit Card Payouts](/connect/bank-transfers#payout-information) documentation.
+/// For details, see [Manage payout schedule](/connect/manage-payout-schedule).
 #[derive(Clone, Eq, PartialEq)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]
@@ -486,6 +497,80 @@ impl serde::Serialize for UpdateBalanceSettingsPaymentsPayoutsScheduleWeeklyPayo
 }
 #[cfg(feature = "deserialize")]
 impl<'de> serde::Deserialize<'de> for UpdateBalanceSettingsPaymentsPayoutsScheduleWeeklyPayoutDays {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        use std::str::FromStr;
+        let s: std::borrow::Cow<'de, str> = serde::Deserialize::deserialize(deserializer)?;
+        Ok(Self::from_str(&s).expect("infallible"))
+    }
+}
+/// A hash of settlement currencies to update.
+/// Each key is an ISO 4217 currency code, and the value is either `enabled` or `disabled`.
+#[derive(Clone, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum UpdateBalanceSettingsPaymentsSettlementCurrencies {
+    Disabled,
+    Enabled,
+    /// An unrecognized value from Stripe. Should not be used as a request parameter.
+    Unknown(String),
+}
+impl UpdateBalanceSettingsPaymentsSettlementCurrencies {
+    pub fn as_str(&self) -> &str {
+        use UpdateBalanceSettingsPaymentsSettlementCurrencies::*;
+        match self {
+            Disabled => "disabled",
+            Enabled => "enabled",
+            Unknown(v) => v,
+        }
+    }
+}
+
+impl std::str::FromStr for UpdateBalanceSettingsPaymentsSettlementCurrencies {
+    type Err = std::convert::Infallible;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        use UpdateBalanceSettingsPaymentsSettlementCurrencies::*;
+        match s {
+            "disabled" => Ok(Disabled),
+            "enabled" => Ok(Enabled),
+            v => {
+                tracing::warn!(
+                    "Unknown value '{}' for enum '{}'",
+                    v,
+                    "UpdateBalanceSettingsPaymentsSettlementCurrencies"
+                );
+                Ok(Unknown(v.to_owned()))
+            }
+        }
+    }
+}
+impl std::fmt::Display for UpdateBalanceSettingsPaymentsSettlementCurrencies {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+#[cfg(not(feature = "redact-generated-debug"))]
+impl std::fmt::Debug for UpdateBalanceSettingsPaymentsSettlementCurrencies {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for UpdateBalanceSettingsPaymentsSettlementCurrencies {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct(stringify!(UpdateBalanceSettingsPaymentsSettlementCurrencies))
+            .finish_non_exhaustive()
+    }
+}
+impl serde::Serialize for UpdateBalanceSettingsPaymentsSettlementCurrencies {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+#[cfg(feature = "deserialize")]
+impl<'de> serde::Deserialize<'de> for UpdateBalanceSettingsPaymentsSettlementCurrencies {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         use std::str::FromStr;
         let s: std::borrow::Cow<'de, str> = serde::Deserialize::deserialize(deserializer)?;

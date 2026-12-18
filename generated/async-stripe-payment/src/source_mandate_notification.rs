@@ -16,7 +16,7 @@ pub struct SourceMandateNotification {
     /// Unique identifier for the object.
     pub id: stripe_payment::SourceMandateNotificationId,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// The reason of the mandate notification. Valid reasons are `mandate_confirmed` or `debit_initiated`.
     pub reason: String,

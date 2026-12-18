@@ -970,7 +970,7 @@ impl<'de> serde::Deserialize<'de> for CreateTaxCalculationCustomerDetailsTaxabil
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]
 pub struct CreateTaxCalculationLineItems {
-    /// A positive integer representing the line item's total price in the [smallest currency unit](https://docs.stripe.com/currencies#minor-units).
+    /// A non-negative integer representing the line item's total price in the [smallest currency unit](https://docs.stripe.com/currencies#minor-units).
     /// If `tax_behavior=inclusive`, then this amount includes taxes.
     /// Otherwise, taxes are calculated on top of this amount.
     pub amount: i64,
@@ -979,7 +979,7 @@ pub struct CreateTaxCalculationLineItems {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub metadata: Option<std::collections::HashMap<String, String>>,
     /// A tax location ID.
-    /// Depending on the [tax code](/tax/tax-for-tickets/reference/tax-location-performance), this is required, optional, or not supported.
+    /// Depending on the [tax code](/tax/tax-codes), this is required, optional, or not supported.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub performance_location: Option<String>,
     /// If provided, the product's `tax_code` will be used as the line item's `tax_code`.
@@ -1160,7 +1160,7 @@ impl CreateTaxCalculationShipFromDetailsAddress {
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]
 pub struct CreateTaxCalculationShippingCost {
-    /// A positive integer in the [smallest currency unit](https://docs.stripe.com/currencies#minor-units) representing the shipping charge.
+    /// A non-negative integer in the [smallest currency unit](https://docs.stripe.com/currencies#minor-units) representing the shipping charge.
     /// If `tax_behavior=inclusive`, then this amount includes taxes.
     /// Otherwise, taxes are calculated on top of this amount.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1326,7 +1326,8 @@ impl CreateTaxCalculation {
         self.inner.shipping_cost = Some(shipping_cost.into());
         self
     }
-    /// The calculation uses the tax rules and rates that are in effect at this timestamp.
+    /// The calculation uses the tax rules and rates that are in effect at this timestamp, expressed in seconds since the Unix epoch (January 1, 1970, at 00:00 UTC).
+    /// Stripe Tax interprets this timestamp in each taxing jurisdiction's timezone to determine the applicable rules and rates.
     /// You can use a date up to 31 days in the past or up to 31 days in the future.
     /// If you use a future date, Stripe doesn't guarantee that the expected tax rules and rate being used match the actual rules and rate that will be in effect on that date.
     /// We deploy tax changes before their effective date, but not within a fixed window.

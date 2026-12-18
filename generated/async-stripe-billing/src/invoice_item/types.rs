@@ -17,7 +17,6 @@
 #[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
 pub struct InvoiceItem {
     /// Amount (in the `currency` specified) of the invoice item.
-    /// This should always be equal to `unit_amount * quantity`.
     pub amount: i64,
     /// Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase.
     /// Must be a [supported currency](https://stripe.com/docs/currencies).
@@ -46,7 +45,7 @@ pub struct InvoiceItem {
     /// All rules must be satisfied for the item to be invoiced.
     pub invoicing_rules: Option<Vec<stripe_billing::InvoicingRule>>,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object.
     /// This can be useful for storing additional information about the object in a structured format.

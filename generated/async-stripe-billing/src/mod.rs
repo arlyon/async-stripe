@@ -154,6 +154,10 @@ pub mod portal_after_expiration_customer_login;
 #[doc(inline)]
 pub use portal_after_expiration_customer_login::*;
 #[doc(hidden)]
+pub mod portal_browser_binding;
+#[doc(inline)]
+pub use portal_browser_binding::*;
+#[doc(hidden)]
 pub mod portal_business_profile;
 #[doc(inline)]
 pub use portal_business_profile::*;
@@ -358,12 +362,15 @@ pub use stripe_shared::subscriptions_resource_billing_schedules::*;
 pub use stripe_shared::subscriptions_resource_billing_schedules_applies_to::*;
 pub use stripe_shared::subscriptions_resource_billing_schedules_bill_until::*;
 pub use stripe_shared::subscriptions_resource_billing_schedules_bill_until_duration::*;
+pub use stripe_shared::subscriptions_resource_collection_details::*;
+pub use stripe_shared::subscriptions_resource_failed_invoice_finalization::*;
 pub use stripe_shared::subscriptions_resource_pause_collection::*;
 pub use stripe_shared::subscriptions_resource_paused_status_details_public::*;
 pub use stripe_shared::subscriptions_resource_paused_status_details_subscription::*;
 pub use stripe_shared::subscriptions_resource_payment_method_options::*;
 pub use stripe_shared::subscriptions_resource_payment_settings::*;
 pub use stripe_shared::subscriptions_resource_pending_update::*;
+pub use stripe_shared::subscriptions_resource_requires_attention::*;
 pub use stripe_shared::subscriptions_resource_status_details_public::*;
 pub use stripe_shared::subscriptions_resource_subscription_invoice_settings::*;
 pub use stripe_shared::subscriptions_resource_subscription_presentment_details::*;

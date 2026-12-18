@@ -9,7 +9,7 @@ pub struct BillingMeterEventAdjustment {
     /// The name of the meter event. Corresponds with the `event_name` field on a meter.
     pub event_name: String,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// The meter event adjustment's status.
     pub status: BillingMeterEventAdjustmentStatus,

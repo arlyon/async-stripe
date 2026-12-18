@@ -15,7 +15,7 @@ pub struct ProductCatalogTrialOffer {
     /// Unique identifier for the object.
     pub id: stripe_product::ProductCatalogTrialOfferId,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// A brief description of the trial offer, hidden from customers.
     pub nickname: Option<String>,

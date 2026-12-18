@@ -1706,7 +1706,8 @@ impl Default for CurrencySpecificConfig {
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]
 pub struct EnterprisePeapConfig {
-    /// A File ID representing a PEM file containing the server certificate
+    /// A File ID representing a PEM file containing the server certificate.
+    /// The certificate is not currently used to validate the identity of the server, but will be used in a future device update.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ca_certificate_file: Option<String>,
     /// Password for connecting to the WiFi network

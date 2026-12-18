@@ -1,6 +1,6 @@
 /// A Tax Transaction records the tax collected from or refunded to your customer.
 ///
-/// Related guide: [Calculate tax in your custom payment flow](https://docs.stripe.com/tax/custom#tax-transaction).
+/// Related guide: [Calculate tax in your custom payment flow](https://docs.stripe.com/tax/payment-intent/custom#tax-transaction).
 ///
 /// For more details see <<https://stripe.com/docs/api/tax/transactions/object>>.
 #[derive(Clone)]
@@ -20,7 +20,7 @@ pub struct TaxTransaction {
     /// The tax collected or refunded, by line item.
     pub line_items: Option<stripe_types::List<stripe_misc::TaxTransactionLineItem>>,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object.
     /// This can be useful for storing additional information about the object in a structured format.
@@ -35,7 +35,8 @@ pub struct TaxTransaction {
     pub ship_from_details: Option<stripe_misc::TaxProductResourceShipFromDetails>,
     /// The shipping cost details for the transaction.
     pub shipping_cost: Option<stripe_misc::TaxProductResourceTaxTransactionShippingCost>,
-    /// The calculation uses the tax rules and rates that are in effect at this timestamp.
+    /// The calculation uses the tax rules and rates that are in effect at this timestamp, expressed in seconds since the Unix epoch (January 1, 1970, at 00:00 UTC).
+    /// Stripe Tax interprets this timestamp in each taxing jurisdiction's timezone to determine the applicable rules and rates.
     /// You can use a date up to 31 days in the past or up to 31 days in the future.
     /// If you use a future date, Stripe doesn't guarantee that the expected tax rules and rate being used match the actual rules and rate that will be in effect on that date.
     /// We deploy tax changes before their effective date, but not within a fixed window.

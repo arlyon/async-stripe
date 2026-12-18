@@ -11,9 +11,10 @@ pub struct PaymentIntentPaymentMethodOptionsCard {
     pub installments: Option<stripe_shared::PaymentMethodOptionsCardInstallments>,
     /// Configuration options for setting up an eMandate for cards issued in India.
     pub mandate_options: Option<stripe_shared::PaymentMethodOptionsCardMandateOptions>,
-    /// Selected network to process this payment intent on.
+    /// Requested network to process this payment intent on.
     /// Depends on the available networks of the card attached to the payment intent.
-    /// Can be only set confirm-time.
+    /// Can only be set at confirm-time.
+    /// Adhered on a best-effort basis and doesn’t guarantee that the payment will process on the requested network.
     pub network: Option<PaymentIntentPaymentMethodOptionsCardNetwork>,
     /// Request ability to [capture beyond the standard authorization validity window](https://docs.stripe.com/payments/extended-authorization) for this PaymentIntent.
     pub request_extended_authorization:
@@ -328,9 +329,10 @@ impl<'de> serde::Deserialize<'de> for PaymentIntentPaymentMethodOptionsCardCaptu
         Ok(Self::from_str(&s).expect("infallible"))
     }
 }
-/// Selected network to process this payment intent on.
+/// Requested network to process this payment intent on.
 /// Depends on the available networks of the card attached to the payment intent.
-/// Can be only set confirm-time.
+/// Can only be set at confirm-time.
+/// Adhered on a best-effort basis and doesn’t guarantee that the payment will process on the requested network.
 #[derive(Clone, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum PaymentIntentPaymentMethodOptionsCardNetwork {

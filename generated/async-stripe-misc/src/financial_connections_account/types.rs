@@ -26,7 +26,7 @@ pub struct FinancialConnectionsAccount {
     /// The last 4 digits of the account number. If present, this will be 4 numeric characters.
     pub last4: Option<String>,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// The ID of the [Financial Connections Account Ownership](https://docs.stripe.com/api/financial_connections/ownership) object associated with this account.
     pub ownership:

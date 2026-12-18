@@ -89,7 +89,7 @@ pub struct PaymentIntent {
     /// This property is `null` until PaymentIntent confirmation is attempted.
     pub latest_charge: Option<stripe_types::Expandable<stripe_shared::Charge>>,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// Settings for Managed Payments.
     pub managed_payments: Option<stripe_shared::SmorResourceManagedPayments>,
@@ -150,7 +150,7 @@ pub struct PaymentIntent {
     /// Concatenated to the account's [statement descriptor prefix](https://docs.stripe.com/get-started/account/statement-descriptors#static) to form the complete statement descriptor that appears on the customer's statement.
     pub statement_descriptor_suffix: Option<String>,
     /// Status of this PaymentIntent, one of `requires_payment_method`, `requires_confirmation`, `requires_action`, `processing`, `requires_capture`, `canceled`, or `succeeded`.
-    /// Read more about each PaymentIntent [status](https://docs.stripe.com/payments/intents#intent-statuses).
+    /// Read more about each PaymentIntent [status](https://docs.stripe.com/payments/paymentintents/lifecycle#lifecycle).
     pub status: PaymentIntentStatus,
     /// The data that automatically creates a Transfer after the payment finalizes.
     /// Learn more about the [use case for connected accounts](https://docs.stripe.com/payments/connected-accounts).
@@ -662,7 +662,7 @@ impl<'de> serde::Deserialize<'de> for PaymentIntentCancellationReason {
     }
 }
 /// Status of this PaymentIntent, one of `requires_payment_method`, `requires_confirmation`, `requires_action`, `processing`, `requires_capture`, `canceled`, or `succeeded`.
-/// Read more about each PaymentIntent [status](https://docs.stripe.com/payments/intents#intent-statuses).
+/// Read more about each PaymentIntent [status](https://docs.stripe.com/payments/paymentintents/lifecycle#lifecycle).
 #[derive(Clone, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum PaymentIntentStatus {
@@ -1377,6 +1377,7 @@ pub enum PaymentIntentExcludedPaymentMethodTypes {
     Upi,
     UsBankAccount,
     WechatPay,
+    Wero,
     Zip,
     /// An unrecognized value from Stripe. Should not be used as a request parameter.
     Unknown(String),
@@ -1439,6 +1440,7 @@ impl PaymentIntentExcludedPaymentMethodTypes {
             Upi => "upi",
             UsBankAccount => "us_bank_account",
             WechatPay => "wechat_pay",
+            Wero => "wero",
             Zip => "zip",
             Unknown(v) => v,
         }
@@ -1504,6 +1506,7 @@ impl std::str::FromStr for PaymentIntentExcludedPaymentMethodTypes {
             "upi" => Ok(Upi),
             "us_bank_account" => Ok(UsBankAccount),
             "wechat_pay" => Ok(WechatPay),
+            "wero" => Ok(Wero),
             "zip" => Ok(Zip),
             v => {
                 tracing::warn!(

@@ -14,7 +14,7 @@ pub struct FundingInstructions {
     /// The `funding_type` of the returned instructions
     pub funding_type: FundingInstructionsFundingType,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
 }
 #[cfg(feature = "redact-generated-debug")]

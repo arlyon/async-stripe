@@ -320,7 +320,7 @@ impl RefundIssuingTransactionBuilder {
         Self { expand: None, refund_amount: None }
     }
 }
-/// Refund a test-mode Transaction.
+/// Refund a Transaction in a sandbox.
 #[derive(Clone)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]

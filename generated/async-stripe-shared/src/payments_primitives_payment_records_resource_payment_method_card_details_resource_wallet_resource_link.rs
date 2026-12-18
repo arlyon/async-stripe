@@ -1,9 +1,12 @@
-#[derive(Copy, Clone, Eq, PartialEq)]
+#[derive(Clone, Eq, PartialEq)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[cfg_attr(feature = "serialize", derive(serde::Serialize))]
 #[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
 pub struct PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWalletResourceLink
-{}
+{
+    /// The [funding source group code](https://docs.stripe.com/payments/link/link-payment-methods) applied to this Link payment at confirmation time.
+    pub funding_source_group: Option<String>,
+}
 #[cfg(feature = "redact-generated-debug")]
 impl std::fmt::Debug
     for PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWalletResourceLink
@@ -14,7 +17,9 @@ impl std::fmt::Debug
 }
 #[doc(hidden)]
 pub struct PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWalletResourceLinkBuilder
-{}
+{
+    funding_source_group: Option<Option<String>>,
+}
 
 #[allow(
     unused_variables,
@@ -56,17 +61,25 @@ const _: () = {
     type Out = PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWalletResourceLink;
     fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
         Ok(match k {
+            "funding_source_group" => Deserialize::begin(&mut self.funding_source_group),
             _ => <dyn Visitor>::ignore(),
         })
     }
 
     fn deser_default() -> Self {
-        Self {  }
+        Self { funding_source_group: Some(None),
+ }
     }
 
     fn take_out(&mut self) -> Option<Self::Out> {
-        let Self {  } = core::mem::replace(self, Self::deser_default());
-            Some(Self::Out {  })
+        match core::mem::replace(self, Self::deser_default()) {
+                Self { funding_source_group: Some(funding_source_group),
+ } => Some(Self::Out { funding_source_group }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
     }
 }
 

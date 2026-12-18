@@ -34,6 +34,8 @@ pub struct Subscription {
     pub canceled_at: Option<stripe_types::Timestamp>,
     /// Details about why this subscription was cancelled
     pub cancellation_details: Option<stripe_shared::CancellationDetails>,
+    /// Details about collection issues that require attention on this subscription.
+    pub collection_details: Option<stripe_shared::SubscriptionsResourceCollectionDetails>,
     /// Either `charge_automatically`, or `send_invoice`.
     /// When charging automatically, Stripe will attempt to pay this subscription at the end of the cycle using the default source attached to the customer.
     /// When sending an invoice, Stripe will email your customer an invoice with payment instructions and mark the subscription as `active`.
@@ -80,7 +82,7 @@ pub struct Subscription {
     /// The most recent invoice this subscription has generated over its lifecycle (for example, when it cycles or is updated).
     pub latest_invoice: Option<stripe_types::Expandable<stripe_shared::Invoice>>,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// Settings for Managed Payments for this Subscription and resulting [Invoices](/api/invoices/object) and [PaymentIntents](/api/payment_intents/object).
     pub managed_payments: Option<stripe_shared::SmorResourceManagedPayments>,
@@ -173,6 +175,7 @@ pub struct SubscriptionBuilder {
     cancel_at_period_end: Option<bool>,
     canceled_at: Option<Option<stripe_types::Timestamp>>,
     cancellation_details: Option<Option<stripe_shared::CancellationDetails>>,
+    collection_details: Option<Option<stripe_shared::SubscriptionsResourceCollectionDetails>>,
     collection_method: Option<stripe_shared::SubscriptionCollectionMethod>,
     created: Option<stripe_types::Timestamp>,
     currency: Option<stripe_types::Currency>,
@@ -267,6 +270,7 @@ const _: () = {
                 "cancel_at_period_end" => Deserialize::begin(&mut self.cancel_at_period_end),
                 "canceled_at" => Deserialize::begin(&mut self.canceled_at),
                 "cancellation_details" => Deserialize::begin(&mut self.cancellation_details),
+                "collection_details" => Deserialize::begin(&mut self.collection_details),
                 "collection_method" => Deserialize::begin(&mut self.collection_method),
                 "created" => Deserialize::begin(&mut self.created),
                 "currency" => Deserialize::begin(&mut self.currency),
@@ -325,6 +329,7 @@ const _: () = {
                 cancel_at_period_end: None,
                 canceled_at: Some(None),
                 cancellation_details: Some(None),
+                collection_details: Some(None),
                 collection_method: None,
                 created: None,
                 currency: None,
@@ -379,6 +384,7 @@ const _: () = {
                     cancel_at_period_end: Some(cancel_at_period_end),
                     canceled_at: Some(canceled_at),
                     cancellation_details: Some(cancellation_details),
+                    collection_details: Some(collection_details),
                     collection_method: Some(collection_method),
                     created: Some(created),
                     currency: Some(currency),
@@ -428,6 +434,7 @@ const _: () = {
                     cancel_at_period_end,
                     canceled_at,
                     cancellation_details,
+                    collection_details,
                     collection_method,
                     created,
                     currency,
@@ -498,7 +505,7 @@ const _: () = {
 impl serde::Serialize for Subscription {
     fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
         use serde::ser::SerializeStruct;
-        let mut s = s.serialize_struct("Subscription", 49)?;
+        let mut s = s.serialize_struct("Subscription", 50)?;
         s.serialize_field("application", &self.application)?;
         s.serialize_field("application_fee_percent", &self.application_fee_percent)?;
         s.serialize_field("automatic_tax", &self.automatic_tax)?;
@@ -511,6 +518,7 @@ impl serde::Serialize for Subscription {
         s.serialize_field("cancel_at_period_end", &self.cancel_at_period_end)?;
         s.serialize_field("canceled_at", &self.canceled_at)?;
         s.serialize_field("cancellation_details", &self.cancellation_details)?;
+        s.serialize_field("collection_details", &self.collection_details)?;
         s.serialize_field("collection_method", &self.collection_method)?;
         s.serialize_field("created", &self.created)?;
         s.serialize_field("currency", &self.currency)?;

@@ -559,7 +559,7 @@ impl ActivateIssuingPersonalizationDesignBuilder {
         Self { expand: None }
     }
 }
-/// Updates the `status` of the specified testmode personalization design object to `active`.
+/// Updates the `status` of the specified personalization design object in a sandbox to `active`.
 #[derive(Clone)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]
@@ -637,7 +637,7 @@ impl DeactivateIssuingPersonalizationDesignBuilder {
         Self { expand: None }
     }
 }
-/// Updates the `status` of the specified testmode personalization design object to `inactive`.
+/// Updates the `status` of the specified personalization design object in a sandbox to `inactive`.
 #[derive(Clone)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]
@@ -927,7 +927,7 @@ impl<'de> serde::Deserialize<'de>
         Ok(Self::from_str(&s).expect("infallible"))
     }
 }
-/// Updates the `status` of the specified testmode personalization design object to `rejected`.
+/// Updates the `status` of the specified personalization design object in a sandbox to `rejected`.
 #[derive(Clone)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]

@@ -83,7 +83,7 @@ impl ListSetupIntent {
         self.inner.customer = Some(customer.into());
         self
     }
-    /// Only return SetupIntents for the account specified by this customer ID.
+    /// Only return SetupIntents for the account representing the customer that this ID specifies.
     pub fn customer_account(mut self, customer_account: impl Into<String>) -> Self {
         self.inner.customer_account = Some(customer_account.into());
         self
@@ -281,6 +281,8 @@ struct CreateSetupIntentBuilder {
     #[serde(skip_serializing_if = "Option::is_none")]
     payment_method_options: Option<CreateSetupIntentPaymentMethodOptions>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    radar_options: Option<SetupIntentRadarOptions>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     return_url: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     single_use: Option<CreateSetupIntentSingleUse>,
@@ -316,6 +318,7 @@ impl CreateSetupIntentBuilder {
             payment_method_configuration: None,
             payment_method_data: None,
             payment_method_options: None,
+            radar_options: None,
             return_url: None,
             single_use: None,
             usage: None,
@@ -784,6 +787,10 @@ pub struct CreateSetupIntentPaymentMethodData {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default, with = "stripe_types::with_serde_json_opt")]
     pub wechat_pay: Option<miniserde::json::Value>,
+    /// If this is a Wero PaymentMethod, this hash contains details about the Wero payment method.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, with = "stripe_types::with_serde_json_opt")]
+    pub wero: Option<miniserde::json::Value>,
     /// If this is a `zip` PaymentMethod, this hash contains details about the Zip payment method.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default, with = "stripe_types::with_serde_json_opt")]
@@ -858,6 +865,7 @@ impl CreateSetupIntentPaymentMethodData {
             upi: None,
             us_bank_account: None,
             wechat_pay: None,
+            wero: None,
             zip: None,
         }
     }
@@ -2129,6 +2137,7 @@ pub enum CreateSetupIntentPaymentMethodDataType {
     Upi,
     UsBankAccount,
     WechatPay,
+    Wero,
     Zip,
     /// An unrecognized value from Stripe. Should not be used as a request parameter.
     Unknown(String),
@@ -2191,6 +2200,7 @@ impl CreateSetupIntentPaymentMethodDataType {
             Upi => "upi",
             UsBankAccount => "us_bank_account",
             WechatPay => "wechat_pay",
+            Wero => "wero",
             Zip => "zip",
             Unknown(v) => v,
         }
@@ -2256,6 +2266,7 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodDataType {
             "upi" => Ok(Upi),
             "us_bank_account" => Ok(UsBankAccount),
             "wechat_pay" => Ok(WechatPay),
+            "wero" => Ok(Wero),
             "zip" => Ok(Zip),
             v => {
                 tracing::warn!(
@@ -2462,6 +2473,9 @@ pub struct CreateSetupIntentPaymentMethodDataUsBankAccount {
     /// Routing number of the bank account.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub routing_number: Option<String>,
+    /// The ID of a bank account [Token](/api/tokens/object) to use as a payment method.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub token: Option<String>,
 }
 #[cfg(feature = "redact-generated-debug")]
 impl std::fmt::Debug for CreateSetupIntentPaymentMethodDataUsBankAccount {
@@ -2477,6 +2491,7 @@ impl CreateSetupIntentPaymentMethodDataUsBankAccount {
             account_type: None,
             financial_connections_account: None,
             routing_number: None,
+            token: None,
         }
     }
 }
@@ -6505,7 +6520,7 @@ impl<'de> serde::Deserialize<'de>
 }
 /// If you populate this hash, this SetupIntent generates a `single_use` mandate after successful completion.
 ///
-/// Single-use mandates are only valid for the following payment methods: `acss_debit`, `alipay`, `au_becs_debit`, `bacs_debit`, `bancontact`, `boleto`, `ideal`, `link`, `sepa_debit`, and `us_bank_account`.
+/// Single-use mandates are only valid for the following payment methods: `acss_debit`, `alipay`, `au_becs_debit`, `bacs_debit`, `bancontact`, `boleto`, `ideal`, `link`, `nz_bank_account`, `sepa_debit`, and `us_bank_account`.
 #[derive(Clone, Eq, PartialEq)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]
@@ -6727,7 +6742,7 @@ impl CreateSetupIntent {
         self.inner.metadata = Some(metadata.into());
         self
     }
-    /// The Stripe account ID created for this SetupIntent.
+    /// The Stripe account ID for which this SetupIntent is created.
     pub fn on_behalf_of(mut self, on_behalf_of: impl Into<String>) -> Self {
         self.inner.on_behalf_of = Some(on_behalf_of.into());
         self
@@ -6762,6 +6777,11 @@ impl CreateSetupIntent {
         self.inner.payment_method_options = Some(payment_method_options.into());
         self
     }
+    /// Options to configure Radar.
+    pub fn radar_options(mut self, radar_options: impl Into<SetupIntentRadarOptions>) -> Self {
+        self.inner.radar_options = Some(radar_options.into());
+        self
+    }
     /// The URL to redirect your customer back to after they authenticate or cancel their payment on the payment method's app or site.
     /// To redirect to a mobile application, you can alternatively supply an application URI scheme.
     /// This parameter can only be used with [`confirm=true`](https://docs.stripe.com/api/setup_intents/create#create_setup_intent-confirm).
@@ -6771,7 +6791,7 @@ impl CreateSetupIntent {
     }
     /// If you populate this hash, this SetupIntent generates a `single_use` mandate after successful completion.
     ///
-    /// Single-use mandates are only valid for the following payment methods: `acss_debit`, `alipay`, `au_becs_debit`, `bacs_debit`, `bancontact`, `boleto`, `ideal`, `link`, `sepa_debit`, and `us_bank_account`.
+    /// Single-use mandates are only valid for the following payment methods: `acss_debit`, `alipay`, `au_becs_debit`, `bacs_debit`, `bancontact`, `boleto`, `ideal`, `link`, `nz_bank_account`, `sepa_debit`, and `us_bank_account`.
     pub fn single_use(mut self, single_use: impl Into<CreateSetupIntentSingleUse>) -> Self {
         self.inner.single_use = Some(single_use.into());
         self
@@ -7108,6 +7128,10 @@ pub struct UpdateSetupIntentPaymentMethodData {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default, with = "stripe_types::with_serde_json_opt")]
     pub wechat_pay: Option<miniserde::json::Value>,
+    /// If this is a Wero PaymentMethod, this hash contains details about the Wero payment method.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, with = "stripe_types::with_serde_json_opt")]
+    pub wero: Option<miniserde::json::Value>,
     /// If this is a `zip` PaymentMethod, this hash contains details about the Zip payment method.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default, with = "stripe_types::with_serde_json_opt")]
@@ -7182,6 +7206,7 @@ impl UpdateSetupIntentPaymentMethodData {
             upi: None,
             us_bank_account: None,
             wechat_pay: None,
+            wero: None,
             zip: None,
         }
     }
@@ -8453,6 +8478,7 @@ pub enum UpdateSetupIntentPaymentMethodDataType {
     Upi,
     UsBankAccount,
     WechatPay,
+    Wero,
     Zip,
     /// An unrecognized value from Stripe. Should not be used as a request parameter.
     Unknown(String),
@@ -8515,6 +8541,7 @@ impl UpdateSetupIntentPaymentMethodDataType {
             Upi => "upi",
             UsBankAccount => "us_bank_account",
             WechatPay => "wechat_pay",
+            Wero => "wero",
             Zip => "zip",
             Unknown(v) => v,
         }
@@ -8580,6 +8607,7 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodDataType {
             "upi" => Ok(Upi),
             "us_bank_account" => Ok(UsBankAccount),
             "wechat_pay" => Ok(WechatPay),
+            "wero" => Ok(Wero),
             "zip" => Ok(Zip),
             v => {
                 tracing::warn!(
@@ -8786,6 +8814,9 @@ pub struct UpdateSetupIntentPaymentMethodDataUsBankAccount {
     /// Routing number of the bank account.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub routing_number: Option<String>,
+    /// The ID of a bank account [Token](/api/tokens/object) to use as a payment method.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub token: Option<String>,
 }
 #[cfg(feature = "redact-generated-debug")]
 impl std::fmt::Debug for UpdateSetupIntentPaymentMethodDataUsBankAccount {
@@ -8801,6 +8832,7 @@ impl UpdateSetupIntentPaymentMethodDataUsBankAccount {
             account_type: None,
             financial_connections_account: None,
             routing_number: None,
+            token: None,
         }
     }
 }
@@ -13089,6 +13121,8 @@ struct ConfirmSetupIntentBuilder {
     #[serde(skip_serializing_if = "Option::is_none")]
     payment_method_options: Option<ConfirmSetupIntentPaymentMethodOptions>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    radar_options: Option<SetupIntentRadarOptions>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     return_url: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     use_stripe_sdk: Option<bool>,
@@ -13109,6 +13143,7 @@ impl ConfirmSetupIntentBuilder {
             payment_method: None,
             payment_method_data: None,
             payment_method_options: None,
+            radar_options: None,
             return_url: None,
             use_stripe_sdk: None,
         }
@@ -13632,6 +13667,10 @@ pub struct ConfirmSetupIntentPaymentMethodData {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default, with = "stripe_types::with_serde_json_opt")]
     pub wechat_pay: Option<miniserde::json::Value>,
+    /// If this is a Wero PaymentMethod, this hash contains details about the Wero payment method.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, with = "stripe_types::with_serde_json_opt")]
+    pub wero: Option<miniserde::json::Value>,
     /// If this is a `zip` PaymentMethod, this hash contains details about the Zip payment method.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default, with = "stripe_types::with_serde_json_opt")]
@@ -13706,6 +13745,7 @@ impl ConfirmSetupIntentPaymentMethodData {
             upi: None,
             us_bank_account: None,
             wechat_pay: None,
+            wero: None,
             zip: None,
         }
     }
@@ -14977,6 +15017,7 @@ pub enum ConfirmSetupIntentPaymentMethodDataType {
     Upi,
     UsBankAccount,
     WechatPay,
+    Wero,
     Zip,
     /// An unrecognized value from Stripe. Should not be used as a request parameter.
     Unknown(String),
@@ -15039,6 +15080,7 @@ impl ConfirmSetupIntentPaymentMethodDataType {
             Upi => "upi",
             UsBankAccount => "us_bank_account",
             WechatPay => "wechat_pay",
+            Wero => "wero",
             Zip => "zip",
             Unknown(v) => v,
         }
@@ -15104,6 +15146,7 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodDataType {
             "upi" => Ok(Upi),
             "us_bank_account" => Ok(UsBankAccount),
             "wechat_pay" => Ok(WechatPay),
+            "wero" => Ok(Wero),
             "zip" => Ok(Zip),
             v => {
                 tracing::warn!(
@@ -15310,6 +15353,9 @@ pub struct ConfirmSetupIntentPaymentMethodDataUsBankAccount {
     /// Routing number of the bank account.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub routing_number: Option<String>,
+    /// The ID of a bank account [Token](/api/tokens/object) to use as a payment method.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub token: Option<String>,
 }
 #[cfg(feature = "redact-generated-debug")]
 impl std::fmt::Debug for ConfirmSetupIntentPaymentMethodDataUsBankAccount {
@@ -15325,6 +15371,7 @@ impl ConfirmSetupIntentPaymentMethodDataUsBankAccount {
             account_type: None,
             financial_connections_account: None,
             routing_number: None,
+            token: None,
         }
     }
 }
@@ -19458,6 +19505,11 @@ impl ConfirmSetupIntent {
         self.inner.payment_method_options = Some(payment_method_options.into());
         self
     }
+    /// Options to configure Radar.
+    pub fn radar_options(mut self, radar_options: impl Into<SetupIntentRadarOptions>) -> Self {
+        self.inner.radar_options = Some(radar_options.into());
+        self
+    }
     /// The URL to redirect your customer back to after they authenticate on the payment method's app or site.
     /// If you'd prefer to redirect to a mobile application, you can alternatively supply an application URI scheme.
     /// This parameter is only used for cards and other redirect-based payment methods.
@@ -19837,6 +19889,33 @@ impl PaymentMethodOptionsParam {
     }
 }
 impl Default for PaymentMethodOptionsParam {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+#[derive(Copy, Clone, Eq, PartialEq)]
+#[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
+#[derive(serde::Serialize)]
+pub struct SetupIntentRadarOptions {
+    /// Whether this transaction starts a free trial.
+    /// Set to `true` for a free trial or `false` otherwise.
+    /// If omitted, retains the previously set value.
+    /// If never set, Stripe uses Billing or metadata to determine trial status.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_free_trial: Option<bool>,
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for SetupIntentRadarOptions {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct("SetupIntentRadarOptions").finish_non_exhaustive()
+    }
+}
+impl SetupIntentRadarOptions {
+    pub fn new() -> Self {
+        Self { is_free_trial: None }
+    }
+}
+impl Default for SetupIntentRadarOptions {
     fn default() -> Self {
         Self::new()
     }

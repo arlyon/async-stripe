@@ -47,10 +47,10 @@ pub struct PaymentLink {
     /// The line items representing what is being sold.
     pub line_items: Option<stripe_types::List<stripe_shared::CheckoutSessionItem>>,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// Settings for Managed Payments for this Payment Link and resulting [CheckoutSessions](/api/checkout/sessions/object), [PaymentIntents](/api/payment_intents/object), [Invoices](/api/invoices/object), and [Subscriptions](/api/subscriptions/object).
-    pub managed_payments: Option<stripe_shared::PaymentPagesCheckoutSessionManagedPayments>,
+    pub managed_payments: Option<stripe_shared::SmorResourceManagedPayments>,
     /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object.
     /// This can be useful for storing additional information about the object in a structured format.
     pub metadata: std::collections::HashMap<String, String>,
@@ -114,7 +114,7 @@ pub struct PaymentLinkBuilder {
     invoice_creation: Option<Option<stripe_shared::PaymentLinksResourceInvoiceCreation>>,
     line_items: Option<Option<stripe_types::List<stripe_shared::CheckoutSessionItem>>>,
     livemode: Option<bool>,
-    managed_payments: Option<Option<stripe_shared::PaymentPagesCheckoutSessionManagedPayments>>,
+    managed_payments: Option<Option<stripe_shared::SmorResourceManagedPayments>>,
     metadata: Option<std::collections::HashMap<String, String>>,
     name_collection: Option<Option<stripe_shared::PaymentLinksResourceNameCollection>>,
     on_behalf_of: Option<Option<stripe_types::Expandable<stripe_shared::Account>>>,
@@ -734,6 +734,7 @@ pub enum PaymentLinkPaymentMethodTypes {
     Upi,
     UsBankAccount,
     WechatPay,
+    Wero,
     Zip,
     /// An unrecognized value from Stripe. Should not be used as a request parameter.
     Unknown(String),
@@ -786,6 +787,7 @@ impl PaymentLinkPaymentMethodTypes {
             Upi => "upi",
             UsBankAccount => "us_bank_account",
             WechatPay => "wechat_pay",
+            Wero => "wero",
             Zip => "zip",
             Unknown(v) => v,
         }
@@ -841,6 +843,7 @@ impl std::str::FromStr for PaymentLinkPaymentMethodTypes {
             "upi" => Ok(Upi),
             "us_bank_account" => Ok(UsBankAccount),
             "wechat_pay" => Ok(WechatPay),
+            "wero" => Ok(Wero),
             "zip" => Ok(Zip),
             v => {
                 tracing::warn!(

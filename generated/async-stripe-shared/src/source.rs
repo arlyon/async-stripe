@@ -51,7 +51,7 @@ pub struct Source {
     pub ideal: Option<stripe_shared::SourceTypeIdeal>,
     pub klarna: Option<stripe_shared::SourceTypeKlarna>,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object.
     /// This can be useful for storing additional information about the object in a structured format.

@@ -338,6 +338,8 @@ struct CreatePaymentMethodConfigurationBuilder {
     #[serde(skip_serializing_if = "Option::is_none")]
     wechat_pay: Option<CreatePaymentMethodConfigurationWechatPay>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    wero: Option<CreatePaymentMethodConfigurationWero>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     zip: Option<CreatePaymentMethodConfigurationZip>,
 }
 #[cfg(feature = "redact-generated-debug")]
@@ -413,6 +415,7 @@ impl CreatePaymentMethodConfigurationBuilder {
             upi: None,
             us_bank_account: None,
             wechat_pay: None,
+            wero: None,
             zip: None,
         }
     }
@@ -8519,6 +8522,136 @@ impl<'de> serde::Deserialize<'de>
         Ok(Self::from_str(&s).expect("infallible"))
     }
 }
+/// Wero is a pan-European payment method that enables secure and instant money transfers between bank accounts.
+/// Learn more about the [Wero](https://docs.stripe.com/payments/wero) payment method.
+#[derive(Clone, Eq, PartialEq)]
+#[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
+#[derive(serde::Serialize)]
+pub struct CreatePaymentMethodConfigurationWero {
+    /// Whether or not the payment method should be displayed.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_preference: Option<CreatePaymentMethodConfigurationWeroDisplayPreference>,
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for CreatePaymentMethodConfigurationWero {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct("CreatePaymentMethodConfigurationWero").finish_non_exhaustive()
+    }
+}
+impl CreatePaymentMethodConfigurationWero {
+    pub fn new() -> Self {
+        Self { display_preference: None }
+    }
+}
+impl Default for CreatePaymentMethodConfigurationWero {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+/// Whether or not the payment method should be displayed.
+#[derive(Clone, Eq, PartialEq)]
+#[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
+#[derive(serde::Serialize)]
+pub struct CreatePaymentMethodConfigurationWeroDisplayPreference {
+    /// The account's preference for whether or not to display this payment method.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub preference: Option<CreatePaymentMethodConfigurationWeroDisplayPreferencePreference>,
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for CreatePaymentMethodConfigurationWeroDisplayPreference {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct("CreatePaymentMethodConfigurationWeroDisplayPreference")
+            .finish_non_exhaustive()
+    }
+}
+impl CreatePaymentMethodConfigurationWeroDisplayPreference {
+    pub fn new() -> Self {
+        Self { preference: None }
+    }
+}
+impl Default for CreatePaymentMethodConfigurationWeroDisplayPreference {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+/// The account's preference for whether or not to display this payment method.
+#[derive(Clone, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum CreatePaymentMethodConfigurationWeroDisplayPreferencePreference {
+    None,
+    Off,
+    On,
+    /// An unrecognized value from Stripe. Should not be used as a request parameter.
+    Unknown(String),
+}
+impl CreatePaymentMethodConfigurationWeroDisplayPreferencePreference {
+    pub fn as_str(&self) -> &str {
+        use CreatePaymentMethodConfigurationWeroDisplayPreferencePreference::*;
+        match self {
+            None => "none",
+            Off => "off",
+            On => "on",
+            Unknown(v) => v,
+        }
+    }
+}
+
+impl std::str::FromStr for CreatePaymentMethodConfigurationWeroDisplayPreferencePreference {
+    type Err = std::convert::Infallible;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        use CreatePaymentMethodConfigurationWeroDisplayPreferencePreference::*;
+        match s {
+            "none" => Ok(None),
+            "off" => Ok(Off),
+            "on" => Ok(On),
+            v => {
+                tracing::warn!(
+                    "Unknown value '{}' for enum '{}'",
+                    v,
+                    "CreatePaymentMethodConfigurationWeroDisplayPreferencePreference"
+                );
+                Ok(Unknown(v.to_owned()))
+            }
+        }
+    }
+}
+impl std::fmt::Display for CreatePaymentMethodConfigurationWeroDisplayPreferencePreference {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+#[cfg(not(feature = "redact-generated-debug"))]
+impl std::fmt::Debug for CreatePaymentMethodConfigurationWeroDisplayPreferencePreference {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for CreatePaymentMethodConfigurationWeroDisplayPreferencePreference {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct(stringify!(CreatePaymentMethodConfigurationWeroDisplayPreferencePreference))
+            .finish_non_exhaustive()
+    }
+}
+impl serde::Serialize for CreatePaymentMethodConfigurationWeroDisplayPreferencePreference {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+#[cfg(feature = "deserialize")]
+impl<'de> serde::Deserialize<'de>
+    for CreatePaymentMethodConfigurationWeroDisplayPreferencePreference
+{
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        use std::str::FromStr;
+        let s: std::borrow::Cow<'de, str> = serde::Deserialize::deserialize(deserializer)?;
+        Ok(Self::from_str(&s).expect("infallible"))
+    }
+}
 /// Zip gives your customers a way to split purchases over a series of payments.
 /// Check this [page](https://docs.stripe.com/payments/zip) for more details like country availability.
 #[derive(Clone, Eq, PartialEq)]
@@ -9148,6 +9281,12 @@ impl CreatePaymentMethodConfiguration {
         self.inner.wechat_pay = Some(wechat_pay.into());
         self
     }
+    /// Wero is a pan-European payment method that enables secure and instant money transfers between bank accounts.
+    /// Learn more about the [Wero](https://docs.stripe.com/payments/wero) payment method.
+    pub fn wero(mut self, wero: impl Into<CreatePaymentMethodConfigurationWero>) -> Self {
+        self.inner.wero = Some(wero.into());
+        self
+    }
     /// Zip gives your customers a way to split purchases over a series of payments.
     /// Check this [page](https://docs.stripe.com/payments/zip) for more details like country availability.
     pub fn zip(mut self, zip: impl Into<CreatePaymentMethodConfigurationZip>) -> Self {
@@ -9318,6 +9457,8 @@ struct UpdatePaymentMethodConfigurationBuilder {
     #[serde(skip_serializing_if = "Option::is_none")]
     wechat_pay: Option<UpdatePaymentMethodConfigurationWechatPay>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    wero: Option<UpdatePaymentMethodConfigurationWero>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     zip: Option<UpdatePaymentMethodConfigurationZip>,
 }
 #[cfg(feature = "redact-generated-debug")]
@@ -9393,6 +9534,7 @@ impl UpdatePaymentMethodConfigurationBuilder {
             upi: None,
             us_bank_account: None,
             wechat_pay: None,
+            wero: None,
             zip: None,
         }
     }
@@ -17499,6 +17641,136 @@ impl<'de> serde::Deserialize<'de>
         Ok(Self::from_str(&s).expect("infallible"))
     }
 }
+/// Wero is a pan-European payment method that enables secure and instant money transfers between bank accounts.
+/// Learn more about the [Wero](https://docs.stripe.com/payments/wero) payment method.
+#[derive(Clone, Eq, PartialEq)]
+#[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
+#[derive(serde::Serialize)]
+pub struct UpdatePaymentMethodConfigurationWero {
+    /// Whether or not the payment method should be displayed.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_preference: Option<UpdatePaymentMethodConfigurationWeroDisplayPreference>,
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for UpdatePaymentMethodConfigurationWero {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct("UpdatePaymentMethodConfigurationWero").finish_non_exhaustive()
+    }
+}
+impl UpdatePaymentMethodConfigurationWero {
+    pub fn new() -> Self {
+        Self { display_preference: None }
+    }
+}
+impl Default for UpdatePaymentMethodConfigurationWero {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+/// Whether or not the payment method should be displayed.
+#[derive(Clone, Eq, PartialEq)]
+#[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
+#[derive(serde::Serialize)]
+pub struct UpdatePaymentMethodConfigurationWeroDisplayPreference {
+    /// The account's preference for whether or not to display this payment method.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub preference: Option<UpdatePaymentMethodConfigurationWeroDisplayPreferencePreference>,
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for UpdatePaymentMethodConfigurationWeroDisplayPreference {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct("UpdatePaymentMethodConfigurationWeroDisplayPreference")
+            .finish_non_exhaustive()
+    }
+}
+impl UpdatePaymentMethodConfigurationWeroDisplayPreference {
+    pub fn new() -> Self {
+        Self { preference: None }
+    }
+}
+impl Default for UpdatePaymentMethodConfigurationWeroDisplayPreference {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+/// The account's preference for whether or not to display this payment method.
+#[derive(Clone, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum UpdatePaymentMethodConfigurationWeroDisplayPreferencePreference {
+    None,
+    Off,
+    On,
+    /// An unrecognized value from Stripe. Should not be used as a request parameter.
+    Unknown(String),
+}
+impl UpdatePaymentMethodConfigurationWeroDisplayPreferencePreference {
+    pub fn as_str(&self) -> &str {
+        use UpdatePaymentMethodConfigurationWeroDisplayPreferencePreference::*;
+        match self {
+            None => "none",
+            Off => "off",
+            On => "on",
+            Unknown(v) => v,
+        }
+    }
+}
+
+impl std::str::FromStr for UpdatePaymentMethodConfigurationWeroDisplayPreferencePreference {
+    type Err = std::convert::Infallible;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        use UpdatePaymentMethodConfigurationWeroDisplayPreferencePreference::*;
+        match s {
+            "none" => Ok(None),
+            "off" => Ok(Off),
+            "on" => Ok(On),
+            v => {
+                tracing::warn!(
+                    "Unknown value '{}' for enum '{}'",
+                    v,
+                    "UpdatePaymentMethodConfigurationWeroDisplayPreferencePreference"
+                );
+                Ok(Unknown(v.to_owned()))
+            }
+        }
+    }
+}
+impl std::fmt::Display for UpdatePaymentMethodConfigurationWeroDisplayPreferencePreference {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+#[cfg(not(feature = "redact-generated-debug"))]
+impl std::fmt::Debug for UpdatePaymentMethodConfigurationWeroDisplayPreferencePreference {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for UpdatePaymentMethodConfigurationWeroDisplayPreferencePreference {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct(stringify!(UpdatePaymentMethodConfigurationWeroDisplayPreferencePreference))
+            .finish_non_exhaustive()
+    }
+}
+impl serde::Serialize for UpdatePaymentMethodConfigurationWeroDisplayPreferencePreference {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+#[cfg(feature = "deserialize")]
+impl<'de> serde::Deserialize<'de>
+    for UpdatePaymentMethodConfigurationWeroDisplayPreferencePreference
+{
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        use std::str::FromStr;
+        let s: std::borrow::Cow<'de, str> = serde::Deserialize::deserialize(deserializer)?;
+        Ok(Self::from_str(&s).expect("infallible"))
+    }
+}
 /// Zip gives your customers a way to split purchases over a series of payments.
 /// Check this [page](https://docs.stripe.com/payments/zip) for more details like country availability.
 #[derive(Clone, Eq, PartialEq)]
@@ -18130,6 +18402,12 @@ impl UpdatePaymentMethodConfiguration {
         wechat_pay: impl Into<UpdatePaymentMethodConfigurationWechatPay>,
     ) -> Self {
         self.inner.wechat_pay = Some(wechat_pay.into());
+        self
+    }
+    /// Wero is a pan-European payment method that enables secure and instant money transfers between bank accounts.
+    /// Learn more about the [Wero](https://docs.stripe.com/payments/wero) payment method.
+    pub fn wero(mut self, wero: impl Into<UpdatePaymentMethodConfigurationWero>) -> Self {
+        self.inner.wero = Some(wero.into());
         self
     }
     /// Zip gives your customers a way to split purchases over a series of payments.

@@ -32,7 +32,7 @@ pub struct BillingPortalSession {
     /// Unique identifier for the object.
     pub id: stripe_billing::BillingPortalSessionId,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// The IETF language tag of the locale Customer Portal is displayed in.
     /// If blank or auto, the customer’s `preferred_locales` or browser’s locale is used.

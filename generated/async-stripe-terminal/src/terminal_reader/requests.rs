@@ -52,6 +52,10 @@ impl StripeRequest for DeleteTerminalReader {
 #[derive(serde::Serialize)]
 struct ListTerminalReaderBuilder {
     #[serde(skip_serializing_if = "Option::is_none")]
+    deployment_details: Option<ListTerminalReaderDeploymentDetails>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    device_deploy_group: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     device_type: Option<stripe_terminal::TerminalReaderDeviceType>,
     #[serde(skip_serializing_if = "Option::is_none")]
     ending_before: Option<String>,
@@ -77,6 +81,8 @@ impl std::fmt::Debug for ListTerminalReaderBuilder {
 impl ListTerminalReaderBuilder {
     fn new() -> Self {
         Self {
+            deployment_details: None,
+            device_deploy_group: None,
             device_type: None,
             ending_before: None,
             expand: None,
@@ -86,6 +92,118 @@ impl ListTerminalReaderBuilder {
             starting_after: None,
             status: None,
         }
+    }
+}
+/// Filters readers by deployment details
+#[derive(Clone, Eq, PartialEq)]
+#[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
+#[derive(serde::Serialize)]
+pub struct ListTerminalReaderDeploymentDetails {
+    /// Filters readers by deployment completion status
+    pub completion_statuses: Vec<ListTerminalReaderDeploymentDetailsCompletionStatuses>,
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for ListTerminalReaderDeploymentDetails {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct("ListTerminalReaderDeploymentDetails").finish_non_exhaustive()
+    }
+}
+impl ListTerminalReaderDeploymentDetails {
+    pub fn new(
+        completion_statuses: impl Into<Vec<ListTerminalReaderDeploymentDetailsCompletionStatuses>>,
+    ) -> Self {
+        Self { completion_statuses: completion_statuses.into() }
+    }
+}
+/// Filters readers by deployment completion status
+#[derive(Clone, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum ListTerminalReaderDeploymentDetailsCompletionStatuses {
+    DeferredBatteryInsufficient,
+    DeferredUser,
+    FailedDownload,
+    FailedInstall,
+    FailedUnknown,
+    Pending,
+    Served,
+    Success,
+    /// An unrecognized value from Stripe. Should not be used as a request parameter.
+    Unknown(String),
+}
+impl ListTerminalReaderDeploymentDetailsCompletionStatuses {
+    pub fn as_str(&self) -> &str {
+        use ListTerminalReaderDeploymentDetailsCompletionStatuses::*;
+        match self {
+            DeferredBatteryInsufficient => "deferred_battery_insufficient",
+            DeferredUser => "deferred_user",
+            FailedDownload => "failed_download",
+            FailedInstall => "failed_install",
+            FailedUnknown => "failed_unknown",
+            Pending => "pending",
+            Served => "served",
+            Success => "success",
+            Unknown(v) => v,
+        }
+    }
+}
+
+impl std::str::FromStr for ListTerminalReaderDeploymentDetailsCompletionStatuses {
+    type Err = std::convert::Infallible;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        use ListTerminalReaderDeploymentDetailsCompletionStatuses::*;
+        match s {
+            "deferred_battery_insufficient" => Ok(DeferredBatteryInsufficient),
+            "deferred_user" => Ok(DeferredUser),
+            "failed_download" => Ok(FailedDownload),
+            "failed_install" => Ok(FailedInstall),
+            "failed_unknown" => Ok(FailedUnknown),
+            "pending" => Ok(Pending),
+            "served" => Ok(Served),
+            "success" => Ok(Success),
+            v => {
+                tracing::warn!(
+                    "Unknown value '{}' for enum '{}'",
+                    v,
+                    "ListTerminalReaderDeploymentDetailsCompletionStatuses"
+                );
+                Ok(Unknown(v.to_owned()))
+            }
+        }
+    }
+}
+impl std::fmt::Display for ListTerminalReaderDeploymentDetailsCompletionStatuses {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+#[cfg(not(feature = "redact-generated-debug"))]
+impl std::fmt::Debug for ListTerminalReaderDeploymentDetailsCompletionStatuses {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for ListTerminalReaderDeploymentDetailsCompletionStatuses {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct(stringify!(ListTerminalReaderDeploymentDetailsCompletionStatuses))
+            .finish_non_exhaustive()
+    }
+}
+impl serde::Serialize for ListTerminalReaderDeploymentDetailsCompletionStatuses {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+#[cfg(feature = "deserialize")]
+impl<'de> serde::Deserialize<'de> for ListTerminalReaderDeploymentDetailsCompletionStatuses {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        use std::str::FromStr;
+        let s: std::borrow::Cow<'de, str> = serde::Deserialize::deserialize(deserializer)?;
+        Ok(Self::from_str(&s).expect("infallible"))
     }
 }
 /// Returns a list of `Reader` objects.
@@ -105,6 +223,19 @@ impl ListTerminalReader {
     /// Construct a new `ListTerminalReader`.
     pub fn new() -> Self {
         Self { inner: ListTerminalReaderBuilder::new() }
+    }
+    /// Filters readers by deployment details
+    pub fn deployment_details(
+        mut self,
+        deployment_details: impl Into<ListTerminalReaderDeploymentDetails>,
+    ) -> Self {
+        self.inner.deployment_details = Some(deployment_details.into());
+        self
+    }
+    /// Filters readers by device deploy group
+    pub fn device_deploy_group(mut self, device_deploy_group: impl Into<String>) -> Self {
+        self.inner.device_deploy_group = Some(device_deploy_group.into());
+        self
     }
     /// Filters readers by device type
     pub fn device_type(
@@ -1251,7 +1382,7 @@ impl CollectInputsTerminalReader {
 }
 
 impl StripeRequest for CollectInputsTerminalReader {
-    type Output = stripe_terminal::TerminalReader;
+    type Output = CollectInputsTerminalReaderReturned;
 
     fn build(&self) -> RequestBuilder {
         let reader = &self.reader;
@@ -1260,6 +1391,95 @@ impl StripeRequest for CollectInputsTerminalReader {
             format!("/terminal/readers/{reader}/collect_inputs"),
         )
         .form(&self.inner)
+    }
+}
+#[derive(Clone)]
+#[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
+#[cfg_attr(feature = "serialize", derive(serde::Serialize))]
+#[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
+#[cfg_attr(any(feature = "deserialize", feature = "serialize"), serde(untagged))]
+pub enum CollectInputsTerminalReaderReturned {
+    TerminalReader(stripe_terminal::TerminalReader),
+    DeletedTerminalReader(stripe_terminal::DeletedTerminalReader),
+}
+
+#[derive(Default)]
+pub struct CollectInputsTerminalReaderReturnedBuilder {
+    inner: stripe_types::miniserde_helpers::MaybeDeletedBuilderInner,
+}
+
+const _: () = {
+    use miniserde::de::{Map, Visitor};
+    use miniserde::json::Value;
+    use miniserde::{Deserialize, Result, make_place};
+    use stripe_types::MapBuilder;
+    use stripe_types::miniserde_helpers::FromValueOpt;
+
+    use super::*;
+
+    make_place!(Place);
+
+    struct Builder<'a> {
+        out: &'a mut Option<CollectInputsTerminalReaderReturned>,
+        builder: CollectInputsTerminalReaderReturnedBuilder,
+    }
+
+    impl Deserialize for CollectInputsTerminalReaderReturned {
+        fn begin(out: &mut Option<Self>) -> &mut dyn Visitor {
+            Place::new(out)
+        }
+    }
+
+    impl Visitor for Place<CollectInputsTerminalReaderReturned> {
+        fn map(&mut self) -> Result<Box<dyn Map + '_>> {
+            Ok(Box::new(Builder { out: &mut self.out, builder: Default::default() }))
+        }
+    }
+
+    impl Map for Builder<'_> {
+        fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
+            self.builder.key(k)
+        }
+
+        fn finish(&mut self) -> Result<()> {
+            *self.out = Some(self.builder.take_out().ok_or(miniserde::Error)?);
+            Ok(())
+        }
+    }
+
+    impl MapBuilder for CollectInputsTerminalReaderReturnedBuilder {
+        type Out = CollectInputsTerminalReaderReturned;
+        fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
+            self.inner.key_inner(k)
+        }
+
+        fn deser_default() -> Self {
+            Self::default()
+        }
+
+        fn take_out(&mut self) -> Option<Self::Out> {
+            let (deleted, o) = self.inner.finish_inner()?;
+            Some(if deleted {
+                CollectInputsTerminalReaderReturned::DeletedTerminalReader(
+                    FromValueOpt::from_value(Value::Object(o))?,
+                )
+            } else {
+                CollectInputsTerminalReaderReturned::TerminalReader(FromValueOpt::from_value(
+                    Value::Object(o),
+                )?)
+            })
+        }
+    }
+
+    impl stripe_types::ObjectDeser for CollectInputsTerminalReaderReturned {
+        type Builder = CollectInputsTerminalReaderReturnedBuilder;
+    }
+};
+
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for CollectInputsTerminalReaderReturned {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct("CollectInputsTerminalReaderReturned").finish_non_exhaustive()
     }
 }
 #[derive(Clone, Eq, PartialEq)]
@@ -1461,7 +1681,7 @@ impl CollectPaymentMethodTerminalReader {
 }
 
 impl StripeRequest for CollectPaymentMethodTerminalReader {
-    type Output = stripe_terminal::TerminalReader;
+    type Output = CollectPaymentMethodTerminalReaderReturned;
 
     fn build(&self) -> RequestBuilder {
         let reader = &self.reader;
@@ -1470,6 +1690,95 @@ impl StripeRequest for CollectPaymentMethodTerminalReader {
             format!("/terminal/readers/{reader}/collect_payment_method"),
         )
         .form(&self.inner)
+    }
+}
+#[derive(Clone)]
+#[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
+#[cfg_attr(feature = "serialize", derive(serde::Serialize))]
+#[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
+#[cfg_attr(any(feature = "deserialize", feature = "serialize"), serde(untagged))]
+pub enum CollectPaymentMethodTerminalReaderReturned {
+    TerminalReader(stripe_terminal::TerminalReader),
+    DeletedTerminalReader(stripe_terminal::DeletedTerminalReader),
+}
+
+#[derive(Default)]
+pub struct CollectPaymentMethodTerminalReaderReturnedBuilder {
+    inner: stripe_types::miniserde_helpers::MaybeDeletedBuilderInner,
+}
+
+const _: () = {
+    use miniserde::de::{Map, Visitor};
+    use miniserde::json::Value;
+    use miniserde::{Deserialize, Result, make_place};
+    use stripe_types::MapBuilder;
+    use stripe_types::miniserde_helpers::FromValueOpt;
+
+    use super::*;
+
+    make_place!(Place);
+
+    struct Builder<'a> {
+        out: &'a mut Option<CollectPaymentMethodTerminalReaderReturned>,
+        builder: CollectPaymentMethodTerminalReaderReturnedBuilder,
+    }
+
+    impl Deserialize for CollectPaymentMethodTerminalReaderReturned {
+        fn begin(out: &mut Option<Self>) -> &mut dyn Visitor {
+            Place::new(out)
+        }
+    }
+
+    impl Visitor for Place<CollectPaymentMethodTerminalReaderReturned> {
+        fn map(&mut self) -> Result<Box<dyn Map + '_>> {
+            Ok(Box::new(Builder { out: &mut self.out, builder: Default::default() }))
+        }
+    }
+
+    impl Map for Builder<'_> {
+        fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
+            self.builder.key(k)
+        }
+
+        fn finish(&mut self) -> Result<()> {
+            *self.out = Some(self.builder.take_out().ok_or(miniserde::Error)?);
+            Ok(())
+        }
+    }
+
+    impl MapBuilder for CollectPaymentMethodTerminalReaderReturnedBuilder {
+        type Out = CollectPaymentMethodTerminalReaderReturned;
+        fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
+            self.inner.key_inner(k)
+        }
+
+        fn deser_default() -> Self {
+            Self::default()
+        }
+
+        fn take_out(&mut self) -> Option<Self::Out> {
+            let (deleted, o) = self.inner.finish_inner()?;
+            Some(if deleted {
+                CollectPaymentMethodTerminalReaderReturned::DeletedTerminalReader(
+                    FromValueOpt::from_value(Value::Object(o))?,
+                )
+            } else {
+                CollectPaymentMethodTerminalReaderReturned::TerminalReader(
+                    FromValueOpt::from_value(Value::Object(o))?,
+                )
+            })
+        }
+    }
+
+    impl stripe_types::ObjectDeser for CollectPaymentMethodTerminalReaderReturned {
+        type Builder = CollectPaymentMethodTerminalReaderReturnedBuilder;
+    }
+};
+
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for CollectPaymentMethodTerminalReaderReturned {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct("CollectPaymentMethodTerminalReaderReturned").finish_non_exhaustive()
     }
 }
 #[derive(Clone, Eq, PartialEq)]
@@ -1578,7 +1887,7 @@ impl ConfirmPaymentIntentTerminalReader {
 }
 
 impl StripeRequest for ConfirmPaymentIntentTerminalReader {
-    type Output = stripe_terminal::TerminalReader;
+    type Output = ConfirmPaymentIntentTerminalReaderReturned;
 
     fn build(&self) -> RequestBuilder {
         let reader = &self.reader;
@@ -1587,6 +1896,95 @@ impl StripeRequest for ConfirmPaymentIntentTerminalReader {
             format!("/terminal/readers/{reader}/confirm_payment_intent"),
         )
         .form(&self.inner)
+    }
+}
+#[derive(Clone)]
+#[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
+#[cfg_attr(feature = "serialize", derive(serde::Serialize))]
+#[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
+#[cfg_attr(any(feature = "deserialize", feature = "serialize"), serde(untagged))]
+pub enum ConfirmPaymentIntentTerminalReaderReturned {
+    TerminalReader(stripe_terminal::TerminalReader),
+    DeletedTerminalReader(stripe_terminal::DeletedTerminalReader),
+}
+
+#[derive(Default)]
+pub struct ConfirmPaymentIntentTerminalReaderReturnedBuilder {
+    inner: stripe_types::miniserde_helpers::MaybeDeletedBuilderInner,
+}
+
+const _: () = {
+    use miniserde::de::{Map, Visitor};
+    use miniserde::json::Value;
+    use miniserde::{Deserialize, Result, make_place};
+    use stripe_types::MapBuilder;
+    use stripe_types::miniserde_helpers::FromValueOpt;
+
+    use super::*;
+
+    make_place!(Place);
+
+    struct Builder<'a> {
+        out: &'a mut Option<ConfirmPaymentIntentTerminalReaderReturned>,
+        builder: ConfirmPaymentIntentTerminalReaderReturnedBuilder,
+    }
+
+    impl Deserialize for ConfirmPaymentIntentTerminalReaderReturned {
+        fn begin(out: &mut Option<Self>) -> &mut dyn Visitor {
+            Place::new(out)
+        }
+    }
+
+    impl Visitor for Place<ConfirmPaymentIntentTerminalReaderReturned> {
+        fn map(&mut self) -> Result<Box<dyn Map + '_>> {
+            Ok(Box::new(Builder { out: &mut self.out, builder: Default::default() }))
+        }
+    }
+
+    impl Map for Builder<'_> {
+        fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
+            self.builder.key(k)
+        }
+
+        fn finish(&mut self) -> Result<()> {
+            *self.out = Some(self.builder.take_out().ok_or(miniserde::Error)?);
+            Ok(())
+        }
+    }
+
+    impl MapBuilder for ConfirmPaymentIntentTerminalReaderReturnedBuilder {
+        type Out = ConfirmPaymentIntentTerminalReaderReturned;
+        fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
+            self.inner.key_inner(k)
+        }
+
+        fn deser_default() -> Self {
+            Self::default()
+        }
+
+        fn take_out(&mut self) -> Option<Self::Out> {
+            let (deleted, o) = self.inner.finish_inner()?;
+            Some(if deleted {
+                ConfirmPaymentIntentTerminalReaderReturned::DeletedTerminalReader(
+                    FromValueOpt::from_value(Value::Object(o))?,
+                )
+            } else {
+                ConfirmPaymentIntentTerminalReaderReturned::TerminalReader(
+                    FromValueOpt::from_value(Value::Object(o))?,
+                )
+            })
+        }
+    }
+
+    impl stripe_types::ObjectDeser for ConfirmPaymentIntentTerminalReaderReturned {
+        type Builder = ConfirmPaymentIntentTerminalReaderReturnedBuilder;
+    }
+};
+
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for ConfirmPaymentIntentTerminalReaderReturned {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct("ConfirmPaymentIntentTerminalReaderReturned").finish_non_exhaustive()
     }
 }
 #[derive(Clone, Eq, PartialEq)]
@@ -1793,7 +2191,7 @@ impl ProcessPaymentIntentTerminalReader {
 }
 
 impl StripeRequest for ProcessPaymentIntentTerminalReader {
-    type Output = stripe_terminal::TerminalReader;
+    type Output = ProcessPaymentIntentTerminalReaderReturned;
 
     fn build(&self) -> RequestBuilder {
         let reader = &self.reader;
@@ -1802,6 +2200,95 @@ impl StripeRequest for ProcessPaymentIntentTerminalReader {
             format!("/terminal/readers/{reader}/process_payment_intent"),
         )
         .form(&self.inner)
+    }
+}
+#[derive(Clone)]
+#[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
+#[cfg_attr(feature = "serialize", derive(serde::Serialize))]
+#[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
+#[cfg_attr(any(feature = "deserialize", feature = "serialize"), serde(untagged))]
+pub enum ProcessPaymentIntentTerminalReaderReturned {
+    TerminalReader(stripe_terminal::TerminalReader),
+    DeletedTerminalReader(stripe_terminal::DeletedTerminalReader),
+}
+
+#[derive(Default)]
+pub struct ProcessPaymentIntentTerminalReaderReturnedBuilder {
+    inner: stripe_types::miniserde_helpers::MaybeDeletedBuilderInner,
+}
+
+const _: () = {
+    use miniserde::de::{Map, Visitor};
+    use miniserde::json::Value;
+    use miniserde::{Deserialize, Result, make_place};
+    use stripe_types::MapBuilder;
+    use stripe_types::miniserde_helpers::FromValueOpt;
+
+    use super::*;
+
+    make_place!(Place);
+
+    struct Builder<'a> {
+        out: &'a mut Option<ProcessPaymentIntentTerminalReaderReturned>,
+        builder: ProcessPaymentIntentTerminalReaderReturnedBuilder,
+    }
+
+    impl Deserialize for ProcessPaymentIntentTerminalReaderReturned {
+        fn begin(out: &mut Option<Self>) -> &mut dyn Visitor {
+            Place::new(out)
+        }
+    }
+
+    impl Visitor for Place<ProcessPaymentIntentTerminalReaderReturned> {
+        fn map(&mut self) -> Result<Box<dyn Map + '_>> {
+            Ok(Box::new(Builder { out: &mut self.out, builder: Default::default() }))
+        }
+    }
+
+    impl Map for Builder<'_> {
+        fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
+            self.builder.key(k)
+        }
+
+        fn finish(&mut self) -> Result<()> {
+            *self.out = Some(self.builder.take_out().ok_or(miniserde::Error)?);
+            Ok(())
+        }
+    }
+
+    impl MapBuilder for ProcessPaymentIntentTerminalReaderReturnedBuilder {
+        type Out = ProcessPaymentIntentTerminalReaderReturned;
+        fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
+            self.inner.key_inner(k)
+        }
+
+        fn deser_default() -> Self {
+            Self::default()
+        }
+
+        fn take_out(&mut self) -> Option<Self::Out> {
+            let (deleted, o) = self.inner.finish_inner()?;
+            Some(if deleted {
+                ProcessPaymentIntentTerminalReaderReturned::DeletedTerminalReader(
+                    FromValueOpt::from_value(Value::Object(o))?,
+                )
+            } else {
+                ProcessPaymentIntentTerminalReaderReturned::TerminalReader(
+                    FromValueOpt::from_value(Value::Object(o))?,
+                )
+            })
+        }
+    }
+
+    impl stripe_types::ObjectDeser for ProcessPaymentIntentTerminalReaderReturned {
+        type Builder = ProcessPaymentIntentTerminalReaderReturnedBuilder;
+    }
+};
+
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for ProcessPaymentIntentTerminalReaderReturned {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct("ProcessPaymentIntentTerminalReaderReturned").finish_non_exhaustive()
     }
 }
 #[derive(Clone, Eq, PartialEq)]
@@ -1999,7 +2486,7 @@ impl ProcessSetupIntentTerminalReader {
 }
 
 impl StripeRequest for ProcessSetupIntentTerminalReader {
-    type Output = stripe_terminal::TerminalReader;
+    type Output = ProcessSetupIntentTerminalReaderReturned;
 
     fn build(&self) -> RequestBuilder {
         let reader = &self.reader;
@@ -2008,6 +2495,95 @@ impl StripeRequest for ProcessSetupIntentTerminalReader {
             format!("/terminal/readers/{reader}/process_setup_intent"),
         )
         .form(&self.inner)
+    }
+}
+#[derive(Clone)]
+#[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
+#[cfg_attr(feature = "serialize", derive(serde::Serialize))]
+#[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
+#[cfg_attr(any(feature = "deserialize", feature = "serialize"), serde(untagged))]
+pub enum ProcessSetupIntentTerminalReaderReturned {
+    TerminalReader(stripe_terminal::TerminalReader),
+    DeletedTerminalReader(stripe_terminal::DeletedTerminalReader),
+}
+
+#[derive(Default)]
+pub struct ProcessSetupIntentTerminalReaderReturnedBuilder {
+    inner: stripe_types::miniserde_helpers::MaybeDeletedBuilderInner,
+}
+
+const _: () = {
+    use miniserde::de::{Map, Visitor};
+    use miniserde::json::Value;
+    use miniserde::{Deserialize, Result, make_place};
+    use stripe_types::MapBuilder;
+    use stripe_types::miniserde_helpers::FromValueOpt;
+
+    use super::*;
+
+    make_place!(Place);
+
+    struct Builder<'a> {
+        out: &'a mut Option<ProcessSetupIntentTerminalReaderReturned>,
+        builder: ProcessSetupIntentTerminalReaderReturnedBuilder,
+    }
+
+    impl Deserialize for ProcessSetupIntentTerminalReaderReturned {
+        fn begin(out: &mut Option<Self>) -> &mut dyn Visitor {
+            Place::new(out)
+        }
+    }
+
+    impl Visitor for Place<ProcessSetupIntentTerminalReaderReturned> {
+        fn map(&mut self) -> Result<Box<dyn Map + '_>> {
+            Ok(Box::new(Builder { out: &mut self.out, builder: Default::default() }))
+        }
+    }
+
+    impl Map for Builder<'_> {
+        fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
+            self.builder.key(k)
+        }
+
+        fn finish(&mut self) -> Result<()> {
+            *self.out = Some(self.builder.take_out().ok_or(miniserde::Error)?);
+            Ok(())
+        }
+    }
+
+    impl MapBuilder for ProcessSetupIntentTerminalReaderReturnedBuilder {
+        type Out = ProcessSetupIntentTerminalReaderReturned;
+        fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
+            self.inner.key_inner(k)
+        }
+
+        fn deser_default() -> Self {
+            Self::default()
+        }
+
+        fn take_out(&mut self) -> Option<Self::Out> {
+            let (deleted, o) = self.inner.finish_inner()?;
+            Some(if deleted {
+                ProcessSetupIntentTerminalReaderReturned::DeletedTerminalReader(
+                    FromValueOpt::from_value(Value::Object(o))?,
+                )
+            } else {
+                ProcessSetupIntentTerminalReaderReturned::TerminalReader(FromValueOpt::from_value(
+                    Value::Object(o),
+                )?)
+            })
+        }
+    }
+
+    impl stripe_types::ObjectDeser for ProcessSetupIntentTerminalReaderReturned {
+        type Builder = ProcessSetupIntentTerminalReaderReturnedBuilder;
+    }
+};
+
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for ProcessSetupIntentTerminalReaderReturned {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct("ProcessSetupIntentTerminalReaderReturned").finish_non_exhaustive()
     }
 }
 #[derive(Clone)]
@@ -2170,7 +2746,7 @@ impl RefundPaymentTerminalReader {
 }
 
 impl StripeRequest for RefundPaymentTerminalReader {
-    type Output = stripe_terminal::TerminalReader;
+    type Output = RefundPaymentTerminalReaderReturned;
 
     fn build(&self) -> RequestBuilder {
         let reader = &self.reader;
@@ -2179,6 +2755,95 @@ impl StripeRequest for RefundPaymentTerminalReader {
             format!("/terminal/readers/{reader}/refund_payment"),
         )
         .form(&self.inner)
+    }
+}
+#[derive(Clone)]
+#[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
+#[cfg_attr(feature = "serialize", derive(serde::Serialize))]
+#[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
+#[cfg_attr(any(feature = "deserialize", feature = "serialize"), serde(untagged))]
+pub enum RefundPaymentTerminalReaderReturned {
+    TerminalReader(stripe_terminal::TerminalReader),
+    DeletedTerminalReader(stripe_terminal::DeletedTerminalReader),
+}
+
+#[derive(Default)]
+pub struct RefundPaymentTerminalReaderReturnedBuilder {
+    inner: stripe_types::miniserde_helpers::MaybeDeletedBuilderInner,
+}
+
+const _: () = {
+    use miniserde::de::{Map, Visitor};
+    use miniserde::json::Value;
+    use miniserde::{Deserialize, Result, make_place};
+    use stripe_types::MapBuilder;
+    use stripe_types::miniserde_helpers::FromValueOpt;
+
+    use super::*;
+
+    make_place!(Place);
+
+    struct Builder<'a> {
+        out: &'a mut Option<RefundPaymentTerminalReaderReturned>,
+        builder: RefundPaymentTerminalReaderReturnedBuilder,
+    }
+
+    impl Deserialize for RefundPaymentTerminalReaderReturned {
+        fn begin(out: &mut Option<Self>) -> &mut dyn Visitor {
+            Place::new(out)
+        }
+    }
+
+    impl Visitor for Place<RefundPaymentTerminalReaderReturned> {
+        fn map(&mut self) -> Result<Box<dyn Map + '_>> {
+            Ok(Box::new(Builder { out: &mut self.out, builder: Default::default() }))
+        }
+    }
+
+    impl Map for Builder<'_> {
+        fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
+            self.builder.key(k)
+        }
+
+        fn finish(&mut self) -> Result<()> {
+            *self.out = Some(self.builder.take_out().ok_or(miniserde::Error)?);
+            Ok(())
+        }
+    }
+
+    impl MapBuilder for RefundPaymentTerminalReaderReturnedBuilder {
+        type Out = RefundPaymentTerminalReaderReturned;
+        fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
+            self.inner.key_inner(k)
+        }
+
+        fn deser_default() -> Self {
+            Self::default()
+        }
+
+        fn take_out(&mut self) -> Option<Self::Out> {
+            let (deleted, o) = self.inner.finish_inner()?;
+            Some(if deleted {
+                RefundPaymentTerminalReaderReturned::DeletedTerminalReader(
+                    FromValueOpt::from_value(Value::Object(o))?,
+                )
+            } else {
+                RefundPaymentTerminalReaderReturned::TerminalReader(FromValueOpt::from_value(
+                    Value::Object(o),
+                )?)
+            })
+        }
+    }
+
+    impl stripe_types::ObjectDeser for RefundPaymentTerminalReaderReturned {
+        type Builder = RefundPaymentTerminalReaderReturnedBuilder;
+    }
+};
+
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for RefundPaymentTerminalReaderReturned {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct("RefundPaymentTerminalReaderReturned").finish_non_exhaustive()
     }
 }
 #[derive(Clone, Eq, PartialEq)]
@@ -2390,7 +3055,7 @@ impl SetReaderDisplayTerminalReader {
 }
 
 impl StripeRequest for SetReaderDisplayTerminalReader {
-    type Output = stripe_terminal::TerminalReader;
+    type Output = SetReaderDisplayTerminalReaderReturned;
 
     fn build(&self) -> RequestBuilder {
         let reader = &self.reader;
@@ -2399,6 +3064,95 @@ impl StripeRequest for SetReaderDisplayTerminalReader {
             format!("/terminal/readers/{reader}/set_reader_display"),
         )
         .form(&self.inner)
+    }
+}
+#[derive(Clone)]
+#[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
+#[cfg_attr(feature = "serialize", derive(serde::Serialize))]
+#[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
+#[cfg_attr(any(feature = "deserialize", feature = "serialize"), serde(untagged))]
+pub enum SetReaderDisplayTerminalReaderReturned {
+    TerminalReader(stripe_terminal::TerminalReader),
+    DeletedTerminalReader(stripe_terminal::DeletedTerminalReader),
+}
+
+#[derive(Default)]
+pub struct SetReaderDisplayTerminalReaderReturnedBuilder {
+    inner: stripe_types::miniserde_helpers::MaybeDeletedBuilderInner,
+}
+
+const _: () = {
+    use miniserde::de::{Map, Visitor};
+    use miniserde::json::Value;
+    use miniserde::{Deserialize, Result, make_place};
+    use stripe_types::MapBuilder;
+    use stripe_types::miniserde_helpers::FromValueOpt;
+
+    use super::*;
+
+    make_place!(Place);
+
+    struct Builder<'a> {
+        out: &'a mut Option<SetReaderDisplayTerminalReaderReturned>,
+        builder: SetReaderDisplayTerminalReaderReturnedBuilder,
+    }
+
+    impl Deserialize for SetReaderDisplayTerminalReaderReturned {
+        fn begin(out: &mut Option<Self>) -> &mut dyn Visitor {
+            Place::new(out)
+        }
+    }
+
+    impl Visitor for Place<SetReaderDisplayTerminalReaderReturned> {
+        fn map(&mut self) -> Result<Box<dyn Map + '_>> {
+            Ok(Box::new(Builder { out: &mut self.out, builder: Default::default() }))
+        }
+    }
+
+    impl Map for Builder<'_> {
+        fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
+            self.builder.key(k)
+        }
+
+        fn finish(&mut self) -> Result<()> {
+            *self.out = Some(self.builder.take_out().ok_or(miniserde::Error)?);
+            Ok(())
+        }
+    }
+
+    impl MapBuilder for SetReaderDisplayTerminalReaderReturnedBuilder {
+        type Out = SetReaderDisplayTerminalReaderReturned;
+        fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
+            self.inner.key_inner(k)
+        }
+
+        fn deser_default() -> Self {
+            Self::default()
+        }
+
+        fn take_out(&mut self) -> Option<Self::Out> {
+            let (deleted, o) = self.inner.finish_inner()?;
+            Some(if deleted {
+                SetReaderDisplayTerminalReaderReturned::DeletedTerminalReader(
+                    FromValueOpt::from_value(Value::Object(o))?,
+                )
+            } else {
+                SetReaderDisplayTerminalReaderReturned::TerminalReader(FromValueOpt::from_value(
+                    Value::Object(o),
+                )?)
+            })
+        }
+    }
+
+    impl stripe_types::ObjectDeser for SetReaderDisplayTerminalReaderReturned {
+        type Builder = SetReaderDisplayTerminalReaderReturnedBuilder;
+    }
+};
+
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for SetReaderDisplayTerminalReaderReturned {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct("SetReaderDisplayTerminalReaderReturned").finish_non_exhaustive()
     }
 }
 #[derive(Clone, Eq, PartialEq)]
@@ -2673,7 +3427,7 @@ impl PresentPaymentMethodTerminalReader {
 }
 
 impl StripeRequest for PresentPaymentMethodTerminalReader {
-    type Output = stripe_terminal::TerminalReader;
+    type Output = PresentPaymentMethodTerminalReaderReturned;
 
     fn build(&self) -> RequestBuilder {
         let reader = &self.reader;
@@ -2682,6 +3436,95 @@ impl StripeRequest for PresentPaymentMethodTerminalReader {
             format!("/test_helpers/terminal/readers/{reader}/present_payment_method"),
         )
         .form(&self.inner)
+    }
+}
+#[derive(Clone)]
+#[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
+#[cfg_attr(feature = "serialize", derive(serde::Serialize))]
+#[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
+#[cfg_attr(any(feature = "deserialize", feature = "serialize"), serde(untagged))]
+pub enum PresentPaymentMethodTerminalReaderReturned {
+    TerminalReader(stripe_terminal::TerminalReader),
+    DeletedTerminalReader(stripe_terminal::DeletedTerminalReader),
+}
+
+#[derive(Default)]
+pub struct PresentPaymentMethodTerminalReaderReturnedBuilder {
+    inner: stripe_types::miniserde_helpers::MaybeDeletedBuilderInner,
+}
+
+const _: () = {
+    use miniserde::de::{Map, Visitor};
+    use miniserde::json::Value;
+    use miniserde::{Deserialize, Result, make_place};
+    use stripe_types::MapBuilder;
+    use stripe_types::miniserde_helpers::FromValueOpt;
+
+    use super::*;
+
+    make_place!(Place);
+
+    struct Builder<'a> {
+        out: &'a mut Option<PresentPaymentMethodTerminalReaderReturned>,
+        builder: PresentPaymentMethodTerminalReaderReturnedBuilder,
+    }
+
+    impl Deserialize for PresentPaymentMethodTerminalReaderReturned {
+        fn begin(out: &mut Option<Self>) -> &mut dyn Visitor {
+            Place::new(out)
+        }
+    }
+
+    impl Visitor for Place<PresentPaymentMethodTerminalReaderReturned> {
+        fn map(&mut self) -> Result<Box<dyn Map + '_>> {
+            Ok(Box::new(Builder { out: &mut self.out, builder: Default::default() }))
+        }
+    }
+
+    impl Map for Builder<'_> {
+        fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
+            self.builder.key(k)
+        }
+
+        fn finish(&mut self) -> Result<()> {
+            *self.out = Some(self.builder.take_out().ok_or(miniserde::Error)?);
+            Ok(())
+        }
+    }
+
+    impl MapBuilder for PresentPaymentMethodTerminalReaderReturnedBuilder {
+        type Out = PresentPaymentMethodTerminalReaderReturned;
+        fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
+            self.inner.key_inner(k)
+        }
+
+        fn deser_default() -> Self {
+            Self::default()
+        }
+
+        fn take_out(&mut self) -> Option<Self::Out> {
+            let (deleted, o) = self.inner.finish_inner()?;
+            Some(if deleted {
+                PresentPaymentMethodTerminalReaderReturned::DeletedTerminalReader(
+                    FromValueOpt::from_value(Value::Object(o))?,
+                )
+            } else {
+                PresentPaymentMethodTerminalReaderReturned::TerminalReader(
+                    FromValueOpt::from_value(Value::Object(o))?,
+                )
+            })
+        }
+    }
+
+    impl stripe_types::ObjectDeser for PresentPaymentMethodTerminalReaderReturned {
+        type Builder = PresentPaymentMethodTerminalReaderReturnedBuilder;
+    }
+};
+
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for PresentPaymentMethodTerminalReaderReturned {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct("PresentPaymentMethodTerminalReaderReturned").finish_non_exhaustive()
     }
 }
 #[derive(Clone, Eq, PartialEq)]

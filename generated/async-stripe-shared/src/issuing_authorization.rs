@@ -45,7 +45,7 @@ pub struct IssuingAuthorization {
     /// Unique identifier for the object.
     pub id: stripe_shared::IssuingAuthorizationId,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// The total amount that was authorized or rejected.
     /// This amount is in the `merchant_currency` and in the [smallest currency unit](https://stripe.com/docs/currencies#zero-decimal).

@@ -81,6 +81,7 @@ pub struct PaymentsPrimitivesPaymentRecordsResourcePaymentMethodDetails {
     pub us_bank_account: Option<stripe_shared::PaymentMethodDetailsPaymentRecordUsBankAccount>,
     pub wechat: Option<stripe_shared::PaymentMethodDetailsWechat>,
     pub wechat_pay: Option<stripe_shared::PaymentMethodDetailsPaymentRecordWechatPay>,
+    pub wero: Option<stripe_shared::PaymentMethodDetailsPaymentRecordWero>,
     pub zip: Option<stripe_shared::PaymentMethodDetailsPaymentRecordZip>,
 }
 #[cfg(feature = "redact-generated-debug")]
@@ -165,6 +166,7 @@ pub struct PaymentsPrimitivesPaymentRecordsResourcePaymentMethodDetailsBuilder {
     us_bank_account: Option<Option<stripe_shared::PaymentMethodDetailsPaymentRecordUsBankAccount>>,
     wechat: Option<Option<stripe_shared::PaymentMethodDetailsWechat>>,
     wechat_pay: Option<Option<stripe_shared::PaymentMethodDetailsPaymentRecordWechatPay>>,
+    wero: Option<Option<stripe_shared::PaymentMethodDetailsPaymentRecordWero>>,
     zip: Option<Option<stripe_shared::PaymentMethodDetailsPaymentRecordZip>>,
 }
 
@@ -275,6 +277,7 @@ const _: () = {
                 "us_bank_account" => Deserialize::begin(&mut self.us_bank_account),
                 "wechat" => Deserialize::begin(&mut self.wechat),
                 "wechat_pay" => Deserialize::begin(&mut self.wechat_pay),
+                "wero" => Deserialize::begin(&mut self.wero),
                 "zip" => Deserialize::begin(&mut self.zip),
                 _ => <dyn Visitor>::ignore(),
             })
@@ -349,6 +352,7 @@ const _: () = {
                 us_bank_account: Some(None),
                 wechat: Some(None),
                 wechat_pay: Some(None),
+                wero: Some(None),
                 zip: Some(None),
             }
         }
@@ -423,6 +427,7 @@ const _: () = {
                     us_bank_account: Some(us_bank_account),
                     wechat: Some(wechat),
                     wechat_pay: Some(wechat_pay),
+                    wero: Some(wero),
                     zip: Some(zip),
                 } => Some(Self::Out {
                     ach_credit_transfer,
@@ -492,6 +497,7 @@ const _: () = {
                     us_bank_account,
                     wechat,
                     wechat_pay,
+                    wero,
                     zip,
                 }),
                 builder => {

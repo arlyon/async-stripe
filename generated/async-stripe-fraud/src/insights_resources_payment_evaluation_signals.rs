@@ -4,6 +4,10 @@
 #[cfg_attr(feature = "serialize", derive(serde::Serialize))]
 #[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
 pub struct InsightsResourcesPaymentEvaluationSignals {
+    /// The likelihood that a bot, agent, or automated process is responsible for this `PaymentEvaluation`.
+    pub bot: Option<stripe_fraud::InsightsResourcesPaymentEvaluationSignalV2>,
+    /// The likelihood that this `PaymentEvaluation` is part of a card testing attack.
+    pub card_testing: Option<stripe_fraud::InsightsResourcesPaymentEvaluationSignalV2>,
     /// The likelihood that this `PaymentEvaluation` results in an early fraud warning.
     pub early_fraud_warning: Option<stripe_fraud::InsightsResourcesPaymentEvaluationSignalV2>,
     /// The likelihood that this `PaymentEvaluation` results in a dispute with reason code `fraudulent`.
@@ -18,6 +22,8 @@ impl std::fmt::Debug for InsightsResourcesPaymentEvaluationSignals {
 }
 #[doc(hidden)]
 pub struct InsightsResourcesPaymentEvaluationSignalsBuilder {
+    bot: Option<Option<stripe_fraud::InsightsResourcesPaymentEvaluationSignalV2>>,
+    card_testing: Option<Option<stripe_fraud::InsightsResourcesPaymentEvaluationSignalV2>>,
     early_fraud_warning: Option<Option<stripe_fraud::InsightsResourcesPaymentEvaluationSignalV2>>,
     fraudulent_dispute: Option<Option<stripe_fraud::InsightsResourcesPaymentEvaluationSignalV2>>,
     fraudulent_payment: Option<stripe_fraud::InsightsResourcesPaymentEvaluationSignalV2>,
@@ -63,6 +69,8 @@ const _: () = {
         type Out = InsightsResourcesPaymentEvaluationSignals;
         fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
             Ok(match k {
+                "bot" => Deserialize::begin(&mut self.bot),
+                "card_testing" => Deserialize::begin(&mut self.card_testing),
                 "early_fraud_warning" => Deserialize::begin(&mut self.early_fraud_warning),
                 "fraudulent_dispute" => Deserialize::begin(&mut self.fraudulent_dispute),
                 "fraudulent_payment" => Deserialize::begin(&mut self.fraudulent_payment),
@@ -72,6 +80,8 @@ const _: () = {
 
         fn deser_default() -> Self {
             Self {
+                bot: Some(None),
+                card_testing: Some(None),
                 early_fraud_warning: Some(None),
                 fraudulent_dispute: Some(None),
                 fraudulent_payment: None,
@@ -81,12 +91,18 @@ const _: () = {
         fn take_out(&mut self) -> Option<Self::Out> {
             match core::mem::replace(self, Self::deser_default()) {
                 Self {
+                    bot: Some(bot),
+                    card_testing: Some(card_testing),
                     early_fraud_warning: Some(early_fraud_warning),
                     fraudulent_dispute: Some(fraudulent_dispute),
                     fraudulent_payment: Some(fraudulent_payment),
-                } => {
-                    Some(Self::Out { early_fraud_warning, fraudulent_dispute, fraudulent_payment })
-                }
+                } => Some(Self::Out {
+                    bot,
+                    card_testing,
+                    early_fraud_warning,
+                    fraudulent_dispute,
+                    fraudulent_payment,
+                }),
                 builder => {
                     *self = builder;
                     None

@@ -106,6 +106,7 @@ pub enum ListPaymentMethodType {
     Upi,
     UsBankAccount,
     WechatPay,
+    Wero,
     Zip,
     /// An unrecognized value from Stripe. Should not be used as a request parameter.
     Unknown(String),
@@ -170,6 +171,7 @@ impl ListPaymentMethodType {
             Upi => "upi",
             UsBankAccount => "us_bank_account",
             WechatPay => "wechat_pay",
+            Wero => "wero",
             Zip => "zip",
             Unknown(v) => v,
         }
@@ -237,6 +239,7 @@ impl std::str::FromStr for ListPaymentMethodType {
             "upi" => Ok(Upi),
             "us_bank_account" => Ok(UsBankAccount),
             "wechat_pay" => Ok(WechatPay),
+            "wero" => Ok(Wero),
             "zip" => Ok(Zip),
             v => {
                 tracing::warn!("Unknown value '{}' for enum '{}'", v, "ListPaymentMethodType");
@@ -632,6 +635,9 @@ struct CreatePaymentMethodBuilder {
     wechat_pay: Option<miniserde::json::Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default, with = "stripe_types::with_serde_json_opt")]
+    wero: Option<miniserde::json::Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, with = "stripe_types::with_serde_json_opt")]
     zip: Option<miniserde::json::Value>,
 }
 #[cfg(feature = "redact-generated-debug")]
@@ -708,6 +714,7 @@ impl CreatePaymentMethodBuilder {
             upi: None,
             us_bank_account: None,
             wechat_pay: None,
+            wero: None,
             zip: None,
         }
     }
@@ -2174,6 +2181,7 @@ pub enum CreatePaymentMethodType {
     Upi,
     UsBankAccount,
     WechatPay,
+    Wero,
     Zip,
     /// An unrecognized value from Stripe. Should not be used as a request parameter.
     Unknown(String),
@@ -2238,6 +2246,7 @@ impl CreatePaymentMethodType {
             Upi => "upi",
             UsBankAccount => "us_bank_account",
             WechatPay => "wechat_pay",
+            Wero => "wero",
             Zip => "zip",
             Unknown(v) => v,
         }
@@ -2305,6 +2314,7 @@ impl std::str::FromStr for CreatePaymentMethodType {
             "upi" => Ok(Upi),
             "us_bank_account" => Ok(UsBankAccount),
             "wechat_pay" => Ok(WechatPay),
+            "wero" => Ok(Wero),
             "zip" => Ok(Zip),
             v => {
                 tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreatePaymentMethodType");
@@ -2503,6 +2513,9 @@ pub struct CreatePaymentMethodUsBankAccount {
     /// Routing number of the bank account.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub routing_number: Option<String>,
+    /// The ID of a bank account [Token](/api/tokens/object) to use as a payment method.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub token: Option<String>,
 }
 #[cfg(feature = "redact-generated-debug")]
 impl std::fmt::Debug for CreatePaymentMethodUsBankAccount {
@@ -2518,6 +2531,7 @@ impl CreatePaymentMethodUsBankAccount {
             account_type: None,
             financial_connections_account: None,
             routing_number: None,
+            token: None,
         }
     }
 }
@@ -3051,6 +3065,11 @@ impl CreatePaymentMethod {
     /// If this is an `wechat_pay` PaymentMethod, this hash contains details about the wechat_pay payment method.
     pub fn wechat_pay(mut self, wechat_pay: impl Into<miniserde::json::Value>) -> Self {
         self.inner.wechat_pay = Some(wechat_pay.into());
+        self
+    }
+    /// If this is a Wero PaymentMethod, this hash contains details about the Wero payment method.
+    pub fn wero(mut self, wero: impl Into<miniserde::json::Value>) -> Self {
+        self.inner.wero = Some(wero.into());
         self
     }
     /// If this is a `zip` PaymentMethod, this hash contains details about the Zip payment method.

@@ -353,8 +353,9 @@ impl ApproveIssuingAuthorization {
             inner: ApproveIssuingAuthorizationBuilder::new(),
         }
     }
-    /// If the authorization's `pending_request.is_amount_controllable` property is `true`, you may provide this value to control how much to hold for the authorization.
+    /// If the authorization's `pending_request.is_amount_controllable` property is `true`, you may provide this value to approve a lower amount than `pending_request.amount`.
     /// Must be positive (use [`decline`](https://docs.stripe.com/api/issuing/authorizations/decline) to decline an authorization request).
+    /// If you provide a higher amount, Stripe approves the requested amount, except for [fuel dispenser status checks](https://docs.stripe.com/issuing/purchases/authorizations#fuel-dispenser-authorizations).
     pub fn amount(mut self, amount: impl Into<i64>) -> Self {
         self.inner.amount = Some(amount.into());
         self
@@ -1089,6 +1090,7 @@ impl<'de> serde::Deserialize<'de> for CreateIssuingAuthorizationFuelUnit {
     }
 }
 /// Details about the seller (grocery store, e-commerce website, etc.) where the card authorization happened.
+/// Provide `merchant_data.state` and `merchant_data.postal_code` only if `merchant_data.country` is `US` or `CA`, or they will be ignored.
 #[derive(Clone, Eq, PartialEq)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]
@@ -3325,7 +3327,7 @@ impl<'de> serde::Deserialize<'de> for CreateIssuingAuthorizationWallet {
         Ok(Self::from_str(&s).expect("infallible"))
     }
 }
-/// Create a test-mode authorization.
+/// Create an Authorization in a sandbox.
 #[derive(Clone)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]
@@ -3400,7 +3402,8 @@ impl CreateIssuingAuthorization {
         self.inner.fuel = Some(fuel.into());
         self
     }
-    /// If set `true`, you may provide [amount](https://docs.stripe.com/api/issuing/authorizations/approve#approve_issuing_authorization-amount) to control how much to hold for the authorization.
+    /// If set `true`, you may provide [amount](https://docs.stripe.com/api/issuing/authorizations/approve#approve_issuing_authorization-amount) to approve a lower amount than requested.
+    /// You can't approve more than the requested amount, except for [fuel dispenser status checks](https://docs.stripe.com/issuing/purchases/authorizations#fuel-dispenser-authorizations).
     pub fn is_amount_controllable(mut self, is_amount_controllable: impl Into<bool>) -> Self {
         self.inner.is_amount_controllable = Some(is_amount_controllable.into());
         self
@@ -3423,6 +3426,7 @@ impl CreateIssuingAuthorization {
         self
     }
     /// Details about the seller (grocery store, e-commerce website, etc.) where the card authorization happened.
+    /// Provide `merchant_data.state` and `merchant_data.postal_code` only if `merchant_data.country` is `US` or `CA`, or they will be ignored.
     pub fn merchant_data(
         mut self,
         merchant_data: impl Into<CreateIssuingAuthorizationMerchantData>,
@@ -4128,7 +4132,7 @@ impl Default for CaptureIssuingAuthorizationPurchaseDetailsReceipt {
         Self::new()
     }
 }
-/// Capture a test-mode authorization.
+/// Capture an Authorization in a sandbox.
 #[derive(Clone)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]
@@ -4226,7 +4230,7 @@ impl ExpireIssuingAuthorizationBuilder {
         Self { expand: None }
     }
 }
-/// Expire a test-mode Authorization.
+/// Expire an Authorization in a sandbox.
 #[derive(Clone)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]
@@ -4809,7 +4813,7 @@ impl RespondIssuingAuthorizationBuilder {
         Self { confirmed: confirmed.into(), expand: None }
     }
 }
-/// Respond to a fraud challenge on a testmode Issuing authorization, simulating either a confirmation of fraud or a correction of legitimacy.
+/// Respond to a fraud challenge on an Issuing Authorization in a sandbox, simulating either a confirmation of fraud or a correction of legitimacy.
 #[derive(Clone)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]
@@ -4894,7 +4898,7 @@ impl IncrementIssuingAuthorizationBuilder {
         }
     }
 }
-/// Increment a test-mode Authorization.
+/// Increment an Authorization in a sandbox.
 #[derive(Clone)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]
@@ -4921,7 +4925,8 @@ impl IncrementIssuingAuthorization {
         self.inner.expand = Some(expand.into());
         self
     }
-    /// If set `true`, you may provide [amount](https://docs.stripe.com/api/issuing/authorizations/approve#approve_issuing_authorization-amount) to control how much to hold for the authorization.
+    /// If set `true`, you may provide [amount](https://docs.stripe.com/api/issuing/authorizations/approve#approve_issuing_authorization-amount) to approve a lower amount than requested.
+    /// You can't approve more than the requested amount, except for [fuel dispenser status checks](https://docs.stripe.com/issuing/purchases/authorizations#fuel-dispenser-authorizations).
     pub fn is_amount_controllable(mut self, is_amount_controllable: impl Into<bool>) -> Self {
         self.inner.is_amount_controllable = Some(is_amount_controllable.into());
         self
@@ -4977,7 +4982,7 @@ impl ReverseIssuingAuthorizationBuilder {
         Self { expand: None, reverse_amount: None }
     }
 }
-/// Reverse a test-mode Authorization.
+/// Reverse an Authorization in a sandbox.
 #[derive(Clone)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]

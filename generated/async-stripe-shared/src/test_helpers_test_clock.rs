@@ -1,4 +1,4 @@
-/// A test clock enables deterministic control over objects in testmode.
+/// A test clock enables deterministic control over objects in a sandbox.
 /// With a test clock, you can create.
 /// objects at a frozen time in the past or future, and advance to a specific future time to observe webhooks and state changes.
 /// After the clock advances,.
@@ -16,7 +16,7 @@ pub struct TestHelpersTestClock {
     /// Unique identifier for the object.
     pub id: stripe_shared::TestHelpersTestClockId,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// The custom name supplied at creation.
     pub name: Option<String>,

@@ -3,6 +3,8 @@
 #[cfg_attr(feature = "serialize", derive(serde::Serialize))]
 #[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
 pub struct DisputeEvidenceDetails {
+    /// If the dispute was eligible for appeal, whether the appeal was submitted manually, with Smart Disputes, or not submitted.
+    pub appeal_method: Option<DisputeEvidenceDetailsAppealMethod>,
     /// Date by which evidence must be submitted in order to successfully challenge dispute.
     /// Will be 0 if the customer's bank or credit card company doesn't allow a response for this particular dispute.
     pub due_by: Option<stripe_types::Timestamp>,
@@ -26,6 +28,7 @@ impl std::fmt::Debug for DisputeEvidenceDetails {
 }
 #[doc(hidden)]
 pub struct DisputeEvidenceDetailsBuilder {
+    appeal_method: Option<Option<DisputeEvidenceDetailsAppealMethod>>,
     due_by: Option<Option<stripe_types::Timestamp>>,
     enhanced_eligibility: Option<stripe_shared::DisputeEnhancedEligibility>,
     has_evidence: Option<bool>,
@@ -74,6 +77,7 @@ const _: () = {
         type Out = DisputeEvidenceDetails;
         fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
             Ok(match k {
+                "appeal_method" => Deserialize::begin(&mut self.appeal_method),
                 "due_by" => Deserialize::begin(&mut self.due_by),
                 "enhanced_eligibility" => Deserialize::begin(&mut self.enhanced_eligibility),
                 "has_evidence" => Deserialize::begin(&mut self.has_evidence),
@@ -86,6 +90,7 @@ const _: () = {
 
         fn deser_default() -> Self {
             Self {
+                appeal_method: Some(None),
                 due_by: Some(None),
                 enhanced_eligibility: None,
                 has_evidence: None,
@@ -98,6 +103,7 @@ const _: () = {
         fn take_out(&mut self) -> Option<Self::Out> {
             match core::mem::replace(self, Self::deser_default()) {
                 Self {
+                    appeal_method: Some(appeal_method),
                     due_by: Some(due_by),
                     enhanced_eligibility: Some(enhanced_eligibility),
                     has_evidence: Some(has_evidence),
@@ -105,6 +111,7 @@ const _: () = {
                     submission_count: Some(submission_count),
                     submission_method: Some(submission_method),
                 } => Some(Self::Out {
+                    appeal_method,
                     due_by,
                     enhanced_eligibility,
                     has_evidence,
@@ -141,6 +148,100 @@ const _: () = {
         }
     }
 };
+/// If the dispute was eligible for appeal, whether the appeal was submitted manually, with Smart Disputes, or not submitted.
+#[derive(Clone, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum DisputeEvidenceDetailsAppealMethod {
+    Manual,
+    NotApplicable,
+    NotSubmitted,
+    SmartDisputes,
+    /// An unrecognized value from Stripe. Should not be used as a request parameter.
+    Unknown(String),
+}
+impl DisputeEvidenceDetailsAppealMethod {
+    pub fn as_str(&self) -> &str {
+        use DisputeEvidenceDetailsAppealMethod::*;
+        match self {
+            Manual => "manual",
+            NotApplicable => "not_applicable",
+            NotSubmitted => "not_submitted",
+            SmartDisputes => "smart_disputes",
+            Unknown(v) => v,
+        }
+    }
+}
+
+impl std::str::FromStr for DisputeEvidenceDetailsAppealMethod {
+    type Err = std::convert::Infallible;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        use DisputeEvidenceDetailsAppealMethod::*;
+        match s {
+            "manual" => Ok(Manual),
+            "not_applicable" => Ok(NotApplicable),
+            "not_submitted" => Ok(NotSubmitted),
+            "smart_disputes" => Ok(SmartDisputes),
+            v => {
+                tracing::warn!(
+                    "Unknown value '{}' for enum '{}'",
+                    v,
+                    "DisputeEvidenceDetailsAppealMethod"
+                );
+                Ok(Unknown(v.to_owned()))
+            }
+        }
+    }
+}
+impl std::fmt::Display for DisputeEvidenceDetailsAppealMethod {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+#[cfg(not(feature = "redact-generated-debug"))]
+impl std::fmt::Debug for DisputeEvidenceDetailsAppealMethod {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug for DisputeEvidenceDetailsAppealMethod {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct(stringify!(DisputeEvidenceDetailsAppealMethod)).finish_non_exhaustive()
+    }
+}
+#[cfg(feature = "serialize")]
+impl serde::Serialize for DisputeEvidenceDetailsAppealMethod {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+impl miniserde::Deserialize for DisputeEvidenceDetailsAppealMethod {
+    fn begin(out: &mut Option<Self>) -> &mut dyn miniserde::de::Visitor {
+        crate::Place::new(out)
+    }
+}
+
+impl miniserde::de::Visitor for crate::Place<DisputeEvidenceDetailsAppealMethod> {
+    fn string(&mut self, s: &str) -> miniserde::Result<()> {
+        use std::str::FromStr;
+        self.out = Some(DisputeEvidenceDetailsAppealMethod::from_str(s).expect("infallible"));
+        Ok(())
+    }
+}
+
+stripe_types::impl_from_val_with_from_str!(DisputeEvidenceDetailsAppealMethod);
+#[cfg(feature = "deserialize")]
+impl<'de> serde::Deserialize<'de> for DisputeEvidenceDetailsAppealMethod {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        use std::str::FromStr;
+        let s: std::borrow::Cow<'de, str> = serde::Deserialize::deserialize(deserializer)?;
+        Ok(Self::from_str(&s).expect("infallible"))
+    }
+}
 /// Whether the dispute was submitted manually, with Smart Disputes, or not submitted.
 #[derive(Clone, Eq, PartialEq)]
 #[non_exhaustive]

@@ -20,7 +20,7 @@ pub struct Balance {
     pub instant_available: Option<Vec<stripe_core::BalanceAmountNet>>,
     pub issuing: Option<stripe_core::BalanceDetail>,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// Funds that aren't available in the balance yet.
     /// You can find the pending balance for each currency and each payment type in the `source_types` property.

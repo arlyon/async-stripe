@@ -20,6 +20,10 @@ pub mod deleted_radar_value_list_item;
 #[doc(inline)]
 pub use deleted_radar_value_list_item::*;
 #[doc(hidden)]
+pub mod insights_resources_payment_evaluation_additional_details;
+#[doc(inline)]
+pub use insights_resources_payment_evaluation_additional_details::*;
+#[doc(hidden)]
 pub mod insights_resources_payment_evaluation_address;
 #[doc(inline)]
 pub use insights_resources_payment_evaluation_address::*;
@@ -59,6 +63,10 @@ pub use insights_resources_payment_evaluation_money_movement_card::*;
 pub mod insights_resources_payment_evaluation_money_movement_details;
 #[doc(inline)]
 pub use insights_resources_payment_evaluation_money_movement_details::*;
+#[doc(hidden)]
+pub mod insights_resources_payment_evaluation_name_verification;
+#[doc(inline)]
+pub use insights_resources_payment_evaluation_name_verification::*;
 #[doc(hidden)]
 pub mod insights_resources_payment_evaluation_outcome;
 #[doc(inline)]

@@ -9,7 +9,7 @@ pub struct Mandate {
     /// Unique identifier for the object.
     pub id: stripe_shared::MandateId,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     pub multi_use: Option<stripe_shared::MandateMultiUse>,
     /// The account (if any) that the mandate is intended for.

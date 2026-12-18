@@ -40,7 +40,7 @@ pub struct TaxRate {
     /// Will be `null` for manually defined tax rates.
     pub jurisdiction_level: Option<TaxRateJurisdictionLevel>,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object.
     /// This can be useful for storing additional information about the object in a structured format.
@@ -49,8 +49,8 @@ pub struct TaxRate {
     /// For tax calculations with automatic_tax[enabled]=true, this percentage includes the statutory tax rate of non-taxable jurisdictions.
     pub percentage: f64,
     /// Indicates the type of tax rate applied to the taxable amount.
-    /// This value can be `null` when no tax applies to the location.
-    /// This field is only present for TaxRates created by Stripe Tax.
+    /// For tax rates created by Stripe Tax, this value can be `null` when no tax applies to the location.
+    /// For all other tax rates, the value is always `percentage`.
     pub rate_type: Option<TaxRateRateType>,
     /// [ISO 3166-2 subdivision code](https://en.wikipedia.org/wiki/ISO_3166-2), without country prefix.
     /// For example, "NY" for New York, United States.
@@ -358,8 +358,8 @@ impl<'de> serde::Deserialize<'de> for TaxRateJurisdictionLevel {
     }
 }
 /// Indicates the type of tax rate applied to the taxable amount.
-/// This value can be `null` when no tax applies to the location.
-/// This field is only present for TaxRates created by Stripe Tax.
+/// For tax rates created by Stripe Tax, this value can be `null` when no tax applies to the location.
+/// For all other tax rates, the value is always `percentage`.
 #[derive(Clone, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum TaxRateRateType {

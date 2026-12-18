@@ -18,7 +18,7 @@ pub struct ScheduledQueryRun {
     /// Unique identifier for the object.
     pub id: stripe_misc::ScheduledQueryRunId,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// Time at which the result expires and is no longer available for download.
     pub result_available_until: stripe_types::Timestamp,

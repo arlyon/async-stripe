@@ -16,6 +16,10 @@ pub mod deleted_terminal_configuration;
 #[doc(inline)]
 pub use deleted_terminal_configuration::*;
 #[doc(hidden)]
+pub mod deleted_terminal_device_deploy_group;
+#[doc(inline)]
+pub use deleted_terminal_device_deploy_group::*;
+#[doc(hidden)]
 pub mod deleted_terminal_location;
 #[doc(inline)]
 pub use deleted_terminal_location::*;
@@ -27,6 +31,14 @@ pub use terminal_configuration::types::*;
 pub mod terminal_configuration;
 pub use terminal_connection_token::types::*;
 pub mod terminal_connection_token;
+pub use terminal_deploy_plan::types::*;
+pub mod terminal_deploy_plan;
+pub use terminal_device_asset::types::*;
+pub mod terminal_device_asset;
+pub use terminal_device_asset_version::types::*;
+pub mod terminal_device_asset_version;
+pub use terminal_device_deploy_group::types::*;
+pub mod terminal_device_deploy_group;
 pub use terminal_location::types::*;
 pub mod terminal_location;
 pub use terminal_onboarding_link::types::*;
@@ -78,6 +90,46 @@ pub mod terminal_configuration_configuration_resource_wifi_config;
 #[doc(inline)]
 pub use terminal_configuration_configuration_resource_wifi_config::*;
 #[doc(hidden)]
+pub mod terminal_deploy_plan_deploy_plan_resource_deferred_mandatory_update_configuration;
+#[doc(inline)]
+pub use terminal_deploy_plan_deploy_plan_resource_deferred_mandatory_update_configuration::*;
+#[doc(hidden)]
+pub mod terminal_deploy_plan_deploy_plan_resource_installation_status;
+#[doc(inline)]
+pub use terminal_deploy_plan_deploy_plan_resource_installation_status::*;
+#[doc(hidden)]
+pub mod terminal_deploy_plan_deploy_plan_resource_mandatory_update_configuration_v2;
+#[doc(inline)]
+pub use terminal_deploy_plan_deploy_plan_resource_mandatory_update_configuration_v2::*;
+#[doc(hidden)]
+pub mod terminal_deploy_plan_deploy_plan_resource_progress;
+#[doc(inline)]
+pub use terminal_deploy_plan_deploy_plan_resource_progress::*;
+#[doc(hidden)]
+pub mod terminal_deploy_plan_deploy_plan_resource_rollout_stage_info;
+#[doc(inline)]
+pub use terminal_deploy_plan_deploy_plan_resource_rollout_stage_info::*;
+#[doc(hidden)]
+pub mod terminal_deploy_plan_deploy_plan_resource_uninstallation_status;
+#[doc(inline)]
+pub use terminal_deploy_plan_deploy_plan_resource_uninstallation_status::*;
+#[doc(hidden)]
+pub mod terminal_deploy_plan_deploy_plan_resource_uninstallation_status_progress;
+#[doc(inline)]
+pub use terminal_deploy_plan_deploy_plan_resource_uninstallation_status_progress::*;
+#[doc(hidden)]
+pub mod terminal_device_asset_device_asset_resource_android_apk;
+#[doc(inline)]
+pub use terminal_device_asset_device_asset_resource_android_apk::*;
+#[doc(hidden)]
+pub mod terminal_device_asset_version_device_asset_version_resource_android_apk;
+#[doc(inline)]
+pub use terminal_device_asset_version_device_asset_version_resource_android_apk::*;
+#[doc(hidden)]
+pub mod terminal_device_asset_version_device_asset_version_resource_app_review;
+#[doc(inline)]
+pub use terminal_device_asset_version_device_asset_version_resource_app_review::*;
+#[doc(hidden)]
 pub mod terminal_onboarding_link_apple_terms_and_conditions;
 #[doc(inline)]
 pub use terminal_onboarding_link_apple_terms_and_conditions::*;
@@ -85,6 +137,14 @@ pub use terminal_onboarding_link_apple_terms_and_conditions::*;
 pub mod terminal_onboarding_link_link_options;
 #[doc(inline)]
 pub use terminal_onboarding_link_link_options::*;
+#[doc(hidden)]
+pub mod terminal_preferred_device_assets_v2;
+#[doc(inline)]
+pub use terminal_preferred_device_assets_v2::*;
+#[doc(hidden)]
+pub mod terminal_preferred_device_assets_v2_resource_android_apk;
+#[doc(inline)]
+pub use terminal_preferred_device_assets_v2_resource_android_apk::*;
 #[doc(hidden)]
 pub mod terminal_reader_reader_resource_cart;
 #[doc(inline)]
@@ -117,6 +177,10 @@ pub use terminal_reader_reader_resource_confirm_payment_intent_action::*;
 pub mod terminal_reader_reader_resource_custom_text;
 #[doc(inline)]
 pub use terminal_reader_reader_resource_custom_text::*;
+#[doc(hidden)]
+pub mod terminal_reader_reader_resource_deployment_details;
+#[doc(inline)]
+pub use terminal_reader_reader_resource_deployment_details::*;
 #[doc(hidden)]
 pub mod terminal_reader_reader_resource_email;
 #[doc(inline)]
@@ -185,6 +249,10 @@ pub use terminal_reader_reader_resource_set_reader_display_action::*;
 pub mod terminal_reader_reader_resource_signature;
 #[doc(inline)]
 pub use terminal_reader_reader_resource_signature::*;
+#[doc(hidden)]
+pub mod terminal_reader_reader_resource_software;
+#[doc(inline)]
+pub use terminal_reader_reader_resource_software::*;
 #[doc(hidden)]
 pub mod terminal_reader_reader_resource_text;
 #[doc(inline)]

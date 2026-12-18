@@ -2833,6 +2833,10 @@ pub mod payment_method_details_payment_record_wechat_pay;
 #[doc(inline)]
 pub use payment_method_details_payment_record_wechat_pay::*;
 #[doc(hidden)]
+pub mod payment_method_details_payment_record_wero;
+#[doc(inline)]
+pub use payment_method_details_payment_record_wero::*;
+#[doc(hidden)]
 pub mod payment_method_details_payment_record_zip;
 #[doc(inline)]
 pub use payment_method_details_payment_record_zip::*;
@@ -2924,6 +2928,10 @@ pub use payment_method_details_wechat::*;
 pub mod payment_method_details_wechat_pay;
 #[doc(inline)]
 pub use payment_method_details_wechat_pay::*;
+#[doc(hidden)]
+pub mod payment_method_details_wero;
+#[doc(inline)]
+pub use payment_method_details_wero::*;
 #[doc(hidden)]
 pub mod payment_method_details_zip;
 #[doc(inline)]
@@ -3185,6 +3193,10 @@ pub mod payment_method_options_wechat_pay;
 #[doc(inline)]
 pub use payment_method_options_wechat_pay::*;
 #[doc(hidden)]
+pub mod payment_method_options_wero;
+#[doc(inline)]
+pub use payment_method_options_wero::*;
+#[doc(hidden)]
 pub mod payment_method_options_zip;
 #[doc(inline)]
 pub use payment_method_options_zip::*;
@@ -3288,6 +3300,10 @@ pub use payment_method_us_bank_account_status_details::*;
 pub mod payment_method_wechat_pay;
 #[doc(inline)]
 pub use payment_method_wechat_pay::*;
+#[doc(hidden)]
+pub mod payment_method_wero;
+#[doc(inline)]
+pub use payment_method_wero::*;
 #[doc(hidden)]
 pub mod payment_method_zip;
 #[doc(inline)]
@@ -3468,6 +3484,14 @@ pub use payment_record::*;
 pub mod payment_source;
 #[doc(inline)]
 pub use payment_source::*;
+#[doc(hidden)]
+pub mod payments_primitives_payment_records_api_resource_payment_method_link_details_resource_funding_sources;
+#[doc(inline)]
+pub use payments_primitives_payment_records_api_resource_payment_method_link_details_resource_funding_sources::*;
+#[doc(hidden)]
+pub mod payments_primitives_payment_records_api_resource_payment_method_link_details_resource_funding_sources_card;
+#[doc(inline)]
+pub use payments_primitives_payment_records_api_resource_payment_method_link_details_resource_funding_sources_card::*;
 #[doc(hidden)]
 pub mod payments_primitives_payment_records_resource_address;
 #[doc(inline)]
@@ -4377,6 +4401,14 @@ pub mod subscriptions_resource_billing_schedules_bill_until_duration;
 #[doc(inline)]
 pub use subscriptions_resource_billing_schedules_bill_until_duration::*;
 #[doc(hidden)]
+pub mod subscriptions_resource_collection_details;
+#[doc(inline)]
+pub use subscriptions_resource_collection_details::*;
+#[doc(hidden)]
+pub mod subscriptions_resource_failed_invoice_finalization;
+#[doc(inline)]
+pub use subscriptions_resource_failed_invoice_finalization::*;
+#[doc(hidden)]
 pub mod subscriptions_resource_pause_collection;
 #[doc(inline)]
 pub use subscriptions_resource_pause_collection::*;
@@ -4400,6 +4432,10 @@ pub use subscriptions_resource_payment_settings::*;
 pub mod subscriptions_resource_pending_update;
 #[doc(inline)]
 pub use subscriptions_resource_pending_update::*;
+#[doc(hidden)]
+pub mod subscriptions_resource_requires_attention;
+#[doc(inline)]
+pub use subscriptions_resource_requires_attention::*;
 #[doc(hidden)]
 pub mod subscriptions_resource_status_details_public;
 #[doc(inline)]

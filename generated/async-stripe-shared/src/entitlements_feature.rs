@@ -4,12 +4,13 @@
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
 pub struct EntitlementsFeature {
-    /// Inactive features cannot be attached to new products and will not be returned from the features list endpoint.
+    /// Inactive features cannot be attached to new products.
+    /// The features list endpoint returns them unless you set `archived` to `false`.
     pub active: bool,
     /// Unique identifier for the object.
     pub id: stripe_shared::EntitlementsFeatureId,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// A unique key you provide as your own system identifier. This may be up to 80 characters.
     pub lookup_key: String,

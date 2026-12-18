@@ -65,7 +65,7 @@ pub struct PaymentMethodConfiguration {
     pub kr_card: Option<stripe_payment::PaymentMethodConfigResourcePaymentMethodProperties>,
     pub link: Option<stripe_payment::PaymentMethodConfigResourcePaymentMethodProperties>,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     pub mb_way: Option<stripe_payment::PaymentMethodConfigResourcePaymentMethodProperties>,
     pub mobilepay: Option<stripe_payment::PaymentMethodConfigResourcePaymentMethodProperties>,
@@ -99,6 +99,7 @@ pub struct PaymentMethodConfiguration {
     pub upi: Option<stripe_payment::PaymentMethodConfigResourcePaymentMethodProperties>,
     pub us_bank_account: Option<stripe_payment::PaymentMethodConfigResourcePaymentMethodProperties>,
     pub wechat_pay: Option<stripe_payment::PaymentMethodConfigResourcePaymentMethodProperties>,
+    pub wero: Option<stripe_payment::PaymentMethodConfigResourcePaymentMethodProperties>,
     pub zip: Option<stripe_payment::PaymentMethodConfigResourcePaymentMethodProperties>,
 }
 #[cfg(feature = "redact-generated-debug")]
@@ -181,6 +182,7 @@ pub struct PaymentMethodConfigurationBuilder {
     us_bank_account:
         Option<Option<stripe_payment::PaymentMethodConfigResourcePaymentMethodProperties>>,
     wechat_pay: Option<Option<stripe_payment::PaymentMethodConfigResourcePaymentMethodProperties>>,
+    wero: Option<Option<stripe_payment::PaymentMethodConfigResourcePaymentMethodProperties>>,
     zip: Option<Option<stripe_payment::PaymentMethodConfigResourcePaymentMethodProperties>>,
 }
 
@@ -290,6 +292,7 @@ const _: () = {
                 "upi" => Deserialize::begin(&mut self.upi),
                 "us_bank_account" => Deserialize::begin(&mut self.us_bank_account),
                 "wechat_pay" => Deserialize::begin(&mut self.wechat_pay),
+                "wero" => Deserialize::begin(&mut self.wero),
                 "zip" => Deserialize::begin(&mut self.zip),
                 _ => <dyn Visitor>::ignore(),
             })
@@ -363,6 +366,7 @@ const _: () = {
                 upi: Some(None),
                 us_bank_account: Some(None),
                 wechat_pay: Some(None),
+                wero: Some(None),
                 zip: Some(None),
             }
         }
@@ -436,6 +440,7 @@ const _: () = {
                     upi: Some(upi),
                     us_bank_account: Some(us_bank_account),
                     wechat_pay: Some(wechat_pay),
+                    wero: Some(wero),
                     zip: Some(zip),
                 } => Some(Self::Out {
                     acss_debit,
@@ -504,6 +509,7 @@ const _: () = {
                     upi,
                     us_bank_account,
                     wechat_pay,
+                    wero,
                     zip,
                 }),
                 builder => {
@@ -539,7 +545,7 @@ const _: () = {
 impl serde::Serialize for PaymentMethodConfiguration {
     fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
         use serde::ser::SerializeStruct;
-        let mut s = s.serialize_struct("PaymentMethodConfiguration", 68)?;
+        let mut s = s.serialize_struct("PaymentMethodConfiguration", 69)?;
         s.serialize_field("acss_debit", &self.acss_debit)?;
         s.serialize_field("active", &self.active)?;
         s.serialize_field("affirm", &self.affirm)?;
@@ -606,6 +612,7 @@ impl serde::Serialize for PaymentMethodConfiguration {
         s.serialize_field("upi", &self.upi)?;
         s.serialize_field("us_bank_account", &self.us_bank_account)?;
         s.serialize_field("wechat_pay", &self.wechat_pay)?;
+        s.serialize_field("wero", &self.wero)?;
         s.serialize_field("zip", &self.zip)?;
 
         s.serialize_field("object", "payment_method_configuration")?;

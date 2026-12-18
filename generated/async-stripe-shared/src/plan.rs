@@ -41,7 +41,7 @@ pub struct Plan {
     /// For example, `interval=month` and `interval_count=3` bills every 3 months.
     pub interval_count: u64,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object.
     /// This can be useful for storing additional information about the object in a structured format.
@@ -68,7 +68,7 @@ pub struct Plan {
     /// Configures how the quantity per period should be determined.
     /// Can be either `metered` or `licensed`.
     /// `licensed` automatically bills the `quantity` set when adding it to a subscription.
-    /// `metered` aggregates the total usage based on usage records.
+    /// `metered` bills the total usage reported for the period, such as meter events sent to the [meter](https://docs.stripe.com/api/billing/meter) attached to the price.
     /// Defaults to `licensed`.
     pub usage_type: stripe_shared::PlanUsageType,
 }

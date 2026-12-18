@@ -9,7 +9,7 @@ pub struct TreasuryReceivedDebitsResourceLinkedFlows {
     pub inbound_transfer: Option<String>,
     /// Set if the ReceivedDebit was created due to an [Issuing Authorization](https://docs.stripe.com/api#issuing_authorizations) object.
     pub issuing_authorization: Option<String>,
-    /// Set if the ReceivedDebit is also viewable as an [Issuing Dispute](https://docs.stripe.com/api#issuing_disputes) object.
+    /// Set if the ReceivedDebit is also viewable as an [Issuing Transaction](https://docs.stripe.com/api#issuing_transactions) object.
     pub issuing_transaction: Option<String>,
     /// Set if the ReceivedDebit was created due to a [Payout](https://docs.stripe.com/api#payouts) object.
     pub payout: Option<String>,

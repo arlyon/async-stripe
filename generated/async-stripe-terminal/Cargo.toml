@@ -33,12 +33,20 @@ deserialize = ["async-stripe-types/deserialize","async-stripe-shared/deserialize
 redact-generated-debug = ["async-stripe-types/redact-generated-debug","async-stripe-shared/redact-generated-debug"]
 terminal_configuration = []
 terminal_connection_token = []
+terminal_deploy_plan = []
+terminal_device_asset = []
+terminal_device_asset_version = []
+terminal_device_deploy_group = []
 terminal_location = []
 terminal_onboarding_link = []
 terminal_reader = []
 
 full = ["terminal_configuration",
 "terminal_connection_token",
+"terminal_deploy_plan",
+"terminal_device_asset",
+"terminal_device_asset_version",
+"terminal_device_deploy_group",
 "terminal_location",
 "terminal_onboarding_link",
 "terminal_reader"]

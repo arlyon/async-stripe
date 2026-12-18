@@ -9,6 +9,11 @@
 pub struct TerminalReader {
     /// The most recent action performed by the reader.
     pub action: Option<stripe_terminal::TerminalReaderReaderResourceReaderAction>,
+    /// Details about the last deployment for this Reader.
+    pub deployment_details: Option<stripe_terminal::TerminalReaderReaderResourceDeploymentDetails>,
+    /// The DeviceDeployGroup which this reader belongs to.
+    pub device_deploy_group:
+        Option<stripe_types::Expandable<stripe_terminal::TerminalDeviceDeployGroup>>,
     /// The current software version of the reader.
     pub device_sw_version: Option<String>,
     /// Device type of the reader.
@@ -19,12 +24,14 @@ pub struct TerminalReader {
     pub ip_address: Option<String>,
     /// Custom label given to the reader for easier identification.
     pub label: String,
+    /// The last time this reader reported to Stripe backend. Measured in seconds since the Unix epoch.
+    pub last_reported_at: Option<stripe_types::Timestamp>,
     /// The last time this reader reported to Stripe backend.
     /// Timestamp is measured in milliseconds since the Unix epoch.
     /// Unlike most other Stripe timestamp fields which use seconds, this field uses milliseconds.
     pub last_seen_at: Option<stripe_types::Timestamp>,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// The location identifier of the reader.
     pub location: Option<stripe_types::Expandable<stripe_terminal::TerminalLocation>>,
@@ -33,6 +40,8 @@ pub struct TerminalReader {
     pub metadata: std::collections::HashMap<String, String>,
     /// Serial number of the reader.
     pub serial_number: String,
+    /// A description of software versions on this reader.
+    pub software: Option<stripe_terminal::TerminalReaderReaderResourceSoftware>,
     /// The networking status of the reader.
     /// This value is `null` for mobile readers.
     /// We do not recommend using this field in flows that may block taking payments.
@@ -47,16 +56,22 @@ impl std::fmt::Debug for TerminalReader {
 #[doc(hidden)]
 pub struct TerminalReaderBuilder {
     action: Option<Option<stripe_terminal::TerminalReaderReaderResourceReaderAction>>,
+    deployment_details:
+        Option<Option<stripe_terminal::TerminalReaderReaderResourceDeploymentDetails>>,
+    device_deploy_group:
+        Option<Option<stripe_types::Expandable<stripe_terminal::TerminalDeviceDeployGroup>>>,
     device_sw_version: Option<Option<String>>,
     device_type: Option<stripe_terminal::TerminalReaderDeviceType>,
     id: Option<stripe_terminal::TerminalReaderId>,
     ip_address: Option<Option<String>>,
     label: Option<String>,
+    last_reported_at: Option<Option<stripe_types::Timestamp>>,
     last_seen_at: Option<Option<stripe_types::Timestamp>>,
     livemode: Option<bool>,
     location: Option<Option<stripe_types::Expandable<stripe_terminal::TerminalLocation>>>,
     metadata: Option<std::collections::HashMap<String, String>>,
     serial_number: Option<String>,
+    software: Option<Option<stripe_terminal::TerminalReaderReaderResourceSoftware>>,
     status: Option<Option<stripe_terminal::TerminalReaderStatus>>,
 }
 
@@ -101,16 +116,20 @@ const _: () = {
         fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
             Ok(match k {
                 "action" => Deserialize::begin(&mut self.action),
+                "deployment_details" => Deserialize::begin(&mut self.deployment_details),
+                "device_deploy_group" => Deserialize::begin(&mut self.device_deploy_group),
                 "device_sw_version" => Deserialize::begin(&mut self.device_sw_version),
                 "device_type" => Deserialize::begin(&mut self.device_type),
                 "id" => Deserialize::begin(&mut self.id),
                 "ip_address" => Deserialize::begin(&mut self.ip_address),
                 "label" => Deserialize::begin(&mut self.label),
+                "last_reported_at" => Deserialize::begin(&mut self.last_reported_at),
                 "last_seen_at" => Deserialize::begin(&mut self.last_seen_at),
                 "livemode" => Deserialize::begin(&mut self.livemode),
                 "location" => Deserialize::begin(&mut self.location),
                 "metadata" => Deserialize::begin(&mut self.metadata),
                 "serial_number" => Deserialize::begin(&mut self.serial_number),
+                "software" => Deserialize::begin(&mut self.software),
                 "status" => Deserialize::begin(&mut self.status),
                 _ => <dyn Visitor>::ignore(),
             })
@@ -119,16 +138,20 @@ const _: () = {
         fn deser_default() -> Self {
             Self {
                 action: Some(None),
+                deployment_details: Some(None),
+                device_deploy_group: Some(None),
                 device_sw_version: Some(None),
                 device_type: None,
                 id: None,
                 ip_address: Some(None),
                 label: None,
+                last_reported_at: Some(None),
                 last_seen_at: Some(None),
                 livemode: None,
                 location: Some(None),
                 metadata: None,
                 serial_number: None,
+                software: Some(None),
                 status: Some(None),
             }
         }
@@ -137,29 +160,37 @@ const _: () = {
             match core::mem::replace(self, Self::deser_default()) {
                 Self {
                     action: Some(action),
+                    deployment_details: Some(deployment_details),
+                    device_deploy_group: Some(device_deploy_group),
                     device_sw_version: Some(device_sw_version),
                     device_type: Some(device_type),
                     id: Some(id),
                     ip_address: Some(ip_address),
                     label: Some(label),
+                    last_reported_at: Some(last_reported_at),
                     last_seen_at: Some(last_seen_at),
                     livemode: Some(livemode),
                     location: Some(location),
                     metadata: Some(metadata),
                     serial_number: Some(serial_number),
+                    software: Some(software),
                     status: Some(status),
                 } => Some(Self::Out {
                     action,
+                    deployment_details,
+                    device_deploy_group,
                     device_sw_version,
                     device_type,
                     id,
                     ip_address,
                     label,
+                    last_reported_at,
                     last_seen_at,
                     livemode,
                     location,
                     metadata,
                     serial_number,
+                    software,
                     status,
                 }),
                 builder => {
@@ -195,18 +226,22 @@ const _: () = {
 impl serde::Serialize for TerminalReader {
     fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
         use serde::ser::SerializeStruct;
-        let mut s = s.serialize_struct("TerminalReader", 13)?;
+        let mut s = s.serialize_struct("TerminalReader", 17)?;
         s.serialize_field("action", &self.action)?;
+        s.serialize_field("deployment_details", &self.deployment_details)?;
+        s.serialize_field("device_deploy_group", &self.device_deploy_group)?;
         s.serialize_field("device_sw_version", &self.device_sw_version)?;
         s.serialize_field("device_type", &self.device_type)?;
         s.serialize_field("id", &self.id)?;
         s.serialize_field("ip_address", &self.ip_address)?;
         s.serialize_field("label", &self.label)?;
+        s.serialize_field("last_reported_at", &self.last_reported_at)?;
         s.serialize_field("last_seen_at", &self.last_seen_at)?;
         s.serialize_field("livemode", &self.livemode)?;
         s.serialize_field("location", &self.location)?;
         s.serialize_field("metadata", &self.metadata)?;
         s.serialize_field("serial_number", &self.serial_number)?;
+        s.serialize_field("software", &self.software)?;
         s.serialize_field("status", &self.status)?;
 
         s.serialize_field("object", "terminal.reader")?;

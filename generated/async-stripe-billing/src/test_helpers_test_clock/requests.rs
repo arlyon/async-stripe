@@ -325,7 +325,7 @@ impl AdvanceTestHelpersTestClockBuilder {
     }
 }
 /// Starts advancing a test clock to a specified time in the future.
-/// Advancement is done when status changes to `Ready`.
+/// Advancement is done when status changes to `ready`.
 #[derive(Clone)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[derive(serde::Serialize)]

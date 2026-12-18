@@ -33,7 +33,7 @@ pub struct IssuingTransaction {
     /// Unique identifier for the object.
     pub id: stripe_shared::IssuingTransactionId,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// The amount that the merchant will receive, denominated in `merchant_currency` and in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal).
     /// It will be different from `amount` if the merchant is taking payment in a different currency.

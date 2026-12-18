@@ -5,6 +5,8 @@
 pub struct DisputePaymentMethodDetailsKlarna {
     /// Chargeback loss reason mapped by Stripe from Klarna's chargeback loss reason
     pub chargeback_loss_reason_code: Option<String>,
+    /// The ID of the dispute in Klarna.
+    pub dispute_id: Option<String>,
     /// The reason for the dispute as defined by Klarna
     pub reason_code: Option<String>,
 }
@@ -17,6 +19,7 @@ impl std::fmt::Debug for DisputePaymentMethodDetailsKlarna {
 #[doc(hidden)]
 pub struct DisputePaymentMethodDetailsKlarnaBuilder {
     chargeback_loss_reason_code: Option<Option<String>>,
+    dispute_id: Option<Option<String>>,
     reason_code: Option<Option<String>>,
 }
 
@@ -63,21 +66,27 @@ const _: () = {
                 "chargeback_loss_reason_code" => {
                     Deserialize::begin(&mut self.chargeback_loss_reason_code)
                 }
+                "dispute_id" => Deserialize::begin(&mut self.dispute_id),
                 "reason_code" => Deserialize::begin(&mut self.reason_code),
                 _ => <dyn Visitor>::ignore(),
             })
         }
 
         fn deser_default() -> Self {
-            Self { chargeback_loss_reason_code: Some(None), reason_code: Some(None) }
+            Self {
+                chargeback_loss_reason_code: Some(None),
+                dispute_id: Some(None),
+                reason_code: Some(None),
+            }
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
             match core::mem::replace(self, Self::deser_default()) {
                 Self {
                     chargeback_loss_reason_code: Some(chargeback_loss_reason_code),
+                    dispute_id: Some(dispute_id),
                     reason_code: Some(reason_code),
-                } => Some(Self::Out { chargeback_loss_reason_code, reason_code }),
+                } => Some(Self::Out { chargeback_loss_reason_code, dispute_id, reason_code }),
                 builder => {
                     *self = builder;
                     None

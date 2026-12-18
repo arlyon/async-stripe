@@ -403,7 +403,7 @@ impl CreatePlanInlineProductParams {
 #[derive(serde::Serialize)]
 pub struct CreatePlanInlineProductParamsTaxDetails {
     /// A tax location ID.
-    /// Depending on the [tax code](/tax/tax-for-tickets/reference/tax-location-performance), this is required, optional, or not supported.
+    /// Depending on the [tax code](/tax/tax-codes), this is required, optional, or not supported.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub performance_location: Option<String>,
     /// A [tax code](https://docs.stripe.com/tax/tax-categories) ID.
@@ -702,7 +702,7 @@ impl CreatePlan {
     /// Configures how the quantity per period should be determined.
     /// Can be either `metered` or `licensed`.
     /// `licensed` automatically bills the `quantity` set when adding it to a subscription.
-    /// `metered` aggregates the total usage based on usage records.
+    /// `metered` bills the total usage reported for the period, such as meter events sent to the [meter](https://docs.stripe.com/api/billing/meter) attached to the price.
     /// Defaults to `licensed`.
     pub fn usage_type(mut self, usage_type: impl Into<stripe_shared::PlanUsageType>) -> Self {
         self.inner.usage_type = Some(usage_type.into());

@@ -22,7 +22,7 @@ pub struct TaxRegistration {
     /// Unique identifier for the object.
     pub id: stripe_misc::TaxRegistrationId,
     /// If the object exists in live mode, the value is `true`.
-    /// If the object exists in test mode, the value is `false`.
+    /// Otherwise, the value is `false`, including for objects in a sandbox.
     pub livemode: bool,
     /// The status of the registration.
     /// This field is present for convenience and can be deduced from `active_from` and `expires_at`.

@@ -63,6 +63,7 @@ pub struct PaymentIntentPaymentMethodOptions {
     pub upi: Option<stripe_shared::PaymentMethodOptionsUpi>,
     pub us_bank_account: Option<stripe_shared::PaymentIntentPaymentMethodOptionsUsBankAccount>,
     pub wechat_pay: Option<stripe_shared::PaymentMethodOptionsWechatPay>,
+    pub wero: Option<stripe_shared::PaymentMethodOptionsWero>,
     pub zip: Option<stripe_shared::PaymentMethodOptionsZip>,
 }
 #[cfg(feature = "redact-generated-debug")]
@@ -137,6 +138,7 @@ pub struct PaymentIntentPaymentMethodOptionsBuilder {
     upi: Option<Option<stripe_shared::PaymentMethodOptionsUpi>>,
     us_bank_account: Option<Option<stripe_shared::PaymentIntentPaymentMethodOptionsUsBankAccount>>,
     wechat_pay: Option<Option<stripe_shared::PaymentMethodOptionsWechatPay>>,
+    wero: Option<Option<stripe_shared::PaymentMethodOptionsWero>>,
     zip: Option<Option<stripe_shared::PaymentMethodOptionsZip>>,
 }
 
@@ -237,6 +239,7 @@ const _: () = {
                 "upi" => Deserialize::begin(&mut self.upi),
                 "us_bank_account" => Deserialize::begin(&mut self.us_bank_account),
                 "wechat_pay" => Deserialize::begin(&mut self.wechat_pay),
+                "wero" => Deserialize::begin(&mut self.wero),
                 "zip" => Deserialize::begin(&mut self.zip),
                 _ => <dyn Visitor>::ignore(),
             })
@@ -301,6 +304,7 @@ const _: () = {
                 upi: Some(None),
                 us_bank_account: Some(None),
                 wechat_pay: Some(None),
+                wero: Some(None),
                 zip: Some(None),
             }
         }
@@ -365,6 +369,7 @@ const _: () = {
                     upi: Some(upi),
                     us_bank_account: Some(us_bank_account),
                     wechat_pay: Some(wechat_pay),
+                    wero: Some(wero),
                     zip: Some(zip),
                 } => Some(Self::Out {
                     acss_debit,
@@ -424,6 +429,7 @@ const _: () = {
                     upi,
                     us_bank_account,
                     wechat_pay,
+                    wero,
                     zip,
                 }),
                 builder => {
