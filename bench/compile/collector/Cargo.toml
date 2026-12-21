@@ -9,11 +9,11 @@ rust-version.workspace = true
 anyhow = "1"
 cargo_metadata = "0.23.1"
 clap = { version = "4.5", features = ["derive"] }
-object = { version = "0.36.7", default-features = false, features = ["read", "std"] }
+object = { version = "0.41.1", default-features = false, features = ["read", "std"] }
 serde.workspace = true
 serde_json.workspace = true
-sha2 = "0.10"
+sha2 = "0.11"
 tempfile = "3"
-toml = "0.8"
+toml = "1.2"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "ansi"] }
