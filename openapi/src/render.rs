@@ -6,7 +6,7 @@ use crate::crates::CrateConfig;
 use crate::item_catalog::{CanonicalTypeRoot, ItemCatalog, ItemId, ItemProperties, ItemRecord};
 use crate::item_layout::{EmissionSite, ItemAddress, ItemLayout};
 use crate::item_origin::TypeRoot;
-use crate::rust_object::RustObject;
+use crate::rust_object::{EnumOfObjects, RustObject};
 use crate::rust_type::{Container, ExternalType, MapKey, PrimitiveType, RustType};
 use crate::types::RustIdent;
 
@@ -93,7 +93,7 @@ impl<'model> RenderContext<'model> {
     }
 
     pub(crate) fn item_address(self, item: ItemId) -> ItemAddress {
-        self.item_layout.placement(item).address()
+        self.item_layout.address(item)
     }
 
     pub fn display_type<'type_>(self, typ: &'type_ RustType) -> DisplayType<'model, 'type_> {
@@ -116,8 +116,12 @@ impl<'model> RenderContext<'model> {
         self.items.properties(item)
     }
 
+    pub(crate) fn enum_of_objects(self, item: ItemId) -> Option<&'model EnumOfObjects> {
+        self.items.enum_of_objects(item)
+    }
+
     pub(crate) fn assert_emits(self, item: ItemId) {
-        let actual = self.item_layout.placement(item).emission_site();
+        let actual = self.item_layout.site(item);
         assert_eq!(
             actual, self.emission_site,
             "attempted to emit {item:?} in the wrong source location"
@@ -283,12 +287,13 @@ mod tests {
     use super::{Lifetime, RenderContext};
     use crate::item_catalog::ItemCatalog;
     use crate::item_layout::{EmissionSite, ItemLayout};
+    use crate::layout::ComponentLayout;
     use crate::rust_type::{PrimitiveType, RustType};
 
     #[test]
     fn constructor_signatures_preserve_borrowing() {
         let items = ItemCatalog::default();
-        let layout = ItemLayout::for_test(vec![]);
+        let layout = ItemLayout::for_test(ComponentLayout::for_test(&[]), vec![]);
         let config = crate::crates::test_config();
         let context = RenderContext::new(&layout, &items, EmissionSite::Webhooks, &config);
 

@@ -1,13 +1,15 @@
+use std::collections::HashSet;
+
 use crate::component_catalog::ComponentId;
 use crate::components::Components;
 use crate::crates::{Crate, CrateConfig};
 use crate::item_catalog::{ItemCatalog, ItemId};
 use crate::item_origin::{ItemOrigin, TypeRoot};
-use crate::layout::ComponentLayout;
-use crate::rust_object::{ObjectKind, RustObject};
+use crate::layout::{ComponentLayout, ComponentPlacement};
+use crate::rust_object::ObjectKind;
 use crate::rust_type::DeclarationRoot;
 
-/// The source file or module group in which an item is emitted.
+/// The generated source file in which an item is written.
 ///
 /// This is deliberately distinct from a crate. Component models and requests
 /// can share a crate while still requiring separate local namespaces.
@@ -15,192 +17,146 @@ use crate::rust_type::DeclarationRoot;
 pub(crate) enum EmissionSite {
     ComponentTypes(ComponentId),
     ComponentRequests(ComponentId),
-    /// A public owner and any local children in their own module.
-    Standalone {
-        item: ItemId,
-        krate: Crate,
-    },
+    /// The given override's own module in the shared crate.
+    SharedOverride(ItemId),
     Webhooks,
-}
-
-impl EmissionSite {
-    pub(crate) fn krate(self, component_layout: &ComponentLayout) -> Option<Crate> {
-        match self {
-            Self::ComponentTypes(component) => {
-                Some(component_layout.placement(component).types_crate())
-            }
-            Self::ComponentRequests(component) => {
-                Some(component_layout.placement(component).request_crate())
-            }
-            Self::Standalone { krate, .. } => Some(krate),
-            Self::Webhooks => None,
-        }
-    }
 }
 
 /// How generated code names an item from another type.
 #[derive(Debug, Copy, Clone, Eq, PartialEq)]
 pub(crate) enum ItemAddress {
-    /// The item is only valid within its emission site and is written without a
-    /// module or crate qualifier.
+    /// The item is only named within its own file, without a qualifier.
     Local,
     /// The item is publicly reachable from this generated crate's root.
     CrateRoot(Crate),
 }
 
-#[derive(Debug, Copy, Clone, Eq, PartialEq)]
-pub(crate) struct ItemPlacement {
-    emission_site: EmissionSite,
-    address: ItemAddress,
+#[derive(Debug, Copy, Clone)]
+struct ItemPlacement {
+    site: EmissionSite,
+    /// Whether the item can be named from other files, through its crate root.
+    exported: bool,
 }
 
-impl ItemPlacement {
-    pub(crate) const fn emission_site(self) -> EmissionSite {
-        self.emission_site
-    }
-
-    pub(crate) const fn address(self) -> ItemAddress {
-        self.address
-    }
-}
-
-/// Explicit emission placement for every canonical Rust item.
+/// Where every item is written and how other code names it.
 ///
-/// The current constructor records the existing component-based behavior. A
-/// future item-level layout policy can produce the same table without changing
-/// rendering.
+/// Items are placed by file; the crate of each file comes from the component
+/// placements held here, so there is one record of which crate owns what.
 #[derive(Debug, Clone)]
 pub(crate) struct ItemLayout {
+    components: ComponentLayout,
     placements: Vec<ItemPlacement>,
 }
 
 impl ItemLayout {
-    #[cfg(test)]
-    pub(crate) fn for_test(placements: Vec<(EmissionSite, ItemAddress)>) -> Self {
-        Self {
-            placements: placements
-                .into_iter()
-                .map(|(emission_site, address)| ItemPlacement { emission_site, address })
-                .collect(),
-        }
-    }
-
-    /// Validate a complete placement table in canonical `ItemId` order.
-    /// Alternate policies can construct their final table directly rather than
-    /// mutating an already validated default and remembering to revalidate it.
-    pub(crate) fn from_placements(
-        placements: impl IntoIterator<Item = (EmissionSite, ItemAddress)>,
+    pub(crate) fn new(
+        components: &Components,
         items: &ItemCatalog,
-        component_layout: &ComponentLayout,
+        component_layout: ComponentLayout,
         config: &CrateConfig,
     ) -> anyhow::Result<Self> {
-        let layout = Self {
-            placements: placements
-                .into_iter()
-                .map(|(emission_site, address)| ItemPlacement { emission_site, address })
-                .collect(),
-        };
-        layout.validate(items, component_layout, config)?;
+        let placements = items
+            .iter()
+            .map(|(_, record)| {
+                let site = emission_site(components, items, &record.origin)?;
+                let exported = record.origin.path.is_empty()
+                    && matches!(
+                        site,
+                        EmissionSite::ComponentTypes(_) | EmissionSite::SharedOverride(_)
+                    );
+                Ok(ItemPlacement { site, exported })
+            })
+            .collect::<anyhow::Result<_>>()?;
+        let layout = Self { components: component_layout, placements };
+        layout.validate_names(items, config)?;
         Ok(layout)
     }
 
-    pub(crate) fn from_component_layout(
-        components: &Components,
-        items: &ItemCatalog,
-        component_layout: &ComponentLayout,
-        config: &CrateConfig,
-    ) -> anyhow::Result<Self> {
-        let mut placements = Vec::with_capacity(items.len());
-        for (item, record) in items.iter() {
-            let emission_site = emission_site(components, items, &record.origin)?;
-            let address =
-                item_address(record.origin.path.is_empty(), emission_site, component_layout);
-            debug_assert_eq!(item.index(), placements.len());
-            placements.push((emission_site, address));
-        }
-        Self::from_placements(placements, items, component_layout, config)
+    /// `placements` gives each item's site and whether it is exported.
+    #[cfg(test)]
+    pub(crate) fn for_test(
+        components: ComponentLayout,
+        placements: Vec<(EmissionSite, bool)>,
+    ) -> Self {
+        let placements = placements
+            .into_iter()
+            .map(|(site, exported)| ItemPlacement { site, exported })
+            .collect();
+        Self { components, placements }
     }
 
     #[track_caller]
-    pub(crate) fn placement(&self, item: ItemId) -> ItemPlacement {
-        self.placements[item.index()]
+    pub(crate) fn component(&self, component: ComponentId) -> ComponentPlacement {
+        self.components.placement(component)
     }
 
-    pub(crate) fn validate(
-        &self,
-        items: &ItemCatalog,
-        component_layout: &ComponentLayout,
-        config: &CrateConfig,
-    ) -> anyhow::Result<()> {
-        anyhow::ensure!(
-            self.placements.len() == items.len(),
-            "item layout and canonical item counts differed"
-        );
-        let mut local_names = std::collections::HashSet::new();
-        let mut public_names = std::collections::HashSet::new();
-        for (item, record) in items.iter() {
-            let placement = self.placement(item);
-            anyhow::ensure!(
-                local_names.insert((placement.emission_site, &record.metadata.ident)),
-                "duplicate item name in emission site: {}",
-                record.metadata.ident
-            );
-            if let ItemAddress::CrateRoot(krate) = placement.address {
-                anyhow::ensure!(
-                    public_names.insert((krate, &record.metadata.ident)),
-                    "duplicate public item name in {}: {}",
-                    krate.crate_name(config),
-                    record.metadata.ident
-                );
-                if let Some(object) = record.object()
-                    && let RustObject::Struct(strukt) = &object.definition
-                {
-                    anyhow::ensure!(
-                        strukt.vis.is_public(),
-                        "private declaration cannot have crate-root addressability: {}",
-                        record.metadata.ident
-                    );
-                }
-                anyhow::ensure!(
-                    !matches!(
-                        placement.emission_site,
-                        EmissionSite::ComponentRequests(_) | EmissionSite::Webhooks
-                    ),
-                    "item has crate-root addressability in a local-only module: {item:?}"
-                );
-                anyhow::ensure!(
-                    placement.emission_site.krate(component_layout) == Some(krate),
-                    "item crate differed from its emission site: {item:?}"
-                );
+    #[track_caller]
+    pub(crate) fn site(&self, item: ItemId) -> EmissionSite {
+        self.placements[item.index()].site
+    }
+
+    #[track_caller]
+    pub(crate) fn address(&self, item: ItemId) -> ItemAddress {
+        let placement = self.placements[item.index()];
+        match self.site_crate(placement.site) {
+            Some(krate) if placement.exported => ItemAddress::CrateRoot(krate),
+            _ => ItemAddress::Local,
+        }
+    }
+
+    /// The generated crate containing `site`. Webhooks belong to a handwritten
+    /// crate with its own manifest.
+    pub(crate) fn site_crate(&self, site: EmissionSite) -> Option<Crate> {
+        match site {
+            EmissionSite::ComponentTypes(component) => {
+                Some(self.component(component).types_crate())
             }
-            if let EmissionSite::Standalone { item: owner, .. } = placement.emission_site {
+            EmissionSite::ComponentRequests(component) => {
+                Some(self.component(component).request_crate())
+            }
+            EmissionSite::SharedOverride(_) => Some(Crate::SHARED),
+            EmissionSite::Webhooks => None,
+        }
+    }
+
+    /// Generated names come from the spec, so a new spec can introduce clashes.
+    fn validate_names(&self, items: &ItemCatalog, config: &CrateConfig) -> anyhow::Result<()> {
+        let mut local_names = HashSet::new();
+        let mut public_names = HashSet::new();
+        for (item, record) in items.iter() {
+            let ident = &record.metadata.ident;
+            let site = self.site(item);
+            anyhow::ensure!(
+                local_names.insert((site, ident)),
+                "duplicate item name in {site:?}: {ident}"
+            );
+            if let ItemAddress::CrateRoot(krate) = self.address(item) {
                 anyhow::ensure!(
-                    owner.index() < items.len()
-                        && self.placement(owner).emission_site == placement.emission_site,
-                    "standalone module owner had a different emission site: {item:?}"
+                    public_names.insert((krate, ident)),
+                    "duplicate public item name in {}: {ident}",
+                    krate.crate_name(config)
                 );
-                anyhow::ensure!(
-                    matches!(self.placement(owner).address, ItemAddress::CrateRoot(_)),
-                    "standalone module owner must be exported: {owner:?}"
-                );
-                if matches!(placement.address, ItemAddress::CrateRoot(_)) {
-                    anyhow::ensure!(
-                        item == owner,
-                        "standalone module only exports its owner: {owner:?}, not {item:?}"
-                    );
-                }
             }
         }
         Ok(())
     }
 }
 
+/// Items are written with the root they came from: nested declarations stay
+/// with their parents, and ID types with their models.
 fn emission_site(
     components: &Components,
     items: &ItemCatalog,
     origin: &ItemOrigin,
 ) -> anyhow::Result<EmissionSite> {
-    let site = match &origin.type_root {
+    let root = &origin.type_root;
+    let root_item = || {
+        items
+            .root(root)
+            .and_then(|root| root.declaration)
+            .ok_or_else(|| anyhow::anyhow!("root had no declaration: {root:?}"))
+    };
+    let site = match root {
         TypeRoot::Declaration(
             DeclarationRoot::Component(component) | DeclarationRoot::ObjectId(component),
         ) => EmissionSite::ComponentTypes(*component),
@@ -209,13 +165,9 @@ fn emission_site(
         | TypeRoot::OperationReturn(operation) => {
             EmissionSite::ComponentRequests(components.operation_record(*operation).component)
         }
-        root @ TypeRoot::Declaration(DeclarationRoot::Deduplicated { component, .. }) => {
-            let declaration = items
-                .root(root)
-                .and_then(|root| root.declaration)
-                .ok_or_else(|| anyhow::anyhow!("deduplicated root had no declaration: {root:?}"))?;
+        TypeRoot::Declaration(DeclarationRoot::Deduplicated { component, .. }) => {
             let object = items
-                .get(declaration)
+                .get(root_item()?)
                 .object()
                 .ok_or_else(|| anyhow::anyhow!("deduplicated root was not an object: {root:?}"))?;
             match object.usage.kind {
@@ -225,31 +177,10 @@ fn emission_site(
                 }
             }
         }
-        root @ TypeRoot::Declaration(DeclarationRoot::Shared(_)) => {
-            let declaration = items
-                .root(root)
-                .and_then(|root| root.declaration)
-                .ok_or_else(|| anyhow::anyhow!("shared root had no declaration: {root:?}"))?;
-            EmissionSite::Standalone { item: declaration, krate: Crate::SHARED }
+        TypeRoot::Declaration(DeclarationRoot::Shared(_)) => {
+            EmissionSite::SharedOverride(root_item()?)
         }
         TypeRoot::Webhook(_) => EmissionSite::Webhooks,
     };
     Ok(site)
-}
-
-fn item_address(
-    is_root: bool,
-    emission_site: EmissionSite,
-    component_layout: &ComponentLayout,
-) -> ItemAddress {
-    if !is_root {
-        return ItemAddress::Local;
-    }
-    match emission_site {
-        EmissionSite::ComponentTypes(component) => {
-            ItemAddress::CrateRoot(component_layout.placement(component).types_crate())
-        }
-        EmissionSite::Standalone { krate, .. } => ItemAddress::CrateRoot(krate),
-        EmissionSite::ComponentRequests(_) | EmissionSite::Webhooks => ItemAddress::Local,
-    }
 }

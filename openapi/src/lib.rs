@@ -7,7 +7,6 @@ pub mod crate_inference;
 mod crate_table;
 pub mod crates;
 mod deduplication;
-mod exports;
 mod graph;
 mod item_catalog;
 mod item_layout;

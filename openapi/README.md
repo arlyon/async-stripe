@@ -74,24 +74,19 @@ Code generation has explicit stages:
    rendering metadata from represented declarations, computes lifetime/`Copy`/`Eq` properties, validates the supported
    enum rendering forms, and builds canonical requests together. Completed models provide read-only access.
 6. **Final placement** selects the legacy Shared promotions using the parsed component references, preserving
-   existing output, then freezes component and item placement. Another policy can inspect the finalized representation
-   before choosing placement. Each item has an explicit emission site and either local or crate-root addressability.
-   Crate dependencies follow represented declarations, associated IDs, request signatures and constructor fields. Public
-   export decisions are shared with rendering. The represented dependency calculation adds no implicit Shared edges;
-   default assembly supplies the legacy facade dependencies separately. Local references must stay within their emission
-   site.
+   existing output, then builds one `ItemLayout` recording the crate of each component and the file of each item. Items
+   are written with the root they came from, and are named either locally or through their crate root. Crate
+   dependencies follow represented declarations, associated IDs, request signatures and constructor fields. The
+   represented dependency calculation adds no implicit Shared edges; default assembly supplies the legacy facade
+   dependencies separately. Local references must stay within their file.
 7. **Rendering** validates that the lowered Rust crate dependencies are acyclic and uses them for generated Cargo
    dependencies and feature forwarding. One `ItemEmitter` routes every canonical declaration to its selected file and
    writes the corresponding module declarations and exports. The existing traversal preserves source order; IDs and
-   nested declarations are emitted independently using their own placements. An emission-site-scoped `RenderContext`
-   resolves references and writes Rust syntax directly. The current path policy deliberately preserves absolute
-   generated-crate aliases; path shortening is a separate output-changing decision.
+   nested declarations are emitted as separate items. An emission-site-scoped `RenderContext` resolves references and
+   writes Rust syntax directly. The current path policy deliberately preserves absolute generated-crate aliases; path
+   shortening is a separate output-changing decision.
 8. **Materialization** writes generated bindings to the staging tree, runs rustfmt directly to a checked fixed point,
    and installs them unless `--no-install` was requested.
-
-Alternative item-placement policies can pass a complete table to `ItemLayout::from_placements`, which validates it
-before returning a layout. Fixture references use canonical declaration names through the public component facades,
-preserving existing output even when a model is relocated.
 
 Each `CodeGen` owns its `CrateConfig`. The CLI loads `gen_crates.toml`; library callers can pass another owned
 configuration to `CodeGen::with_config`. Crate handles are run-local and resolve names through their configuration.
@@ -114,12 +109,10 @@ Composite candidate matching remains conservative: field documentation and neste
 equality. Broader structural matching and more flexible usage compatibility need concrete cases and explicit rules for
 the resulting public API and documentation.
 
-The default placement policy keeps ID newtypes with their models and nested declarations with their parents. Emission
-itself no longer requires that grouping: a public declaration can occupy a standalone module in a selected generated
-crate, with local children sharing that site or independently exported children elsewhere. Placement does not change
-Rust visibility. Existing component model/ID facades and shared override exports follow the selected addresses. Webhook
-references and feature gates follow item addresses too; its handwritten manifest still needs the corresponding
-dependency and feature. Selecting a new production placement policy remains follow-up work.
+Placement keeps ID newtypes with their models and nested declarations with their parents. Only overrides get a module of
+their own, in the shared crate. When a component's types are written to the shared crate, the crate with its requests
+reexports them. Webhook references and feature gates follow item addresses; the webhook crate's handwritten manifest
+still needs the corresponding dependency and feature.
 
 Operation declarations and their generated request specifications are owned together by the operation catalog and keyed
 by `OperationId`; component model objects contain only model data. This keeps request traversal and lookup independent

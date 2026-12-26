@@ -7,15 +7,15 @@ use petgraph::prelude::DiGraphMap;
 use tracing::{debug, info};
 
 use crate::components::{Components, infer_components};
-use crate::crate_dependencies::{crate_dependencies, validate_crate_dependencies};
+use crate::crate_dependencies::{
+    crate_dependencies, legacy_facade_dependencies, validate_crate_dependencies,
+};
 use crate::crate_inference::CrateInferenceWarning;
 use crate::crate_table::generate_crate_table;
 use crate::crates::{Crate, CrateConfig};
-use crate::exports::legacy_facade_dependencies;
 use crate::item_catalog::{ItemCatalog, ItemMetadata};
-use crate::item_layout::{EmissionSite, ItemAddress, ItemLayout};
+use crate::item_layout::{EmissionSite, ItemLayout};
 use crate::item_origin::TypeRoot;
-use crate::layout::ComponentLayout;
 use crate::object_writing::ItemEmitter;
 use crate::output::GeneratedWorkspace;
 use crate::output_locations::OutputLocations;
@@ -33,7 +33,6 @@ pub struct CodeGen {
     pub(crate) config: CrateConfig,
     pub(crate) components: Components,
     pub(crate) model: RustModel,
-    component_layout: ComponentLayout,
     pub(crate) item_layout: ItemLayout,
     pub(crate) crate_dependencies: DiGraphMap<Crate, ()>,
     pub(crate) spec: Spec,
@@ -86,19 +85,9 @@ impl CodeGen {
         })?;
         let component_layout =
             components.legacy_model_layout(request_owners, &reference_graph, &config)?;
-        let item_layout = ItemLayout::from_component_layout(
-            &components,
-            model.items(),
-            &component_layout,
-            &config,
-        )?;
-        let mut crate_dependencies = crate_dependencies(
-            model.items(),
-            model.requests(),
-            &component_layout,
-            &item_layout,
-            &config,
-        )?;
+        let item_layout = ItemLayout::new(&components, model.items(), component_layout, &config)?;
+        let mut crate_dependencies =
+            crate_dependencies(model.items(), model.requests(), &item_layout, &config)?;
         for (source, target) in legacy_facade_dependencies(config.all()) {
             crate_dependencies.add_edge(source, target, ());
         }
@@ -107,7 +96,6 @@ impl CodeGen {
             config,
             components,
             model,
-            component_layout,
             item_layout,
             crate_dependencies,
             spec,
@@ -137,7 +125,7 @@ impl CodeGen {
     }
 
     pub(crate) fn output_locations(&self) -> OutputLocations<'_> {
-        OutputLocations::new(&self.components, &self.component_layout, &self.config)
+        OutputLocations::new(&self.components, &self.item_layout, &self.config)
     }
 
     fn write_api_version_file(&self, output: &mut GeneratedWorkspace) -> anyhow::Result<()> {
@@ -159,7 +147,7 @@ impl CodeGen {
 
     fn write_declarations(&self, output: &mut GeneratedWorkspace) -> anyhow::Result<()> {
         let items = self.model.items();
-        let mut emitter = ItemEmitter::new(items, &self.item_layout, self.output_locations());
+        let mut emitter = ItemEmitter::new(items, self.output_locations());
         // This traversal preserves source order. Every declaration, including
         // recursively introduced children, is routed by its own item placement.
         for (&component, object) in &self.components.components {
@@ -188,7 +176,6 @@ impl CodeGen {
                 .and_then(|root| root.declaration)
                 .expect("shared item declaration was not cataloged");
             emitter.emit(item, output)?;
-            emitter.reexport(item, Crate::SHARED, output)?;
         }
         for webhook in &self.components.webhook_objs {
             let root = TypeRoot::Webhook(webhook.event_type.clone());
@@ -211,7 +198,6 @@ impl CodeGen {
         output.write("crate_info.md", generate_crate_table(self.output_locations()))?;
         Self::write_object_info_for_testing(
             self.model.items(),
-            &self.item_layout,
             self.output_locations(),
             &mut output,
         )?;
@@ -268,7 +254,6 @@ impl CodeGen {
 
     pub(crate) fn write_object_info_for_testing(
         items: &ItemCatalog,
-        item_layout: &ItemLayout,
         locations: OutputLocations<'_>,
         output: &mut GeneratedWorkspace,
     ) -> anyhow::Result<()> {
@@ -281,13 +266,8 @@ impl CodeGen {
             }
             let path = components.component_name(component);
             let model = items.component_root(component);
-            anyhow::ensure!(
-                matches!(item_layout.placement(model).address(), ItemAddress::CrateRoot(_)),
-                "fixture model is not publicly addressable: {path}"
-            );
-            // Component exports keep the model available from its service
-            // facade even when its canonical declaration is placed elsewhere.
-            // Preserve that path spelling, using the actual declaration name.
+            // The crate with the component's requests always exports its model,
+            // even when the types are written to the shared crate.
             let krate = locations.request_crate(component);
             let import_path =
                 format!("{}::{}", krate.lib_name(config), items.get(model).metadata.ident);

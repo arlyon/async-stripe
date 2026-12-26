@@ -8,9 +8,8 @@ use indoc::formatdoc;
 use crate::STRIPE_TYPES;
 use crate::component_catalog::ComponentId;
 use crate::crates::Crate;
-use crate::exports::{PublicExport, component_exports};
 use crate::item_catalog::{ItemCatalog, ItemId, RustItem};
-use crate::item_layout::{EmissionSite, ItemLayout};
+use crate::item_layout::EmissionSite;
 use crate::output::GeneratedWorkspace;
 use crate::output_locations::OutputLocations;
 use crate::render::{Lifetime, RenderContext};
@@ -53,7 +52,7 @@ impl RenderContext<'_> {
                         writer.write_fieldless_enum_variants(out, variants);
                     }
                     RustObject::Enum(variants) => {
-                        if let Some(objects) = &object.enum_of_objects {
+                        if let Some(objects) = self.enum_of_objects(item) {
                             writer.write_enum_of_objects(out, objects);
                         } else {
                             writer.write_arbitrary_enum_variants(out, variants);
@@ -79,7 +78,7 @@ impl RenderContext<'_> {
                 write_object_trait(out, ident, self.display_type(id_typ));
             }
             (RustObject::Enum(_), Some(ObjectIdentity::ObjectUnion)) => {
-                let Some(object_names) = &object.enum_of_objects else {
+                let Some(object_names) = self.enum_of_objects(item) else {
                     panic!("Object {ident} is an enum that is not a union of stripe objects");
                 };
                 let ObjectUnion(objects) = object_names else {
@@ -101,7 +100,6 @@ impl RenderContext<'_> {
 /// Children are visited in declaration order, but each has its own placement.
 pub(crate) struct ItemEmitter<'a> {
     items: &'a ItemCatalog,
-    layout: &'a ItemLayout,
     locations: OutputLocations<'a>,
     emitted: Vec<bool>,
     files: HashMap<PathBuf, EmissionSite>,
@@ -109,14 +107,9 @@ pub(crate) struct ItemEmitter<'a> {
 }
 
 impl<'a> ItemEmitter<'a> {
-    pub(crate) fn new(
-        items: &'a ItemCatalog,
-        layout: &'a ItemLayout,
-        locations: OutputLocations<'a>,
-    ) -> Self {
+    pub(crate) fn new(items: &'a ItemCatalog, locations: OutputLocations<'a>) -> Self {
         Self {
             items,
-            layout,
             locations,
             emitted: vec![false; items.len()],
             files: HashMap::new(),
@@ -131,9 +124,10 @@ impl<'a> ItemEmitter<'a> {
     ) -> anyhow::Result<()> {
         ensure!(!self.emitted[item.index()], "declaration emitted twice: {item:?}");
         self.emitted[item.index()] = true;
-        let site = self.layout.placement(item).emission_site();
+        let site = self.locations.layout.site(item);
         let path = self.open_site(site, output)?;
-        let context = RenderContext::new(self.layout, self.items, site, self.locations.config);
+        let context =
+            RenderContext::new(self.locations.layout, self.items, site, self.locations.config);
         let mut text = String::new();
         context.write_item_definition(item, &mut text);
         output.append(&path, text)?;
@@ -156,7 +150,8 @@ impl<'a> ItemEmitter<'a> {
         }
         let site = EmissionSite::ComponentRequests(component);
         let path = self.open_site(site, output)?;
-        let context = RenderContext::new(self.layout, self.items, site, self.locations.config);
+        let context =
+            RenderContext::new(self.locations.layout, self.items, site, self.locations.config);
         for request in requests {
             if let Some(item) = request.params.as_ref().and_then(|params| params.declaration) {
                 self.emit(item, output)?;
@@ -169,35 +164,21 @@ impl<'a> ItemEmitter<'a> {
         output.append(path, "\n")
     }
 
+    /// Keep a component's types available beside its requests when they are
+    /// written to another crate.
     pub(crate) fn component_reexports(
         &self,
         component: ComponentId,
         output: &mut GeneratedWorkspace,
     ) -> anyhow::Result<()> {
-        for export in
-            component_exports(component, self.items, self.layout, self.locations.component_layout)?
-        {
-            self.write_export(export, output)?;
-        }
-        Ok(())
-    }
-
-    pub(crate) fn reexport(
-        &self,
-        item: ItemId,
-        facade: Crate,
-        output: &mut GeneratedWorkspace,
-    ) -> anyhow::Result<()> {
-        self.write_export(PublicExport::item(item, facade, self.layout)?, output)
-    }
-
-    fn write_export(
-        &self,
-        export: PublicExport,
-        output: &mut GeneratedWorkspace,
-    ) -> anyhow::Result<()> {
-        if let Some((facade, text)) = export.render(self.items, self.locations) {
-            output.append(facade.get_path_to_mod(self.locations.config), text)?;
+        let placement = self.locations.placement(component);
+        if placement.types_split_from_requests() {
+            let config = self.locations.config;
+            let module = self.locations.components.get_by_id(component).mod_path();
+            output.append(
+                placement.request_crate().get_path_to_mod(config),
+                format!("pub use {}::{module}::*;", placement.types_crate().lib_name(config)),
+            )?;
         }
         Ok(())
     }
@@ -244,20 +225,20 @@ impl<'a> ItemEmitter<'a> {
                     EmissionSite::ComponentTypes(component),
                 ))
             }
-            EmissionSite::Standalone { item, krate } => {
-                Some((krate, self.locations.standalone_module(item, self.items), site))
+            EmissionSite::SharedOverride(item) => {
+                let module = self.locations.override_module(item, self.items).to_owned();
+                Some((Crate::SHARED, module, site))
             }
             EmissionSite::Webhooks => None,
         };
-        if let Some((krate, module, owner)) = module {
-            ensure!(module != "mod", "standalone module would replace the crate root");
-            if let Some(previous) = self.modules.insert((krate, module.clone()), owner) {
-                ensure!(
-                    previous == owner,
-                    "output module {}::{module} has conflicting owners: {previous:?} and {owner:?}",
-                    krate.lib_name(self.locations.config)
-                );
-            }
+        if let Some((krate, module, owner)) = module
+            && let Some(previous) = self.modules.insert((krate, module.clone()), owner)
+        {
+            ensure!(
+                previous == owner,
+                "output module {}::{module} has conflicting owners: {previous:?} and {owner:?}",
+                krate.lib_name(self.locations.config)
+            );
         }
         match site {
             EmissionSite::ComponentTypes(component) => {
@@ -303,11 +284,11 @@ impl<'a> ItemEmitter<'a> {
                 )?;
                 output.append(&path, "use stripe_client_core::{StripeClient, StripeBlockingClient, StripeRequest, RequestBuilder, StripeMethod};\n\n")?;
             }
-            EmissionSite::Standalone { item, krate } => {
-                let module = self.locations.standalone_module(item, self.items);
+            EmissionSite::SharedOverride(item) => {
+                let module = self.locations.override_module(item, self.items);
                 let ident = &self.items.get(item).metadata.ident;
                 output.append(
-                    krate.get_path_to_mod(self.locations.config),
+                    Crate::SHARED.get_path_to_mod(self.locations.config),
                     format!("pub mod {module}; pub use {module}::{ident};"),
                 )?;
             }

@@ -49,8 +49,8 @@ fn write_event_object(
             .map(|item| context.item(item).metadata.ident.clone())
             .unwrap_or_else(|| RustIdent::create(&webhook_obj.event_type));
 
-        // Both component payloads and inline unions follow the actual item
-        // address. Their declarations have already been emitted through ItemLayout.
+        // Both component payloads and inline unions are named by item
+        // address. Their declarations have already been emitted.
         let payload_item = payload.item_id().context("expected a lowered webhook payload item")?;
         let printable = context.display_type(payload).to_string();
         let feature_gate = match context.item_address(payload_item) {

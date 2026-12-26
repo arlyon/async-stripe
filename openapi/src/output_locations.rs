@@ -1,33 +1,31 @@
 use std::path::PathBuf;
 
-use heck::ToSnakeCase;
-
 use crate::component_catalog::ComponentId;
 use crate::components::Components;
 use crate::crates::{Crate, CrateConfig};
 use crate::item_catalog::{ItemCatalog, ItemId};
-use crate::item_layout::EmissionSite;
-use crate::layout::{ComponentLayout, ComponentPlacement};
+use crate::item_layout::{EmissionSite, ItemLayout};
+use crate::layout::ComponentPlacement;
 
 /// Resolves frozen component placement into crate and file destinations.
 #[derive(Copy, Clone)]
 pub(crate) struct OutputLocations<'a> {
     pub(crate) components: &'a Components,
-    pub(crate) component_layout: &'a ComponentLayout,
+    pub(crate) layout: &'a ItemLayout,
     pub(crate) config: &'a CrateConfig,
 }
 
 impl<'a> OutputLocations<'a> {
     pub(crate) const fn new(
         components: &'a Components,
-        component_layout: &'a ComponentLayout,
+        layout: &'a ItemLayout,
         config: &'a CrateConfig,
     ) -> Self {
-        Self { components, component_layout, config }
+        Self { components, layout, config }
     }
 
     pub(crate) fn placement(self, component: ComponentId) -> ComponentPlacement {
-        self.component_layout.placement(component)
+        self.layout.component(component)
     }
 
     pub(crate) fn request_crate(self, component: ComponentId) -> Crate {
@@ -57,12 +55,8 @@ impl<'a> OutputLocations<'a> {
         self.requests_folder_path(component).join("requests.rs")
     }
 
-    pub(crate) fn standalone_module(self, item: ItemId, items: &ItemCatalog) -> String {
-        let ident = &items.get(item).metadata.ident;
-        self.components
-            .extra_types
-            .get(ident)
-            .map_or_else(|| ident.to_snake_case(), |typ| typ.mod_path.clone())
+    pub(crate) fn override_module(self, item: ItemId, items: &ItemCatalog) -> &'a str {
+        &self.components.extra_types[&items.get(item).metadata.ident].mod_path
     }
 
     /// Resolve the selected emission site rather than the declaration's origin.
@@ -70,9 +64,9 @@ impl<'a> OutputLocations<'a> {
         match site {
             EmissionSite::ComponentTypes(component) => self.types_content_path(component),
             EmissionSite::ComponentRequests(component) => self.requests_content_path(component),
-            EmissionSite::Standalone { item, krate } => krate
+            EmissionSite::SharedOverride(item) => Crate::SHARED
                 .get_path(self.config)
-                .join(format!("{}.rs", self.standalone_module(item, items))),
+                .join(format!("{}.rs", self.override_module(item, items))),
             EmissionSite::Webhooks => PathBuf::from("async-stripe-webhook/mod.rs"),
         }
     }

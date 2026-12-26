@@ -29,9 +29,8 @@ fn finalize_object(
         ItemMetadata::new(RustIdent::create("probe")),
         usage,
     )?;
-    let mut catalog = builder.finish()?;
+    let mut catalog = builder.finish();
     catalog.lower_named_references()?;
-    catalog.classify_enums(&components);
     let items = ItemCatalogDraft { catalog }.finish(&components)?;
     Ok((items, item))
 }
@@ -136,9 +135,7 @@ fn final_union_tags_follow_represented_struct_discriminators() {
     };
     strukt.object_field = Some("changed_customer".to_owned());
     let items = draft.finish(&components).unwrap();
-    let Some(EnumOfObjects::ObjectUnion(members)) =
-        &items.get(union).object().unwrap().enum_of_objects
-    else {
+    let Some(EnumOfObjects::ObjectUnion(members)) = items.enum_of_objects(union) else {
         panic!("expected object union");
     };
     assert!(members.contains_key("changed_customer"));

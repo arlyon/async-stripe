@@ -1,9 +1,8 @@
 use super::{ItemCatalog, ItemId, ItemMetadata, RustItem};
 use crate::component_catalog::{ComponentCatalog, ComponentId};
 use crate::components::Components;
-use crate::crate_dependencies::{crate_dependencies, validate_crate_dependencies};
 use crate::crates::Crate;
-use crate::item_layout::{EmissionSite, ItemAddress, ItemLayout};
+use crate::item_layout::{EmissionSite, ItemLayout};
 use crate::item_origin::TypeRoot;
 use crate::layout::ComponentLayout;
 use crate::object_writing::ItemEmitter;
@@ -15,12 +14,12 @@ use crate::output_locations::OutputLocations;
 use crate::render::RenderContext;
 use crate::request_model::{RequestCatalog, RequestModel};
 use crate::rust_object::{
-    EnumVariant, FieldlessVariant, ObjectMetadata, RustObject, Struct, StructField, Visibility,
+    EnumVariant, FieldlessVariant, ObjectMetadata, RustObject, Struct, StructField,
 };
 use crate::rust_type::RustType;
 use crate::stripe_object::{StripeObject, StripeResource};
 use crate::types::{ComponentName, RustIdent};
-use crate::webhook::{WebhookObject, write_generated_for_webhooks};
+use crate::webhook::WebhookObject;
 
 fn krate(name: &str) -> Crate {
     crate::crates::test_config().find(name).unwrap()
@@ -121,36 +120,16 @@ impl Fixture {
         }
     }
 
-    fn layout(&self, moved: &[(ItemId, Crate)]) -> ItemLayout {
-        let default = ItemLayout::from_component_layout(
-            &self.components,
-            &self.items,
-            &self.component_layout,
-            &crate::crates::test_config(),
-        )
-        .unwrap();
-        ItemLayout::from_placements(
-            self.items.iter().map(|(item, _)| {
-                if let Some(&(_, krate)) = moved.iter().find(|(moved, _)| *moved == item) {
-                    (EmissionSite::Standalone { item, krate }, ItemAddress::CrateRoot(krate))
-                } else {
-                    let placement = default.placement(item);
-                    (placement.emission_site(), placement.address())
-                }
-            }),
-            &self.items,
-            &self.component_layout,
-            &self.config,
-        )
-        .unwrap()
+    fn layout(&self) -> ItemLayout {
+        ItemLayout::new(&self.components, &self.items, self.component_layout.clone(), &self.config)
+            .unwrap()
     }
 
     fn emit(&self, layout: &ItemLayout) -> anyhow::Result<GeneratedWorkspace> {
         let mut output = GeneratedWorkspace::default();
         let mut emitter = ItemEmitter::new(
             &self.items,
-            layout,
-            OutputLocations::new(&self.components, &self.component_layout, &self.config),
+            OutputLocations::new(&self.components, layout, &self.config),
         );
         for component in [self.customer, self.charge] {
             emitter.emit(self.items.component_root(component), &mut output)?;
@@ -167,34 +146,6 @@ impl Fixture {
 
 fn contents<'a>(output: &'a GeneratedWorkspace, path: &str) -> &'a str {
     std::str::from_utf8(output.contents(path).unwrap()).unwrap()
-}
-
-#[test]
-fn production_layout_constructor_checks_complete_addresses() {
-    let fixture = Fixture::new();
-    let error =
-        ItemLayout::from_placements([], &fixture.items, &fixture.component_layout, &fixture.config)
-            .unwrap_err();
-    assert!(error.to_string().contains("item layout and canonical item counts differed"));
-
-    let default = fixture.layout(&[]);
-    let customer = fixture.items.component_root(fixture.customer);
-    let error = ItemLayout::from_placements(
-        fixture.items.iter().map(|(item, _)| {
-            let placement = default.placement(item);
-            let address = if item == customer {
-                ItemAddress::CrateRoot(krate("billing"))
-            } else {
-                placement.address()
-            };
-            (placement.emission_site(), address)
-        }),
-        &fixture.items,
-        &fixture.component_layout,
-        &fixture.config,
-    )
-    .unwrap_err();
-    assert!(error.to_string().contains("item crate differed from its emission site"));
 }
 
 #[test]
@@ -228,20 +179,21 @@ fn fixture_checks_follow_the_canonical_model_name_through_its_facade() {
         ItemMetadata::new(ident)
     })
     .unwrap();
-    let model = fixture.items.component_root(fixture.customer);
-    let id = fixture.items.component_id_item(fixture.customer).unwrap();
-    let layout = fixture.layout(&[(model, Crate::SHARED), (id, Crate::SHARED)]);
+    fixture.component_layout = ComponentLayout::for_test(&[
+        (fixture.customer, krate("core"), Crate::SHARED),
+        (fixture.charge, krate("billing"), krate("billing")),
+    ]);
+    let layout = fixture.layout();
     let mut output = fixture.emit(&layout).unwrap();
     crate::codegen::CodeGen::write_object_info_for_testing(
         &fixture.items,
-        &layout,
-        OutputLocations::new(&fixture.components, &fixture.component_layout, &fixture.config),
+        OutputLocations::new(&fixture.components, &layout, &fixture.config),
         &mut output,
     )
     .unwrap();
     assert!(
         contents(&output, "crates/async-stripe-core/src/mod.rs")
-            .contains("pub use stripe_shared::RenamedCustomer;")
+            .contains("pub use stripe_shared::customer::*;")
     );
     let checks = contents(&output, "tests/mod.rs");
     assert!(checks.contains("check_object::<stripe_core::RenamedCustomer>"));
@@ -249,242 +201,19 @@ fn fixture_checks_follow_the_canonical_model_name_through_its_facade() {
 }
 
 #[test]
-fn webhook_union_references_and_feature_gates_follow_its_placement() {
-    let (mut fixture, draft, item) = object_union_draft();
-    fixture.items = draft.finish(&fixture.components).unwrap();
-    for target in [None, Some(Crate::SHARED), Some(krate("payment"))] {
-        let moved = target.map(|krate| (item, krate)).into_iter().collect::<Vec<_>>();
-        let layout = fixture.layout(&moved);
-        let mut output = GeneratedWorkspace::default();
-        write_generated_for_webhooks(
-            RenderContext::new(&layout, &fixture.items, EmissionSite::Webhooks, &fixture.config),
-            &fixture.components.webhook_objs,
-            &mut output,
-        )
-        .unwrap();
-        let webhook = contents(&output, "async-stripe-webhook/mod.rs");
-        let name = target.map_or_else(
-            || "TestCreated".to_string(),
-            |krate| format!("{}::TestCreated", krate.lib_name(&fixture.config)),
-        );
-        assert!(webhook.contains(&format!("TestCreated(Box<{name}>),")));
-        assert_eq!(
-            webhook.matches("#[cfg(feature = \"async-stripe-payment\")]").count(),
-            if target == Some(krate("payment")) { 3 } else { 0 }
-        );
-    }
-}
-
-#[test]
-fn moving_an_id_changes_its_file_references_and_facade_export() {
-    let fixture = Fixture::new();
-    let id = fixture.items.component_id_item(fixture.customer).unwrap();
-    let layout = fixture.layout(&[(id, Crate::SHARED)]);
-    let graph = crate_dependencies(
-        &fixture.items,
-        [(fixture.customer, std::slice::from_ref(&fixture.request))],
-        &fixture.component_layout,
-        &layout,
-        &crate::crates::test_config(),
-    )
-    .unwrap();
-    validate_crate_dependencies(&graph).unwrap();
-    let output = fixture.emit(&layout).unwrap();
-    let model = contents(&output, "crates/async-stripe-core/src/customer/types.rs");
-    assert!(model.contains("stripe_shared::CustomerId"));
-    assert!(!model.contains("def_id!(CustomerId)"));
-    assert_eq!(
-        contents(&output, "crates/async-stripe-shared/src/customer_id.rs")
-            .matches("def_id!(CustomerId)")
-            .count(),
-        1
-    );
-    assert!(
-        contents(&output, "crates/async-stripe-shared/src/mod.rs")
-            .contains("pub use customer_id::CustomerId;")
-    );
-    assert!(
-        contents(&output, "crates/async-stripe-core/src/mod.rs")
-            .contains("pub use stripe_shared::CustomerId;")
-    );
-}
-
-#[test]
-fn moved_request_declarations_and_nested_types_follow_their_own_placements() {
-    let fixture = Fixture::new();
-    let params = fixture.request.params.as_ref().unwrap().declaration.unwrap();
-    let child = fixture.items.get(params).children[0];
-    let returned = fixture.request.returned.declaration.unwrap();
-    let layout = fixture.layout(&[
-        (params, krate("payment")),
-        (child, Crate::SHARED),
-        (returned, Crate::SHARED),
-    ]);
-    let graph = crate_dependencies(
-        &fixture.items,
-        [(fixture.customer, std::slice::from_ref(&fixture.request))],
-        &fixture.component_layout,
-        &layout,
-        &crate::crates::test_config(),
-    )
-    .unwrap();
-    validate_crate_dependencies(&graph).unwrap();
-    // The request constructor names Charge directly, in addition to referring
-    // to the parameter declaration in payment. Both direct edges are required.
-    assert!(graph.contains_edge(krate("core"), krate("billing")));
-    assert!(graph.contains_edge(krate("core"), krate("payment")));
-    let output = fixture.emit(&layout).unwrap();
-    let requests = contents(&output, "crates/async-stripe-core/src/customer/requests.rs");
-    assert!(requests.contains("stripe_payment::CustomerParams"));
-    assert!(requests.contains("stripe_shared::CustomerResponse"));
-    assert!(requests.contains("stripe_shared::CustomerParamsMode"));
-    assert!(!requests.contains("pub struct CustomerParams"));
-    assert!(!requests.contains("pub struct CustomerResponse"));
-    assert!(!requests.contains("pub enum CustomerParamsMode"));
-    assert!(
-        contents(&output, "crates/async-stripe-payment/src/customer_params.rs")
-            .contains("pub struct CustomerParams")
-    );
-    assert!(
-        contents(&output, "crates/async-stripe-shared/src/customer_response.rs")
-            .contains("pub struct CustomerResponse")
-    );
-    assert!(
-        contents(&output, "crates/async-stripe-shared/src/customer_params_mode.rs")
-            .contains("pub enum CustomerParamsMode")
-    );
-}
-
-#[test]
-fn moving_a_parent_does_not_make_its_local_children_visible_elsewhere() {
-    let fixture = Fixture::new();
-    let params = fixture.request.params.as_ref().unwrap().declaration.unwrap();
-    let layout = fixture.layout(&[(params, krate("payment"))]);
-    let error = crate_dependencies(
-        &fixture.items,
-        [(fixture.customer, std::slice::from_ref(&fixture.request))],
-        &fixture.component_layout,
-        &layout,
-        &crate::crates::test_config(),
-    )
-    .unwrap_err();
-    assert!(format!("{error:#}").contains("is not visible"));
-}
-
-#[test]
 fn declarations_must_be_emitted_exactly_once() {
     let fixture = Fixture::new();
-    let layout = fixture.layout(&[]);
+    let layout = fixture.layout();
     let mut output = GeneratedWorkspace::default();
     let mut emitter = ItemEmitter::new(
         &fixture.items,
-        &layout,
-        OutputLocations::new(&fixture.components, &fixture.component_layout, &fixture.config),
+        OutputLocations::new(&fixture.components, &layout, &fixture.config),
     );
     let model = fixture.items.component_root(fixture.customer);
     emitter.emit(model, &mut output).unwrap();
     assert!(emitter.emit(model, &mut output).unwrap_err().to_string().contains("emitted twice"));
     // Emitting a model no longer implicitly emits its ID.
     assert!(emitter.finish().unwrap_err().to_string().contains("CustomerId"));
-}
-
-#[test]
-fn different_standalone_modules_cannot_silently_share_a_file() {
-    let mut fixture = Fixture::new();
-    let id = fixture.items.component_id_item(fixture.customer).unwrap();
-    let returned = fixture.request.returned.declaration.unwrap();
-    fixture.items.items[returned.index()].metadata.ident = RustIdent::unchanged("CustomerID");
-    let layout = fixture.layout(&[(id, Crate::SHARED), (returned, Crate::SHARED)]);
-    assert!(fixture.emit(&layout).unwrap_err().to_string().contains("different emission sites"));
-}
-
-#[test]
-fn placing_a_private_declaration_in_a_public_module_does_not_change_its_visibility() {
-    let mut fixture = Fixture::new();
-    let params = fixture.request.params.as_ref().unwrap().declaration.unwrap();
-    let child = fixture.items.get(params).children[0];
-    let layout = fixture.layout(&[(params, krate("payment")), (child, Crate::SHARED)]);
-    let RustItem::Object(object) = &mut fixture.items.items[params.index()].item else { panic!() };
-    let RustObject::Struct(strukt) = &mut object.definition else { panic!() };
-    strukt.vis = Visibility::Private;
-    assert!(
-        layout
-            .validate(&fixture.items, &fixture.component_layout, &fixture.config)
-            .unwrap_err()
-            .to_string()
-            .contains("private declaration")
-    );
-}
-
-#[test]
-fn request_setters_cannot_access_private_fields_in_another_module() {
-    let mut fixture = Fixture::new();
-    let params = fixture.request.params.as_ref().unwrap().declaration.unwrap();
-    let child = fixture.items.get(params).children[0];
-    let layout = fixture.layout(&[(params, krate("payment")), (child, Crate::SHARED)]);
-    // Required values go through the parameter type's public constructor.
-    let RustItem::Object(object) = &mut fixture.items.items[params.index()].item else { panic!() };
-    let RustObject::Struct(strukt) = &mut object.definition else { panic!() };
-    strukt.fields[0].vis = Visibility::Private;
-    crate_dependencies(
-        &fixture.items,
-        [(fixture.customer, std::slice::from_ref(&fixture.request))],
-        &fixture.component_layout,
-        &layout,
-        &crate::crates::test_config(),
-    )
-    .unwrap();
-    // Optional values are set directly on the inner struct by the wrapper.
-    let RustItem::Object(object) = &mut fixture.items.items[params.index()].item else { panic!() };
-    let RustObject::Struct(strukt) = &mut object.definition else { panic!() };
-    strukt.fields[1].vis = Visibility::Private;
-    let error = crate_dependencies(
-        &fixture.items,
-        [(fixture.customer, std::slice::from_ref(&fixture.request))],
-        &fixture.component_layout,
-        &layout,
-        &crate::crates::test_config(),
-    )
-    .unwrap_err();
-    assert!(format!("{error:#}").contains("cannot set private parameter field mode"));
-}
-
-#[test]
-fn moving_a_model_and_its_id_keeps_the_request_module_and_public_facade() {
-    let fixture = Fixture::new();
-    let model = fixture.items.component_root(fixture.customer);
-    let id = fixture.items.component_id_item(fixture.customer).unwrap();
-    let layout = fixture.layout(&[(model, Crate::SHARED), (id, Crate::SHARED)]);
-    let graph = crate_dependencies(
-        &fixture.items,
-        [(fixture.customer, std::slice::from_ref(&fixture.request))],
-        &fixture.component_layout,
-        &layout,
-        &crate::crates::test_config(),
-    )
-    .unwrap();
-    validate_crate_dependencies(&graph).unwrap();
-    let output = fixture.emit(&layout).unwrap();
-    assert!(
-        contents(&output, "crates/async-stripe-shared/src/customer.rs")
-            .contains("pub struct Customer")
-    );
-    assert!(output.contents("crates/async-stripe-core/src/customer/types.rs").is_none());
-    let facade = contents(&output, "crates/async-stripe-core/src/mod.rs");
-    assert!(facade.contains("pub mod customer;"));
-    assert!(facade.contains("pub use stripe_shared::Customer;"));
-    assert!(facade.contains("pub use stripe_shared::CustomerId;"));
-    assert!(
-        !contents(&output, "crates/async-stripe-core/src/customer/mod.rs").contains("mod types;")
-    );
-}
-
-#[test]
-fn a_standalone_model_cannot_shadow_its_request_directory() {
-    let fixture = Fixture::new();
-    let model = fixture.items.component_root(fixture.customer);
-    let layout = fixture.layout(&[(model, krate("core"))]);
-    assert!(fixture.emit(&layout).unwrap_err().to_string().contains("conflicting owners"));
 }
 
 #[test]
@@ -539,7 +268,7 @@ fn finalization_rejects_a_representation_that_adds_a_component_lifetime() {
 }
 
 #[test]
-fn selecting_id_storage_updates_request_dependencies_without_rewriting_inference() {
+fn requests_render_the_selected_representation_without_rewriting_inference() {
     let fixture = Fixture::new();
     let mut draft = super::ItemCatalogDraft::build(&fixture.components, |component| {
         ItemMetadata::new(fixture.components.get_by_id(component).ident().clone())
@@ -557,26 +286,7 @@ fn selecting_id_storage_updates_request_dependencies_without_rewriting_inference
     };
     strukt.fields[0].rust_type = RustType::Item(charge_id);
     let model = crate::rust_model::RustModel::from_draft(&fixture.components, draft).unwrap();
-    let layout = fixture.layout(&[(charge_id, Crate::SHARED)]);
-    let before = crate_dependencies(
-        &fixture.items,
-        [(fixture.customer, std::slice::from_ref(&fixture.request))],
-        &fixture.component_layout,
-        &layout,
-        &fixture.config,
-    )
-    .unwrap();
-    let after = crate_dependencies(
-        model.items(),
-        model.requests(),
-        &fixture.component_layout,
-        &layout,
-        &fixture.config,
-    )
-    .unwrap();
-    assert!(before.contains_edge(krate("core"), krate("billing")));
-    assert!(!after.contains_edge(krate("core"), krate("billing")));
-    assert!(after.contains_edge(krate("core"), Crate::SHARED));
+    let layout = fixture.layout();
     assert_eq!(
         fixture.components.requests_for_component(fixture.customer)[0]
             .param_struct_fields()
@@ -591,7 +301,7 @@ fn selecting_id_storage_updates_request_dependencies_without_rewriting_inference
         &fixture.config,
     );
     let request = model.requests_for_component(fixture.customer)[0].generate(context);
-    assert!(request.contains("stripe_shared::ChargeId"));
+    assert!(request.contains("stripe_billing::ChargeId"));
     assert!(!request.contains("stripe_billing::Charge>"));
 }
 
@@ -656,18 +366,17 @@ fn finalization_refreshes_object_enum_membership_before_rendering() {
     };
     variants.pop();
     let model = crate::rust_model::RustModel::from_draft(&fixture.components, draft).unwrap();
-    let layout = ItemLayout::from_component_layout(
+    let layout = ItemLayout::new(
         &fixture.components,
         model.items(),
-        &fixture.component_layout,
+        fixture.component_layout.clone(),
         &fixture.config,
     )
     .unwrap();
     let mut output = GeneratedWorkspace::default();
     let mut emitter = ItemEmitter::new(
         model.items(),
-        &layout,
-        OutputLocations::new(&fixture.components, &fixture.component_layout, &fixture.config),
+        OutputLocations::new(&fixture.components, &layout, &fixture.config),
     );
     emitter.emit(union, &mut output).unwrap();
     let rendered = contents(&output, "async-stripe-webhook/mod.rs");

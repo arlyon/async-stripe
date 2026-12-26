@@ -2,8 +2,7 @@ use super::{CanonicalTypeRoot, CatalogBuilder, ItemCatalog, ItemId, ItemMetadata
 use crate::component_catalog::{ComponentCatalog, ComponentId};
 use crate::crate_dependencies::{crate_dependencies, validate_crate_dependencies};
 use crate::crates::Crate;
-use crate::exports::legacy_facade_dependencies;
-use crate::item_layout::{EmissionSite, ItemAddress, ItemLayout};
+use crate::item_layout::{EmissionSite, ItemLayout};
 use crate::item_origin::TypeRoot;
 use crate::layout::ComponentLayout;
 use crate::operations::OperationType;
@@ -42,14 +41,15 @@ fn collect(builder: &mut CatalogBuilder, component: ComponentId, object: RustObj
 }
 
 fn finish(builder: CatalogBuilder) -> ItemCatalog {
-    let mut items = builder.finish().unwrap();
+    let mut items = builder.finish();
     items.lower_named_references().unwrap();
     items.validate_lowered_structure().unwrap();
     items
 }
 
-fn placement(component: ComponentId, krate: Crate) -> (EmissionSite, ItemAddress) {
-    (EmissionSite::ComponentTypes(component), ItemAddress::CrateRoot(krate))
+/// An item exported from `component`'s types file.
+fn exported(component: ComponentId) -> (EmissionSite, bool) {
+    (EmissionSite::ComponentTypes(component), true)
 }
 
 #[test]
@@ -59,8 +59,7 @@ fn unused_configured_crates_do_not_add_represented_dependencies() {
     let graph = crate_dependencies(
         &items,
         [],
-        &ComponentLayout::for_test(&[]),
-        &ItemLayout::for_test(vec![]),
+        &ItemLayout::for_test(ComponentLayout::for_test(&[]), vec![]),
         &config,
     )
     .unwrap();
@@ -70,9 +69,9 @@ fn unused_configured_crates_do_not_add_represented_dependencies() {
 }
 
 #[test]
-fn id_references_follow_the_id_item_instead_of_the_model() {
-    let (charge, customer, other) = components();
-    let (core, billing, payment) = (krate("core"), krate("billing"), krate("payment"));
+fn id_references_are_dependencies_on_the_models_crate() {
+    let (charge, customer, _) = components();
+    let (core, billing) = (krate("core"), krate("billing"));
     let mut builder = CatalogBuilder::default();
     collect(
         &mut builder,
@@ -85,23 +84,15 @@ fn id_references_follow_the_id_item_instead_of_the_model() {
     collect(&mut builder, customer, RustObject::Struct(Struct::new(vec![])));
     builder.collect_id_newtype(customer, RustIdent::create("customer_id")).unwrap();
     let items = finish(builder);
-    let component_layout = ComponentLayout::for_test(&[
-        (charge, core, core),
-        (customer, billing, billing),
-        (other, payment, payment),
-    ]);
-    // A counterfactual item layout: CustomerId lives with payment types while
-    // Customer remains in billing. Component identity must not decide the edge.
-    let layout = ItemLayout::for_test(vec![
-        placement(charge, core),
-        placement(customer, billing),
-        placement(other, payment),
-    ]);
-    let graph =
-        crate_dependencies(&items, [], &component_layout, &layout, &crate::crates::test_config())
-            .unwrap();
-    assert!(graph.contains_edge(core, payment));
-    assert!(!graph.contains_edge(core, billing));
+    let component_layout =
+        ComponentLayout::for_test(&[(charge, core, core), (customer, billing, billing)]);
+    // The ID is written with its model.
+    let layout = ItemLayout::for_test(
+        component_layout.clone(),
+        vec![exported(charge), exported(customer), exported(customer)],
+    );
+    let graph = crate_dependencies(&items, [], &layout, &crate::crates::test_config()).unwrap();
+    assert!(graph.contains_edge(core, billing));
     assert!(!graph.contains_edge(core, core));
     validate_crate_dependencies(&graph).unwrap();
 }
@@ -131,11 +122,10 @@ fn model_and_request_dependencies_use_their_own_source_crates() {
         (customer, payment, payment),
         (other, treasury, treasury),
     ]);
-    let layout = ItemLayout::for_test(vec![
-        placement(charge, billing),
-        placement(customer, payment),
-        placement(other, treasury),
-    ]);
+    let layout = ItemLayout::for_test(
+        component_layout.clone(),
+        vec![exported(charge), exported(customer), exported(other)],
+    );
     // Each signature position is independently required, including roots that
     // reference an existing item without introducing a request declaration.
     for position in ["path", "params", "return"] {
@@ -161,7 +151,6 @@ fn model_and_request_dependencies_use_their_own_source_crates() {
         let graph = crate_dependencies(
             &items,
             [(charge, requests.as_slice())],
-            &component_layout,
             &layout,
             &crate::crates::test_config(),
         )
@@ -187,10 +176,9 @@ fn object_impl_associated_id_type_is_a_dependency() {
     let items = finish(builder);
     let component_layout =
         ComponentLayout::for_test(&[(charge, core, core), (customer, billing, billing)]);
-    let layout = ItemLayout::for_test(vec![placement(charge, core), placement(customer, billing)]);
-    let graph =
-        crate_dependencies(&items, [], &component_layout, &layout, &crate::crates::test_config())
-            .unwrap();
+    let layout =
+        ItemLayout::for_test(component_layout.clone(), vec![exported(charge), exported(customer)]);
+    let graph = crate_dependencies(&items, [], &layout, &crate::crates::test_config()).unwrap();
     assert!(graph.contains_edge(core, billing));
 }
 
@@ -209,15 +197,17 @@ fn local_items_must_be_visible_from_the_emission_site_even_within_one_crate() {
     );
     collect(&mut builder, customer, RustObject::Struct(Struct::new(vec![])));
     let items = finish(builder);
-    let same_module = ItemLayout::for_test(vec![
-        placement(charge, core),
-        (EmissionSite::ComponentTypes(charge), ItemAddress::Local),
-    ]);
+    let component_layout =
+        ComponentLayout::for_test(&[(charge, core, core), (customer, core, core)]);
+    let same_module = ItemLayout::for_test(
+        component_layout.clone(),
+        vec![exported(charge), (EmissionSite::ComponentTypes(charge), false)],
+    );
     let graph = crate::module_dependencies::module_dependencies(&items, [], &same_module).unwrap();
     assert_eq!(graph.len(), 1);
     for site in [EmissionSite::ComponentTypes(customer), EmissionSite::ComponentRequests(charge)] {
         let different_module =
-            ItemLayout::for_test(vec![placement(charge, core), (site, ItemAddress::Local)]);
+            ItemLayout::for_test(component_layout.clone(), vec![exported(charge), (site, false)]);
         let error = crate::module_dependencies::module_dependencies(&items, [], &different_module)
             .unwrap_err();
         assert!(format!("{error:#}").contains("is not visible"));
@@ -225,38 +215,7 @@ fn local_items_must_be_visible_from_the_emission_site_even_within_one_crate() {
 }
 
 #[test]
-fn relocating_a_shared_override_includes_its_public_facade_dependency() {
-    let core = krate("core");
-    let mut builder = CatalogBuilder::default();
-    let item = builder
-        .collect_root_object(
-            TypeRoot::Declaration(DeclarationRoot::Shared(RustIdent::create("api_version"))),
-            &RustObject::Struct(Struct::new(vec![])),
-            ItemMetadata::new(RustIdent::create("api_version")),
-            ObjectUsage::type_def(),
-        )
-        .unwrap();
-    let items = finish(builder);
-    let component_layout = ComponentLayout::for_test(&[]);
-    let layout = ItemLayout::for_test(vec![(
-        EmissionSite::Standalone { item, krate: core },
-        ItemAddress::CrateRoot(core),
-    )]);
-    let config = crate::crates::test_config();
-    let mut graph = crate_dependencies(&items, [], &component_layout, &layout, &config).unwrap();
-    assert!(graph.contains_edge(Crate::SHARED, core));
-    assert!(!graph.contains_edge(core, Crate::SHARED));
-    validate_crate_dependencies(&graph).unwrap();
-    // The legacy facade requirements turn this otherwise valid represented
-    // graph into a cycle. Other packaging can keep the represented DAG.
-    for (source, target) in legacy_facade_dependencies(config.all()) {
-        graph.add_edge(source, target, ());
-    }
-    assert!(validate_crate_dependencies(&graph).is_err());
-}
-
-#[test]
-fn counterfactual_cycles_are_reportable_but_rejected_before_generation() {
+fn crate_cycles_are_rejected() {
     let (charge, customer, _) = components();
     let core = krate("core");
     let mut builder = CatalogBuilder::default();
@@ -273,10 +232,8 @@ fn counterfactual_cycles_are_reportable_but_rejected_before_generation() {
     let component_layout =
         ComponentLayout::for_test(&[(charge, core, Crate::SHARED), (customer, core, core)]);
     let layout =
-        ItemLayout::for_test(vec![placement(charge, Crate::SHARED), placement(customer, core)]);
-    let graph =
-        crate_dependencies(&items, [], &component_layout, &layout, &crate::crates::test_config())
-            .unwrap();
+        ItemLayout::for_test(component_layout.clone(), vec![exported(charge), exported(customer)]);
+    let graph = crate_dependencies(&items, [], &layout, &crate::crates::test_config()).unwrap();
     assert!(graph.contains_edge(Crate::SHARED, core));
     assert!(graph.contains_edge(core, Crate::SHARED));
     assert!(validate_crate_dependencies(&graph).unwrap_err().to_string().contains("cycle"));

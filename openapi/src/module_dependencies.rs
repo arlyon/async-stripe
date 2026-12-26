@@ -6,7 +6,6 @@ use crate::component_catalog::ComponentId;
 use crate::item_catalog::ItemCatalog;
 use crate::item_layout::{EmissionSite, ItemAddress, ItemLayout};
 use crate::request_model::RequestModel;
-use crate::rust_object::RustObject;
 use crate::rust_type::RustType;
 
 /// Actual type uses between emitted modules, including isolated modules and
@@ -20,7 +19,7 @@ pub(crate) fn module_dependencies<'a>(
 ) -> anyhow::Result<ModuleDependencies> {
     let mut graph = ModuleDependencies::new();
     for (item, record) in items.iter() {
-        let source = layout.placement(item).emission_site();
+        let source = layout.site(item);
         graph.entry(source).or_default();
         record.visit_type_uses(|typ| {
             add_type_dependencies(&mut graph, source, typ, layout).with_context(|| {
@@ -32,23 +31,6 @@ pub(crate) fn module_dependencies<'a>(
         let source = EmissionSite::ComponentRequests(component);
         for request in requests {
             graph.entry(source).or_default();
-            // The request builder sets optional fields directly, so moving a
-            // parameter declaration cannot silently widen its visibility.
-            if let Some(params_root) = &request.params
-                && let Some(RustObject::Struct(params)) = items.object_for_type(&params_root.typ)
-            {
-                let param_site = layout
-                    .placement(params_root.typ.item_id().expect("parameter struct has no item"))
-                    .emission_site();
-                for field in &params.fields {
-                    anyhow::ensure!(
-                        param_site == source || field.required || field.vis.is_public(),
-                        "request {} cannot set private parameter field {} in another emission site",
-                        request.ident,
-                        field.field_name
-                    );
-                }
-            }
             request
                 .visit_type_uses(items, |typ| {
                     add_type_dependencies(&mut graph, source, typ, layout)
@@ -67,14 +49,13 @@ fn add_type_dependencies(
 ) -> anyhow::Result<()> {
     match typ {
         RustType::Item(item) => {
-            let target = layout.placement(*item);
+            let target = layout.site(*item);
             anyhow::ensure!(
-                target.address() != ItemAddress::Local || target.emission_site() == source,
-                "local item {item:?} is not visible from {source:?}; emitted in {:?}",
-                target.emission_site(),
+                target == source || layout.address(*item) != ItemAddress::Local,
+                "local item {item:?} is not visible from {source:?}; emitted in {target:?}",
             );
-            graph.entry(source).or_default().insert(target.emission_site());
-            graph.entry(target.emission_site()).or_default();
+            graph.entry(source).or_default().insert(target);
+            graph.entry(target).or_default();
         }
         RustType::Container(container) => {
             add_type_dependencies(graph, source, container.value_typ(), layout)?;

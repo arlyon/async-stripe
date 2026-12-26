@@ -3,8 +3,8 @@ use petgraph::prelude::DiGraphMap;
 
 use crate::component_catalog::ComponentId;
 use crate::components::Components;
+use crate::crate_dependencies::legacy_facade_dependencies;
 use crate::crates::{Crate, CrateConfig};
-use crate::exports::legacy_facade_dependencies;
 use crate::layout::ComponentPlacement;
 
 pub type ComponentReferenceGraph = DiGraphMap<ComponentId, ()>;
