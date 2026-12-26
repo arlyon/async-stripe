@@ -88,12 +88,7 @@ fn object_union_draft() -> (Components, ItemCatalogDraft, ItemId, ComponentId) {
         ItemMetadata::new(components.get_by_id(component).ident().clone())
     })
     .unwrap();
-    let union = draft
-        .catalog
-        .root(&TypeRoot::Webhook("test.created".to_owned()))
-        .unwrap()
-        .declaration
-        .unwrap();
+    let union = draft.catalog.declared_item(&TypeRoot::Webhook("test.created".to_owned())).unwrap();
     (components, draft, union, customer)
 }
 

@@ -265,13 +265,18 @@ impl ItemCatalog {
     }
 
     pub fn component_root(&self, component: ComponentId) -> ItemId {
-        self.root(&TypeRoot::Declaration(DeclarationRoot::Component(component)))
-            .and_then(|root| root.declaration)
+        self.declared_item(&TypeRoot::Declaration(DeclarationRoot::Component(component)))
             .unwrap_or_else(|| panic!("component root was not cataloged: {component:?}"))
     }
 
     pub fn root(&self, root: &TypeRoot) -> Option<&CanonicalTypeRoot> {
         self.roots.get(root)
+    }
+
+    /// The item declared at `root`. Roots that only refer to another root's item,
+    /// like a request returning a component, have none.
+    pub(crate) fn declared_item(&self, root: &TypeRoot) -> Option<ItemId> {
+        self.root(root)?.declaration
     }
 
     /// Every root that introduces a declaration, in no particular order.
@@ -280,8 +285,7 @@ impl ItemCatalog {
     }
 
     pub(crate) fn component_id_item(&self, component: ComponentId) -> Option<ItemId> {
-        self.root(&TypeRoot::Declaration(DeclarationRoot::ObjectId(component)))
-            .and_then(|root| root.declaration)
+        self.declared_item(&TypeRoot::Declaration(DeclarationRoot::ObjectId(component)))
     }
 
     pub(crate) fn object_for_type(&self, typ: &RustType) -> Option<&RustObject> {

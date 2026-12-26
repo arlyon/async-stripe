@@ -152,8 +152,7 @@ fn emission_site(
     let root = &origin.type_root;
     let root_item = || {
         items
-            .root(root)
-            .and_then(|root| root.declaration)
+            .declared_item(root)
             .ok_or_else(|| anyhow::anyhow!("root had no declaration: {root:?}"))
     };
     let site = match root {

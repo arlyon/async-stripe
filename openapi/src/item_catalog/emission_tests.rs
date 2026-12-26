@@ -19,7 +19,7 @@ use crate::rust_object::{
 use crate::rust_type::RustType;
 use crate::stripe_object::{StripeObject, StripeResource};
 use crate::types::{ComponentName, RustIdent};
-use crate::webhook::WebhookObject;
+use crate::webhook::{WebhookObject, write_generated_for_webhooks};
 
 fn krate(name: &str) -> Crate {
     crate::crates::test_config().find(name).unwrap()
@@ -201,6 +201,41 @@ fn fixture_checks_follow_the_canonical_model_name_through_its_facade() {
 }
 
 #[test]
+fn webhook_payloads_outside_the_shared_crate_are_feature_gated() {
+    let mut fixture = Fixture::new();
+    fixture.component_layout = ComponentLayout::for_test(&[
+        (fixture.customer, krate("core"), Crate::SHARED),
+        (fixture.charge, krate("billing"), krate("billing")),
+    ]);
+    fixture.components.webhook_objs =
+        [("customer.created", fixture.customer), ("charge.succeeded", fixture.charge)]
+            .map(|(event, component)| WebhookObject {
+                event_type: event.to_string(),
+                doc: String::new(),
+                typ: RustType::component(component),
+            })
+            .into();
+    fixture.items = ItemCatalog::build(&fixture.components, |component| {
+        ItemMetadata::new(fixture.components.get_by_id(component).ident().clone())
+    })
+    .unwrap();
+    let layout = fixture.layout();
+    let mut output = GeneratedWorkspace::default();
+    write_generated_for_webhooks(
+        RenderContext::new(&layout, &fixture.items, EmissionSite::Webhooks, &fixture.config),
+        &fixture.components.webhook_objs,
+        &mut output,
+    )
+    .unwrap();
+    let webhook = contents(&output, "async-stripe-webhook/mod.rs");
+    assert!(webhook.contains("CustomerCreated(Box<stripe_shared::Customer>),"));
+    assert!(webhook.contains("ChargeSucceeded(Box<stripe_billing::Charge>),"));
+    // The enum variant and both deserializers, for the billing payload only.
+    assert_eq!(webhook.matches("#[cfg(feature = \"async-stripe-billing\")]").count(), 3);
+    assert_eq!(webhook.matches("#[cfg(feature = \"async-stripe").count(), 3);
+}
+
+#[test]
 fn declarations_must_be_emitted_exactly_once() {
     let fixture = Fixture::new();
     let layout = fixture.layout();
@@ -226,7 +261,7 @@ fn finalization_derives_properties_and_requests_from_the_selected_representation
     let root = TypeRoot::OperationReturn(
         fixture.components.requests_for_component(fixture.customer)[0].operation_id,
     );
-    let returned = draft.catalog.root(&root).unwrap().declaration.unwrap();
+    let returned = draft.catalog.declared_item(&root).unwrap();
     assert!(fixture.items.properties(returned).is_copy);
     let RustItem::Object(object) = &mut draft.catalog.items[returned.index()].item else {
         panic!("expected response object");
@@ -275,8 +310,7 @@ fn requests_render_the_selected_representation_without_rewriting_inference() {
     })
     .unwrap();
     let operation = fixture.components.requests_for_component(fixture.customer)[0].operation_id;
-    let params =
-        draft.catalog.root(&TypeRoot::OperationParam(operation)).unwrap().declaration.unwrap();
+    let params = draft.catalog.declared_item(&TypeRoot::OperationParam(operation)).unwrap();
     let charge_id = draft.catalog.component_id_item(fixture.charge).unwrap();
     let RustItem::Object(object) = &mut draft.catalog.items[params.index()].item else {
         panic!("expected parameters");
@@ -346,12 +380,8 @@ fn object_union_draft() -> (Fixture, super::ItemCatalogDraft, ItemId) {
         ItemMetadata::new(fixture.components.get_by_id(component).ident().clone())
     })
     .unwrap();
-    let union = draft
-        .catalog
-        .root(&TypeRoot::Webhook("test.created".to_string()))
-        .unwrap()
-        .declaration
-        .unwrap();
+    let union =
+        draft.catalog.declared_item(&TypeRoot::Webhook("test.created".to_string())).unwrap();
     (fixture, draft, union)
 }
 

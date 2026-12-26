@@ -163,23 +163,20 @@ impl CodeGen {
                     ident: ident.clone(),
                 });
                 let item = items
-                    .root(&root)
-                    .and_then(|root| root.declaration)
+                    .declared_item(&root)
                     .expect("deduplicated item declaration was not cataloged");
                 emitter.emit(item, output)?;
             }
         }
         for ident in self.components.extra_types.keys() {
             let root = TypeRoot::Declaration(DeclarationRoot::Shared(ident.clone()));
-            let item = items
-                .root(&root)
-                .and_then(|root| root.declaration)
-                .expect("shared item declaration was not cataloged");
+            let item =
+                items.declared_item(&root).expect("shared item declaration was not cataloged");
             emitter.emit(item, output)?;
         }
         for webhook in &self.components.webhook_objs {
             let root = TypeRoot::Webhook(webhook.event_type.clone());
-            if let Some(item) = items.root(&root).and_then(|root| root.declaration) {
+            if let Some(item) = items.declared_item(&root) {
                 emitter.emit(item, output)?;
             }
         }

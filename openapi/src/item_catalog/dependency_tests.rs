@@ -203,13 +203,13 @@ fn local_items_must_be_visible_from_the_emission_site_even_within_one_crate() {
         component_layout.clone(),
         vec![exported(charge), (EmissionSite::ComponentTypes(charge), false)],
     );
-    let graph = crate::module_dependencies::module_dependencies(&items, [], &same_module).unwrap();
-    assert_eq!(graph.len(), 1);
+    let config = crate::crates::test_config();
+    let graph = crate_dependencies(&items, [], &same_module, &config).unwrap();
+    assert_eq!(graph.edge_count(), 0);
     for site in [EmissionSite::ComponentTypes(customer), EmissionSite::ComponentRequests(charge)] {
         let different_module =
             ItemLayout::for_test(component_layout.clone(), vec![exported(charge), (site, false)]);
-        let error = crate::module_dependencies::module_dependencies(&items, [], &different_module)
-            .unwrap_err();
+        let error = crate_dependencies(&items, [], &different_module, &config).unwrap_err();
         assert!(format!("{error:#}").contains("is not visible"));
     }
 }
