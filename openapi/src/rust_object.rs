@@ -149,6 +149,12 @@ impl RustObject {
         }
     }
 
+    pub fn get_struct_field_mut(&mut self, field_name: &str) -> Option<&mut RustType> {
+        let Self::Struct(struct_) = self else { return None };
+        let field = struct_.fields.iter_mut().find(|field| field.field_name == field_name)?;
+        Some(&mut field.rust_type)
+    }
+
     pub fn get_struct_field(&self, field_name: &str) -> Option<&RustType> {
         match self {
             Self::Struct(struct_) => {

@@ -179,6 +179,15 @@ impl RustType {
         }
     }
 
+    /// The type inside every container and reference.
+    pub fn innermost_mut(&mut self) -> &mut RustType {
+        match self {
+            Self::Container(container) => container.value_typ_mut().innermost_mut(),
+            Self::Reference(inner) => inner.innermost_mut(),
+            _ => self,
+        }
+    }
+
     pub fn as_object(&self) -> Option<(&RustObject, &ObjectMetadata)> {
         match self {
             Self::Object(obj, meta) => Some((obj, meta)),

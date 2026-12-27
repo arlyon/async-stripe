@@ -59,7 +59,7 @@ impl<'a> OutputLocations<'a> {
         &self.components.extra_types[&items.get(item).metadata.ident].mod_path
     }
 
-    /// Resolve the selected emission site rather than the declaration's origin.
+    /// The file written for `site`.
     pub(crate) fn emission_path(self, site: EmissionSite, items: &ItemCatalog) -> PathBuf {
         match site {
             EmissionSite::ComponentTypes(component) => self.types_content_path(component),

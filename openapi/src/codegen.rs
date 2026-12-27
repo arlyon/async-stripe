@@ -15,13 +15,12 @@ use crate::crate_table::generate_crate_table;
 use crate::crates::{Crate, CrateConfig};
 use crate::item_catalog::{ItemCatalog, ItemMetadata};
 use crate::item_layout::{EmissionSite, ItemLayout};
-use crate::item_origin::TypeRoot;
 use crate::object_writing::ItemEmitter;
 use crate::output::GeneratedWorkspace;
 use crate::output_locations::OutputLocations;
+use crate::overrides::apply_overrides;
 use crate::render::RenderContext;
 use crate::rust_model::RustModel;
-use crate::rust_type::DeclarationRoot;
 use crate::spec::Spec;
 use crate::spec_inference::infer_doc_comment;
 use crate::templates::cargo_toml::gen_crate_toml;
@@ -65,7 +64,7 @@ impl CodeGen {
             components.infer_request_owners(&reference_graph, &config)?;
         info!("Finished inferring request owners");
 
-        components.apply_overrides()?;
+        apply_overrides(&mut components)?;
         debug!("Finished applying overrides");
         components.run_deduplication_pass();
         info!("Finished deduplication pass");
@@ -85,7 +84,7 @@ impl CodeGen {
         })?;
         let component_layout =
             components.legacy_model_layout(request_owners, &reference_graph, &config)?;
-        let item_layout = ItemLayout::new(&components, model.items(), component_layout, &config)?;
+        let item_layout = ItemLayout::new(&model, component_layout, &config)?;
         let mut crate_dependencies =
             crate_dependencies(model.items(), model.requests(), &item_layout, &config)?;
         for (source, target) in legacy_facade_dependencies(config.all()) {
@@ -148,37 +147,23 @@ impl CodeGen {
     fn write_declarations(&self, output: &mut GeneratedWorkspace) -> anyhow::Result<()> {
         let items = self.model.items();
         let mut emitter = ItemEmitter::new(items, self.output_locations());
-        // This traversal preserves source order. Every declaration, including
-        // recursively introduced children, is routed by its own item placement.
-        for (&component, object) in &self.components.components {
-            emitter.emit(items.component_root(component), output)?;
-            if let Some(item) = items.component_id_item(component) {
+        // This traversal decides the order of declarations within each file.
+        for (component, declared) in items.components() {
+            emitter.emit(declared.model, output)?;
+            if let Some(item) = declared.id {
                 emitter.emit(item, output)?;
             }
             emitter.requests(component, self.model.requests_for_component(component), output)?;
             emitter.component_reexports(component, output)?;
-            for ident in object.deduplicated_objects.keys() {
-                let root = TypeRoot::Declaration(DeclarationRoot::Deduplicated {
-                    component,
-                    ident: ident.clone(),
-                });
-                let item = items
-                    .declared_item(&root)
-                    .expect("deduplicated item declaration was not cataloged");
+            for &item in declared.deduplicated.values() {
                 emitter.emit(item, output)?;
             }
         }
-        for ident in self.components.extra_types.keys() {
-            let root = TypeRoot::Declaration(DeclarationRoot::Shared(ident.clone()));
-            let item =
-                items.declared_item(&root).expect("shared item declaration was not cataloged");
+        for item in items.overrides() {
             emitter.emit(item, output)?;
         }
-        for webhook in &self.components.webhook_objs {
-            let root = TypeRoot::Webhook(webhook.event_type.clone());
-            if let Some(item) = items.declared_item(&root) {
-                emitter.emit(item, output)?;
-            }
+        for item in self.model.webhooks().iter().filter_map(|webhook| webhook.payload.declaration) {
+            emitter.emit(item, output)?;
         }
         emitter.finish()
     }
@@ -190,7 +175,7 @@ impl CodeGen {
         self.write_declarations(&mut output)?;
         self.write_api_version_file(&mut output)?;
         let context = self.render_context(EmissionSite::Webhooks);
-        write_generated_for_webhooks(context, &self.components.webhook_objs, &mut output)
+        write_generated_for_webhooks(context, self.model.webhooks(), &mut output)
             .context("Could not write webhook generated code")?;
         output.write("crate_info.md", generate_crate_table(self.output_locations()))?;
         Self::write_object_info_for_testing(

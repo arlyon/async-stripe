@@ -77,6 +77,10 @@ impl RequestSpec {
         }
     }
 
+    pub fn get_param_field_mut(&mut self, field: &str) -> Option<&mut RustType> {
+        self.params.as_mut()?.as_object_mut()?.0.get_struct_field_mut(field)
+    }
+
     pub fn get_param_field(&self, field: &str) -> Option<&RustType> {
         self.params.as_ref()?.as_rust_object()?.get_struct_field(field)
     }
@@ -153,6 +157,13 @@ impl OperationCatalog {
         self.requests_for_component(owner).iter().find(|request| request.operation_id == operation)
     }
 
+    pub fn request_mut(&mut self, operation: OperationId) -> Option<&mut RequestSpec> {
+        let owner = self.record(operation).component;
+        self.requests_for_component_mut(owner)
+            .iter_mut()
+            .find(|request| request.operation_id == operation)
+    }
+
     #[track_caller]
     pub fn requests_for_component(&self, component: ComponentId) -> &[RequestSpec] {
         &self.requests[&component]
@@ -161,10 +172,6 @@ impl OperationCatalog {
     #[track_caller]
     pub fn requests_for_component_mut(&mut self, component: ComponentId) -> &mut [RequestSpec] {
         &mut self.requests[&component]
-    }
-
-    pub fn requests_mut(&mut self) -> impl Iterator<Item = &mut RequestSpec> {
-        self.requests.values_mut().flatten()
     }
 
     #[cfg(test)]

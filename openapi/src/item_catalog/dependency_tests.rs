@@ -1,16 +1,13 @@
-use super::{CanonicalTypeRoot, CatalogBuilder, ItemCatalog, ItemId, ItemMetadata, RustItem};
+use super::{CatalogBuilder, ItemCatalog, ItemId, ItemMetadata, LoweredType};
 use crate::component_catalog::{ComponentCatalog, ComponentId};
 use crate::crate_dependencies::{crate_dependencies, validate_crate_dependencies};
 use crate::crates::Crate;
 use crate::item_layout::{EmissionSite, ItemLayout};
-use crate::item_origin::TypeRoot;
 use crate::layout::ComponentLayout;
 use crate::operations::OperationType;
 use crate::request_model::{RequestModel, RequestPathParam};
-use crate::rust_object::{
-    EnumVariant, ObjectIdentity, ObjectUsage, RustObject, Struct, StructField,
-};
-use crate::rust_type::{DeclarationRoot, RustType};
+use crate::rust_object::{EnumVariant, ObjectIdentity, RustObject, Struct, StructField};
+use crate::rust_type::RustType;
 use crate::types::{ComponentName, RustIdent};
 
 fn krate(name: &str) -> Crate {
@@ -30,19 +27,12 @@ fn components() -> (ComponentId, ComponentId, ComponentId) {
 }
 
 fn collect(builder: &mut CatalogBuilder, component: ComponentId, object: RustObject) -> ItemId {
-    builder
-        .collect_root_object(
-            TypeRoot::Declaration(DeclarationRoot::Component(component)),
-            &object,
-            ItemMetadata::new(RustIdent::create("test_object")),
-            ObjectUsage::type_def(),
-        )
-        .unwrap()
+    let metadata = ItemMetadata::new(RustIdent::create("test_object"));
+    builder.declare_component(component, &object, metadata, None)
 }
 
 fn finish(builder: CatalogBuilder) -> ItemCatalog {
-    let mut items = builder.finish();
-    items.lower_named_references().unwrap();
+    let items = builder.finish().unwrap();
     items.validate_lowered_structure().unwrap();
     items
 }
@@ -82,7 +72,7 @@ fn id_references_are_dependencies_on_the_models_crate() {
         )])),
     );
     collect(&mut builder, customer, RustObject::Struct(Struct::new(vec![])));
-    builder.collect_id_newtype(customer, RustIdent::create("customer_id")).unwrap();
+    builder.declare_id(customer, RustIdent::create("customer_id"));
     let items = finish(builder);
     let component_layout =
         ComponentLayout::for_test(&[(charge, core, core), (customer, billing, billing)]);
@@ -129,7 +119,7 @@ fn model_and_request_dependencies_use_their_own_source_crates() {
     // Each signature position is independently required, including roots that
     // reference an existing item without introducing a request declaration.
     for position in ["path", "params", "return"] {
-        let root = CanonicalTypeRoot { typ: RustType::Item(other_item), declaration: None };
+        let root = LoweredType { typ: RustType::Item(other_item), declaration: None };
         let request = RequestModel {
             ident: RustIdent::create("get_charge"),
             path_params: if position == "path" {
@@ -142,7 +132,7 @@ fn model_and_request_dependencies_use_their_own_source_crates() {
             returned: if position == "return" {
                 root
             } else {
-                CanonicalTypeRoot { typ: RustType::bool(), declaration: None }
+                LoweredType { typ: RustType::bool(), declaration: None }
             },
             doc_comment: None,
             req_path: "/charges".to_string(),
@@ -168,16 +158,22 @@ fn object_impl_associated_id_type_is_a_dependency() {
     let (charge, customer, _) = components();
     let (core, billing) = (krate("core"), krate("billing"));
     let mut builder = CatalogBuilder::default();
-    let charge_item = collect(&mut builder, charge, RustObject::Struct(Struct::new(vec![])));
-    builder.collect_id_newtype(customer, RustIdent::create("customer_id")).unwrap();
-    let RustItem::Object(object) = &mut builder.item_mut(charge_item).item else { panic!() };
     // Deliberately absent from the fields, so the impl must be visited itself.
-    object.identity = Some(ObjectIdentity::IdType(RustType::object_id(customer)));
+    builder.declare_component(
+        charge,
+        &RustObject::Struct(Struct::new(vec![])),
+        ItemMetadata::new(RustIdent::create("charge")),
+        Some(ObjectIdentity::IdType(RustType::object_id(customer))),
+    );
+    collect(&mut builder, customer, RustObject::Struct(Struct::new(vec![])));
+    builder.declare_id(customer, RustIdent::create("customer_id"));
     let items = finish(builder);
     let component_layout =
         ComponentLayout::for_test(&[(charge, core, core), (customer, billing, billing)]);
-    let layout =
-        ItemLayout::for_test(component_layout.clone(), vec![exported(charge), exported(customer)]);
+    let layout = ItemLayout::for_test(
+        component_layout.clone(),
+        vec![exported(charge), exported(customer), exported(customer)],
+    );
     let graph = crate_dependencies(&items, [], &layout, &crate::crates::test_config()).unwrap();
     assert!(graph.contains_edge(core, billing));
 }

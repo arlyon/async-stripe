@@ -1,58 +1,10 @@
 use anyhow::{Context, ensure};
-use indexmap::IndexMap;
 
-use crate::components::{Components, RequestSource};
-use crate::operations::OperationSelector;
-use crate::operations::OperationType;
-use crate::rust_object::{ObjectMetadata, ObjectUsage, RustObject};
+use crate::components::{Components, RequestSource, TypeSpec};
+use crate::operations::{OperationSelector, OperationType};
+use crate::rust_object::{ObjectKind, ObjectUsage};
 use crate::rust_type::{DeclarationRoot, RustType};
 use crate::types::RustIdent;
-use crate::visitor::VisitMut;
-
-#[derive(Debug, Clone, Eq, PartialEq)]
-pub struct OverrideMetadata {
-    pub metadata: ObjectMetadata,
-    pub mod_path: String,
-}
-
-pub struct Overrides {
-    pub overrides: IndexMap<RustObject, OverrideMetadata>,
-}
-
-impl Overrides {
-    pub fn new(components: &Components) -> anyhow::Result<Self> {
-        let mut overrides = IndexMap::new();
-        let mut identifiers = IndexMap::new();
-        let mut modules = IndexMap::new();
-        for override_ in OVERRIDES {
-            if let Some(previous) = identifiers.insert(override_.ident, override_.reason) {
-                anyhow::bail!(
-                    "override output identifier `{}` is duplicated (reasons: `{previous}` and `{}`)",
-                    override_.ident,
-                    override_.reason
-                );
-            }
-            if let Some(previous) = modules.insert(override_.mod_path, override_.reason) {
-                anyhow::bail!(
-                    "override output module `{}` is duplicated (reasons: `{previous}` and `{}`)",
-                    override_.mod_path,
-                    override_.reason
-                );
-            }
-            let (obj, meta) = get_override_object(components, override_).with_context(|| {
-                format!(
-                    "failed to construct override for source {override_:?}; reason: {}",
-                    override_.reason
-                )
-            })?;
-            ensure!(
-                overrides.insert(obj, meta).is_none(),
-                "multiple overrides extract the same Rust object shape"
-            );
-        }
-        Ok(Self { overrides })
-    }
-}
 
 #[derive(Debug, Copy, Clone)]
 pub struct OverrideData {
@@ -74,45 +26,45 @@ const OVERRIDES: &[OverrideData] = &[OverrideData {
     reason: "API versions form a shared public type rather than an anonymous request enum",
 }];
 
-fn get_override_object(
-    components: &Components,
-    data: &OverrideData,
-) -> anyhow::Result<(RustObject, OverrideMetadata)> {
-    let operation = components.resolve_operation(data.source.operation)?;
-    let req = components
-        .get_request_spec(operation)
-        .context("resolved operation did not have a generated request")?;
-    let available_fields = req
-        .param_struct_fields()
-        .context("selected request does not have struct parameters")?
-        .iter()
-        .map(|field| field.field_name.as_str())
-        .collect::<Vec<_>>()
-        .join(", ");
-    let (obj, _) = req
-        .get_param_field(data.source.field_name)
-        .with_context(|| {
-            format!(
-                "request parameter field `{}` was not found; available fields: {available_fields}",
-                data.source.field_name
-            )
-        })?
-        .extract_object()
-        .with_context(|| {
-            format!("request parameter field `{}` is not an object", data.source.field_name)
+/// Give the types selected by `OVERRIDES` their own public names and modules.
+pub(crate) fn apply_overrides(components: &mut Components) -> anyhow::Result<()> {
+    for data in OVERRIDES {
+        let ident = RustIdent::unchanged(data.ident);
+        let spec = take_override(components, data, &ident).with_context(|| {
+            format!("failed to construct override for {:?}; reason: {}", data.source, data.reason)
         })?;
-    let metadata = ObjectMetadata::new(RustIdent::unchanged(data.ident)).doc(data.doc.to_string());
-
-    Ok((obj.clone(), OverrideMetadata { metadata, mod_path: data.mod_path.to_string() }))
+        ensure!(
+            components.extra_types.insert(ident, spec).is_none(),
+            "multiple overrides are named `{}`",
+            data.ident
+        );
+    }
+    Ok(())
 }
 
-impl VisitMut for Overrides {
-    fn visit_typ_mut(&mut self, typ: &mut RustType, usage: ObjectUsage) {
-        if let Some((obj, _)) = typ.as_object_mut()
-            && let Some(meta) = self.overrides.get(obj)
-        {
-            *typ = RustType::path(DeclarationRoot::Shared(meta.metadata.ident.clone()));
-        }
-        typ.visit_mut(self, usage);
-    }
+/// Move the selected field's object out of its request, leaving a reference to
+/// the override. Other fields with an equal type are unaffected.
+fn take_override(
+    components: &mut Components,
+    data: &OverrideData,
+    ident: &RustIdent,
+) -> anyhow::Result<TypeSpec> {
+    let field = data.source.field_name;
+    let operation = components.resolve_operation(data.source.operation)?;
+    let request = components
+        .get_request_spec_mut(operation)
+        .context("resolved operation did not have a generated request")?;
+    let typ = request
+        .get_param_field_mut(field)
+        .with_context(|| format!("request parameter field `{field}` was not found"))?
+        .innermost_mut();
+    let (obj, _) = std::mem::replace(typ, RustType::path(DeclarationRoot::Shared(ident.clone())))
+        .into_object()
+        .with_context(|| format!("request parameter field `{field}` is not an object"))?;
+    Ok(TypeSpec {
+        obj,
+        doc: Some(data.doc.to_string()),
+        mod_path: data.mod_path.to_string(),
+        usage: ObjectUsage { kind: ObjectKind::Type, used_as_request_param: true },
+    })
 }

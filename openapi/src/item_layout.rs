@@ -1,13 +1,13 @@
 use std::collections::HashSet;
 
+use anyhow::Context as _;
+
 use crate::component_catalog::ComponentId;
-use crate::components::Components;
 use crate::crates::{Crate, CrateConfig};
 use crate::item_catalog::{ItemCatalog, ItemId};
-use crate::item_origin::{ItemOrigin, TypeRoot};
 use crate::layout::{ComponentLayout, ComponentPlacement};
+use crate::rust_model::RustModel;
 use crate::rust_object::ObjectKind;
-use crate::rust_type::DeclarationRoot;
 
 /// The generated source file in which an item is written.
 ///
@@ -50,21 +50,18 @@ pub(crate) struct ItemLayout {
 
 impl ItemLayout {
     pub(crate) fn new(
-        components: &Components,
-        items: &ItemCatalog,
+        model: &RustModel,
         component_layout: ComponentLayout,
         config: &CrateConfig,
     ) -> anyhow::Result<Self> {
-        let placements = items
-            .iter()
-            .map(|(_, record)| {
-                let site = emission_site(components, items, &record.origin)?;
-                let exported = record.origin.path.is_empty()
-                    && matches!(
-                        site,
-                        EmissionSite::ComponentTypes(_) | EmissionSite::SharedOverride(_)
-                    );
-                Ok(ItemPlacement { site, exported })
+        let items = model.items();
+        let placements = place_items(model)
+            .into_iter()
+            .zip(items.iter())
+            .map(|(placement, (item, record))| {
+                placement.with_context(|| {
+                    format!("item was not placed: {} ({item:?})", record.metadata.ident)
+                })
             })
             .collect::<anyhow::Result<_>>()?;
         let layout = Self { components: component_layout, placements };
@@ -142,44 +139,55 @@ impl ItemLayout {
     }
 }
 
-/// Items are written with the root they came from: nested declarations stay
-/// with their parents, and ID types with their models.
-fn emission_site(
-    components: &Components,
-    items: &ItemCatalog,
-    origin: &ItemOrigin,
-) -> anyhow::Result<EmissionSite> {
-    let root = &origin.type_root;
-    let root_item = || {
-        items
-            .declared_item(root)
-            .ok_or_else(|| anyhow::anyhow!("root had no declaration: {root:?}"))
+/// Decides the file of every item. ID types go with their models, and nested
+/// declarations with their parents.
+fn place_items(model: &RustModel) -> Vec<Option<ItemPlacement>> {
+    let items = model.items();
+    let mut placements = vec![None; items.len()];
+    let mut place = |item, site, exported| {
+        place_with_children(items, &mut placements, item, ItemPlacement { site, exported });
     };
-    let site = match root {
-        TypeRoot::Declaration(
-            DeclarationRoot::Component(component) | DeclarationRoot::ObjectId(component),
-        ) => EmissionSite::ComponentTypes(*component),
-        TypeRoot::OperationPathParam { operation, .. }
-        | TypeRoot::OperationParam(operation)
-        | TypeRoot::OperationReturn(operation) => {
-            EmissionSite::ComponentRequests(components.operation_record(*operation).component)
+
+    for (component, declared) in items.components() {
+        let types = EmissionSite::ComponentTypes(component);
+        let requests = EmissionSite::ComponentRequests(component);
+        place(declared.model, types, true);
+        if let Some(id) = declared.id {
+            place(id, types, true);
         }
-        TypeRoot::Declaration(DeclarationRoot::Deduplicated { component, .. }) => {
-            let object = items
-                .get(root_item()?)
-                .object()
-                .ok_or_else(|| anyhow::anyhow!("deduplicated root was not an object: {root:?}"))?;
-            match object.usage.kind {
-                ObjectKind::Type => EmissionSite::ComponentTypes(*component),
-                ObjectKind::RequestParam | ObjectKind::RequestReturned => {
-                    EmissionSite::ComponentRequests(*component)
-                }
+        for request in model.requests_for_component(component) {
+            let params = request.params.as_ref().and_then(|params| params.declaration);
+            for item in params.into_iter().chain(request.returned.declaration) {
+                place(item, requests, false);
             }
         }
-        TypeRoot::Declaration(DeclarationRoot::Shared(_)) => {
-            EmissionSite::SharedOverride(root_item()?)
+        for &item in declared.deduplicated.values() {
+            // Objects only shared between requests stay private to them.
+            let used_by_model = items
+                .get(item)
+                .object()
+                .is_some_and(|object| object.usage.kind == ObjectKind::Type);
+            place(item, if used_by_model { types } else { requests }, used_by_model);
         }
-        TypeRoot::Webhook(_) => EmissionSite::Webhooks,
-    };
-    Ok(site)
+    }
+    for item in items.overrides() {
+        place(item, EmissionSite::SharedOverride(item), true);
+    }
+    for item in model.webhooks().iter().filter_map(|webhook| webhook.payload.declaration) {
+        place(item, EmissionSite::Webhooks, false);
+    }
+    placements
+}
+
+fn place_with_children(
+    items: &ItemCatalog,
+    placements: &mut [Option<ItemPlacement>],
+    item: ItemId,
+    placement: ItemPlacement,
+) {
+    placements[item.index()] = Some(placement);
+    for &child in &items.get(item).children {
+        let nested = ItemPlacement { exported: false, ..placement };
+        place_with_children(items, placements, child, nested);
+    }
 }

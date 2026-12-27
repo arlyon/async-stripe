@@ -10,11 +10,10 @@ use crate::component_catalog::{ComponentCatalog, ComponentId};
 use crate::component_references::ComponentReferences;
 use crate::deduplication::deduplicate_types;
 use crate::operations::{
-    OperationCatalog, OperationId, OperationRecord, OperationSelector, RequestSpec, StripeOperation,
+    OperationCatalog, OperationId, OperationSelector, RequestSpec, StripeOperation,
 };
-use crate::overrides::Overrides;
 use crate::requests::parse_requests;
-use crate::rust_object::{ObjectIdentity, ObjectKind, ObjectUsage, RustObject};
+use crate::rust_object::{ObjectIdentity, ObjectUsage, RustObject};
 use crate::rust_type::RustType;
 use crate::spec::Spec;
 use crate::stripe_object::{StripeObject, StripeResource};
@@ -61,10 +60,6 @@ impl Components {
             webhook_objs: Vec::new(),
             extra_types: IndexMap::new(),
         }
-    }
-
-    pub(crate) fn operation_record(&self, operation: OperationId) -> &OperationRecord {
-        self.operation_catalog.record(operation)
     }
 
     pub(crate) fn requests_for_component(&self, component: ComponentId) -> &[RequestSpec] {
@@ -140,6 +135,13 @@ impl Components {
         self.operation_catalog.request(operation)
     }
 
+    pub(crate) fn get_request_spec_mut(
+        &mut self,
+        operation: OperationId,
+    ) -> Option<&mut RequestSpec> {
+        self.operation_catalog.request_mut(operation)
+    }
+
     pub(crate) fn is_nested_resource_of(&self, component: ComponentId, other: ComponentId) -> bool {
         let requests = self.requests_for_component(component);
         if requests.is_empty() {
@@ -189,30 +191,6 @@ impl Components {
                 comp.deduplicated_objects.insert(ident, typ);
             }
         }
-    }
-
-    #[tracing::instrument(level = "debug", skip(self))]
-    pub(crate) fn apply_overrides(&mut self) -> anyhow::Result<()> {
-        let mut overrides = Overrides::new(self)?;
-        for comp in self.components.values_mut() {
-            comp.visit_mut(&mut overrides);
-        }
-        for request in self.operation_catalog.requests_mut() {
-            request.visit_mut(&mut overrides);
-        }
-        for (obj, override_meta) in overrides.overrides {
-            self.extra_types.insert(
-                override_meta.metadata.ident.clone(),
-                TypeSpec {
-                    obj,
-                    doc: override_meta.metadata.doc,
-                    mod_path: override_meta.mod_path,
-                    usage: ObjectUsage { kind: ObjectKind::Type, used_as_request_param: true },
-                },
-            );
-        }
-
-        Ok(())
     }
 }
 

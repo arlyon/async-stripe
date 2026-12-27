@@ -69,16 +69,17 @@ Code generation has explicit stages:
 4. **Model rewrites** apply validated overrides and component-local deduplication. Candidate matching, shared public
    naming, and usage compatibility are separate decisions.
 5. **Rust-model construction** allocates a post-dedup `ItemId` for every declaration and replaces nested declarations
-   and named paths with item references in an `ItemCatalogDraft`. Representation changes belong on this draft.
-   `RustModel::from_draft` consumes it, validates the represented declarations and Object identities, refreshes enum
-   rendering metadata from represented declarations, computes lifetime/`Copy`/`Eq` properties, validates the supported
-   enum rendering forms, and builds canonical requests together. Completed models provide read-only access.
+   and named paths with item references. The resulting `RustModelDraft` holds the items along with the requests and
+   webhook events that use them. Representation changes belong on this draft. `RustModelDraft::finish` validates the
+   declarations and Object identities, derives enum rendering metadata and lifetime/`Copy`/`Eq` properties, and checks
+   that every enum has a supported rendering. Completed models provide read-only access.
 6. **Final placement** selects the legacy Shared promotions using the parsed component references, preserving
-   existing output, then builds one `ItemLayout` recording the crate of each component and the file of each item. Items
-   are written with the root they came from, and are named either locally or through their crate root. Crate
-   dependencies follow represented declarations, associated IDs, request signatures and constructor fields. The
-   represented dependency calculation adds no implicit Shared edges; default assembly supplies the legacy facade
-   dependencies separately. Local references must stay within their file.
+   existing output, then builds one `ItemLayout` recording the crate of each component and the file of each item. It
+   walks the model from its components, requests, overrides and webhook events, and nested items go with their
+   parents. Items are named either locally or through their crate root. Crate dependencies follow represented
+   declarations, associated IDs, request signatures and constructor fields. The represented dependency calculation adds
+   no implicit Shared edges; default assembly supplies the legacy facade dependencies separately. Local references must
+   stay within their file.
 7. **Rendering** validates that the lowered Rust crate dependencies are acyclic and uses them for generated Cargo
    dependencies and feature forwarding. One `ItemEmitter` routes every canonical declaration to its selected file and
    writes the corresponding module declarations and exports. The existing traversal preserves source order; IDs and

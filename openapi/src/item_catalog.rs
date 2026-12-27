@@ -1,10 +1,11 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 use anyhow::bail;
+use indexmap::IndexMap;
 
 use crate::component_catalog::ComponentId;
-use crate::components::Components;
-use crate::item_origin::{ItemOrigin, TypeRoot};
+use crate::components::{Components, TypeSpec};
+use crate::deduplication::DeduppedObject;
 use crate::rust_object::{
     EnumOfObjects, ObjectIdentity, ObjectMetadata, ObjectUsage, RustObject, as_enum_of_objects,
 };
@@ -19,15 +20,42 @@ index_id! {
     ItemId
 }
 
-/// The canonical type at one inference root and the declaration structurally
-/// introduced there, if any.
-///
-/// A root may reference an existing item without declaring it. For example, a
-/// request returning `Customer` has an item type but no request-local declaration.
+/// A type used by a request signature or webhook event.
 #[derive(Debug, Clone)]
-pub struct CanonicalTypeRoot {
+pub struct LoweredType {
     pub typ: RustType,
+    /// The item declared here, if any. A request returning `Customer` only
+    /// refers to that item, while one with its own response struct declares it.
     pub declaration: Option<ItemId>,
+}
+
+/// The items generated for one component, other than those of its requests.
+#[derive(Debug, Clone)]
+pub(crate) struct ComponentItems {
+    pub model: ItemId,
+    /// The ID type, when this component is the one that declares it.
+    pub id: Option<ItemId>,
+    pub deduplicated: IndexMap<RustIdent, ItemId>,
+}
+
+/// Every item that inference refers to by name, in emission order.
+#[derive(Debug, Clone, Default)]
+struct NamedItems {
+    components: IndexMap<ComponentId, ComponentItems>,
+    overrides: IndexMap<RustIdent, ItemId>,
+}
+
+impl NamedItems {
+    fn resolve(&self, name: &DeclarationRoot) -> Option<ItemId> {
+        match name {
+            DeclarationRoot::Component(component) => Some(self.components.get(component)?.model),
+            DeclarationRoot::ObjectId(component) => self.components.get(component)?.id,
+            DeclarationRoot::Deduplicated { component, ident } => {
+                self.components.get(component)?.deduplicated.get(ident).copied()
+            }
+            DeclarationRoot::Shared(ident) => self.overrides.get(ident).copied(),
+        }
+    }
 }
 
 /// Presentation metadata retained for a lowered Rust declaration.
@@ -73,12 +101,9 @@ pub enum RustItem {
 
 #[derive(Debug, Clone)]
 pub struct ItemRecord {
-    /// Canonical declaration origin, used by the default placement policy.
-    pub origin: ItemOrigin,
     pub metadata: ItemMetadata,
     /// Declarations structurally introduced by this item, in existing
-    /// recursive emission order. Each child has its own placement; cross-item
-    /// path references are not children.
+    /// recursive emission order. Items they only refer to are not children.
     pub children: Vec<ItemId>,
     /// Canonical declaration with nested declarations replaced by `ItemId`
     /// references into this catalog.
@@ -131,8 +156,8 @@ pub struct ItemProperties {
 #[derive(Debug, Clone, Default)]
 pub struct ItemCatalog {
     items: Vec<ItemRecord>,
-    roots: HashMap<TypeRoot, CanonicalTypeRoot>,
-    /// Derived from `items` by `ItemCatalogDraft::finish`, like `enums_of_objects`.
+    named: NamedItems,
+    /// Derived from `items` by `ItemCatalog::finish`, like `enums_of_objects`.
     properties: Vec<ItemProperties>,
     /// Which enums are unions of API objects. Specialized rendering uses the
     /// referenced component identifiers for variant names; inference-side
@@ -140,121 +165,18 @@ pub struct ItemCatalog {
     enums_of_objects: Vec<Option<EnumOfObjects>>,
 }
 
-/// Canonical declarations under construction. Representation changes belong
-/// here, before properties and request models are derived. A completed
-/// ItemCatalog has no mutable access to its declarations.
-pub(crate) struct ItemCatalogDraft {
-    catalog: ItemCatalog,
-}
-
-impl ItemCatalogDraft {
-    pub(crate) fn build(
-        components: &Components,
-        component_metadata: impl Fn(ComponentId) -> ItemMetadata,
-    ) -> anyhow::Result<Self> {
-        let mut builder = CatalogBuilder::default();
-
-        // Match the current declaration-emission order: each component's
-        // model, request-local objects, and deduplicated objects, followed by
-        // shared overrides and webhook-local unions.
-        for (&component, object) in &components.components {
-            let root = TypeRoot::Declaration(DeclarationRoot::Component(component));
-            let metadata = component_metadata(component);
-            let item = builder.collect_root_object(
-                root,
-                object.rust_obj(),
-                metadata,
-                ObjectUsage::type_def(),
-            )?;
-            let RustItem::Object(item) = &mut builder.item_mut(item).item else {
-                bail!("component root was allocated as an object");
-            };
-            item.identity = object.identity().cloned();
-            if object
-                .identity()
-                .and_then(ObjectIdentity::id_type)
-                .and_then(RustType::as_id_or_opt_id_path)
-                == Some(component)
-            {
-                builder.collect_id_newtype(component, object.id_type_ident())?;
-            }
-            for request in components.requests_for_component(component) {
-                for (index, path_param) in request.path_params.iter().enumerate() {
-                    let _ = builder.collect_root_type(
-                        TypeRoot::OperationPathParam { operation: request.operation_id, index },
-                        &path_param.rust_type,
-                        ObjectUsage::request_param(),
-                    )?;
-                }
-                if let Some(params) = &request.params {
-                    let _ = builder.collect_root_type(
-                        TypeRoot::OperationParam(request.operation_id),
-                        params,
-                        ObjectUsage::request_param(),
-                    )?;
-                }
-                let _ = builder.collect_root_type(
-                    TypeRoot::OperationReturn(request.operation_id),
-                    &request.returned,
-                    ObjectUsage::return_type(),
-                )?;
-            }
-
-            for (ident, deduplicated) in &object.deduplicated_objects {
-                let metadata = ItemMetadata::new(ident.clone());
-                builder.collect_root_object(
-                    TypeRoot::Declaration(DeclarationRoot::Deduplicated {
-                        component,
-                        ident: ident.clone(),
-                    }),
-                    &deduplicated.object,
-                    metadata,
-                    deduplicated.usage,
-                )?;
-            }
-        }
-
-        for (ident, shared) in &components.extra_types {
-            let metadata = ItemMetadata { ident: ident.clone(), doc: shared.doc.clone() };
-            builder.collect_root_object(
-                TypeRoot::Declaration(DeclarationRoot::Shared(ident.clone())),
-                &shared.obj,
-                metadata,
-                shared.usage,
-            )?;
-        }
-
-        for webhook in &components.webhook_objs {
-            let root = TypeRoot::Webhook(webhook.event_type.clone());
-            if let Some(item) =
-                builder.collect_root_type(root, &webhook.typ, ObjectUsage::type_def())?
-            {
-                // Webhook-local object unions are declarations named for the
-                // event, not for the spec's enclosing `object` field.
-                builder.item_mut(item).metadata.ident = RustIdent::create(&webhook.event_type);
-            }
-        }
-
-        let mut catalog = builder.finish();
-        catalog.lower_named_references()?;
-        Ok(Self { catalog })
-    }
-
-    pub(crate) fn finish(self, components: &Components) -> anyhow::Result<ItemCatalog> {
-        let mut catalog = self.catalog;
-        catalog.validate_lowered_structure()?;
-        // Enum classification is derived here, from the membership and shape
-        // of the final representation, like the item properties below.
-        catalog.classify_enums(components);
-        catalog.validate_object_metadata()?;
-        catalog.infer_item_properties()?;
-        catalog.validate_enum_rendering()?;
-        catalog.validate_component_lifetimes(components)?;
-        Ok(catalog)
-    }
-}
-
 impl ItemCatalog {
+    /// Derive everything that depends on the final declarations, and check that
+    /// they can be rendered.
+    pub(crate) fn finish(&mut self, components: &Components) -> anyhow::Result<()> {
+        self.validate_lowered_structure()?;
+        self.classify_enums(components);
+        self.validate_object_metadata()?;
+        self.infer_item_properties()?;
+        self.validate_enum_rendering()?;
+        self.validate_component_lifetimes(components)
+    }
+
     pub fn len(&self) -> usize {
         self.items.len()
     }
@@ -264,28 +186,18 @@ impl ItemCatalog {
         &self.items[id.index()]
     }
 
+    /// Each component's items, in emission order.
+    pub(crate) fn components(&self) -> impl Iterator<Item = (ComponentId, &ComponentItems)> {
+        self.named.components.iter().map(|(&component, items)| (component, items))
+    }
+
+    pub(crate) fn overrides(&self) -> impl Iterator<Item = ItemId> {
+        self.named.overrides.values().copied()
+    }
+
+    #[track_caller]
     pub fn component_root(&self, component: ComponentId) -> ItemId {
-        self.declared_item(&TypeRoot::Declaration(DeclarationRoot::Component(component)))
-            .unwrap_or_else(|| panic!("component root was not cataloged: {component:?}"))
-    }
-
-    pub fn root(&self, root: &TypeRoot) -> Option<&CanonicalTypeRoot> {
-        self.roots.get(root)
-    }
-
-    /// The item declared at `root`. Roots that only refer to another root's item,
-    /// like a request returning a component, have none.
-    pub(crate) fn declared_item(&self, root: &TypeRoot) -> Option<ItemId> {
-        self.root(root)?.declaration
-    }
-
-    /// Every root that introduces a declaration, in no particular order.
-    pub(crate) fn declared_roots(&self) -> impl Iterator<Item = (&TypeRoot, ItemId)> {
-        self.roots.iter().filter_map(|(root, record)| Some((root, record.declaration?)))
-    }
-
-    pub(crate) fn component_id_item(&self, component: ComponentId) -> Option<ItemId> {
-        self.declared_item(&TypeRoot::Declaration(DeclarationRoot::ObjectId(component)))
+        self.named.components[&component].model
     }
 
     pub(crate) fn object_for_type(&self, typ: &RustType) -> Option<&RustObject> {
@@ -308,24 +220,25 @@ impl ItemCatalog {
         self.items.iter().enumerate().map(|(index, item)| (ItemId::from_index(index), item))
     }
 
+    /// Replace references by name with the items they name, once all are stored.
     fn lower_named_references(&mut self) -> anyhow::Result<()> {
-        let declarations = self
-            .declared_roots()
-            .map(|(root, item)| (root.clone(), item))
-            .collect::<HashMap<_, _>>();
-
         for item in &mut self.items {
             if let RustItem::Object(object) = &mut item.item {
-                lower_object_references(&mut object.definition, &declarations)?;
+                lower_object_references(&mut object.definition, &self.named)?;
                 if let Some(ObjectIdentity::IdType(id_type)) = &mut object.identity {
-                    lower_type_references(id_type, &declarations)?;
+                    lower_type_references(id_type, &self.named)?;
                 }
             }
         }
-        for root in self.roots.values_mut() {
-            lower_type_references(&mut root.typ, &declarations)?;
-        }
         Ok(())
+    }
+
+    pub(crate) fn lower_named_type(&self, typ: &mut RustType) -> anyhow::Result<()> {
+        lower_type_references(typ, &self.named)
+    }
+
+    pub(crate) fn validate_type(&self, typ: &RustType) -> anyhow::Result<()> {
+        validate_lowered_type(typ, self.items.len())
     }
 
     fn infer_item_properties(&mut self) -> anyhow::Result<()> {
@@ -350,17 +263,6 @@ impl ItemCatalog {
                 anyhow::ensure!(
                     child.index() < self.items.len(),
                     "canonical item {id:?} references missing child {child:?}"
-                );
-            }
-        }
-        for (root, record) in &self.roots {
-            validate_lowered_type(&record.typ, self.items.len())
-                .map_err(|error| anyhow::anyhow!("invalid canonical root {root:?}: {error}"))?;
-            if let Some(item) = record.declaration {
-                let expected = ItemOrigin::root(root.clone());
-                anyhow::ensure!(
-                    self.get(item).origin == expected,
-                    "canonical root declaration did not match its origin: {root:?}"
                 );
             }
         }
@@ -449,13 +351,8 @@ impl ItemCatalog {
 
     fn classify_enums(&mut self, components: &Components) {
         let component_items = self
-            .declared_roots()
-            .filter_map(|(root, item)| match root {
-                TypeRoot::Declaration(DeclarationRoot::Component(component)) => {
-                    Some((item, *component))
-                }
-                _ => None,
-            })
+            .components()
+            .map(|(component, items)| (items.model, component))
             .collect::<HashMap<_, _>>();
         self.enums_of_objects = self
             .items
@@ -476,14 +373,6 @@ impl ItemCatalog {
                 )
             })
             .collect();
-    }
-
-    #[cfg(test)]
-    pub fn build(
-        components: &Components,
-        component_metadata: impl Fn(ComponentId) -> ItemMetadata,
-    ) -> anyhow::Result<Self> {
-        ItemCatalogDraft::build(components, component_metadata)?.finish(components)
     }
 }
 
@@ -534,20 +423,17 @@ fn component_for_type(
     }
 }
 
-fn lower_object_references(
-    object: &mut RustObject,
-    roots: &HashMap<TypeRoot, ItemId>,
-) -> anyhow::Result<()> {
+fn lower_object_references(object: &mut RustObject, named: &NamedItems) -> anyhow::Result<()> {
     match object {
         RustObject::Struct(struct_) => {
             for field in &mut struct_.fields {
-                lower_type_references(&mut field.rust_type, roots)?;
+                lower_type_references(&mut field.rust_type, named)?;
             }
         }
         RustObject::Enum(variants) => {
             for variant in variants {
                 if let Some(typ) = &mut variant.rust_type {
-                    lower_type_references(typ, roots)?;
+                    lower_type_references(typ, named)?;
                 }
             }
         }
@@ -556,187 +442,147 @@ fn lower_object_references(
     Ok(())
 }
 
-fn lower_type_references(
-    typ: &mut RustType,
-    roots: &HashMap<TypeRoot, ItemId>,
-) -> anyhow::Result<()> {
+fn lower_type_references(typ: &mut RustType, named: &NamedItems) -> anyhow::Result<()> {
     match typ {
-        RustType::Object(object, _) => lower_object_references(object, roots),
+        RustType::Object(object, _) => lower_object_references(object, named),
         RustType::Path(path) => {
-            let root = TypeRoot::Declaration(path.clone());
-            let item = roots.get(&root).copied().ok_or_else(|| {
-                anyhow::anyhow!("named type reference has no canonical item: {root:?}")
+            let item = named.resolve(path).ok_or_else(|| {
+                anyhow::anyhow!("named type reference has no canonical item: {path:?}")
             })?;
             *typ = RustType::Item(item);
             Ok(())
         }
-        RustType::Container(container) => lower_type_references(container.value_typ_mut(), roots),
-        RustType::Reference(inner) => lower_type_references(inner, roots),
+        RustType::Container(container) => lower_type_references(container.value_typ_mut(), named),
+        RustType::Reference(inner) => lower_type_references(inner, named),
         RustType::Primitive(_) | RustType::External(_) | RustType::Item(_) => Ok(()),
     }
 }
 
+/// Allocates items from inferred types.
 #[derive(Default)]
-struct CatalogBuilder {
+pub(crate) struct CatalogBuilder {
     catalog: ItemCatalog,
-    origins: HashSet<ItemOrigin>,
 }
 
 impl CatalogBuilder {
     /// Store a finished declaration. Nested declarations are stored before the
     /// declaration that contains them.
-    fn push_item(&mut self, item: ItemRecord) -> anyhow::Result<ItemId> {
-        anyhow::ensure!(
-            self.origins.insert(item.origin.clone()),
-            "multiple generated items had the same origin: {:?}",
-            item.origin
-        );
+    fn push_item(&mut self, item: ItemRecord) -> ItemId {
         let id = ItemId::from_index(self.catalog.items.len());
         self.catalog.items.push(item);
-        Ok(id)
+        id
     }
 
-    fn item_mut(&mut self, id: ItemId) -> &mut ItemRecord {
-        &mut self.catalog.items[id.index()]
+    pub(crate) fn finish(self) -> anyhow::Result<ItemCatalog> {
+        let mut catalog = self.catalog;
+        catalog.lower_named_references()?;
+        Ok(catalog)
     }
 
-    fn finish(self) -> ItemCatalog {
-        self.catalog
-    }
-
-    fn collect_id_newtype(
+    pub(crate) fn declare_component(
         &mut self,
         component: ComponentId,
-        ident: RustIdent,
-    ) -> anyhow::Result<ItemId> {
-        let root = TypeRoot::Declaration(DeclarationRoot::ObjectId(component));
-        let origin = ItemOrigin::root(root.clone());
+        object: &RustObject,
+        metadata: ItemMetadata,
+        identity: Option<ObjectIdentity>,
+    ) -> ItemId {
+        let model = self.push_object(object, metadata, ObjectUsage::type_def(), identity);
+        let items = ComponentItems { model, id: None, deduplicated: IndexMap::new() };
+        let previous = self.catalog.named.components.insert(component, items);
+        assert!(previous.is_none(), "component was declared twice: {component:?}");
+        model
+    }
+
+    /// Declare the ID type of an already declared component.
+    pub(crate) fn declare_id(&mut self, component: ComponentId, ident: RustIdent) -> ItemId {
         let id = self.push_item(ItemRecord {
-            origin,
             metadata: ItemMetadata::new(ident),
             children: Vec::new(),
             item: RustItem::IdNewtype,
-        })?;
-        anyhow::ensure!(
-            self.catalog
-                .roots
-                .insert(
-                    root.clone(),
-                    CanonicalTypeRoot { typ: RustType::Item(id), declaration: Some(id) },
-                )
-                .is_none(),
-            "generated type root was cataloged twice: {root:?}"
-        );
-        Ok(id)
+        });
+        self.catalog.named.components[&component].id = Some(id);
+        id
     }
 
-    fn collect_root_object(
+    /// Declare an object shared within an already declared component.
+    pub(crate) fn declare_deduplicated(
         &mut self,
-        root: TypeRoot,
+        component: ComponentId,
+        ident: &RustIdent,
+        shared: &DeduppedObject,
+    ) -> ItemId {
+        let metadata = ItemMetadata::new(ident.clone());
+        let item = self.push_object(&shared.object, metadata, shared.usage, None);
+        self.catalog.named.components[&component].deduplicated.insert(ident.clone(), item);
+        item
+    }
+
+    pub(crate) fn declare_override(&mut self, ident: &RustIdent, spec: &TypeSpec) -> ItemId {
+        let metadata = ItemMetadata { ident: ident.clone(), doc: spec.doc.clone() };
+        let item = self.push_object(&spec.obj, metadata, spec.usage, None);
+        self.catalog.named.overrides.insert(ident.clone(), item);
+        item
+    }
+
+    /// Lower a type outside any item, declaring its inline object if it has one.
+    /// The result can still refer to items by name; see `lower_named_type`.
+    pub(crate) fn lower_type(&mut self, typ: &RustType, usage: ObjectUsage) -> LoweredType {
+        let mut typ = typ.clone();
+        let declaration = self.lower_nested_type(&mut typ, usage);
+        LoweredType { typ, declaration }
+    }
+
+    pub(crate) fn rename(&mut self, item: ItemId, ident: RustIdent) {
+        self.catalog.items[item.index()].metadata.ident = ident;
+    }
+
+    fn push_object(
+        &mut self,
         object: &RustObject,
         metadata: ItemMetadata,
         usage: ObjectUsage,
-    ) -> anyhow::Result<ItemId> {
-        let item = self.collect_object(ItemOrigin::root(root.clone()), object, metadata, usage)?;
-        anyhow::ensure!(
-            self.catalog
-                .roots
-                .insert(
-                    root.clone(),
-                    CanonicalTypeRoot { typ: RustType::Item(item), declaration: Some(item) },
-                )
-                .is_none(),
-            "generated type root was cataloged twice: {root:?}"
-        );
-        Ok(item)
-    }
-
-    fn collect_object(
-        &mut self,
-        origin: ItemOrigin,
-        object: &RustObject,
-        metadata: ItemMetadata,
-        usage: ObjectUsage,
-    ) -> anyhow::Result<ItemId> {
-        let mut lowered = object.clone();
+        identity: Option<ObjectIdentity>,
+    ) -> ItemId {
+        let mut definition = object.clone();
         let mut children = Vec::new();
-        match &mut lowered {
+        match &mut definition {
             RustObject::Struct(struct_) => {
                 for field in &mut struct_.fields {
-                    let field_origin = origin.child(&field.field_name);
-                    children.extend(self.lower_nested_type(
-                        field_origin,
-                        &mut field.rust_type,
-                        usage,
-                    )?);
+                    children.extend(self.lower_nested_type(&mut field.rust_type, usage));
                 }
             }
             RustObject::Enum(variants) => {
-                for variant in variants {
-                    let Some(typ) = &mut variant.rust_type else {
-                        continue;
-                    };
-                    let variant_origin = origin.child(&variant.variant);
-                    children.extend(self.lower_nested_type(variant_origin, typ, usage)?);
+                for typ in variants.iter_mut().filter_map(|variant| variant.rust_type.as_mut()) {
+                    children.extend(self.lower_nested_type(typ, usage));
                 }
             }
             RustObject::FieldlessEnum(_) => {}
         }
         self.push_item(ItemRecord {
-            origin,
             metadata,
             children,
-            item: RustItem::Object(Box::new(ObjectItem {
-                definition: lowered,
-                usage,
-                identity: None,
-            })),
+            item: RustItem::Object(Box::new(ObjectItem { definition, usage, identity })),
         })
     }
 
-    fn collect_root_type(
-        &mut self,
-        root: TypeRoot,
-        typ: &RustType,
-        usage: ObjectUsage,
-    ) -> anyhow::Result<Option<ItemId>> {
-        let mut lowered = typ.clone();
-        let item = self.lower_nested_type(ItemOrigin::root(root.clone()), &mut lowered, usage)?;
-        anyhow::ensure!(
-            self.catalog
-                .roots
-                .insert(root.clone(), CanonicalTypeRoot { typ: lowered, declaration: item })
-                .is_none(),
-            "generated type root was cataloged twice: {root:?}"
-        );
-        Ok(item)
-    }
-
     /// Replace an inline object in `typ`, looking through wrappers, with a
-    /// reference to a new item at `origin`. Returns that item, if there was one.
-    fn lower_nested_type(
-        &mut self,
-        origin: ItemOrigin,
-        typ: &mut RustType,
-        usage: ObjectUsage,
-    ) -> anyhow::Result<Option<ItemId>> {
+    /// reference to a new item. Returns that item, if there was one.
+    fn lower_nested_type(&mut self, typ: &mut RustType, usage: ObjectUsage) -> Option<ItemId> {
         match typ {
             RustType::Object(object, metadata) => {
-                let metadata = ItemMetadata::from(&*metadata);
-                let item = self.collect_object(origin, object, metadata, usage)?;
+                let item = self.push_object(object, ItemMetadata::from(&*metadata), usage, None);
                 *typ = RustType::Item(item);
-                return Ok(Some(item));
+                Some(item)
             }
             RustType::Container(container) => {
-                return self.lower_nested_type(origin, container.value_typ_mut(), usage);
+                self.lower_nested_type(container.value_typ_mut(), usage)
             }
-            RustType::Reference(inner) => return self.lower_nested_type(origin, inner, usage),
+            RustType::Reference(inner) => self.lower_nested_type(inner, usage),
             RustType::Primitive(_)
             | RustType::External(_)
             | RustType::Item(_)
-            | RustType::Path(_) => {}
+            | RustType::Path(_) => None,
         }
-        Ok(None)
     }
 }
 
@@ -750,264 +596,4 @@ mod emission_tests;
 mod finalization_tests;
 
 #[cfg(test)]
-mod tests {
-    use super::{CatalogBuilder, ItemMetadata, RustItem};
-    use crate::component_catalog::ComponentCatalog;
-    use crate::item_origin::{ItemOrigin, TypeRoot};
-    use crate::rust_object::{
-        ObjectIdentity, ObjectMetadata, ObjectUsage, RustObject, Struct, StructField,
-    };
-    use crate::rust_type::{DeclarationRoot, RustType};
-    use crate::types::{ComponentName, RustIdent};
-
-    #[test]
-    fn allocates_deterministic_ids_for_nested_items() {
-        let components =
-            ComponentCatalog::from_names([ComponentName::new("charge".to_string())]).unwrap();
-        let component = components.id_str("charge").unwrap();
-        let nested = RustType::Object(
-            RustObject::Struct(Struct::new(vec![])),
-            ObjectMetadata::new(RustIdent::create("details")),
-        );
-        let root = RustObject::Struct(Struct::new(vec![StructField::new("details", nested)]));
-        let mut builder = CatalogBuilder::default();
-
-        let root_id = builder
-            .collect_object(
-                ItemOrigin::root(TypeRoot::Declaration(DeclarationRoot::Component(component))),
-                &root,
-                ItemMetadata::new(RustIdent::create("charge")),
-                ObjectUsage::type_def(),
-            )
-            .unwrap();
-        let catalog = builder.finish();
-
-        // Nested declarations are stored before the one that contains them.
-        assert_eq!(root_id.index(), 1);
-        assert_eq!(catalog.len(), 2);
-        let (nested_id, nested) = catalog.iter().next().unwrap();
-        assert_eq!(nested.origin.path, ["details"]);
-        assert_eq!(catalog.get(root_id).children, [nested_id]);
-        let Some(object) = catalog.get(root_id).object() else { panic!("expected root object") };
-        let RustObject::Struct(root) = &object.definition else { panic!("expected root struct") };
-        assert!(matches!(root.fields[0].rust_type, RustType::Item(item) if item == nested_id));
-    }
-
-    #[test]
-    fn nested_declarations_keep_their_shared_root_and_field_path() {
-        let components =
-            ComponentCatalog::from_names([ComponentName::new("customer".to_string())]).unwrap();
-        let component = components.id_str("customer").unwrap();
-        let root = TypeRoot::Declaration(DeclarationRoot::Deduplicated {
-            component,
-            ident: RustIdent::create("details"),
-        });
-        let nested = RustType::Object(
-            RustObject::Struct(Struct::new(vec![StructField::new(
-                "value",
-                RustType::Object(
-                    RustObject::Struct(Struct::new(vec![])),
-                    ObjectMetadata::new(RustIdent::create("value")),
-                ),
-            )])),
-            ObjectMetadata::new(RustIdent::create("entries")),
-        );
-        let object = RustObject::Struct(Struct::new(vec![StructField::new(
-            "entries",
-            RustType::vec(nested),
-        )]));
-        let mut builder = CatalogBuilder::default();
-        let shared = builder
-            .collect_root_object(
-                root.clone(),
-                &object,
-                ItemMetadata::new(RustIdent::create("details")),
-                ObjectUsage::type_def(),
-            )
-            .unwrap();
-        let mut catalog = builder.finish();
-        catalog.lower_named_references().unwrap();
-        catalog.validate_lowered_structure().unwrap();
-
-        assert_eq!(catalog.len(), 3);
-        let grandchild = catalog.get(catalog.get(catalog.get(shared).children[0]).children[0]);
-        assert_eq!(grandchild.origin.type_root, root);
-        assert_eq!(grandchild.origin.path, ["entries", "value"]);
-    }
-
-    #[test]
-    fn lowers_named_references_after_all_items_are_allocated() {
-        let components = ComponentCatalog::from_names([
-            ComponentName::new("charge".to_string()),
-            ComponentName::new("customer".to_string()),
-        ])
-        .unwrap();
-        let charge = components.id_str("charge").unwrap();
-        let customer = components.id_str("customer").unwrap();
-        let charge_object = RustObject::Struct(Struct::new(vec![StructField::new(
-            "customer",
-            RustType::component(customer),
-        )]));
-        let mut builder = CatalogBuilder::default();
-
-        let charge_item = builder
-            .collect_root_object(
-                TypeRoot::Declaration(DeclarationRoot::Component(charge)),
-                &charge_object,
-                ItemMetadata::new(RustIdent::create("charge")),
-                ObjectUsage::type_def(),
-            )
-            .unwrap();
-        let customer_item = builder
-            .collect_root_object(
-                TypeRoot::Declaration(DeclarationRoot::Component(customer)),
-                &RustObject::Struct(Struct::new(vec![])),
-                ItemMetadata::new(RustIdent::create("customer")),
-                ObjectUsage::type_def(),
-            )
-            .unwrap();
-        let mut catalog = builder.finish();
-
-        catalog.lower_named_references().unwrap();
-
-        let Some(object) = catalog.get(charge_item).object() else {
-            panic!("expected charge object")
-        };
-        let RustObject::Struct(charge_struct) = &object.definition else {
-            panic!("expected charge struct")
-        };
-        assert_eq!(charge_struct.fields[0].rust_type, RustType::Item(customer_item));
-        assert_eq!(
-            catalog
-                .root(&TypeRoot::Declaration(DeclarationRoot::Component(charge)))
-                .map(|root| &root.typ),
-            Some(&RustType::Item(charge_item))
-        );
-    }
-
-    #[test]
-    fn allocates_and_lowers_component_id_items() {
-        let components =
-            ComponentCatalog::from_names([ComponentName::new("customer".to_string())]).unwrap();
-        let customer = components.id_str("customer").unwrap();
-        let mut builder = CatalogBuilder::default();
-
-        let customer_item = builder
-            .collect_root_object(
-                TypeRoot::Declaration(DeclarationRoot::Component(customer)),
-                &RustObject::Struct(Struct::new(vec![])),
-                ItemMetadata::new(RustIdent::create("customer")),
-                ObjectUsage::type_def(),
-            )
-            .unwrap();
-        let customer_id =
-            builder.collect_id_newtype(customer, RustIdent::create("customer_id")).unwrap();
-        let RustItem::Object(customer_object) = &mut builder.item_mut(customer_item).item else {
-            panic!("expected customer object")
-        };
-        customer_object.identity = Some(ObjectIdentity::IdType(RustType::object_id(customer)));
-        let mut catalog = builder.finish();
-
-        catalog.lower_named_references().unwrap();
-        catalog.validate_lowered_structure().unwrap();
-        catalog.infer_item_properties().unwrap();
-
-        assert_eq!(
-            catalog
-                .get(customer_item)
-                .object()
-                .unwrap()
-                .identity
-                .as_ref()
-                .and_then(ObjectIdentity::id_type),
-            Some(&RustType::Item(customer_id))
-        );
-        assert_eq!(
-            catalog
-                .root(&TypeRoot::Declaration(DeclarationRoot::ObjectId(customer)))
-                .map(|root| &root.typ),
-            Some(&RustType::Item(customer_id))
-        );
-        assert!(matches!(catalog.get(customer_id).item, RustItem::IdNewtype));
-        assert!(!catalog.properties(customer_id).is_copy);
-        assert!(catalog.properties(customer_id).is_eq);
-    }
-
-    #[test]
-    fn analyzes_properties_across_item_cycles() {
-        let components = ComponentCatalog::from_names([
-            ComponentName::new("charge".to_string()),
-            ComponentName::new("customer".to_string()),
-        ])
-        .unwrap();
-        let charge = components.id_str("charge").unwrap();
-        let customer = components.id_str("customer").unwrap();
-        let mut builder = CatalogBuilder::default();
-
-        let charge_item = builder
-            .collect_root_object(
-                TypeRoot::Declaration(DeclarationRoot::Component(charge)),
-                &RustObject::Struct(Struct::new(vec![StructField::new(
-                    "customer",
-                    RustType::component(customer),
-                )])),
-                ItemMetadata::new(RustIdent::create("charge")),
-                ObjectUsage::type_def(),
-            )
-            .unwrap();
-        let customer_item = builder
-            .collect_root_object(
-                TypeRoot::Declaration(DeclarationRoot::Component(customer)),
-                &RustObject::Struct(Struct::new(vec![StructField::new(
-                    "charges",
-                    RustType::vec(RustType::component(charge)),
-                )])),
-                ItemMetadata::new(RustIdent::create("customer")),
-                ObjectUsage::type_def(),
-            )
-            .unwrap();
-        let mut catalog = builder.finish();
-
-        catalog.lower_named_references().unwrap();
-        catalog.validate_lowered_structure().unwrap();
-        catalog.infer_item_properties().unwrap();
-
-        assert!(!catalog.properties(charge_item).is_copy);
-        assert!(!catalog.properties(customer_item).is_copy);
-        assert!(catalog.properties(charge_item).is_eq);
-        assert!(catalog.properties(customer_item).is_eq);
-    }
-
-    #[test]
-    fn rejects_inline_objects_after_lowering() {
-        let components =
-            ComponentCatalog::from_names([ComponentName::new("charge".to_string())]).unwrap();
-        let charge = components.id_str("charge").unwrap();
-        let mut builder = CatalogBuilder::default();
-        let charge_item = builder
-            .collect_root_object(
-                TypeRoot::Declaration(DeclarationRoot::Component(charge)),
-                &RustObject::Struct(Struct::new(vec![])),
-                ItemMetadata::new(RustIdent::create("charge")),
-                ObjectUsage::type_def(),
-            )
-            .unwrap();
-        let mut catalog = builder.finish();
-        let RustItem::Object(object) = &mut catalog.items[charge_item.index()].item else {
-            panic!("expected charge object")
-        };
-        let RustObject::Struct(charge) = &mut object.definition else {
-            panic!("expected charge struct")
-        };
-        charge.fields.push(StructField::new(
-            "details",
-            RustType::Object(
-                RustObject::Struct(Struct::new(vec![])),
-                ObjectMetadata::new(RustIdent::create("details")),
-            ),
-        ));
-
-        let error = catalog.validate_lowered_structure().unwrap_err();
-        assert!(error.to_string().contains("inline object remained"));
-    }
-}
+mod tests;

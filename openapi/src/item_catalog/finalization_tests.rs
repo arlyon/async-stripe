@@ -1,10 +1,10 @@
-use super::{CatalogBuilder, ItemCatalog, ItemCatalogDraft, ItemId, ItemMetadata};
+use super::{CatalogBuilder, ItemId, ItemMetadata};
 use crate::component_catalog::{ComponentCatalog, ComponentId};
-use crate::components::Components;
-use crate::item_origin::TypeRoot;
+use crate::components::{Components, TypeSpec};
 use crate::operations::OperationCatalog;
+use crate::rust_model::RustModelDraft;
 use crate::rust_object::{EnumOfObjects, EnumVariant, ObjectMetadata, ObjectUsage, RustObject};
-use crate::rust_type::{DeclarationRoot, RustType};
+use crate::rust_type::RustType;
 use crate::stripe_object::{StripeObject, StripeResource};
 use crate::types::{ComponentName, RustIdent};
 use crate::webhook::WebhookObject;
@@ -17,22 +17,11 @@ fn empty_components() -> Components {
     )
 }
 
-fn finalize_object(
-    object: RustObject,
-    usage: ObjectUsage,
-) -> anyhow::Result<(ItemCatalog, ItemId)> {
-    let components = empty_components();
+fn finalize_object(obj: RustObject, usage: ObjectUsage) -> anyhow::Result<()> {
     let mut builder = CatalogBuilder::default();
-    let item = builder.collect_root_object(
-        TypeRoot::Declaration(DeclarationRoot::Shared(RustIdent::create("probe"))),
-        &object,
-        ItemMetadata::new(RustIdent::create("probe")),
-        usage,
-    )?;
-    let mut catalog = builder.finish();
-    catalog.lower_named_references()?;
-    let items = ItemCatalogDraft { catalog }.finish(&components)?;
-    Ok((items, item))
+    let spec = TypeSpec { obj, doc: None, mod_path: "probe".to_owned(), usage };
+    builder.declare_override(&RustIdent::create("probe"), &spec);
+    builder.finish()?.finish(&empty_components())
 }
 
 #[test]
@@ -44,7 +33,7 @@ fn unsupported_response_enums_fail_during_finalization() {
     finalize_object(object, ObjectUsage::request_param()).unwrap();
 }
 
-fn object_union_draft() -> (Components, ItemCatalogDraft, ItemId, ComponentId) {
+fn object_union_draft() -> (Components, RustModelDraft, ItemId, ComponentId) {
     let catalog = ComponentCatalog::from_names(
         ["customer", "charge"].map(|name| ComponentName::new(name.to_owned())),
     )
@@ -84,11 +73,11 @@ fn object_union_draft() -> (Components, ItemCatalogDraft, ItemId, ComponentId) {
             ObjectMetadata::new(RustIdent::create("test_created")),
         ),
     });
-    let draft = ItemCatalogDraft::build(&components, |component| {
+    let draft = RustModelDraft::build(&components, |component| {
         ItemMetadata::new(components.get_by_id(component).ident().clone())
     })
     .unwrap();
-    let union = draft.catalog.declared_item(&TypeRoot::Webhook("test.created".to_owned())).unwrap();
+    let union = draft.webhooks[0].payload.declaration.unwrap();
     (components, draft, union, customer)
 }
 
@@ -96,7 +85,7 @@ fn object_union_draft() -> (Components, ItemCatalogDraft, ItemId, ComponentId) {
 fn object_enums_reject_request_usage_and_borrowed_payloads() {
     for borrowed in [false, true] {
         let (components, mut draft, union, _) = object_union_draft();
-        let super::RustItem::Object(object) = &mut draft.catalog.items[union.index()].item else {
+        let super::RustItem::Object(object) = &mut draft.items.items[union.index()].item else {
             panic!("expected object enum");
         };
         if borrowed {
@@ -108,7 +97,7 @@ fn object_enums_reject_request_usage_and_borrowed_payloads() {
         } else {
             object.usage = ObjectUsage::request_param();
         }
-        let error = draft.finish(&components).unwrap_err();
+        let error = draft.finish(&components).err().unwrap();
         assert!(error.to_string().contains(if borrowed {
             "borrowed fields"
         } else {
@@ -120,17 +109,16 @@ fn object_enums_reject_request_usage_and_borrowed_payloads() {
 #[test]
 fn final_union_tags_follow_represented_struct_discriminators() {
     let (components, mut draft, union, customer) = object_union_draft();
-    let customer_item = draft.catalog.component_root(customer);
-    let super::RustItem::Object(object) = &mut draft.catalog.items[customer_item.index()].item
-    else {
+    let customer_item = draft.items.component_root(customer);
+    let super::RustItem::Object(object) = &mut draft.items.items[customer_item.index()].item else {
         panic!("expected customer object");
     };
     let RustObject::Struct(strukt) = &mut object.definition else {
         panic!("expected struct");
     };
     strukt.object_field = Some("changed_customer".to_owned());
-    let items = draft.finish(&components).unwrap();
-    let Some(EnumOfObjects::ObjectUnion(members)) = items.enum_of_objects(union) else {
+    let model = draft.finish(&components).unwrap();
+    let Some(EnumOfObjects::ObjectUnion(members)) = model.items().enum_of_objects(union) else {
         panic!("expected object union");
     };
     assert!(members.contains_key("changed_customer"));
@@ -141,15 +129,14 @@ fn final_union_tags_follow_represented_struct_discriminators() {
 #[test]
 fn removing_a_represented_discriminator_cannot_leave_a_tagged_union() {
     let (components, mut draft, _, customer) = object_union_draft();
-    let customer_item = draft.catalog.component_root(customer);
-    let super::RustItem::Object(object) = &mut draft.catalog.items[customer_item.index()].item
-    else {
+    let customer_item = draft.items.component_root(customer);
+    let super::RustItem::Object(object) = &mut draft.items.items[customer_item.index()].item else {
         panic!("expected customer object");
     };
     let RustObject::Struct(strukt) = &mut object.definition else {
         panic!("expected struct");
     };
     strukt.object_field = None;
-    let error = draft.finish(&components).unwrap_err();
+    let error = draft.finish(&components).err().unwrap();
     assert!(error.to_string().contains("not a supported object union or live/deleted pair"));
 }

@@ -1,9 +1,8 @@
-use super::{ItemCatalog, ItemId, ItemMetadata, RustItem};
+use super::{ItemId, ItemMetadata, RustItem};
 use crate::component_catalog::{ComponentCatalog, ComponentId};
 use crate::components::Components;
 use crate::crates::Crate;
 use crate::item_layout::{EmissionSite, ItemLayout};
-use crate::item_origin::TypeRoot;
 use crate::layout::ComponentLayout;
 use crate::object_writing::ItemEmitter;
 use crate::operations::{
@@ -12,7 +11,7 @@ use crate::operations::{
 use crate::output::GeneratedWorkspace;
 use crate::output_locations::OutputLocations;
 use crate::render::RenderContext;
-use crate::request_model::{RequestCatalog, RequestModel};
+use crate::rust_model::{RustModel, RustModelDraft};
 use crate::rust_object::{
     EnumVariant, FieldlessVariant, ObjectMetadata, RustObject, Struct, StructField,
 };
@@ -29,10 +28,9 @@ struct Fixture {
     config: crate::crates::CrateConfig,
     components: Components,
     component_layout: ComponentLayout,
-    items: ItemCatalog,
+    model: RustModel,
     customer: ComponentId,
     charge: ComponentId,
-    request: RequestModel,
 }
 
 impl Fixture {
@@ -99,12 +97,10 @@ impl Fixture {
             .unwrap();
         operations.add_component(charge, &[], |_| Ok(Vec::new())).unwrap();
         let components = Components::for_test(catalog, objects, operations);
-        let items = ItemCatalog::build(&components, |component| {
+        let model = RustModel::build(&components, |component| {
             ItemMetadata::new(components.get_by_id(component).ident().clone())
         })
         .unwrap();
-        let requests = RequestCatalog::build(&components, &items).unwrap();
-        let request = requests.for_component(customer)[0].clone();
         let component_layout = ComponentLayout::for_test(&[
             (customer, krate("core"), krate("core")),
             (charge, krate("billing"), krate("billing")),
@@ -113,30 +109,26 @@ impl Fixture {
             config: crate::crates::test_config(),
             components,
             component_layout,
-            items,
+            model,
             customer,
             charge,
-            request,
         }
     }
 
     fn layout(&self) -> ItemLayout {
-        ItemLayout::new(&self.components, &self.items, self.component_layout.clone(), &self.config)
-            .unwrap()
+        ItemLayout::new(&self.model, self.component_layout.clone(), &self.config).unwrap()
     }
 
     fn emit(&self, layout: &ItemLayout) -> anyhow::Result<GeneratedWorkspace> {
         let mut output = GeneratedWorkspace::default();
-        let mut emitter = ItemEmitter::new(
-            &self.items,
-            OutputLocations::new(&self.components, layout, &self.config),
-        );
-        for component in [self.customer, self.charge] {
-            emitter.emit(self.items.component_root(component), &mut output)?;
-            emitter.emit(self.items.component_id_item(component).unwrap(), &mut output)?;
-            if component == self.customer {
-                emitter.requests(component, std::slice::from_ref(&self.request), &mut output)?;
-            }
+        let items = self.model.items();
+        let mut emitter =
+            ItemEmitter::new(items, OutputLocations::new(&self.components, layout, &self.config));
+        for (component, declared) in items.components() {
+            emitter.emit(declared.model, &mut output)?;
+            emitter.emit(declared.id.unwrap(), &mut output)?;
+            let requests = self.model.requests_for_component(component);
+            emitter.requests(component, requests, &mut output)?;
             emitter.component_reexports(component, &mut output)?;
         }
         emitter.finish()?;
@@ -170,7 +162,7 @@ fn fixture_checks_follow_the_canonical_model_name_through_its_facade() {
         .components
         .components
         .insert(fixture.customer, StripeObject::from_schema(&schema, &resource, &catalog));
-    fixture.items = ItemCatalog::build(&fixture.components, |component| {
+    fixture.model = RustModel::build(&fixture.components, |component| {
         let ident = if component == fixture.customer {
             RustIdent::create("renamed_customer")
         } else {
@@ -186,7 +178,7 @@ fn fixture_checks_follow_the_canonical_model_name_through_its_facade() {
     let layout = fixture.layout();
     let mut output = fixture.emit(&layout).unwrap();
     crate::codegen::CodeGen::write_object_info_for_testing(
-        &fixture.items,
+        fixture.model.items(),
         OutputLocations::new(&fixture.components, &layout, &fixture.config),
         &mut output,
     )
@@ -215,15 +207,15 @@ fn webhook_payloads_outside_the_shared_crate_are_feature_gated() {
                 typ: RustType::component(component),
             })
             .into();
-    fixture.items = ItemCatalog::build(&fixture.components, |component| {
+    fixture.model = RustModel::build(&fixture.components, |component| {
         ItemMetadata::new(fixture.components.get_by_id(component).ident().clone())
     })
     .unwrap();
     let layout = fixture.layout();
     let mut output = GeneratedWorkspace::default();
     write_generated_for_webhooks(
-        RenderContext::new(&layout, &fixture.items, EmissionSite::Webhooks, &fixture.config),
-        &fixture.components.webhook_objs,
+        RenderContext::new(&layout, fixture.model.items(), EmissionSite::Webhooks, &fixture.config),
+        fixture.model.webhooks(),
         &mut output,
     )
     .unwrap();
@@ -241,10 +233,10 @@ fn declarations_must_be_emitted_exactly_once() {
     let layout = fixture.layout();
     let mut output = GeneratedWorkspace::default();
     let mut emitter = ItemEmitter::new(
-        &fixture.items,
+        fixture.model.items(),
         OutputLocations::new(&fixture.components, &layout, &fixture.config),
     );
-    let model = fixture.items.component_root(fixture.customer);
+    let model = fixture.model.items().component_root(fixture.customer);
     emitter.emit(model, &mut output).unwrap();
     assert!(emitter.emit(model, &mut output).unwrap_err().to_string().contains("emitted twice"));
     // Emitting a model no longer implicitly emits its ID.
@@ -254,26 +246,23 @@ fn declarations_must_be_emitted_exactly_once() {
 #[test]
 fn finalization_derives_properties_and_requests_from_the_selected_representation() {
     let fixture = Fixture::new();
-    let mut draft = super::ItemCatalogDraft::build(&fixture.components, |component| {
+    let mut draft = RustModelDraft::build(&fixture.components, |component| {
         ItemMetadata::new(fixture.components.get_by_id(component).ident().clone())
     })
     .unwrap();
-    let root = TypeRoot::OperationReturn(
-        fixture.components.requests_for_component(fixture.customer)[0].operation_id,
-    );
-    let returned = draft.catalog.declared_item(&root).unwrap();
-    assert!(fixture.items.properties(returned).is_copy);
-    let RustItem::Object(object) = &mut draft.catalog.items[returned.index()].item else {
+    let returned = draft.requests[&fixture.customer][0].returned.declaration.unwrap();
+    assert!(fixture.model.items().properties(returned).is_copy);
+    let RustItem::Object(object) = &mut draft.items.items[returned.index()].item else {
         panic!("expected response object");
     };
     let RustObject::Struct(strukt) = &mut object.definition else {
         panic!("expected response struct");
     };
     strukt.fields.push(StructField::new("payload", RustType::string()));
-    let returned_root = draft.catalog.roots.get_mut(&root).unwrap();
-    returned_root.typ = RustType::option(returned_root.typ.clone());
+    let signature = &mut draft.requests[&fixture.customer][0].returned;
+    signature.typ = RustType::option(signature.typ.clone());
 
-    let model = crate::rust_model::RustModel::from_draft(&fixture.components, draft).unwrap();
+    let model = draft.finish(&fixture.components).unwrap();
     assert!(!model.items().properties(returned).is_copy);
     assert_eq!(
         model.requests_for_component(fixture.customer)[0].returned.typ,
@@ -284,12 +273,12 @@ fn finalization_derives_properties_and_requests_from_the_selected_representation
 #[test]
 fn finalization_rejects_a_representation_that_adds_a_component_lifetime() {
     let fixture = Fixture::new();
-    let mut draft = super::ItemCatalogDraft::build(&fixture.components, |component| {
+    let mut draft = RustModelDraft::build(&fixture.components, |component| {
         ItemMetadata::new(fixture.components.get_by_id(component).ident().clone())
     })
     .unwrap();
-    let customer = draft.catalog.component_root(fixture.customer);
-    let RustItem::Object(object) = &mut draft.catalog.items[customer.index()].item else {
+    let customer = draft.items.component_root(fixture.customer);
+    let RustItem::Object(object) = &mut draft.items.items[customer.index()].item else {
         panic!("expected customer object");
     };
     let RustObject::Struct(strukt) = &mut object.definition else {
@@ -298,28 +287,27 @@ fn finalization_rejects_a_representation_that_adds_a_component_lifetime() {
     strukt
         .fields
         .push(StructField::new("borrowed", RustType::Reference(Box::new(RustType::string()))));
-    let error = crate::rust_model::RustModel::from_draft(&fixture.components, draft).err().unwrap();
+    let error = draft.finish(&fixture.components).err().unwrap();
     assert!(error.to_string().contains("top-level component unexpectedly requires a lifetime"));
 }
 
 #[test]
 fn requests_render_the_selected_representation_without_rewriting_inference() {
     let fixture = Fixture::new();
-    let mut draft = super::ItemCatalogDraft::build(&fixture.components, |component| {
+    let mut draft = RustModelDraft::build(&fixture.components, |component| {
         ItemMetadata::new(fixture.components.get_by_id(component).ident().clone())
     })
     .unwrap();
-    let operation = fixture.components.requests_for_component(fixture.customer)[0].operation_id;
-    let params = draft.catalog.declared_item(&TypeRoot::OperationParam(operation)).unwrap();
-    let charge_id = draft.catalog.component_id_item(fixture.charge).unwrap();
-    let RustItem::Object(object) = &mut draft.catalog.items[params.index()].item else {
+    let params = draft.requests[&fixture.customer][0].params.as_ref().unwrap().declaration.unwrap();
+    let charge_id = draft.items.named.components[&fixture.charge].id.unwrap();
+    let RustItem::Object(object) = &mut draft.items.items[params.index()].item else {
         panic!("expected parameters");
     };
     let RustObject::Struct(strukt) = &mut object.definition else {
         panic!("expected struct");
     };
     strukt.fields[0].rust_type = RustType::Item(charge_id);
-    let model = crate::rust_model::RustModel::from_draft(&fixture.components, draft).unwrap();
+    let model = draft.finish(&fixture.components).unwrap();
     let layout = fixture.layout();
     assert_eq!(
         fixture.components.requests_for_component(fixture.customer)[0]
@@ -339,7 +327,7 @@ fn requests_render_the_selected_representation_without_rewriting_inference() {
     assert!(!request.contains("stripe_billing::Charge>"));
 }
 
-fn object_union_draft() -> (Fixture, super::ItemCatalogDraft, ItemId) {
+fn object_union_draft() -> (Fixture, RustModelDraft, ItemId) {
     let mut fixture = Fixture::new();
     let catalog = ComponentCatalog::from_names(
         ["customer", "charge"].map(|name| ComponentName::new(name.to_string())),
@@ -376,33 +364,27 @@ fn object_union_draft() -> (Fixture, super::ItemCatalogDraft, ItemId) {
             ObjectMetadata::new(RustIdent::create("test_created")),
         ),
     });
-    let draft = super::ItemCatalogDraft::build(&fixture.components, |component| {
+    let draft = RustModelDraft::build(&fixture.components, |component| {
         ItemMetadata::new(fixture.components.get_by_id(component).ident().clone())
     })
     .unwrap();
-    let union =
-        draft.catalog.declared_item(&TypeRoot::Webhook("test.created".to_string())).unwrap();
+    let union = draft.webhooks[0].payload.declaration.unwrap();
     (fixture, draft, union)
 }
 
 #[test]
 fn finalization_refreshes_object_enum_membership_before_rendering() {
     let (fixture, mut draft, union) = object_union_draft();
-    let RustItem::Object(object) = &mut draft.catalog.items[union.index()].item else {
+    let RustItem::Object(object) = &mut draft.items.items[union.index()].item else {
         panic!("expected object enum");
     };
     let RustObject::Enum(variants) = &mut object.definition else {
         panic!("expected enum");
     };
     variants.pop();
-    let model = crate::rust_model::RustModel::from_draft(&fixture.components, draft).unwrap();
-    let layout = ItemLayout::new(
-        &fixture.components,
-        model.items(),
-        fixture.component_layout.clone(),
-        &fixture.config,
-    )
-    .unwrap();
+    let model = draft.finish(&fixture.components).unwrap();
+    let layout =
+        ItemLayout::new(&model, fixture.component_layout.clone(), &fixture.config).unwrap();
     let mut output = GeneratedWorkspace::default();
     let mut emitter = ItemEmitter::new(
         model.items(),
@@ -418,12 +400,12 @@ fn finalization_refreshes_object_enum_membership_before_rendering() {
 fn finalization_validates_identity_shape_and_id_field() {
     for change in 0..4 {
         let fixture = Fixture::new();
-        let mut draft = super::ItemCatalogDraft::build(&fixture.components, |component| {
+        let mut draft = RustModelDraft::build(&fixture.components, |component| {
             ItemMetadata::new(fixture.components.get_by_id(component).ident().clone())
         })
         .unwrap();
-        let customer = draft.catalog.component_root(fixture.customer);
-        let RustItem::Object(object) = &mut draft.catalog.items[customer.index()].item else {
+        let customer = draft.items.component_root(fixture.customer);
+        let RustItem::Object(object) = &mut draft.items.items[customer.index()].item else {
             panic!("expected customer object");
         };
         match change {
@@ -445,8 +427,7 @@ fn finalization_validates_identity_shape_and_id_field() {
                 }
             }
         }
-        let error =
-            crate::rust_model::RustModel::from_draft(&fixture.components, draft).err().unwrap();
+        let error = draft.finish(&fixture.components).err().unwrap();
         assert!(error.to_string().contains("identity"), "{error}");
     }
 }
@@ -454,12 +435,12 @@ fn finalization_validates_identity_shape_and_id_field() {
 #[test]
 fn finalization_accepts_optional_identity_on_an_untagged_struct() {
     let fixture = Fixture::new();
-    let mut draft = super::ItemCatalogDraft::build(&fixture.components, |component| {
+    let mut draft = RustModelDraft::build(&fixture.components, |component| {
         ItemMetadata::new(fixture.components.get_by_id(component).ident().clone())
     })
     .unwrap();
-    let customer = draft.catalog.component_root(fixture.customer);
-    let RustItem::Object(object) = &mut draft.catalog.items[customer.index()].item else {
+    let customer = draft.items.component_root(fixture.customer);
+    let RustItem::Object(object) = &mut draft.items.items[customer.index()].item else {
         panic!("expected customer object");
     };
     let RustObject::Struct(strukt) = &mut object.definition else {
@@ -469,14 +450,14 @@ fn finalization_accepts_optional_identity_on_an_untagged_struct() {
     let id = RustType::option(strukt.fields[0].rust_type.clone());
     strukt.fields[0].rust_type = id.clone();
     object.identity = Some(crate::rust_object::ObjectIdentity::IdType(id));
-    crate::rust_model::RustModel::from_draft(&fixture.components, draft).unwrap();
+    draft.finish(&fixture.components).unwrap();
 }
 
 #[test]
 fn finalization_rejects_optional_ids_in_an_object_union_impl() {
     let (fixture, mut draft, union) = object_union_draft();
-    let customer = draft.catalog.component_root(fixture.customer);
-    let RustItem::Object(object) = &mut draft.catalog.items[customer.index()].item else {
+    let customer = draft.items.component_root(fixture.customer);
+    let RustItem::Object(object) = &mut draft.items.items[customer.index()].item else {
         panic!("expected customer object");
     };
     let RustObject::Struct(strukt) = &mut object.definition else {
@@ -485,23 +466,23 @@ fn finalization_rejects_optional_ids_in_an_object_union_impl() {
     let id = RustType::option(strukt.fields[0].rust_type.clone());
     strukt.fields[0].rust_type = id.clone();
     object.identity = Some(crate::rust_object::ObjectIdentity::IdType(id));
-    let RustItem::Object(object) = &mut draft.catalog.items[union.index()].item else {
+    let RustItem::Object(object) = &mut draft.items.items[union.index()].item else {
         panic!("expected object enum");
     };
     object.identity = Some(crate::rust_object::ObjectIdentity::ObjectUnion);
-    let error = crate::rust_model::RustModel::from_draft(&fixture.components, draft).err().unwrap();
+    let error = draft.finish(&fixture.components).err().unwrap();
     assert!(error.to_string().contains("must have a concrete ID newtype field"));
 }
 
 #[test]
 fn finalization_rejects_non_object_members_in_an_object_union_impl() {
     let (fixture, mut draft, union) = object_union_draft();
-    let RustItem::Object(object) = &mut draft.catalog.items[union.index()].item else {
+    let RustItem::Object(object) = &mut draft.items.items[union.index()].item else {
         panic!("expected object enum");
     };
     object.identity = Some(crate::rust_object::ObjectIdentity::ObjectUnion);
     object.definition =
         RustObject::Enum(vec![EnumVariant::new(RustIdent::create("raw"), RustType::string())]);
-    let error = crate::rust_model::RustModel::from_draft(&fixture.components, draft).err().unwrap();
+    let error = draft.finish(&fixture.components).err().unwrap();
     assert!(error.to_string().contains("identity requires a tagged object union"));
 }

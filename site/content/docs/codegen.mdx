@@ -38,7 +38,7 @@ Run `cargo run -- --help` or a subcommand's `--help` for its options.
 
 To manage the complexity of the Stripe API, the generator performs several optimization passes:
 
-1. **Inference**: Parses schemas and operations, assigns their identities, and records dependency facts with their source and reference kind.
+1. **Inference**: Parses schemas and operations, assigns their identities, and records which components each one refers to.
 2. **Retention & Layout**: Retains reachable components, uses `gen_crates.toml` to seed crate placement, and promotes model definitions into `async-stripe-shared` when required by cross-crate dependencies. The validated layout is then frozen.
 3. **Model Rewrites**: Applies overrides and the existing component-local deduplication rules.
 4. **Rust-model Lowering**: Assigns identities to generated declarations, resolves their references, and computes type properties separately from their names and locations.

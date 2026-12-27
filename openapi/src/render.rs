@@ -3,9 +3,8 @@ use std::fmt::{Display, Formatter, Write as _};
 use crate::STRIPE_TYPES;
 use crate::component_catalog::ComponentId;
 use crate::crates::CrateConfig;
-use crate::item_catalog::{CanonicalTypeRoot, ItemCatalog, ItemId, ItemProperties, ItemRecord};
+use crate::item_catalog::{ItemCatalog, ItemId, ItemProperties, ItemRecord};
 use crate::item_layout::{EmissionSite, ItemAddress, ItemLayout};
-use crate::item_origin::TypeRoot;
 use crate::rust_object::{EnumOfObjects, RustObject};
 use crate::rust_type::{Container, ExternalType, MapKey, PrimitiveType, RustType};
 use crate::types::RustIdent;
@@ -126,10 +125,6 @@ impl<'model> RenderContext<'model> {
             actual, self.emission_site,
             "attempted to emit {item:?} in the wrong source location"
         );
-    }
-
-    pub(crate) fn root(self, root: &TypeRoot) -> Option<&'model CanonicalTypeRoot> {
-        self.items.root(root)
     }
 
     pub(crate) fn item_object_for_type(self, typ: &RustType) -> Option<&'model RustObject> {

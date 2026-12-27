@@ -6,9 +6,8 @@ use crate::component_catalog::ComponentId;
 use crate::crates::{Crate, CrateConfig};
 use crate::item_catalog::ItemCatalog;
 use crate::item_layout::{EmissionSite, ItemAddress, ItemLayout};
-use crate::item_origin::TypeRoot;
 use crate::request_model::RequestModel;
-use crate::rust_type::{DeclarationRoot, RustType};
+use crate::rust_type::RustType;
 
 /// Every service crate depends on the shared crate, whether or not its
 /// generated declarations refer to it.
@@ -34,12 +33,10 @@ pub(crate) fn crate_dependencies<'a>(
     }
 
     // A component whose types live elsewhere is reexported beside its requests.
-    for (root, _) in items.declared_roots() {
-        if let TypeRoot::Declaration(DeclarationRoot::Component(component)) = root {
-            let placement = layout.component(*component);
-            if placement.types_split_from_requests() {
-                graph.add_edge(placement.request_crate(), placement.types_crate(), ());
-            }
+    for (component, _) in items.components() {
+        let placement = layout.component(component);
+        if placement.types_split_from_requests() {
+            graph.add_edge(placement.request_crate(), placement.types_crate(), ());
         }
     }
     for (item, record) in items.iter() {

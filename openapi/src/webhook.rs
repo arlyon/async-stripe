@@ -7,8 +7,8 @@ use openapiv3::Schema;
 
 use crate::component_catalog::ComponentCatalog;
 use crate::crates::Crate;
+use crate::item_catalog::LoweredType;
 use crate::item_layout::ItemAddress;
-use crate::item_origin::TypeRoot;
 use crate::output::GeneratedWorkspace;
 use crate::render::RenderContext;
 use crate::rust_object::RustObject;
@@ -20,7 +20,7 @@ use crate::types::RustIdent;
 
 pub fn write_generated_for_webhooks(
     context: RenderContext<'_>,
-    webhooks: &[WebhookObject],
+    webhooks: &[WebhookModel],
     output: &mut GeneratedWorkspace,
 ) -> anyhow::Result<()> {
     let base = Path::new("async-stripe-webhook");
@@ -30,7 +30,7 @@ pub fn write_generated_for_webhooks(
 
 fn write_event_object(
     context: RenderContext<'_>,
-    webhooks: &[WebhookObject],
+    webhooks: &[WebhookModel],
     out_path: &Path,
     output: &mut GeneratedWorkspace,
 ) -> anyhow::Result<()> {
@@ -38,16 +38,9 @@ fn write_event_object(
     let mut enum_body = String::new();
     let mut match_inner = String::new();
     let mut match_inner_serde = String::new();
-    for webhook_obj in webhooks {
-        let root = TypeRoot::Webhook(webhook_obj.event_type.clone());
-        let payload_root = context
-            .root(&root)
-            .with_context(|| format!("webhook payload root was not lowered: {root:?}"))?;
-        let payload = &payload_root.typ;
-        let item = payload_root.declaration;
-        let ident = item
-            .map(|item| context.item(item).metadata.ident.clone())
-            .unwrap_or_else(|| RustIdent::create(&webhook_obj.event_type));
+    for webhook in webhooks {
+        let ident = RustIdent::create(&webhook.event_type);
+        let payload = &webhook.payload.typ;
 
         // Both component payloads and inline unions are named by item
         // address. Their declarations have already been emitted.
@@ -60,7 +53,7 @@ fn write_event_object(
             ItemAddress::CrateRoot(_) | ItemAddress::Local => None,
         };
 
-        let comment = write_doc_comment(&webhook_obj.doc, 1);
+        let comment = write_doc_comment(&webhook.doc, 1);
         let _ = write!(enum_body, "{comment}");
         if let Some(gate) = &feature_gate {
             let _ = writeln!(enum_body, r#"#[cfg(feature = "{gate}")]"#);
@@ -71,7 +64,7 @@ fn write_event_object(
             let _ = writeln!(match_inner, r#"#[cfg(feature = "{gate}")]"#);
             let _ = writeln!(match_inner_serde, r#"#[cfg(feature = "{gate}")]"#);
         }
-        let evt_type = &webhook_obj.event_type;
+        let evt_type = &webhook.event_type;
         let _ = writeln!(
             match_inner,
             r#"if typ == "{evt_type}" {{ return parse_and_box(data).map(Self::{ident}); }}"#
@@ -149,6 +142,14 @@ fn write_event_object(
 
     output.append(out_path.join("mod.rs"), out)?;
     Ok(())
+}
+
+/// A webhook event whose payload has been lowered to an item.
+#[derive(Debug, Clone)]
+pub struct WebhookModel {
+    pub event_type: String,
+    pub doc: String,
+    pub payload: LoweredType,
 }
 
 #[derive(Debug, Clone, Eq, PartialEq, Hash)]

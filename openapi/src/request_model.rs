@@ -1,12 +1,8 @@
-use std::collections::HashMap;
-
 use anyhow::Context as _;
 
-use crate::component_catalog::ComponentId;
-use crate::components::Components;
-use crate::item_catalog::{CanonicalTypeRoot, ItemCatalog};
-use crate::item_origin::TypeRoot;
+use crate::item_catalog::{CatalogBuilder, ItemCatalog, LoweredType};
 use crate::operations::{OperationType, RequestSpec};
+use crate::rust_object::ObjectUsage;
 use crate::rust_type::RustType;
 use crate::types::RustIdent;
 
@@ -22,45 +18,11 @@ pub struct RequestPathParam {
 pub struct RequestModel {
     pub ident: RustIdent,
     pub path_params: Vec<RequestPathParam>,
-    pub params: Option<CanonicalTypeRoot>,
+    pub params: Option<LoweredType>,
     pub method_type: OperationType,
-    pub returned: CanonicalTypeRoot,
+    pub returned: LoweredType,
     pub doc_comment: Option<String>,
     pub req_path: String,
-}
-
-#[derive(Debug, Clone, Default)]
-pub struct RequestCatalog {
-    by_component: HashMap<ComponentId, Vec<RequestModel>>,
-}
-
-impl RequestCatalog {
-    pub(crate) fn iter(&self) -> impl Iterator<Item = (ComponentId, &[RequestModel])> {
-        self.by_component.iter().map(|(&component, requests)| (component, requests.as_slice()))
-    }
-
-    pub fn build(components: &Components, items: &ItemCatalog) -> anyhow::Result<Self> {
-        let by_component = components
-            .components
-            .keys()
-            .map(|&component_id| {
-                let models = components
-                    .requests_for_component(component_id)
-                    .iter()
-                    .map(|request| RequestModel::lower(request, items))
-                    .collect::<anyhow::Result<Vec<_>>>()?;
-                Ok((component_id, models))
-            })
-            .collect::<anyhow::Result<HashMap<_, _>>>()?;
-        Ok(Self { by_component })
-    }
-
-    #[track_caller]
-    pub fn for_component(&self, component: ComponentId) -> &[RequestModel] {
-        self.by_component
-            .get(&component)
-            .unwrap_or_else(|| panic!("component requests were not lowered: {component:?}"))
-    }
 }
 
 impl RequestModel {
@@ -93,31 +55,35 @@ impl RequestModel {
         Ok(())
     }
 
-    fn lower(request: &RequestSpec, items: &ItemCatalog) -> anyhow::Result<Self> {
-        let path_params = request
-            .path_params
-            .iter()
-            .enumerate()
-            .map(|(index, param)| {
-                let type_root =
-                    TypeRoot::OperationPathParam { operation: request.operation_id, index };
-                let root = items.root(&type_root).with_context(|| {
-                    format!("request path parameter root was not lowered: {type_root:?}")
-                })?;
-                anyhow::ensure!(
-                    root.declaration.is_none(),
-                    "request path parameter unexpectedly introduced a declaration: {type_root:?}"
-                );
-                Ok(RequestPathParam { name: param.name.clone(), typ: root.typ.clone() })
-            })
-            .collect::<anyhow::Result<Vec<_>>>()?;
+    pub(crate) fn signature_types_mut(&mut self) -> impl Iterator<Item = &mut RustType> {
+        self.path_params
+            .iter_mut()
+            .map(|param| &mut param.typ)
+            .chain(self.params.as_mut().map(|params| &mut params.typ))
+            .chain(std::iter::once(&mut self.returned.typ))
+    }
 
+    pub(crate) fn lower(
+        request: &RequestSpec,
+        builder: &mut CatalogBuilder,
+    ) -> anyhow::Result<Self> {
+        let mut path_params = Vec::new();
+        for param in &request.path_params {
+            let LoweredType { typ, declaration } =
+                builder.lower_type(&param.rust_type, ObjectUsage::request_param());
+            anyhow::ensure!(
+                declaration.is_none(),
+                "path parameter `{}` of {} unexpectedly introduced a declaration",
+                param.name,
+                request.ident
+            );
+            path_params.push(RequestPathParam { name: param.name.clone(), typ });
+        }
         let params = request
             .params
             .as_ref()
-            .map(|_| lower_root(items, TypeRoot::OperationParam(request.operation_id)))
-            .transpose()?;
-        let returned = lower_root(items, TypeRoot::OperationReturn(request.operation_id))?;
+            .map(|params| builder.lower_type(params, ObjectUsage::request_param()));
+        let returned = builder.lower_type(&request.returned, ObjectUsage::return_type());
 
         Ok(Self {
             ident: request.ident.clone(),
@@ -129,11 +95,4 @@ impl RequestModel {
             req_path: request.req_path.clone(),
         })
     }
-}
-
-fn lower_root(items: &ItemCatalog, root: TypeRoot) -> anyhow::Result<CanonicalTypeRoot> {
-    items
-        .root(&root)
-        .with_context(|| format!("request type root was not lowered: {root:?}"))
-        .cloned()
 }
