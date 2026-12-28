@@ -1,9 +1,10 @@
+#![allow(missing_debug_implementations)]
 use miniserde::json::Number;
 use miniserde::json::Value as MiniValue;
 use serde::ser::{SerializeMap, SerializeSeq};
 use serde::{Serialize, Serializer};
 
-struct Wrapper<'a>(&'a miniserde::json::Value);
+pub struct Wrapper<'a>(pub &'a miniserde::json::Value);
 
 impl Serialize for Wrapper<'_> {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
