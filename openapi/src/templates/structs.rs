@@ -138,10 +138,7 @@ impl ObjectWriter<'_> {
             serde_derive.maybe_write_tag(out, r#"skip_serializing_if = "Option::is_none""#);
         }
 
-        if matches!(
-            field.rust_type.with_option_stripped(),
-            RustType::Simple(SimpleType::Ext(ExtType::Value))
-        ) {
+        if is_json(field) {
             let with =
                 if field.rust_type.is_option() { "with_serde_json_opt" } else { "with_serde_json" };
             let default = if field.rust_type.is_option() { "default, " } else { "" };
@@ -171,8 +168,17 @@ impl ObjectWriter<'_> {
         for field in fields {
             let wire_name = field.rename_as.as_ref().unwrap_or(&field.field_name);
             let field_name = &field.variable_name();
-            let _ =
-                writeln!(fields_inner, r#"s.serialize_field("{wire_name}", &self.{field_name})?;"#);
+            let mut value = format!("self.{field_name}");
+            if is_json(field) {
+                // `miniserde::json::Value` does not implement `serde::Serialize`
+                let wrapper = "stripe_types::serde_helpers::Wrapper";
+                value = if field.rust_type.is_option() {
+                    format!("{value}.as_ref().map({wrapper})")
+                } else {
+                    format!("{wrapper}(&{value})")
+                };
+            }
+            let _ = writeln!(fields_inner, r#"s.serialize_field("{wire_name}", &{value})?;"#);
         }
 
         let _ = writedoc!(
@@ -191,4 +197,12 @@ impl ObjectWriter<'_> {
         "#
         );
     }
+}
+
+/// Whether this field holds arbitrary JSON.
+fn is_json(field: &StructField) -> bool {
+    matches!(
+        field.rust_type.with_option_stripped(),
+        RustType::Simple(SimpleType::Ext(ExtType::Value))
+    )
 }
