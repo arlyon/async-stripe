@@ -1,10 +1,10 @@
 use tabled::settings::Style;
 use tabled::{Table, Tabled};
 
-use crate::output_locations::OutputLocations;
-use crate::stripe_object::StripeObject;
+use crate::print::Printer;
+
 /// Generate a table describing where all generated requests live.
-pub fn generate_crate_table(locations: OutputLocations<'_>) -> String {
+pub fn generate_crate_table(printer: Printer<'_>) -> String {
     #[derive(Tabled)]
     struct CrateDisplay {
         #[tabled(rename = "Name")]
@@ -16,14 +16,18 @@ pub fn generate_crate_table(locations: OutputLocations<'_>) -> String {
     }
 
     let mut comps = vec![];
-    for (&component, obj) in &locations.components.components {
-        if !locations.components.has_requests(component) {
+    for (&component, source) in &printer.model.api.components {
+        if source.requests.is_empty() {
             continue;
         }
+        let ident = printer.model.names.component(component);
         comps.push(CrateDisplay {
-            krate: locations.request_crate(component).crate_name(locations.config),
-            feature_gate: obj.mod_path(),
-            name_cell: name_cell(obj),
+            krate: printer.layout.component(component).request_crate().crate_name(printer.config),
+            feature_gate: printer.model.names.module(component),
+            name_cell: match &source.doc_url {
+                Some(url) => format!("[{ident}]({url})"),
+                None => ident.to_string(),
+            },
         })
     }
     // Cloning when sorting definitely inefficient, but not a hot path at all
@@ -31,13 +35,4 @@ pub fn generate_crate_table(locations: OutputLocations<'_>) -> String {
     let mut table = Table::new(comps);
     table.with(Style::markdown());
     table.to_string()
-}
-
-fn name_cell(obj: &StripeObject) -> String {
-    let ident = obj.ident();
-    if let Some(doc_url) = &obj.stripe_doc_url {
-        format!("[{ident}]({doc_url})")
-    } else {
-        ident.to_string()
-    }
 }

@@ -96,7 +96,7 @@ fn run_generate(args: GenerateArgs) -> Result<()> {
 fn run_update_api_docs(args: UpdateApiDocsArgs) -> Result<()> {
     let spec = Spec::new(spec_fetch::load_pinned_spec()?);
     let codegen = build_codegen(None, spec)?;
-    update_api_doc_data(&args.api_docs_url, codegen.components())
+    update_api_doc_data(&args.api_docs_url, codegen.api())
 }
 
 fn build_codegen(version: Option<String>, spec: Spec) -> Result<CodeGen> {
@@ -150,10 +150,11 @@ fn run_rustfmt(out: &Path, config: &CrateConfig) -> Result<()> {
 }
 
 fn print_summary(codegen: &CodeGen) {
+    let api = codegen.api();
     println!(
         "Modeled {} components ({} with requests).",
-        codegen.components().components.len(),
-        codegen.request_component_count()
+        api.components.len(),
+        api.components.keys().filter(|component| api.has_requests(**component)).count()
     );
     if !codegen.crate_inference_warnings().is_empty() {
         println!("Crate inference warnings: {}", codegen.crate_inference_warnings().len());

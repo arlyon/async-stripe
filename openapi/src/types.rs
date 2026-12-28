@@ -125,8 +125,8 @@ impl Borrow<str> for ComponentName {
 
 /// Defines a dense, run-local identity for an entry in a catalog `Vec`.
 ///
-/// Only the defining module can allocate IDs; everything else can read the
-/// index back to look the entry up.
+/// Only the owner of the `Vec` should allocate IDs; everything else can read
+/// the index back to look the entry up.
 macro_rules! index_id {
     ($(#[$meta:meta])* $name:ident) => {
         $(#[$meta])*
@@ -134,7 +134,7 @@ macro_rules! index_id {
         pub struct $name(u32);
 
         impl $name {
-            fn from_index(index: usize) -> Self {
+            pub(crate) fn from_index(index: usize) -> Self {
                 Self(index.try_into().expect(concat!("too many ", stringify!($name), " values")))
             }
 

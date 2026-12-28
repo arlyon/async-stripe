@@ -1,10 +1,11 @@
+use anyhow::Context;
 use indexmap::IndexMap;
 use openapiv3::{
     Components, ObjectType, OpenAPI, Operation, PathItem, ReferenceOr, Response, Schema,
     SchemaKind, StatusCode, Type,
 };
 
-use crate::operations::OperationType;
+use crate::api::HttpMethod;
 use crate::types::ComponentName;
 
 #[derive(Debug, Clone)]
@@ -37,16 +38,14 @@ impl Spec {
         self.0.paths.paths.get(path)
     }
 
-    pub fn get_request_operation(&self, path: &str, op: OperationType) -> Option<&Operation> {
-        let item = self.get_request(path)?.as_item().expect("Expected Stripe requests to be items");
-        let operation = match op {
-            OperationType::Get => &item.get,
-            OperationType::Post => &item.post,
-            OperationType::Delete => &item.delete,
+    pub fn get_request_operation(&self, path: &str, op: HttpMethod) -> Option<&Operation> {
+        let item = self.get_request(path)?.as_item()?;
+        match op {
+            HttpMethod::Get => &item.get,
+            HttpMethod::Post => &item.post,
+            HttpMethod::Delete => &item.delete,
         }
         .as_ref()
-        .expect("No operation found on request");
-        Some(operation)
     }
 }
 
@@ -108,23 +107,21 @@ pub fn get_ok_response_schema(operation: &Operation) -> Option<&ReferenceOr<Sche
     resp.content.get("application/json")?.schema.as_ref()
 }
 
-pub fn get_request_form_parameters(operation: &Operation) -> Option<&ReferenceOr<Schema>> {
-    let schema = operation
-        .request_body
-        .as_ref()?
-        .as_item()?
-        .content
-        .get("application/x-www-form-urlencoded")?
-        .schema
-        .as_ref();
-
-    // Treat empty object as `None`
-    if let Some(obj_type) = schema.and_then(|s| s.as_item().and_then(as_object_type))
-        && obj_type.properties.is_empty()
-    {
-        return None;
-    }
-    schema
+/// The parameters in a request's body, if it has any.
+pub fn get_request_form_parameters(
+    operation: &Operation,
+) -> anyhow::Result<Option<&ReferenceOr<Schema>>> {
+    let Some(body) = &operation.request_body else { return Ok(None) };
+    let schema = body
+        .as_item()
+        .and_then(|body| body.content.get("application/x-www-form-urlencoded"))
+        .and_then(|content| content.schema.as_ref())
+        .context("expected the request body to be a form")?;
+    let is_empty = schema
+        .as_item()
+        .and_then(as_object_type)
+        .is_some_and(|object| object.properties.is_empty());
+    Ok((!is_empty).then_some(schema))
 }
 
 #[derive(Debug, Clone, serde::Deserialize)]
@@ -140,14 +137,10 @@ pub struct PathRef {
 }
 
 impl ExpansionResources {
-    pub fn into_schema_kind(self) -> SchemaKind {
-        SchemaKind::OneOf {
-            one_of: self
-                .one_of
-                .into_iter()
-                .filter(|r| !r.reference.starts_with("#/components/schemas/deleted_"))
-                .map(|r| ReferenceOr::Reference { reference: r.reference })
-                .collect(),
-        }
+    pub fn not_deleted(&self) -> impl Iterator<Item = &str> {
+        self.one_of
+            .iter()
+            .map(|path| path.reference.as_str())
+            .filter(|reference| !reference.starts_with("#/components/schemas/deleted_"))
     }
 }

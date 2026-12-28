@@ -137,11 +137,11 @@ impl SerOrDeser {
     }
 }
 
-pub fn write_default_impl(ident: &RustIdent, lifetime_str: &str, out: &mut String) {
+pub fn write_default_impl(ident: &RustIdent, out: &mut String) {
     let _ = writedoc!(
         out,
         r"
-        impl{lifetime_str} Default for {ident}{lifetime_str} {{
+        impl Default for {ident} {{
             fn default() -> Self {{
                 Self::new()
             }}

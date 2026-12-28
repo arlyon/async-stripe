@@ -1,87 +1,121 @@
 use anyhow::Context as _;
-use petgraph::algo::is_cyclic_directed;
+use petgraph::algo::tarjan_scc;
 use petgraph::prelude::DiGraphMap;
 
-use crate::component_catalog::ComponentId;
+use crate::api::{ItemKind, Type};
 use crate::crates::{Crate, CrateConfig};
-use crate::item_catalog::ItemCatalog;
-use crate::item_layout::{EmissionSite, ItemAddress, ItemLayout};
-use crate::request_model::RequestModel;
-use crate::rust_type::RustType;
+use crate::item_layout::{ItemLayout, SourceFile};
+use crate::model::Model;
 
-/// Every service crate depends on the shared crate, whether or not its
-/// generated declarations refer to it.
-pub(crate) fn legacy_facade_dependencies(
-    crates: impl IntoIterator<Item = Crate>,
-) -> impl Iterator<Item = (Crate, Crate)> {
-    crates.into_iter().filter(|krate| *krate != Crate::SHARED).map(|krate| (krate, Crate::SHARED))
-}
-
-/// Dependencies required by lowered declarations, request APIs, and public facades.
-/// Unlike the spec graph used to choose placement, this includes ID references
-/// and references introduced by model rewrites. Fails if a file refers to an
-/// item that is only visible in another file.
-pub(crate) fn crate_dependencies<'a>(
-    items: &ItemCatalog,
-    requests: impl IntoIterator<Item = (ComponentId, &'a [RequestModel])>,
+/// Dependencies needed by items, requests and reexports. Fails if a file refers
+/// to an item that is only visible in another file.
+pub(crate) fn crate_dependencies(
+    model: &Model,
     layout: &ItemLayout,
     config: &CrateConfig,
 ) -> anyhow::Result<DiGraphMap<Crate, ()>> {
+    let api = &model.api;
     let mut graph = DiGraphMap::new();
     for krate in config.all() {
         graph.add_node(krate);
+        // Users can expect every crate to depend on the shared one, whether or
+        // not it needs to yet.
+        if krate != Crate::SHARED {
+            graph.add_edge(krate, Crate::SHARED, ());
+        }
     }
 
-    // A component whose types live elsewhere is reexported beside its requests.
-    for (component, _) in items.components() {
+    for (item, placement) in layout.iter() {
+        for typ in api.item(item).kind.types() {
+            add_dependency(&mut graph, placement.file, typ, model, layout)
+                .with_context(|| format!("invalid reference in {}", model.names.item(item)))?;
+        }
+    }
+    for (&component, source) in &api.components {
+        // A component whose types live elsewhere is reexported beside its requests.
         let placement = layout.component(component);
         if placement.types_split_from_requests() {
             graph.add_edge(placement.request_crate(), placement.types_crate(), ());
         }
-    }
-    for (item, record) in items.iter() {
-        let source = layout.site(item);
-        record
-            .visit_type_uses(|typ| add_type_dependency(&mut graph, source, typ, layout))
-            .with_context(|| format!("invalid dependencies for item {}", record.metadata.ident))?;
-    }
-    for (component, requests) in requests {
-        let source = EmissionSite::ComponentRequests(component);
-        for request in requests {
-            request
-                .visit_type_uses(items, |typ| add_type_dependency(&mut graph, source, typ, layout))
-                .with_context(|| format!("invalid dependencies for request {}", request.ident))?;
+        for request in &source.requests {
+            let path_params = request.path_params.iter().map(|param| &param.typ);
+            // Setters name the type of each parameter.
+            let params = request.params.iter().flat_map(|&item| match &api.item(item).kind {
+                ItemKind::Struct { fields, .. } => fields.as_slice(),
+                _ => &[],
+            });
+            let types = path_params
+                .chain(params.map(|field| &field.typ))
+                .chain(std::iter::once(&request.returned));
+            for typ in types {
+                let file = SourceFile::ComponentRequests(component);
+                add_dependency(&mut graph, file, typ, model, layout).with_context(|| {
+                    format!("invalid reference in {}", model.names.request(component, request))
+                })?;
+            }
         }
     }
     Ok(graph)
 }
 
-/// Record the dependency of code in `source` on the item named by `typ`, if any.
-fn add_type_dependency(
+/// Record the dependency of code in `source` on the item used by `typ`, if any.
+fn add_dependency(
     graph: &mut DiGraphMap<Crate, ()>,
-    source: EmissionSite,
-    typ: &RustType,
+    source: SourceFile,
+    typ: &Type,
+    model: &Model,
     layout: &ItemLayout,
 ) -> anyhow::Result<()> {
-    let Some(item) = typ.item_id() else { return Ok(()) };
-    let target = layout.site(item);
+    let Some(item) = model.representation.uses(typ) else { return Ok(()) };
+    let target = layout.item(item);
     anyhow::ensure!(
-        target == source || layout.address(item) != ItemAddress::Local,
-        "local item {item:?} is not visible from {source:?}; emitted in {target:?}",
+        target.file == source || target.exported,
+        "{} is not visible from {source:?}; written in {:?}",
+        model.names.item(item),
+        target.file
     );
-    if let (Some(source), Some(target)) = (layout.site_crate(source), layout.site_crate(target))
-        && source != target
-    {
-        graph.add_edge(source, target, ());
+    match (layout.file_crate(source), layout.file_crate(target.file)) {
+        (Some(source), Some(target)) if source != target => {
+            graph.add_edge(source, target, ());
+        }
+        // The webhook crate only enables other crates for whole payloads.
+        (None, Some(target)) => anyhow::ensure!(
+            target == Crate::SHARED,
+            "{} would need a feature gate in {source:?}",
+            model.names.item(item)
+        ),
+        _ => {}
     }
     Ok(())
 }
 
 /// Cargo rejects cycles between crates, so catch them before writing manifests.
-pub(crate) fn validate_crate_dependencies(graph: &DiGraphMap<Crate, ()>) -> anyhow::Result<()> {
-    anyhow::ensure!(
-        !is_cyclic_directed(graph),
-        "lowered Rust crate dependencies contain a cycle; placement must account for the emitted types"
-    );
+/// Every crate depends on the shared one, so this includes any dependency of it.
+pub(crate) fn validate_crate_dependencies(
+    graph: &DiGraphMap<Crate, ()>,
+    config: &CrateConfig,
+) -> anyhow::Result<()> {
+    if let Some(cycle) = tarjan_scc(graph).iter().find(|crates| crates.len() > 1) {
+        let names = cycle.iter().map(|krate| krate.base_name(config)).collect::<Vec<_>>();
+        anyhow::bail!("crates depend on each other: {}", names.join(", "));
+    }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use petgraph::prelude::DiGraphMap;
+
+    use super::validate_crate_dependencies;
+
+    #[test]
+    fn crate_cycles_are_rejected() {
+        let config = crate::crates::test_config();
+        let [a, b] = ["billing", "core"].map(|name| config.find(name).unwrap());
+        let mut graph = DiGraphMap::new();
+        graph.add_edge(a, b, ());
+        validate_crate_dependencies(&graph, &config).unwrap();
+        graph.add_edge(b, a, ());
+        assert!(validate_crate_dependencies(&graph, &config).is_err());
+    }
 }

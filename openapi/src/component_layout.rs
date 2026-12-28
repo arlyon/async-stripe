@@ -30,34 +30,12 @@ pub struct ComponentLayout {
 
 /// The crate that owns each component's requests, decided before any policy
 /// chooses whether the component's types live somewhere else.
-#[derive(Debug, Clone)]
-pub(crate) struct RequestOwners {
-    owners: HashMap<ComponentId, Crate>,
-}
-
-impl RequestOwners {
-    pub(crate) fn new(owners: HashMap<ComponentId, Crate>) -> Self {
-        Self { owners }
-    }
-}
+pub(crate) type RequestOwners = HashMap<ComponentId, Crate>;
 
 impl ComponentLayout {
-    #[cfg(test)]
-    pub(crate) fn for_test(placements: &[(ComponentId, Crate, Crate)]) -> Self {
-        Self {
-            placements: placements
-                .iter()
-                .map(|&(component, request_crate, types_crate)| {
-                    (component, ComponentPlacement { request_crate, types_crate })
-                })
-                .collect(),
-        }
-    }
-
     /// Start with every component's types in the crate that owns its requests.
     pub(crate) fn from_request_owners(owners: RequestOwners) -> Self {
         let placements = owners
-            .owners
             .into_iter()
             .map(|(component, krate)| {
                 (component, ComponentPlacement { request_crate: krate, types_crate: krate })

@@ -58,74 +58,51 @@ No output means nothing changed. Otherwise `git diff` shows exactly what the cha
 
 ## Pipeline
 
-Code generation has explicit stages:
+The spec is read into an `Api` (`src/api.rs`), which describes what Stripe declares rather than how it looks in Rust.
+Every declaration is an `Item` with an `ItemId`, and types refer to each other only by ID. Each stage after that makes
+one kind of decision and records it in a table keyed by `ItemId`, reading only what earlier stages decided:
 
-1. **Inference** parses schemas and operations, allocates `ComponentId` and `OperationId` identities, and records each
-   component's spec package and which component models it refers to.
-2. **Retention** removes unreachable components without changing catalog identity.
-3. **Request ownership** resolves crate configuration against the catalog and infers a service crate for every
-   component, returning a complete `RequestOwners`. Ownership retains the historical inference order and is separate
-   from final model placement.
-4. **Model rewrites** apply validated overrides and component-local deduplication. Candidate matching, shared public
-   naming, and usage compatibility are separate decisions.
-5. **Rust-model construction** allocates a post-dedup `ItemId` for every declaration and replaces nested declarations
-   and named paths with item references. The resulting `RustModelDraft` holds the items along with the requests and
-   webhook events that use them. Representation changes belong on this draft. `RustModelDraft::finish` validates the
-   declarations and Object identities, derives enum rendering metadata and lifetime/`Copy`/`Eq` properties, and checks
-   that every enum has a supported rendering. Completed models provide read-only access.
-6. **Final placement** selects the legacy Shared promotions using the parsed component references, preserving
-   existing output, then builds one `ItemLayout` recording the crate of each component and the file of each item. It
-   walks the model from its components, requests, overrides and webhook events, and nested items go with their
-   parents. Items are named either locally or through their crate root. Crate dependencies follow represented
-   declarations, associated IDs, request signatures and constructor fields. The represented dependency calculation adds
-   no implicit Shared edges; default assembly supplies the legacy facade dependencies separately. Local references must
-   stay within their file.
-7. **Rendering** validates that the lowered Rust crate dependencies are acyclic and uses them for generated Cargo
-   dependencies and feature forwarding. One `ItemEmitter` routes every canonical declaration to its selected file and
-   writes the corresponding module declarations and exports. The existing traversal preserves source order; IDs and
-   nested declarations are emitted as separate items. An emission-site-scoped `RenderContext` resolves references and
-   writes Rust syntax directly. The current path policy deliberately preserves absolute generated-crate aliases; path
-   shortening is a separate output-changing decision.
-8. **Materialization** writes generated bindings to the staging tree, runs rustfmt directly to a checked fixed point,
-   and installs them unless `--no-install` was requested.
+| Stage | Code | Decides |
+|---|---|---|
+| Read | `read/` | What the spec declares, including details it leaves to be guessed, like currencies and ID types. Components that no request or event leads to are then dropped. |
+| Unify | `unify/` | Which items are the same. Applies overrides, then merges duplicates within each component. This is the only stage that changes items. |
+| Name | `names.rs` | What everything is called. Items are named after where they were found unless Unify chose something better. |
+| Represent | `represent.rs` | How references between items look in Rust, such as which are boxed. |
+| Analyze | `analyze.rs` | Which items are sent or received, and which can be `Copy` or `Eq`. |
+| Place | `crate_inference.rs`, `item_layout.rs`, `crate_dependencies.rs` | The crate of every component, the file and visibility of every item, and the resulting crate dependencies. |
+| Print | `print/` | Nothing. Writes the result as Rust source. |
 
-Each `CodeGen` owns its `CrateConfig`. The CLI loads `gen_crates.toml`; library callers can pass another owned
-configuration to `CodeGen::with_config`. Crate handles are run-local and resolve names through their configuration.
-Multiple configurations can coexist without global initialization or changing the process working directory.
-`UrlFinder::load` accepts an explicit documentation mapping path; `UrlFinder::default()` supplies an empty mapping for
-generation without documentation links. The CLI keeps loading `doc_urls.json`.
+`Model::build` in `src/model.rs` runs everything before Place and `CodeGen::with_config` runs the rest. The CLI then
+writes the files to the staging directory, formats them, and installs them unless `--no-install` was given.
 
-Keeping identity, layout, and rendering separate is deliberate. A future layout or `Expandable` experiment should be
-expressible as a draft transform or a placement policy rather than by rewriting component names or rendered Rust paths
-early in the pipeline.
+### Where changes belong
 
-Item identities describe declarations produced by component-local deduplication; they are allocated after sharing
-decisions. The current sharing policy preserves existing output. Fieldless enums are matched by their variants,
-independently of occurrence names and documentation. The model-field rule can combine model, request-parameter, and
-return usages: these enums have no field-level serialization or borrowing behavior to reconcile. Other candidates
-require identical usage. Shared names still use the existing field-name, schema-title, or description cues; equal
-representation alone does not imply shared public identity.
+- **How references are written**, like an expandable that only holds an ID: `Representation`. Usage, crate inference and
+  crate dependencies all ask `Representation::uses` which item a reference needs. ID types are currently written beside
+  their models, so a reference to an ID still leads to the crate of the model. For ID-only expandables to need fewer
+  shared types, `place_items` also has to put ID types in the shared crate, and `Api::collect_components` has to stop
+  counting them.
+- **Merging more types**: `unify/duplicates.rs`. `Shape` is what has to match and `shared_name` decides whether matching
+  items mean the same thing. `LegacyLabel` keeps existing output by also requiring nested names and docs to match;
+  removing it merges about 20% of all types and changes the public API.
+- **Different crates or files**: the Place stage. Names are chosen first, so moving a type does not rename it.
 
-Composite candidate matching remains conservative: field documentation and nested object metadata still participate in
-equality. Broader structural matching and more flexible usage compatibility need concrete cases and explicit rules for
-the resulting public API and documentation.
+### Placement
 
-Placement keeps ID newtypes with their models and nested declarations with their parents. Only overrides get a module of
-their own, in the shared crate. When a component's types are written to the shared crate, the crate with its requests
-reexports them. Webhook references and feature gates follow item addresses; the webhook crate's handwritten manifest
-still needs the corresponding dependency and feature.
+Items are written beside whatever uses them, and ID types beside their models. Items merged within a component are
+written with its types if its model uses them, and otherwise stay private to its requests. Only overrides get a module
+of their own, in the shared crate. When a component's types are written to the shared crate, the crate with its requests
+reexports them.
 
-Operation declarations and their generated request specifications are owned together by the operation catalog and keyed
-by `OperationId`; component model objects contain only model data. This keeps request traversal and lookup independent
-of where model types are eventually placed.
+Generation fails if a file refers to an item that is private to another file, if names clash, if crates depend on each
+other in a cycle, or if a response contains a union whose options cannot be told apart. Webhook feature gates follow from
+where payloads are written, but the manifest of the webhook crate is handwritten and needs the matching dependency and
+feature.
 
-Inference also carries an explicit borrowing policy. Borrowed strings, slices, maps, and named items all use the same
-`RustType::Reference` representation; borrowing is not encoded independently in each type variant. The production
-pipeline currently selects owned request fields.
+### Tests
 
-Types supplied by dependencies are likewise symbolic in the model; rendering maps them to source paths such as
-`stripe_types::Timestamp`. Constructor conversions and field-level serde attributes are rendered directly from the
-represented types and usage.
+`src/test_spec.rs` builds small specs, so tests start from what Stripe writes and check what a stage decided. The
+unchanged-output check above covers the generated code itself.
 
 ## Generated artifacts
 
@@ -145,15 +122,12 @@ Stripe model types contain many cross-resource references. Direct containment an
 the current layout promotes types as needed into `async-stripe-shared`; request definitions remain in domain crates and
 can be feature-gated per resource.
 
-An ID-typed, opaque representation of expandable references could remove those model edges. Placement currently reads
-the parsed component references, which do not reflect representation changes, so using such a representation to change
-the layout also requires choosing placement from the finalized model.
+Expandable references that only hold an ID could remove many of those edges; see "Where changes belong".
 
 `gen_crates.toml` declares generated crates and the explicit package or component assignments that seed inference. It is
 resolved once against the full component catalog. Duplicate crate names, package owners, component owners, missing
 `shared`, and unknown component names are errors; unknown names include nearby candidates. This file should state only
 intentional seed assignments—the remaining placement is derived from the reference graph.
 
-Rare model exceptions live in `src/overrides.rs`. Each override selects one generated operation and request field,
-declares its output name, and includes a reason. Selectors, fields, and output names are validated before any rewrite is
-applied.
+Rare exceptions live in `src/unify/overrides.rs`. Each override selects one request parameter and gives its type a public
+name and module in the shared crate. Generation fails if the parameter no longer exists.

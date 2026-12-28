@@ -1,17 +1,16 @@
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::fmt;
 
-use anyhow::bail;
+use anyhow::ensure;
 use indexmap::{IndexMap, IndexSet};
 use petgraph::Direction;
-use petgraph::algo::is_cyclic_directed;
 use tracing::{debug, trace, warn};
 
 use crate::component_catalog::ComponentId;
-use crate::components::Components;
+use crate::component_layout::{ComponentLayout, RequestOwners};
 use crate::crates::{Crate, CrateConfig, ResolvedCrateConfig};
-use crate::graph::{ComponentReferenceGraph, projected_crate_dependencies};
-use crate::layout::{ComponentLayout, RequestOwners};
+use crate::graph::ComponentReferenceGraph;
+use crate::model::Model;
 use crate::types::ComponentName;
 
 /// A warning emitted when a component's crate had to be auto-resolved
@@ -38,11 +37,11 @@ impl fmt::Display for CrateInferenceWarning {
 }
 
 /// Request owners while inference is still running: `None` marks a component
-/// no rule has placed yet. Only [`Components::infer_request_owners`] sees this
+/// no rule has placed yet. Only [`Model::infer_request_owners`] sees this
 /// state; it hands out a total [`RequestOwners`].
 type PartialOwners = HashMap<ComponentId, Option<Crate>>;
 
-impl Components {
+impl Model {
     #[tracing::instrument(skip_all)]
     pub(crate) fn infer_request_owners(
         &self,
@@ -55,16 +54,16 @@ impl Components {
         // place with that component. This automates determinations like `external_account`
         // ending up in the same crate as `account` since all its requests start with `/account`.
         let mut new_assignments: IndexMap<ComponentId, Crate> = IndexMap::new();
-        for &component_id in self.components.keys() {
-            let path = self.component_name(component_id);
+        for &component_id in self.api.components.keys() {
+            let path = self.api.component_name(component_id);
             if owners[&component_id].is_some() {
                 continue;
             }
             let words = path.split('_');
             let first_two = words.take(2).collect::<Vec<_>>().join("_");
             let first_word = path.split_once('_').map(|f| f.0);
-            for &other_id in self.components.keys() {
-                let other_path = self.component_name(other_id);
+            for &other_id in self.api.components.keys() {
+                let other_path = self.api.component_name(other_id);
                 let Some(other_crate) = owners[&other_id] else {
                     continue;
                 };
@@ -92,13 +91,13 @@ impl Components {
             self,
             &mut owners,
             reference_graph,
-            Self::maybe_infer_crate_by_what_references_it,
+            crate_from_what_references_it,
         );
         infer_crates_using_references(
             self,
             &mut owners,
             reference_graph,
-            Self::maybe_infer_crate_by_what_it_references,
+            crate_from_what_it_references,
         );
         let warnings = self.resolve_missing_crates(&mut owners, reference_graph, config);
 
@@ -107,48 +106,50 @@ impl Components {
             .map(|(component, krate)| {
                 (component, krate.expect("resolve_missing_crates assigns every component"))
             })
-            .collect();
-        Ok((RequestOwners::new(owners), warnings))
+            .collect::<HashMap<_, _>>();
+        let in_shared = owners
+            .iter()
+            .filter(|&(&component, &krate)| {
+                krate == Crate::SHARED && self.api.has_requests(component)
+            })
+            .map(|(&component, _)| self.api.component_name(component))
+            .collect::<BTreeSet<_>>();
+        ensure!(in_shared.is_empty(), "the shared crate cannot have requests: {in_shared:?}");
+        Ok((owners, warnings))
     }
 
     /// Seed request owners from `gen_crates.toml`: a component's spec package
     /// decides its crate, falling back to an explicit path entry.
     fn configured_request_owners(&self, config: &CrateConfig) -> anyhow::Result<PartialOwners> {
-        let crate_config = ResolvedCrateConfig::from_catalog(config, self.catalog())?;
+        let crate_config = ResolvedCrateConfig::from_catalog(config, &self.api.catalog)?;
         let mut owners = PartialOwners::new();
-        // Walk the whole catalog so an unconfigured package is reported even
-        // when its component was filtered out as unused.
-        for (component, name) in self.catalog().iter() {
-            let configured = match self.package(component) {
+        for (&component, source) in &self.api.components {
+            let configured = match &source.package {
                 Some(package) => Some(crate_config.crate_for_package(package)?),
                 None => {
+                    let name = self.api.component_name(component);
                     debug!("No package for {name}. Using path name for inference instead");
                     crate_config.crate_for_component(component)
                 }
             };
-            if self.components.contains_key(&component) {
-                owners.insert(component, configured);
-            }
+            owners.insert(component, configured);
         }
         Ok(owners)
     }
 
-    /// Preserve the historical Shared promotions using the component
-    /// references parsed from the spec. Other placement policies can instead inspect the
-    /// finalized Rust model without first applying these promotions.
-    pub(crate) fn legacy_model_layout(
+    /// Decide which crate holds each component's types: the crate with its
+    /// requests, unless another crate needs them too.
+    pub(crate) fn component_layout(
         &self,
         request_owners: RequestOwners,
         reference_graph: &ComponentReferenceGraph,
-        config: &CrateConfig,
-    ) -> anyhow::Result<ComponentLayout> {
+    ) -> ComponentLayout {
         let mut layout = ComponentLayout::from_request_owners(request_owners);
         self.assign_paths_required_to_share_types(&mut layout, reference_graph);
-        self.validate_crate_assignment(&layout, config)?;
-        Ok(layout)
+        layout
     }
 
-    /// For components with no assigned crate, auto-resolve by picking the most
+    /// For components with no assigned crate, use the crate that needs them most.
     #[tracing::instrument(skip_all)]
     fn resolve_missing_crates(
         &self,
@@ -157,6 +158,7 @@ impl Components {
         config: &CrateConfig,
     ) -> Vec<CrateInferenceWarning> {
         let components_without_crates: Vec<ComponentId> = self
+            .api
             .components
             .keys()
             .copied()
@@ -174,7 +176,7 @@ impl Components {
                 graph.neighbors_directed(*missing_id, Direction::Incoming).collect::<Vec<_>>();
             let depended_on = depended_on_ids
                 .iter()
-                .map(|id| self.component_name(*id).clone())
+                .map(|id| self.api.component_name(*id).clone())
                 .collect::<Vec<_>>();
             let candidate_crates: Vec<Crate> =
                 depended_on_ids.iter().filter_map(|id| owners[id]).collect();
@@ -199,7 +201,7 @@ impl Components {
             let candidate_crate_names =
                 unique_crates.iter().map(|c| c.base_name(config).to_owned()).collect::<Vec<_>>();
 
-            let missing = self.component_name(*missing_id);
+            let missing = self.api.component_name(*missing_id);
             warn!(
                 "Auto-assigning component {missing} to crate {} (depended on by {depended_on:?}, \
                  candidate crates: {candidate_crate_names:?}). Consider adding a path entry in gen_crates.toml.",
@@ -225,36 +227,11 @@ impl Components {
         resolutions.into_iter().map(|(_, _, warning)| warning).collect()
     }
 
-    fn validate_crate_assignment(
-        &self,
-        layout: &ComponentLayout,
-        config: &CrateConfig,
-    ) -> anyhow::Result<()> {
-        let graph =
-            projected_crate_dependencies(self, config, |component| layout.placement(component));
-        let deps_for_shared_crate =
-            graph.neighbors(Crate::SHARED).map(|krate| krate.base_name(config)).collect::<Vec<_>>();
-        if !deps_for_shared_crate.is_empty() {
-            bail!(
-                "Shared types crate should not have dependencies, but has dependencies {deps_for_shared_crate:#?}!",
-            );
-        }
-        if is_cyclic_directed(&graph) {
-            bail!("Crate dependency graph contains a cycle!");
-        }
-        let requests_in_types = self
-            .components
-            .iter()
-            .filter(|(component, _)| {
-                layout.placement(**component).request_crate() == Crate::SHARED
-                    && self.has_requests(**component)
-            })
-            .map(|(component, _)| self.component_name(*component))
-            .collect::<Vec<_>>();
-        if !requests_in_types.is_empty() {
-            bail!("Components have requests, not allowed in types crate: {requests_in_types:#?}");
-        }
-        Ok(())
+    /// Whether every request of `component` is for a path under `other`.
+    fn is_nested_resource_of(&self, component: ComponentId, other: ComponentId) -> bool {
+        let prefix = format!("/{}", self.api.component_name(other));
+        let requests = &self.api.component(component).requests;
+        !requests.is_empty() && requests.iter().all(|request| request.path.starts_with(&prefix))
     }
 
     fn assign_paths_required_to_share_types(
@@ -268,8 +245,8 @@ impl Components {
 
         loop {
             let mut required: Vec<ComponentId> = vec![];
-            for &component_id in self.components.keys() {
-                let path = self.component_name(component_id);
+            for &component_id in self.api.components.keys() {
+                let path = self.api.component_name(component_id);
                 let placement = layout.placement(component_id);
                 if placement.types_crate() == Crate::SHARED {
                     continue;
@@ -300,54 +277,46 @@ impl Components {
             }
         }
     }
+}
 
-    fn maybe_infer_crate_by_what_references_it(
-        &self,
-        owners: &PartialOwners,
-        component: ComponentId,
-        graph: &ComponentReferenceGraph,
-    ) -> Option<Crate> {
-        let depended_on_by = graph
-            .neighbors_directed(component, Direction::Incoming)
-            .map(|id| owners[&id])
-            .collect::<Option<Vec<_>>>()?;
+fn crate_from_what_references_it(
+    owners: &PartialOwners,
+    component: ComponentId,
+    graph: &ComponentReferenceGraph,
+) -> Option<Crate> {
+    common_crate(owners, graph.neighbors_directed(component, Direction::Incoming))
+}
 
-        let first = depended_on_by.first()?;
-        if depended_on_by.iter().all(|d| d == first) { Some(*first) } else { None }
-    }
+fn crate_from_what_it_references(
+    owners: &PartialOwners,
+    component: ComponentId,
+    graph: &ComponentReferenceGraph,
+) -> Option<Crate> {
+    common_crate(owners, graph.neighbors(component))
+}
 
-    fn maybe_infer_crate_by_what_it_references(
-        &self,
-        owners: &PartialOwners,
-        component: ComponentId,
-        graph: &ComponentReferenceGraph,
-    ) -> Option<Crate> {
-        let known_dependents =
-            graph.neighbors(component).map(|id| owners[&id]).collect::<Option<IndexSet<_>>>()?;
-
-        let first = known_dependents.first()?;
-        if known_dependents.iter().all(|d| d == first) { Some(*first) } else { None }
-    }
+/// The crate that owns all of `components`, if they are all in the same one.
+fn common_crate(
+    owners: &PartialOwners,
+    mut components: impl Iterator<Item = ComponentId>,
+) -> Option<Crate> {
+    let first = owners[&components.next()?]?;
+    components.all(|component| owners[&component] == Some(first)).then_some(first)
 }
 
 fn infer_crates_using_references(
-    components: &Components,
+    model: &Model,
     owners: &mut PartialOwners,
     graph: &ComponentReferenceGraph,
-    infer_test: fn(
-        &Components,
-        &PartialOwners,
-        ComponentId,
-        &ComponentReferenceGraph,
-    ) -> Option<Crate>,
+    infer_test: fn(&PartialOwners, ComponentId, &ComponentReferenceGraph) -> Option<Crate>,
 ) {
     loop {
         let mut new_assignments: IndexMap<ComponentId, Crate> = IndexMap::new();
-        for &component in components.components.keys() {
+        for &component in model.api.components.keys() {
             if owners[&component].is_some() {
                 continue;
             }
-            if let Some(assignment) = infer_test(components, owners, component, graph) {
+            if let Some(assignment) = infer_test(owners, component, graph) {
                 new_assignments.insert(component, assignment);
             }
         }

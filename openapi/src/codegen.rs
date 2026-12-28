@@ -4,39 +4,30 @@ use std::path::PathBuf;
 use anyhow::Context;
 use indoc::formatdoc;
 use petgraph::prelude::DiGraphMap;
-use tracing::{debug, info};
+use tracing::info;
 
-use crate::components::{Components, infer_components};
-use crate::crate_dependencies::{
-    crate_dependencies, legacy_facade_dependencies, validate_crate_dependencies,
-};
+use crate::api::Api;
+use crate::crate_dependencies::{crate_dependencies, validate_crate_dependencies};
 use crate::crate_inference::CrateInferenceWarning;
 use crate::crate_table::generate_crate_table;
 use crate::crates::{Crate, CrateConfig};
-use crate::item_catalog::{ItemCatalog, ItemMetadata};
-use crate::item_layout::{EmissionSite, ItemLayout};
-use crate::object_writing::ItemEmitter;
+use crate::item_layout::ItemLayout;
+use crate::model::Model;
 use crate::output::GeneratedWorkspace;
-use crate::output_locations::OutputLocations;
-use crate::overrides::apply_overrides;
-use crate::render::RenderContext;
-use crate::rust_model::RustModel;
+use crate::print::cargo_toml::gen_crate_toml;
+use crate::print::utils::write_top_level_doc_comment;
+use crate::print::{Printer, write_items, write_webhooks};
 use crate::spec::Spec;
-use crate::spec_inference::infer_doc_comment;
-use crate::templates::cargo_toml::gen_crate_toml;
-use crate::templates::utils::write_top_level_doc_comment;
 use crate::url_finder::UrlFinder;
-use crate::webhook::write_generated_for_webhooks;
 
 pub struct CodeGen {
     pub(crate) config: CrateConfig,
-    pub(crate) components: Components,
-    pub(crate) model: RustModel,
-    pub(crate) item_layout: ItemLayout,
+    pub(crate) model: Model,
+    pub(crate) layout: ItemLayout,
     pub(crate) crate_dependencies: DiGraphMap<Crate, ()>,
-    pub(crate) spec: Spec,
-    pub(crate) version: String,
-    pub(crate) crate_inference_warnings: Vec<CrateInferenceWarning>,
+    api_version: String,
+    version: String,
+    crate_inference_warnings: Vec<CrateInferenceWarning>,
 }
 
 impl CodeGen {
@@ -46,58 +37,27 @@ impl CodeGen {
         version: String,
         config: CrateConfig,
     ) -> anyhow::Result<Self> {
-        let mut components = infer_components(&spec)?;
-        components.filter_unused_components();
+        let model = Model::build(&spec, &url_finder)?;
+        info!("Finished building the model");
 
-        // Component references are collected once during inference, so request
-        // ownership and the later Shared promotions read the same graph.
-        let reference_graph = components.component_reference_graph();
-
-        // Request ownership reads only parsed spec facts (names, request paths,
-        // the graph above), so the rewrites below cannot change it. Where each
-        // component's types live is decided later, once the Rust model exists.
-        //
         // A component with no inferable crate is auto-assigned with a warning
         // rather than an error, so the scheduled spec-update job still produces
         // a reviewable change; it reports these through `--emit-warnings`.
+        let reference_graph = model.component_reference_graph();
         let (request_owners, crate_inference_warnings) =
-            components.infer_request_owners(&reference_graph, &config)?;
-        info!("Finished inferring request owners");
+            model.infer_request_owners(&reference_graph, &config)?;
+        let component_layout = model.component_layout(request_owners, &reference_graph);
+        let layout = ItemLayout::new(&model, component_layout, &config)?;
 
-        apply_overrides(&mut components)?;
-        debug!("Finished applying overrides");
-        components.run_deduplication_pass();
-        info!("Finished deduplication pass");
-
-        // Attach doc urls for top-level components
-        for comp in components.components.values_mut() {
-            if let Some(doc_url) = url_finder.url_for_object(comp.path()) {
-                comp.stripe_doc_url = Some(doc_url);
-            }
-        }
-
-        let model = RustModel::build(&components, |component| {
-            let object = components.get_by_id(component);
-            let schema = spec.get_component_schema(object.path());
-            let doc_comment = infer_doc_comment(schema, object.stripe_doc_url.as_deref());
-            ItemMetadata::new(object.ident().clone()).doc(doc_comment)
-        })?;
-        let component_layout =
-            components.legacy_model_layout(request_owners, &reference_graph, &config)?;
-        let item_layout = ItemLayout::new(&model, component_layout, &config)?;
-        let mut crate_dependencies =
-            crate_dependencies(model.items(), model.requests(), &item_layout, &config)?;
-        for (source, target) in legacy_facade_dependencies(config.all()) {
-            crate_dependencies.add_edge(source, target, ());
-        }
+        let crate_dependencies = crate_dependencies(&model, &layout, &config)?;
+        validate_crate_dependencies(&crate_dependencies, &config)?;
 
         Ok(Self {
             config,
-            components,
             model,
-            item_layout,
+            layout,
             crate_dependencies,
-            spec,
+            api_version: spec.version().to_owned(),
             version,
             crate_inference_warnings,
         })
@@ -107,24 +67,16 @@ impl CodeGen {
         &self.config
     }
 
-    pub fn components(&self) -> &Components {
-        &self.components
+    pub fn api(&self) -> &Api {
+        &self.model.api
     }
 
     pub fn crate_inference_warnings(&self) -> &[CrateInferenceWarning] {
         &self.crate_inference_warnings
     }
 
-    pub fn request_component_count(&self) -> usize {
-        self.components.request_component_count()
-    }
-
-    pub(crate) fn render_context(&self, emission_site: EmissionSite) -> RenderContext<'_> {
-        RenderContext::new(&self.item_layout, self.model.items(), emission_site, &self.config)
-    }
-
-    pub(crate) fn output_locations(&self) -> OutputLocations<'_> {
-        OutputLocations::new(&self.components, &self.item_layout, &self.config)
+    pub(crate) fn printer(&self) -> Printer<'_> {
+        Printer { model: &self.model, layout: &self.layout, config: &self.config }
     }
 
     fn write_api_version_file(&self, output: &mut GeneratedWorkspace) -> anyhow::Result<()> {
@@ -136,7 +88,7 @@ impl CodeGen {
         // Write the current API version
         let version_file_content = format!(
             "pub const VERSION: crate::ApiVersion = crate::ApiVersion::V{};",
-            self.spec.version().replace(['-', '.'], "_")
+            self.api_version.replace(['-', '.'], "_")
         );
         output.write(base_path.join("version.rs"), version_file_content)?;
         let _ = writeln!(mod_rs_contents, "pub mod version;");
@@ -144,59 +96,35 @@ impl CodeGen {
         output.append(mod_rs_path, mod_rs_contents)
     }
 
-    fn write_declarations(&self, output: &mut GeneratedWorkspace) -> anyhow::Result<()> {
-        let items = self.model.items();
-        let mut emitter = ItemEmitter::new(items, self.output_locations());
-        // This traversal decides the order of declarations within each file.
-        for (component, declared) in items.components() {
-            emitter.emit(declared.model, output)?;
-            if let Some(item) = declared.id {
-                emitter.emit(item, output)?;
-            }
-            emitter.requests(component, self.model.requests_for_component(component), output)?;
-            emitter.component_reexports(component, output)?;
-            for &item in declared.deduplicated.values() {
-                emitter.emit(item, output)?;
-            }
-        }
-        for item in items.overrides() {
-            emitter.emit(item, output)?;
-        }
-        for item in self.model.webhooks().iter().filter_map(|webhook| webhook.payload.declaration) {
-            emitter.emit(item, output)?;
-        }
-        emitter.finish()
-    }
-
     pub fn render_workspace(&self) -> anyhow::Result<GeneratedWorkspace> {
-        validate_crate_dependencies(&self.crate_dependencies)?;
+        let printer = self.printer();
         let mut output = GeneratedWorkspace::default();
         self.write_crate_base(&mut output)?;
-        self.write_declarations(&mut output)?;
+        write_items(printer, &mut output)?;
         self.write_api_version_file(&mut output)?;
-        let context = self.render_context(EmissionSite::Webhooks);
-        write_generated_for_webhooks(context, self.model.webhooks(), &mut output)
-            .context("Could not write webhook generated code")?;
-        output.write("crate_info.md", generate_crate_table(self.output_locations()))?;
-        Self::write_object_info_for_testing(
-            self.model.items(),
-            self.output_locations(),
-            &mut output,
-        )?;
+        write_webhooks(printer, &mut output).context("Could not write webhook generated code")?;
+        output.write("crate_info.md", generate_crate_table(printer))?;
+        self.write_object_checks(&mut output)?;
         Ok(output)
     }
 
     fn write_crate_base(&self, output: &mut GeneratedWorkspace) -> anyhow::Result<()> {
         let config = &self.config;
-        let locations = self.output_locations();
         for krate in config.all() {
             let mut dependencies = self.crate_dependencies.neighbors(krate).collect::<Vec<_>>();
             dependencies.sort_by_key(|c| c.base_name(config));
             let base_path = PathBuf::from(krate.generated_out_path(config));
-            let request_features = locations
-                .crate_members(krate)
-                .filter(|c| locations.components.has_requests(*c) && krate != Crate::SHARED)
-                .map(|c| locations.components.get_by_id(c).mod_path())
+            let request_features = self
+                .model
+                .api
+                .components
+                .keys()
+                .copied()
+                .filter(|&component| {
+                    self.model.api.has_requests(component)
+                        && self.layout.component(component).request_crate() == krate
+                })
+                .map(|component| self.model.names.module(component))
                 .collect();
 
             let toml = gen_crate_toml(krate, dependencies, request_features, &self.version, config);
@@ -234,26 +162,20 @@ impl CodeGen {
         Ok(())
     }
 
-    pub(crate) fn write_object_info_for_testing(
-        items: &ItemCatalog,
-        locations: OutputLocations<'_>,
-        output: &mut GeneratedWorkspace,
-    ) -> anyhow::Result<()> {
-        let config = locations.config;
-        let components = locations.components;
+    /// Write tests that every tagged component can be deserialized.
+    fn write_object_checks(&self, output: &mut GeneratedWorkspace) -> anyhow::Result<()> {
         let mut checks = String::new();
-        for (&component, obj) in &components.components {
-            if obj.object_name().is_none() {
+        for &component in self.model.api.components.keys() {
+            if self.model.api.object_tag(component).is_none() {
                 continue;
             }
-            let path = components.component_name(component);
-            let model = items.component_root(component);
+            let name = self.model.api.component_name(component);
             // The crate with the component's requests always exports its model,
             // even when the types are written to the shared crate.
-            let krate = locations.request_crate(component);
-            let import_path =
-                format!("{}::{}", krate.lib_name(config), items.get(model).metadata.ident);
-            let _ = writeln!(checks, r#"check_object::<{import_path}>(resources, "{path}");"#);
+            let krate = self.layout.component(component).request_crate();
+            let ident = self.model.names.component(component);
+            let import_path = format!("{}::{ident}", krate.lib_name(&self.config));
+            let _ = writeln!(checks, r#"check_object::<{import_path}>(resources, "{name}");"#);
         }
         let content = formatdoc! {
             r#"
