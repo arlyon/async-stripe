@@ -12,8 +12,8 @@ use crate::api::{
 };
 use crate::names::{Names, field_ident, literal_ident};
 use crate::rust_api::{
-    ComponentEnum, PayloadVariant, RustApi, RustComponent, RustEvent, RustField, RustItem,
-    RustItemKind, RustRequest, RustScalar, RustType, StringVariant,
+    ComponentDeclarations, ComponentEnum, EventVariant, PayloadVariant, RustApi, RustField,
+    RustItem, RustItemKind, RustRequest, RustScalar, RustType, StringVariant,
 };
 use crate::types::RustIdent;
 
@@ -25,7 +25,7 @@ pub fn lower(api: &Api, names: &Names) -> RustApi {
             let name = names.request(id, request);
             lower_request(request, name)
         });
-        let lowered = RustComponent {
+        let lowered = ComponentDeclarations {
             model: component.model,
             id_type: component.id_type,
             merged: component.merged.clone(),
@@ -211,8 +211,8 @@ fn lower_request(request: &Request, name: RustIdent) -> RustRequest {
     }
 }
 
-fn lower_event(event: &Event) -> RustEvent {
-    RustEvent {
+fn lower_event(event: &Event) -> EventVariant {
+    EventVariant {
         ident: RustIdent::create(&event.event_type),
         event_type: event.event_type.clone(),
         docs: event.docs.clone(),

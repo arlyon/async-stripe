@@ -2,6 +2,10 @@
 //!
 //! `lower` builds this, and everything after it reads Rust types from here
 //! rather than working out how a type of the API would be written.
+//!
+//! Most types here stand for a piece of generated code, like a [`RustItem`] or
+//! a [`RustField`]. [`RustApi`] and [`ComponentDeclarations`] only group those,
+//! following how Stripe's API is organized.
 
 use std::collections::BTreeMap;
 
@@ -14,16 +18,16 @@ use crate::types::RustIdent;
 pub struct RustApi {
     /// The declaration of every item that is generated.
     pub items: BTreeMap<ItemId, RustItem>,
-    pub components: IndexMap<ComponentId, RustComponent>,
-    pub events: Vec<RustEvent>,
+    pub components: IndexMap<ComponentId, ComponentDeclarations>,
+    pub events: Vec<EventVariant>,
     pub overrides: Vec<Override>,
 }
 
-/// The items and requests that belong to a component. Nested items are found
-/// through whatever they are nested in.
-pub struct RustComponent {
+/// Everything generated for one component, which may be written to different
+/// files and crates. Nested items are found through whatever they are nested in.
+pub struct ComponentDeclarations {
     pub model: ItemId,
-    /// The type of the component\'s ID, if anything uses it.
+    /// The type of the component's ID, if anything uses it.
     pub id_type: Option<ItemId>,
     /// The merged items used within this component.
     pub merged: Vec<ItemId>,
@@ -132,7 +136,7 @@ pub struct RustRequest {
 }
 
 /// A variant of the enum of webhook events.
-pub struct RustEvent {
+pub struct EventVariant {
     pub ident: RustIdent,
     pub event_type: String,
     pub docs: String,
@@ -251,7 +255,7 @@ impl RustApi {
     }
 
     #[track_caller]
-    pub fn component(&self, component: ComponentId) -> &RustComponent {
+    pub fn component(&self, component: ComponentId) -> &ComponentDeclarations {
         &self.components[&component]
     }
 
