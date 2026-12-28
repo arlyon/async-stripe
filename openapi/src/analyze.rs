@@ -136,11 +136,11 @@ fn type_traits(items: &HashMap<ItemId, Traits>, typ: &RustType) -> Traits {
         RustType::Box(inner) | RustType::Vec(inner) => {
             Traits { copy: false, eq: type_traits(items, inner).eq }
         }
-        // The types in `stripe_types` do not implement `Eq`. A `HashMap` could.
-        RustType::Expandable(_)
-        | RustType::List(_)
-        | RustType::SearchList(_)
-        | RustType::HashMap(..) => Traits::NONE,
+        // These types in `stripe_types` do not implement `Eq`.
+        RustType::Expandable(_) | RustType::List(_) | RustType::SearchList(_) => Traits::NONE,
+        // Legacy: kept only so that the output does not change. A `HashMap` is
+        // `Eq` if its values are, like a `Vec`.
+        RustType::HashMap(..) => Traits::NONE,
     }
 }
 

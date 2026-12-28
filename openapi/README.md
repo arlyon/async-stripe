@@ -87,9 +87,17 @@ writes the files to the staging directory, formats them, and installs them unles
   types, `place_items` also has to put ID types in the shared crate, and `component_reference_graph` has to stop
   counting them.
 - **Merging more types**: `unify/duplicates.rs`. `Shape` is what has to match and `merged_name` decides whether matching
-  items mean the same thing. `LegacyLabel` keeps existing output by also requiring nested names and docs to match;
-  removing it merges about 20% of all types and changes the public API.
+  items mean the same thing.
 - **Different crates or files**: the Place stage. Names are chosen first, so moving a type does not rename it.
+
+### Legacy behavior
+
+Two pieces are not part of the design and exist only so that the output does not change. Searching `src` for `legacy`
+finds both, and either can be deleted without affecting anything else. Doing so changes the public API:
+
+- `LegacyLabels` in `unify/duplicates.rs` stops identical types from being merged when the names or docs of their nested
+  types differ. Without it, about 20% of all types are merged with another.
+- `type_traits` in `analyze.rs` treats a `HashMap` as never being `Eq`, so types containing one do not derive it.
 
 ### Placement
 

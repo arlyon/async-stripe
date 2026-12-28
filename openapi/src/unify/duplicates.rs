@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap};
 
 use indexmap::IndexMap;
 use tracing::debug;
@@ -94,18 +94,42 @@ struct Merge {
 struct Shape<'a> {
     /// References to nested items use the first item with the same shape.
     kind: ItemKind,
-    legacy: Vec<Option<LegacyLabel<'a>>>,
+    legacy: LegacyLabels<'a>,
 }
 
-/// Historically, the names and docs of nested types had to match as well,
-/// unless those types had been merged themselves. Removing this from `Shape`
-/// merges about 20% of all types, and changes the public API.
-type LegacyLabel<'a> = (&'a Origin, Option<&'a str>, Option<&'a str>);
+/// Kept only so that the output does not change: details of each nested item
+/// that also had to match, unless that item was merged itself. Without this,
+/// about 20% of all types are merged with another.
+#[derive(Debug, Eq, PartialEq, Hash)]
+struct LegacyLabels<'a>(Vec<Option<LegacyLabel<'a>>>);
+
+#[derive(Debug, Eq, PartialEq, Hash)]
+struct LegacyLabel<'a> {
+    origin: &'a Origin,
+    title: Option<&'a str>,
+    docs: Option<&'a str>,
+}
+
+impl<'a> LegacyLabels<'a> {
+    fn new(api: &'a Api, origins: &'a Origins, item: ItemId, merges: &[Merge]) -> Self {
+        let label = |nested| {
+            if merges.iter().any(|merge| merge.items.contains(&nested)) {
+                return None;
+            }
+            let item = api.item(nested);
+            Some(LegacyLabel {
+                origin: origins.get(nested),
+                title: item.title.as_deref(),
+                docs: item.docs.as_deref(),
+            })
+        };
+        Self(api.nested(item).map(label).collect())
+    }
+}
 
 fn find_merges(api: &Api, origins: &Origins, occurrences: &Occurrences) -> Vec<Merge> {
     let mut merges: Vec<Merge> = Vec::new();
     let mut first_with_shape: HashMap<ItemId, ItemId> = HashMap::new();
-    let mut merged: HashSet<ItemId> = HashSet::new();
     for same_depth in occurrences.by_depth.values() {
         let mut groups: IndexMap<Shape<'_>, Vec<Occurrence>> = IndexMap::new();
         for &occurrence in same_depth {
@@ -116,14 +140,7 @@ fn find_merges(api: &Api, origins: &Origins, occurrences: &Occurrences) -> Vec<M
                     *item = *first;
                 }
             }
-            let legacy = api
-                .nested(occurrence.item)
-                .map(|nested| {
-                    let item = api.item(nested);
-                    (!merged.contains(&nested))
-                        .then(|| (origins.get(nested), item.title.as_deref(), item.docs.as_deref()))
-                })
-                .collect();
+            let legacy = LegacyLabels::new(api, origins, occurrence.item, &merges);
             groups.entry(Shape { kind, legacy }).or_default().push(occurrence);
         }
         for (shape, group) in groups {
@@ -132,7 +149,6 @@ fn find_merges(api: &Api, origins: &Origins, occurrences: &Occurrences) -> Vec<M
             if let Some(name) = merged_name(api, origins, &shape.kind, &group)
                 && merges.iter().all(|other| other.name != name)
             {
-                merged.extend(&items);
                 merges.push(Merge { name, items });
             }
         }
@@ -357,7 +373,7 @@ mod tests {
         assert_eq!(bindings.names.item(mode).as_ref(), "FilterMode");
     }
 
-    /// Change this along with `LegacyLabel`.
+    /// Delete this along with `LegacyLabels`.
     #[test]
     fn legacy_names_of_nested_items_have_to_match() {
         let filter = || {
