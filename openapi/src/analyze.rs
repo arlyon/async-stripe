@@ -3,7 +3,7 @@
 
 use std::collections::HashMap;
 
-use crate::api::{Api, ItemId};
+use crate::api::ItemId;
 use crate::rust_api::{RustApi, RustItemKind, RustScalar, RustType};
 
 /// How values of an item reach users. This decides whether it is serialized,
@@ -38,12 +38,13 @@ pub struct Analysis {
 }
 
 impl Analysis {
-    pub fn new(api: &Api, rust: &RustApi) -> Self {
-        Self { usage: find_usage(api, rust), traits: find_traits(rust) }
+    pub fn new(rust: &RustApi) -> Self {
+        Self { usage: find_usage(rust), traits: find_traits(rust) }
     }
 
+    #[track_caller]
     pub fn usage(&self, item: ItemId) -> Usage {
-        self.usage.get(&item).copied().unwrap_or_default()
+        self.usage[&item]
     }
 
     #[track_caller]
@@ -56,20 +57,22 @@ impl Analysis {
     }
 }
 
-fn find_usage(api: &Api, rust: &RustApi) -> HashMap<ItemId, Usage> {
+fn find_usage(rust: &RustApi) -> HashMap<ItemId, Usage> {
     let sent = Usage { sent: true, received: false };
     let received = Usage { sent: false, received: true };
     let mut pending = Vec::new();
-    for (&component, source) in &api.components {
-        pending.push((source.model, received));
-        for request in rust.requests(component) {
+    for component in rust.components.values() {
+        pending.push((component.model, received));
+        for request in &component.requests {
             pending.extend(request.params.map(|item| (item, sent)));
             pending.extend(request.returned.item().map(|item| (item, received)));
+            let path_params = request.path_params.iter().filter_map(|param| param.typ.item());
+            pending.extend(path_params.map(|item| (item, sent)));
         }
     }
     pending.extend(rust.events.iter().filter_map(|event| Some((event.payload.item()?, received))));
     // Overrides are public types that users can do anything with.
-    for source in &api.overrides {
+    for source in &rust.overrides {
         pending.extend([(source.item, sent), (source.item, received)]);
     }
     let mut usage = HashMap::<_, Usage>::new();
@@ -97,7 +100,7 @@ fn find_traits(rust: &RustApi) -> HashMap<ItemId, Traits> {
             .map(|(&item, source)| {
                 let own = match source.kind {
                     // Both hold strings
-                    RustItemKind::StringEnum(_) | RustItemKind::Id => {
+                    RustItemKind::StringEnum { .. } | RustItemKind::Id => {
                         Traits { copy: false, eq: true }
                     }
                     _ => Traits::ALL,

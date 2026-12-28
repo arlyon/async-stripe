@@ -28,9 +28,10 @@ impl Model {
         let names = Names::assign(&api, origins, better_names);
 
         let rust = lower(&api, &names);
-        let analysis = Analysis::new(&api, &rust);
+        let analysis = Analysis::new(&rust);
         let model = Self { api, names, rust, analysis };
         model.check_usage()?;
+        model.check_component_enums()?;
         model.check_members()?;
         Ok(model)
     }
@@ -67,24 +68,31 @@ impl Model {
                     ensure!(!usage.sent, "component {name} cannot be used as a parameter");
                 }
                 RustItemKind::Struct { object_tag: None, .. }
-                | RustItemKind::StringEnum(_)
+                | RustItemKind::StringEnum { .. }
                 | RustItemKind::Id => {}
             }
-            if let RustItemKind::ObjectEnum(options) = &source.kind
-                && self.api.component_of_model(item).is_some()
-            {
-                // Its `Object` impl uses the ID of whichever member it holds.
-                let ObjectEnum::Tagged(variants) = options else {
-                    bail!("component {name} is a union without tags");
-                };
-                for (_, variant) in variants {
-                    let id = variant.typ.item().and_then(|member| self.rust.id_field(member));
-                    ensure!(
-                        id.is_some_and(|field| !field.typ.is_option()),
-                        "union {name} needs {} to have an ID",
-                        variant.ident
-                    );
-                }
+        }
+        Ok(())
+    }
+
+    /// Check that every component that is an enum can implement `Object`, which
+    /// uses the ID of whichever component it holds.
+    fn check_component_enums(&self) -> anyhow::Result<()> {
+        for (&component, source) in &self.rust.components {
+            let RustItemKind::ObjectEnum(options) = &self.rust.item(source.model).kind else {
+                continue;
+            };
+            let name = self.names.component(component);
+            let ObjectEnum::Tagged(variants) = options else {
+                bail!("component {name} is a union without tags");
+            };
+            for (_, variant) in variants {
+                let id = variant.typ.item().and_then(|member| self.rust.id_field(member));
+                ensure!(
+                    id.is_some_and(|field| !field.typ.is_option()),
+                    "union {name} needs {} to have an ID",
+                    variant.ident
+                );
             }
         }
         Ok(())

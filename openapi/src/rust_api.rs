@@ -3,17 +3,30 @@
 //! `lower` builds this, and everything after it reads Rust types from here
 //! rather than working out how a type of the API would be written.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::BTreeMap;
 
-use crate::api::{Home, HttpMethod, ItemId};
+use indexmap::IndexMap;
+
+use crate::api::{Home, HttpMethod, ItemId, Override};
 use crate::component_catalog::ComponentId;
 use crate::types::RustIdent;
 
 pub struct RustApi {
     /// The declaration of every item that is generated.
     pub items: BTreeMap<ItemId, RustItem>,
-    pub requests: HashMap<ComponentId, Vec<RustRequest>>,
+    pub components: IndexMap<ComponentId, RustComponent>,
     pub events: Vec<RustEvent>,
+    pub overrides: Vec<Override>,
+}
+
+/// The items and requests that belong to a component. Nested items are found
+/// through whatever they are nested in.
+pub struct RustComponent {
+    pub model: ItemId,
+    pub id: Option<ItemId>,
+    /// Items used in several places within this component.
+    pub shared: Vec<ItemId>,
+    pub requests: Vec<RustRequest>,
 }
 
 /// A type as it is written, apart from the names and paths of items.
@@ -60,9 +73,15 @@ pub enum RustItemKind {
         fields: Vec<RustField>,
         /// The `object` value to add when serializing.
         object_tag: Option<String>,
+        /// Whether users can name it. The parameters of a request are private,
+        /// since they are set through the request.
+        public: bool,
     },
-    /// An enum of strings that also accepts unknown ones.
-    StringEnum(Vec<StringVariant>),
+    StringEnum {
+        variants: Vec<StringVariant>,
+        /// The variant holding any other string.
+        unknown: &'static str,
+    },
     /// An enum of the options for a parameter. It can only be serialized, since
     /// nothing tells the options apart.
     ParamEnum { literals: Vec<StringVariant>, payloads: Vec<PayloadVariant> },
@@ -120,6 +139,12 @@ pub struct RustEvent {
 }
 
 impl RustScalar {
+    /// The name of the type without its path.
+    pub fn name(self) -> &'static str {
+        let path = self.path();
+        path.rsplit_once("::").map_or(path, |(_, name)| name)
+    }
+
     pub fn path(self) -> &'static str {
         match self {
             Self::Bool => "bool",
@@ -183,7 +208,7 @@ impl RustItemKind {
             Self::Struct { fields, .. } => fields.iter().map(|field| &field.typ).collect(),
             Self::ParamEnum { payloads, .. } => payloads.iter().map(|v| &v.typ).collect(),
             Self::ObjectEnum(options) => options.variants().iter().map(|v| &v.typ).collect(),
-            Self::StringEnum(_) | Self::Id => Vec::new(),
+            Self::StringEnum { .. } | Self::Id => Vec::new(),
         }
     }
 
@@ -197,7 +222,7 @@ impl RustItemKind {
             Self::ObjectEnum(ObjectEnum::MaybeDeleted { base, deleted }) => {
                 vec![&mut base.typ, &mut deleted.typ]
             }
-            Self::StringEnum(_) | Self::Id => Vec::new(),
+            Self::StringEnum { .. } | Self::Id => Vec::new(),
         }
     }
 
@@ -205,7 +230,9 @@ impl RustItemKind {
     pub fn members(&self) -> Vec<&str> {
         match self {
             Self::Struct { fields, .. } => fields.iter().map(|f| f.ident.as_str()).collect(),
-            Self::StringEnum(values) => values.iter().map(|v| &*v.ident).collect(),
+            Self::StringEnum { variants, unknown } => {
+                variants.iter().map(|v| &*v.ident).chain([*unknown]).collect()
+            }
             Self::ParamEnum { literals, payloads } => {
                 let literals = literals.iter().map(|v| &*v.ident);
                 literals.chain(payloads.iter().map(|v| &*v.ident)).collect()
@@ -222,8 +249,9 @@ impl RustApi {
         &self.items[&item]
     }
 
-    pub fn requests(&self, component: ComponentId) -> &[RustRequest] {
-        &self.requests[&component]
+    #[track_caller]
+    pub fn component(&self, component: ComponentId) -> &RustComponent {
+        &self.components[&component]
     }
 
     /// The fields of a struct, or nothing for other items.

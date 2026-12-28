@@ -27,11 +27,10 @@ impl FilePrinter<'_> {
         item: ItemId,
         fields: &[RustField],
         object_tag: Option<&str>,
+        public: bool,
         out: &mut String,
     ) {
         let usage = self.model.analysis.usage(item);
-        // The parameters of a request are set through its builder.
-        let public = !self.is_request_params(item);
         let style = StructStyle {
             name: self.item_name(item),
             usage,

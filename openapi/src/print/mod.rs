@@ -99,10 +99,12 @@ impl<'a> FilePrinter<'a> {
             let _ = write!(out, "{}", write_doc_comment(docs, 0));
         }
         match &source.kind {
-            RustItemKind::Struct { fields, object_tag } => {
-                self.write_struct_item(item, fields, object_tag.as_deref(), out)
+            RustItemKind::Struct { fields, object_tag, public } => {
+                self.write_struct_item(item, fields, object_tag.as_deref(), *public, out)
             }
-            RustItemKind::StringEnum(variants) => self.write_string_enum(item, variants, out),
+            RustItemKind::StringEnum { variants, unknown } => {
+                self.write_string_enum(item, variants, unknown, out)
+            }
             RustItemKind::ParamEnum { literals, payloads } => {
                 self.write_param_enum(item, literals, payloads, out)
             }

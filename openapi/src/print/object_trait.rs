@@ -4,18 +4,23 @@ use indoc::writedoc;
 
 use super::FilePrinter;
 use crate::STRIPE_TYPES;
+use crate::api::ItemId;
 use crate::component_catalog::ComponentId;
 use crate::rust_api::{ObjectEnum, RustItemKind};
 
 impl FilePrinter<'_> {
     /// Implement `Object` for a component's model, if it has an ID.
-    pub(super) fn write_object_impl(&self, component: ComponentId, out: &mut String) {
-        let model = self.model.api.component(component).model;
+    pub(super) fn write_object_impl(
+        &self,
+        component: ComponentId,
+        model: ItemId,
+        out: &mut String,
+    ) {
         let ident = self.component_name(component);
         let (id_type, id, into_id) = match &self.model.rust.item(model).kind {
             RustItemKind::ObjectEnum(options) => {
                 let ObjectEnum::Tagged(variants) = options else {
-                    unreachable!("`check_usage` requires models to be tagged");
+                    unreachable!("`check_component_enums` requires models to be tagged");
                 };
                 let arms = |method: &str| {
                     variants.iter().fold(String::new(), |mut arms, (_, variant)| {

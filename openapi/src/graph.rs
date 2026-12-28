@@ -34,33 +34,35 @@ impl Model {
     /// requests, in the order they are first used.
     fn referenced_components(&self, component: ComponentId) -> IndexSet<ComponentId> {
         let mut found = IndexSet::new();
-        self.collect_components(self.api.component(component).model, &mut found);
-        for request in self.rust.requests(component) {
+        let source = self.rust.component(component);
+        self.add_components_in(source.model, &mut found);
+        for request in &source.requests {
             let path_params = request.path_params.iter().map(|param| &param.typ);
             for typ in path_params.chain([&request.returned]) {
-                self.collect_component(typ, &mut found);
+                self.add_component_of(typ, &mut found);
             }
             if let Some(params) = request.params {
-                self.collect_components(params, &mut found);
+                self.add_components_in(params, &mut found);
             }
         }
         found
     }
 
-    /// Collect the components used by the contents of `item`.
-    fn collect_components(&self, item: ItemId, found: &mut IndexSet<ComponentId>) {
+    /// Add the components used by the contents of `item`.
+    fn add_components_in(&self, item: ItemId, found: &mut IndexSet<ComponentId>) {
         for typ in self.rust.item(item).kind.types() {
-            self.collect_component(typ, found);
+            self.add_component_of(typ, found);
         }
     }
 
-    fn collect_component(&self, typ: &RustType, found: &mut IndexSet<ComponentId>) {
+    /// Add the component that `typ` belongs to, or those used by its contents.
+    fn add_component_of(&self, typ: &RustType, found: &mut IndexSet<ComponentId>) {
         let Some(item) = typ.item() else { return };
         match self.rust.item(item).home {
             Home::Component(component) => {
                 found.insert(component);
             }
-            Home::Shared | Home::Override | Home::Nested => self.collect_components(item, found),
+            Home::Shared | Home::Override | Home::Nested => self.add_components_in(item, found),
         }
     }
 }

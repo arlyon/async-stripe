@@ -1,7 +1,8 @@
 //! Decides how everything in the API is written in Rust.
 
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, HashSet};
 
+use indexmap::IndexMap;
 use petgraph::algo::{is_cyclic_directed, tarjan_scc};
 use petgraph::prelude::DiGraphMap;
 
@@ -11,30 +12,43 @@ use crate::api::{
 };
 use crate::names::{Names, field_ident, literal_ident};
 use crate::rust_api::{
-    ObjectEnum, PayloadVariant, RustApi, RustEvent, RustField, RustItem, RustItemKind, RustRequest,
-    RustScalar, RustType, StringVariant,
+    ObjectEnum, PayloadVariant, RustApi, RustComponent, RustEvent, RustField, RustItem,
+    RustItemKind, RustRequest, RustScalar, RustType, StringVariant,
 };
 use crate::types::RustIdent;
 
 /// Lower everything that requests, events and overrides lead to.
 pub fn lower(api: &Api, names: &Names) -> RustApi {
-    let mut requests = HashMap::new();
-    let mut pending = Vec::new();
+    let mut components = IndexMap::new();
     for (&component, source) in &api.components {
-        let name = |request| names.request(component, request);
-        let lowered: Vec<_> =
-            source.requests.iter().map(|request| lower_request(request, name(request))).collect();
-        pending.push(source.model);
-        for request in &lowered {
+        let requests = source.requests.iter().map(|request| {
+            let name = names.request(component, request);
+            lower_request(request, name)
+        });
+        let lowered = RustComponent {
+            model: source.model,
+            id: source.id,
+            shared: source.shared.clone(),
+            requests: requests.collect(),
+        };
+        components.insert(component, lowered);
+    }
+    let events = api.events.iter().map(lower_event).collect::<Vec<_>>();
+    let overrides = api.overrides.clone();
+
+    let mut private = HashSet::new();
+    let mut pending = Vec::new();
+    for component in components.values() {
+        pending.push(component.model);
+        for request in &component.requests {
+            private.extend(request.params);
             pending.extend(request.params);
             pending.extend(request.returned.item());
             pending.extend(request.path_params.iter().filter_map(|param| param.typ.item()));
         }
-        requests.insert(component, lowered);
     }
-    let events = api.events.iter().map(lower_event).collect::<Vec<_>>();
     pending.extend(events.iter().filter_map(|event| event.payload.item()));
-    pending.extend(api.overrides.iter().map(|source| source.item));
+    pending.extend(overrides.iter().map(|source| source.item));
 
     let mut items = BTreeMap::new();
     while let Some(item) = pending.pop() {
@@ -42,12 +56,18 @@ pub fn lower(api: &Api, names: &Names) -> RustApi {
             continue;
         }
         let source = api.item(item);
-        let kind = lower_item(api, names, &source.kind);
+        let kind = lower_item(api, names, &source.kind, !private.contains(&item));
         pending.extend(kind.types().into_iter().filter_map(RustType::item));
         items.insert(item, RustItem { docs: source.docs.clone(), home: source.home, kind });
     }
     box_cycles(&mut items);
-    RustApi { items, requests, events }
+
+    // Types may not need everything the API declares.
+    for component in components.values_mut() {
+        component.id = component.id.filter(|item| items.contains_key(item));
+        component.shared.retain(|item| items.contains_key(item));
+    }
+    RustApi { items, components, events, overrides }
 }
 
 fn lower_type(typ: &Type) -> RustType {
@@ -95,14 +115,19 @@ fn lower_field(field: &Field) -> RustField {
     }
 }
 
-fn lower_item(api: &Api, names: &Names, kind: &ItemKind) -> RustItemKind {
+fn lower_item(api: &Api, names: &Names, kind: &ItemKind, public: bool) -> RustItemKind {
     match kind {
         ItemKind::Struct { fields, object_tag } => RustItemKind::Struct {
             fields: fields.iter().map(lower_field).collect(),
             object_tag: object_tag.clone(),
+            public,
         },
         ItemKind::StringEnum(values) => {
-            RustItemKind::StringEnum(values.iter().map(|value| string_variant(value)).collect())
+            let variants = values.iter().map(|value| string_variant(value)).collect::<Vec<_>>();
+            // Stripe has its own `unknown` value in some enums
+            let taken = variants.iter().any(|variant| &*variant.ident == "Unknown");
+            let unknown = if taken { "_Unknown" } else { "Unknown" };
+            RustItemKind::StringEnum { variants, unknown }
         }
         ItemKind::Union(variants) => match object_enum(api, names, variants) {
             Some(options) => RustItemKind::ObjectEnum(options),
@@ -126,9 +151,7 @@ fn param_enum(variants: &[Variant]) -> RustItemKind {
                 let typ = lower_type(typ);
                 let ident = match (label, &typ) {
                     (Some(label), _) => RustIdent::create(label),
-                    (None, RustType::Scalar(scalar)) => {
-                        RustIdent::create(scalar.path().rsplit("::").next().unwrap_or_default())
-                    }
+                    (None, RustType::Scalar(scalar)) => RustIdent::create(scalar.name()),
                     (None, _) => unreachable!("only scalars can be read without a label"),
                 };
                 payloads.push(PayloadVariant { ident, typ });

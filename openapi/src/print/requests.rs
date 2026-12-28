@@ -5,18 +5,11 @@ use indoc::{formatdoc, writedoc};
 use super::FilePrinter;
 use super::structs::StructStyle;
 use crate::analyze::{Traits, Usage};
-use crate::api::{HttpMethod, ItemId};
-use crate::item_layout::SourceFile;
+use crate::api::HttpMethod;
 use crate::print::utils::{write_default_impl, write_doc_comment};
 use crate::rust_api::{RustField, RustRequest, RustType};
 
 impl FilePrinter<'_> {
-    /// Whether `item` holds all of the parameters of one request.
-    pub(super) fn is_request_params(&self, item: ItemId) -> bool {
-        let SourceFile::ComponentRequests(component) = self.file else { return false };
-        self.model.rust.requests(component).iter().any(|request| request.params == Some(item))
-    }
-
     pub(super) fn write_request(&self, request: &RustRequest, out: &mut String) {
         let name = &request.name;
         self.write_builder(request, out);

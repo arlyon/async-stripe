@@ -42,7 +42,7 @@ impl ItemLayout {
         components: ComponentLayout,
         config: &CrateConfig,
     ) -> anyhow::Result<Self> {
-        let layout = Self { components, items: place_items(model) };
+        let layout = Self { components, items: place_items(&model.rust) };
         layout.validate_names(model, config)?;
         Ok(layout)
     }
@@ -111,21 +111,20 @@ impl ItemLayout {
 
 /// Decides the file of every item. ID types go with their models, and nested
 /// items with whatever uses them.
-fn place_items(model: &Model) -> BTreeMap<ItemId, ItemPlacement> {
-    let Model { api, rust, .. } = model;
+fn place_items(rust: &RustApi) -> BTreeMap<ItemId, ItemPlacement> {
     let mut placements = BTreeMap::new();
     let mut place = |item, file, exported| {
         place_with_nested(rust, &mut placements, item, ItemPlacement { file, exported });
     };
 
-    for (&component, source) in &api.components {
+    for (&component, source) in &rust.components {
         let types = SourceFile::ComponentTypes(component);
         let requests = SourceFile::ComponentRequests(component);
         place(source.model, types, true);
         if let Some(id) = source.id {
             place(id, types, true);
         }
-        for request in rust.requests(component) {
+        for request in &source.requests {
             for item in request.params.into_iter().chain(rust.nested_in_type(&request.returned)) {
                 place(item, requests, false);
             }
@@ -138,7 +137,7 @@ fn place_items(model: &Model) -> BTreeMap<ItemId, ItemPlacement> {
             place(item, if in_types { types } else { requests }, in_types);
         }
     }
-    for source in &api.overrides {
+    for source in &rust.overrides {
         place(source.item, SourceFile::SharedOverride(source.item), true);
     }
     for item in rust.events.iter().filter_map(|event| rust.nested_in_type(&event.payload)) {

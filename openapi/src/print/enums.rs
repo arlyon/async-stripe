@@ -94,14 +94,11 @@ impl FilePrinter<'_> {
         &self,
         item: ItemId,
         variants: &[StringVariant],
+        unknown: &str,
         out: &mut String,
     ) {
         let enum_name = self.item_name(item);
         let usage = self.model.analysis.usage(item);
-        // Stripe has its own `unknown` value in some enums
-        let clashes = variants.iter().any(|variant| variant.ident.as_ref() == "Unknown");
-        let unknown = if clashes { "_Unknown" } else { "Unknown" };
-
         let mut enum_def_body = String::with_capacity(128);
         let mut as_str_body = String::with_capacity(32);
         let mut from_str_body = String::with_capacity(32);
@@ -114,7 +111,7 @@ impl FilePrinter<'_> {
             enum_def_body,
             "/// An unrecognized value from Stripe. Should not be used as a request parameter."
         );
-        if clashes {
+        if unknown != "Unknown" {
             let _ = writeln!(
                 enum_def_body,
                 "/// This variant is prefixed with an underscore to avoid conflicts with Stripe's 'Unknown' variant."

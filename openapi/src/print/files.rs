@@ -9,7 +9,6 @@ use crate::api::ItemId;
 use crate::component_catalog::ComponentId;
 use crate::crates::Crate;
 use crate::item_layout::SourceFile;
-use crate::model::Model;
 use crate::output::GeneratedWorkspace;
 
 /// Write every item and request. The order here is the order of declarations
@@ -18,10 +17,10 @@ pub(crate) fn write_items(
     printer: Printer<'_>,
     output: &mut GeneratedWorkspace,
 ) -> anyhow::Result<()> {
-    let Model { api, rust, .. } = printer.model;
+    let rust = &printer.model.rust;
     let mut writer = ItemWriter::new(printer, output);
-    for (&component, source) in &api.components {
-        writer.write_item(source.model)?;
+    for (&component, source) in &rust.components {
+        writer.write_model(component, source.model)?;
         if let Some(id) = source.id {
             writer.write_item(id)?;
         }
@@ -31,7 +30,7 @@ pub(crate) fn write_items(
             writer.write_item(item)?;
         }
     }
-    for source in &api.overrides {
+    for source in &rust.overrides {
         writer.write_item(source.item)?;
     }
     for item in rust.events.iter().filter_map(|event| rust.nested_in_type(&event.payload)) {
@@ -68,16 +67,21 @@ impl<'a> ItemWriter<'a> {
         for nested in self.printer.model.rust.nested(item) {
             self.write_item(nested)?;
         }
+        Ok(())
+    }
+
+    fn write_model(&mut self, component: ComponentId, model: ItemId) -> anyhow::Result<()> {
+        self.write_item(model)?;
+        let file = self.printer.layout.item(model).file;
+        let path = self.open(file)?;
         let mut text = String::new();
-        if let Some(component) = self.printer.model.api.component_of_model(item) {
-            printer.write_object_impl(component, &mut text);
-        }
+        FilePrinter { printer: self.printer, file }.write_object_impl(component, model, &mut text);
         self.output.append(path, text)
     }
 
     fn write_requests(&mut self, component: ComponentId) -> anyhow::Result<()> {
         let rust = &self.printer.model.rust;
-        let requests = rust.requests(component);
+        let requests = &rust.component(component).requests;
         if requests.is_empty() {
             return Ok(());
         }
@@ -124,7 +128,7 @@ impl<'a> ItemWriter<'a> {
                 (model.names.module(component), SourceFile::ComponentTypes(component))
             }
             SourceFile::SharedOverride(item) => {
-                let source = model.api.overrides.iter().find(|source| source.item == item);
+                let source = model.rust.overrides.iter().find(|source| source.item == item);
                 (source.expect("item has no override").module.to_owned(), file)
             }
             SourceFile::Webhooks => unreachable!("webhooks have no generated crate"),
@@ -193,7 +197,7 @@ impl<'a> ItemWriter<'a> {
 
     /// Whether a component's types share a folder with its requests.
     fn is_beside_requests(&self, component: ComponentId) -> bool {
-        self.printer.model.api.has_requests(component)
+        !self.printer.model.rust.component(component).requests.is_empty()
             && !self.printer.layout.component(component).types_split_from_requests()
     }
 }

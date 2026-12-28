@@ -30,13 +30,13 @@ pub(crate) fn crate_dependencies(
                 .with_context(|| format!("invalid reference in {}", model.names.item(item)))?;
         }
     }
-    for &component in model.api.components.keys() {
+    for (&component, source) in &model.rust.components {
         // A component whose types live elsewhere is reexported beside its requests.
         let placement = layout.component(component);
         if placement.types_split_from_requests() {
             graph.add_edge(placement.request_crate(), placement.types_crate(), ());
         }
-        for request in model.rust.requests(component) {
+        for request in &source.requests {
             // Setters name the type of each parameter.
             let params = request.params.iter().flat_map(|&item| model.rust.fields(item));
             let types = request
