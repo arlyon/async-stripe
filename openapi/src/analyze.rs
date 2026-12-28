@@ -1,7 +1,10 @@
-//! Works out facts about items from how they are used and what they contain.
+//! Works out facts about the generated types from how they are used and what
+//! they contain.
 
-use crate::api::{Api, ItemId, ItemKind, Scalar, Type};
-use crate::represent::Representation;
+use std::collections::HashMap;
+
+use crate::api::{Api, ItemId};
+use crate::rust_api::{RustApi, RustItemKind, RustScalar, RustType};
 
 /// How values of an item reach users. This decides whether it is serialized,
 /// deserialized or both.
@@ -20,61 +23,64 @@ pub struct Traits {
     pub eq: bool,
 }
 
+impl Traits {
+    const ALL: Self = Self { copy: true, eq: true };
+    const NONE: Self = Self { copy: false, eq: false };
+
+    fn and(self, other: Self) -> Self {
+        Self { copy: self.copy && other.copy, eq: self.eq && other.eq }
+    }
+}
+
 pub struct Analysis {
-    usage: Vec<Usage>,
-    traits: Vec<Traits>,
+    usage: HashMap<ItemId, Usage>,
+    traits: HashMap<ItemId, Traits>,
 }
 
 impl Analysis {
-    pub fn new(api: &Api, representation: &Representation) -> Self {
-        Self { usage: find_usage(api, representation), traits: find_traits(api, representation) }
+    pub fn new(api: &Api, rust: &RustApi) -> Self {
+        Self { usage: find_usage(api, rust), traits: find_traits(rust) }
     }
 
     pub fn usage(&self, item: ItemId) -> Usage {
-        self.usage[item.index()]
+        self.usage.get(&item).copied().unwrap_or_default()
     }
 
-    /// Whether anything uses `item`. Items merged with another are unused.
-    pub fn is_used(&self, item: ItemId) -> bool {
-        self.usage(item) != Usage::default()
-    }
-
+    #[track_caller]
     pub fn item_traits(&self, item: ItemId) -> Traits {
-        self.traits[item.index()]
+        self.traits[&item]
     }
 
-    pub fn type_traits(&self, typ: &Type, representation: &Representation) -> Traits {
-        type_traits(&self.traits, typ, representation)
+    pub fn type_traits(&self, typ: &RustType) -> Traits {
+        type_traits(&self.traits, typ)
     }
 }
 
-fn find_usage(api: &Api, representation: &Representation) -> Vec<Usage> {
+fn find_usage(api: &Api, rust: &RustApi) -> HashMap<ItemId, Usage> {
     let sent = Usage { sent: true, received: false };
     let received = Usage { sent: false, received: true };
-    let mut usage = vec![Usage::default(); api.items.len()];
     let mut pending = Vec::new();
-    for component in api.components.values() {
-        pending.push((component.model, received));
-        for request in &component.requests {
+    for (&component, source) in &api.components {
+        pending.push((source.model, received));
+        for request in rust.requests(component) {
             pending.extend(request.params.map(|item| (item, sent)));
-            pending.extend(representation.uses(&request.returned).map(|item| (item, received)));
+            pending.extend(request.returned.item().map(|item| (item, received)));
         }
     }
-    for event in &api.events {
-        pending.extend(representation.uses(&event.payload).map(|item| (item, received)));
-    }
+    pending.extend(rust.events.iter().filter_map(|event| Some((event.payload.item()?, received))));
     // Overrides are public types that users can do anything with.
     for source in &api.overrides {
         pending.extend([(source.item, sent), (source.item, received)]);
     }
+    let mut usage = HashMap::<_, Usage>::new();
     while let Some((item, new)) = pending.pop() {
-        let current = &mut usage[item.index()];
+        let current = usage.entry(item).or_default();
         let combined =
             Usage { sent: current.sent || new.sent, received: current.received || new.received };
         if *current != combined {
             *current = combined;
-            let used = api.item(item).kind.types().filter_map(|typ| representation.uses(typ));
-            pending.extend(used.map(|item| (item, new)));
+            let types = rust.item(item).kind.types();
+            pending.extend(types.into_iter().filter_map(RustType::item).map(|item| (item, new)));
         }
     }
     usage
@@ -82,21 +88,24 @@ fn find_usage(api: &Api, representation: &Representation) -> Vec<Usage> {
 
 /// Start by assuming every item has every trait, then remove those that an
 /// item's contents rule out until nothing changes.
-fn find_traits(api: &Api, representation: &Representation) -> Vec<Traits> {
-    let mut traits = vec![Traits { copy: true, eq: true }; api.items.len()];
+fn find_traits(rust: &RustApi) -> HashMap<ItemId, Traits> {
+    let mut traits = rust.items.keys().map(|&item| (item, Traits::ALL)).collect::<HashMap<_, _>>();
     loop {
-        let next = api
+        let next = rust
             .items
             .iter()
-            .map(|item| match &item.kind {
-                // Both hold strings
-                ItemKind::StringEnum(_) | ItemKind::Id => Traits { copy: false, eq: true },
-                kind => kind.types().fold(Traits { copy: true, eq: true }, |all, typ| {
-                    let next = type_traits(&traits, typ, representation);
-                    Traits { copy: all.copy && next.copy, eq: all.eq && next.eq }
-                }),
+            .map(|(&item, source)| {
+                let own = match source.kind {
+                    // Both hold strings
+                    RustItemKind::StringEnum(_) | RustItemKind::Id => {
+                        Traits { copy: false, eq: true }
+                    }
+                    _ => Traits::ALL,
+                };
+                let contents = source.kind.types().into_iter().map(|typ| type_traits(&traits, typ));
+                (item, contents.fold(own, Traits::and))
             })
-            .collect::<Vec<_>>();
+            .collect::<HashMap<_, _>>();
         if next == traits {
             return traits;
         }
@@ -104,22 +113,31 @@ fn find_traits(api: &Api, representation: &Representation) -> Vec<Traits> {
     }
 }
 
-fn type_traits(items: &[Traits], typ: &Type, representation: &Representation) -> Traits {
+fn type_traits(items: &HashMap<ItemId, Traits>, typ: &RustType) -> Traits {
     match typ {
-        Type::Scalar(scalar) => Traits {
-            copy: !matches!(scalar, Scalar::String | Scalar::Currency | Scalar::Json),
-            eq: !matches!(scalar, Scalar::Float | Scalar::Json),
+        RustType::Scalar(scalar) => match scalar {
+            RustScalar::Bool
+            | RustScalar::I64
+            | RustScalar::U64
+            | RustScalar::U32
+            | RustScalar::U8
+            | RustScalar::AlwaysTrue
+            | RustScalar::Timestamp
+            | RustScalar::RangeQueryTs => Traits::ALL,
+            RustScalar::F64 => Traits { copy: true, eq: false },
+            RustScalar::String | RustScalar::Currency => Traits { copy: false, eq: true },
+            RustScalar::JsonValue => Traits::NONE,
         },
-        Type::Item(item) => {
-            let Traits { copy, eq } = items[item.index()];
-            Traits { copy: copy && !representation.is_boxed(*item), eq }
+        RustType::Item(item) => items[item],
+        RustType::Option(inner) => type_traits(items, inner),
+        RustType::Box(inner) | RustType::Vec(inner) => {
+            Traits { copy: false, eq: type_traits(items, inner).eq }
         }
-        Type::List(inner) => {
-            Traits { copy: false, eq: type_traits(items, inner, representation).eq }
-        }
-        Type::Nullable(inner) => type_traits(items, inner, representation),
-        // These have no `Eq` implementation, or only for some contents.
-        Type::Expandable(_) | Type::Page(..) | Type::Map(..) => Traits { copy: false, eq: false },
+        // The types in `stripe_types` do not implement `Eq`. A `HashMap` could.
+        RustType::Expandable(_)
+        | RustType::List(_)
+        | RustType::SearchList(_)
+        | RustType::HashMap(..) => Traits::NONE,
     }
 }
 

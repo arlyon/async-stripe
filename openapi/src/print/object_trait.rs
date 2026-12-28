@@ -4,23 +4,22 @@ use indoc::writedoc;
 
 use super::FilePrinter;
 use crate::STRIPE_TYPES;
-use crate::api::{ComponentUnion, ItemKind};
 use crate::component_catalog::ComponentId;
+use crate::rust_api::{ObjectEnum, RustItemKind};
 
 impl FilePrinter<'_> {
     /// Implement `Object` for a component's model, if it has an ID.
     pub(super) fn write_object_impl(&self, component: ComponentId, out: &mut String) {
-        let api = &self.model.api;
+        let model = self.model.api.component(component).model;
         let ident = self.component_name(component);
-        let (id_type, id, into_id) = match &api.item(api.component(component).model).kind {
-            ItemKind::Union(variants) => {
-                let Some(ComponentUnion::Tagged(members)) = api.component_union(variants) else {
-                    unreachable!("`check_unions` requires models to be tagged");
+        let (id_type, id, into_id) = match &self.model.rust.item(model).kind {
+            RustItemKind::ObjectEnum(options) => {
+                let ObjectEnum::Tagged(variants) = options else {
+                    unreachable!("`check_usage` requires models to be tagged");
                 };
                 let arms = |method: &str| {
-                    members.values().fold(String::new(), |mut arms, &member| {
-                        let name = self.component_name(member);
-                        let _ = writeln!(arms, "Self::{name}(v) => v.id.{method}(),");
+                    variants.iter().fold(String::new(), |mut arms, (_, variant)| {
+                        let _ = writeln!(arms, "Self::{}(v) => v.id.{method}(),", variant.ident);
                         arms
                     })
                 };
@@ -30,10 +29,8 @@ impl FilePrinter<'_> {
                     format!("match self {{\n{}\n}}", arms("into_inner")),
                 )
             }
-            _ => match api.id_field(component) {
-                Some(field) => {
-                    (self.field_type(field), "&self.id".to_owned(), "self.id".to_owned())
-                }
+            _ => match self.model.rust.id_field(model) {
+                Some(field) => (self.typ(&field.typ), "&self.id".to_owned(), "self.id".to_owned()),
                 None => return,
             },
         };

@@ -2,10 +2,10 @@ use anyhow::Context as _;
 use petgraph::algo::tarjan_scc;
 use petgraph::prelude::DiGraphMap;
 
-use crate::api::{ItemKind, Type};
 use crate::crates::{Crate, CrateConfig};
 use crate::item_layout::{ItemLayout, SourceFile};
 use crate::model::Model;
+use crate::rust_api::RustType;
 
 /// Dependencies needed by items, requests and reexports. Fails if a file refers
 /// to an item that is only visible in another file.
@@ -14,7 +14,6 @@ pub(crate) fn crate_dependencies(
     layout: &ItemLayout,
     config: &CrateConfig,
 ) -> anyhow::Result<DiGraphMap<Crate, ()>> {
-    let api = &model.api;
     let mut graph = DiGraphMap::new();
     for krate in config.all() {
         graph.add_node(krate);
@@ -26,47 +25,45 @@ pub(crate) fn crate_dependencies(
     }
 
     for (item, placement) in layout.iter() {
-        for typ in api.item(item).kind.types() {
+        for typ in model.rust.item(item).kind.types() {
             add_dependency(&mut graph, placement.file, typ, model, layout)
                 .with_context(|| format!("invalid reference in {}", model.names.item(item)))?;
         }
     }
-    for (&component, source) in &api.components {
+    for &component in model.api.components.keys() {
         // A component whose types live elsewhere is reexported beside its requests.
         let placement = layout.component(component);
         if placement.types_split_from_requests() {
             graph.add_edge(placement.request_crate(), placement.types_crate(), ());
         }
-        for request in &source.requests {
-            let path_params = request.path_params.iter().map(|param| &param.typ);
+        for request in model.rust.requests(component) {
             // Setters name the type of each parameter.
-            let params = request.params.iter().flat_map(|&item| match &api.item(item).kind {
-                ItemKind::Struct { fields, .. } => fields.as_slice(),
-                _ => &[],
-            });
-            let types = path_params
-                .chain(params.map(|field| &field.typ))
-                .chain(std::iter::once(&request.returned));
+            let params = request.params.iter().flat_map(|&item| model.rust.fields(item));
+            let types = request
+                .path_params
+                .iter()
+                .chain(params)
+                .map(|field| &field.typ)
+                .chain([&request.returned]);
             for typ in types {
                 let file = SourceFile::ComponentRequests(component);
-                add_dependency(&mut graph, file, typ, model, layout).with_context(|| {
-                    format!("invalid reference in {}", model.names.request(component, request))
-                })?;
+                add_dependency(&mut graph, file, typ, model, layout)
+                    .with_context(|| format!("invalid reference in {}", request.name))?;
             }
         }
     }
     Ok(graph)
 }
 
-/// Record the dependency of code in `source` on the item used by `typ`, if any.
+/// Record the dependency of code in `source` on the item named by `typ`, if any.
 fn add_dependency(
     graph: &mut DiGraphMap<Crate, ()>,
     source: SourceFile,
-    typ: &Type,
+    typ: &RustType,
     model: &Model,
     layout: &ItemLayout,
 ) -> anyhow::Result<()> {
-    let Some(item) = model.representation.uses(typ) else { return Ok(()) };
+    let Some(item) = typ.item() else { return Ok(()) };
     let target = layout.item(item);
     anyhow::ensure!(
         target.file == source || target.exported,

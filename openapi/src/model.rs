@@ -1,22 +1,21 @@
 use anyhow::{bail, ensure};
-use indexmap::IndexSet;
 
 use crate::analyze::Analysis;
-use crate::api::{Api, ComponentUnion, Item, ItemId, ItemKind, Variant};
-use crate::component_catalog::ComponentId;
-use crate::names::{Names, Origins, field_ident, literal_ident, payload_ident};
+use crate::api::Api;
+use crate::lower::lower;
+use crate::names::{Names, Origins};
 use crate::read::read_api;
-use crate::represent::Representation;
+use crate::rust_api::{ObjectEnum, RustApi, RustItemKind};
 use crate::spec::Spec;
 use crate::unify::unify;
 use crate::url_finder::UrlFinder;
 
-/// Everything decided about the API's items except for where they are written.
-/// Each stage only reads the results of those before it.
+/// Everything decided about the generated types except for where they are
+/// written. Each stage only reads the results of those before it.
 pub struct Model {
     pub api: Api,
     pub names: Names,
-    pub representation: Representation,
+    pub rust: RustApi,
     pub analysis: Analysis,
 }
 
@@ -28,53 +27,19 @@ impl Model {
         let better_names = unify(&mut api, &origins)?;
         let names = Names::assign(&api, origins, better_names);
 
-        let representation = Representation::choose(&api);
-        let analysis = Analysis::new(&api, &representation);
-        let model = Self { api, names, representation, analysis };
-        model.check_unions()?;
+        let rust = lower(&api, &names);
+        let analysis = Analysis::new(&api, &rust);
+        let model = Self { api, names, rust, analysis };
+        model.check_usage()?;
         model.check_members()?;
         Ok(model)
     }
 
-    pub(crate) fn referenced_components(&self, component: ComponentId) -> IndexSet<ComponentId> {
-        self.api.referenced_components(component, &|typ| self.representation.uses(typ))
-    }
-
-    fn used_items(&self) -> impl Iterator<Item = (ItemId, &Item)> {
-        self.api
-            .items
-            .iter()
-            .enumerate()
-            .map(|(index, item)| (ItemId::from_index(index), item))
-            .filter(|(item, _)| self.analysis.is_used(*item))
-    }
-
     /// Check that no two fields or variants of an item have the same name.
     fn check_members(&self) -> anyhow::Result<()> {
-        for (item, source) in self.used_items() {
-            let usage = self.analysis.usage(item);
+        for (&item, source) in &self.rust.items {
             let name = self.names.item(item);
-            let members = match &source.kind {
-                ItemKind::Struct { fields, object_tag } => {
-                    ensure!(
-                        object_tag.is_none() || !usage.sent,
-                        "component {name} cannot be used as a parameter"
-                    );
-                    fields.iter().map(|field| field_ident(&field.wire_name)).collect()
-                }
-                ItemKind::Union(variants) => variants
-                    .iter()
-                    .map(|variant| match variant {
-                        Variant::Literal(value) => literal_ident(value),
-                        Variant::Payload { label, typ } => payload_ident(label.as_deref(), typ),
-                    })
-                    .map(|ident| ident.to_string())
-                    .collect(),
-                ItemKind::StringEnum(values) => {
-                    values.iter().map(|value| literal_ident(value).to_string()).collect::<Vec<_>>()
-                }
-                ItemKind::Id => continue,
-            };
+            let members = source.kind.members();
             for (index, member) in members.iter().enumerate() {
                 ensure!(
                     !members[..index].contains(member),
@@ -85,29 +50,39 @@ impl Model {
         Ok(())
     }
 
-    /// Check that every union can be written. Responses need a way to tell the
-    /// options apart, while parameters are only ever serialized.
-    fn check_unions(&self) -> anyhow::Result<()> {
-        for (item, source) in self.used_items() {
-            let ItemKind::Union(variants) = &source.kind else { continue };
+    /// Check that every item supports how it is used. Responses need a way to
+    /// tell the options of an enum apart, while parameters are only serialized.
+    fn check_usage(&self) -> anyhow::Result<()> {
+        for (&item, source) in &self.rust.items {
             let usage = self.analysis.usage(item);
             let name = self.names.item(item);
-            let union = self.api.component_union(variants);
-            ensure!(
-                usage.sent != usage.received && usage.sent == union.is_none(),
-                "union {name} is not supported when {usage:?}"
-            );
-            if self.api.component_of_model(item).is_some() {
+            match &source.kind {
+                RustItemKind::ParamEnum { .. } => {
+                    ensure!(!usage.received, "union {name} is not supported when {usage:?}");
+                }
+                RustItemKind::ObjectEnum(_) => {
+                    ensure!(!usage.sent, "union {name} is not supported when {usage:?}");
+                }
+                RustItemKind::Struct { object_tag: Some(_), .. } => {
+                    ensure!(!usage.sent, "component {name} cannot be used as a parameter");
+                }
+                RustItemKind::Struct { object_tag: None, .. }
+                | RustItemKind::StringEnum(_)
+                | RustItemKind::Id => {}
+            }
+            if let RustItemKind::ObjectEnum(options) = &source.kind
+                && self.api.component_of_model(item).is_some()
+            {
                 // Its `Object` impl uses the ID of whichever member it holds.
-                let Some(ComponentUnion::Tagged(members)) = union else {
+                let ObjectEnum::Tagged(variants) = options else {
                     bail!("component {name} is a union without tags");
                 };
-                for &member in members.values() {
-                    let id = self.api.id_field(member);
+                for (_, variant) in variants {
+                    let id = variant.typ.item().and_then(|member| self.rust.id_field(member));
                     ensure!(
-                        id.is_some_and(|field| !field.is_optional()),
+                        id.is_some_and(|field| !field.typ.is_option()),
                         "union {name} needs {} to have an ID",
-                        self.names.component(member)
+                        variant.ident
                     );
                 }
             }

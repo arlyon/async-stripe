@@ -9,12 +9,13 @@ mod crate_table;
 pub mod crates;
 mod graph;
 mod item_layout;
+mod lower;
 mod model;
 mod names;
 pub mod output;
 mod print;
 mod read;
-mod represent;
+mod rust_api;
 pub mod spec;
 pub mod spec_fetch;
 #[cfg(test)]

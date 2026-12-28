@@ -1,10 +1,11 @@
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashSet};
 
-use crate::api::{Api, Home, ItemId, Type};
+use crate::api::{Home, ItemId};
 use crate::component_catalog::ComponentId;
 use crate::component_layout::{ComponentLayout, ComponentPlacement};
 use crate::crates::{Crate, CrateConfig};
 use crate::model::Model;
+use crate::rust_api::{RustApi, RustType};
 
 /// A generated source file that contains items.
 ///
@@ -32,8 +33,7 @@ pub struct ItemPlacement {
 /// placements held here, so there is one record of which crate owns what.
 pub struct ItemLayout {
     components: ComponentLayout,
-    /// `None` for items that nothing uses, like those merged with another.
-    items: Vec<Option<ItemPlacement>>,
+    items: BTreeMap<ItemId, ItemPlacement>,
 }
 
 impl ItemLayout {
@@ -42,7 +42,7 @@ impl ItemLayout {
         components: ComponentLayout,
         config: &CrateConfig,
     ) -> anyhow::Result<Self> {
-        let layout = Self { components, items: place_items(&model.api) };
+        let layout = Self { components, items: place_items(model) };
         layout.validate_names(model, config)?;
         Ok(layout)
     }
@@ -54,15 +54,12 @@ impl ItemLayout {
 
     #[track_caller]
     pub fn item(&self, item: ItemId) -> ItemPlacement {
-        self.items[item.index()].unwrap_or_else(|| panic!("item was not placed: {item:?}"))
+        self.items[&item]
     }
 
     /// Every item that is written somewhere.
     pub fn iter(&self) -> impl Iterator<Item = (ItemId, ItemPlacement)> {
-        self.items
-            .iter()
-            .enumerate()
-            .filter_map(|(index, placement)| Some((ItemId::from_index(index), (*placement)?)))
+        self.items.iter().map(|(&item, &placement)| (item, placement))
     }
 
     /// The generated crate containing `file`. Webhooks belong to a handwritten
@@ -114,10 +111,11 @@ impl ItemLayout {
 
 /// Decides the file of every item. ID types go with their models, and nested
 /// items with whatever uses them.
-fn place_items(api: &Api) -> Vec<Option<ItemPlacement>> {
-    let mut placements = vec![None; api.items.len()];
+fn place_items(model: &Model) -> BTreeMap<ItemId, ItemPlacement> {
+    let Model { api, rust, .. } = model;
+    let mut placements = BTreeMap::new();
     let mut place = |item, file, exported| {
-        place_with_nested(api, &mut placements, item, ItemPlacement { file, exported });
+        place_with_nested(rust, &mut placements, item, ItemPlacement { file, exported });
     };
 
     for (&component, source) in &api.components {
@@ -127,14 +125,14 @@ fn place_items(api: &Api) -> Vec<Option<ItemPlacement>> {
         if let Some(id) = source.id {
             place(id, types, true);
         }
-        for request in &source.requests {
-            for item in request.params.into_iter().chain(api.nested_in_type(&request.returned)) {
+        for request in rust.requests(component) {
+            for item in request.params.into_iter().chain(rust.nested_in_type(&request.returned)) {
                 place(item, requests, false);
             }
         }
         // Items only shared between requests stay private to them.
         let mut used_by_model = HashSet::new();
-        find_shared(api, source.model, &mut used_by_model);
+        find_shared(rust, source.model, &mut used_by_model);
         for &item in &source.shared {
             let in_types = used_by_model.contains(&item);
             place(item, if in_types { types } else { requests }, in_types);
@@ -143,32 +141,32 @@ fn place_items(api: &Api) -> Vec<Option<ItemPlacement>> {
     for source in &api.overrides {
         place(source.item, SourceFile::SharedOverride(source.item), true);
     }
-    for item in api.events.iter().filter_map(|event| api.nested_in_type(&event.payload)) {
+    for item in rust.events.iter().filter_map(|event| rust.nested_in_type(&event.payload)) {
         place(item, SourceFile::Webhooks, false);
     }
     placements
 }
 
 fn place_with_nested(
-    api: &Api,
-    placements: &mut [Option<ItemPlacement>],
+    rust: &RustApi,
+    placements: &mut BTreeMap<ItemId, ItemPlacement>,
     item: ItemId,
     placement: ItemPlacement,
 ) {
-    placements[item.index()] = Some(placement);
-    for nested in api.nested(item) {
+    placements.insert(item, placement);
+    for nested in rust.nested(item) {
         let placement = ItemPlacement { exported: false, ..placement };
-        place_with_nested(api, placements, nested, placement);
+        place_with_nested(rust, placements, nested, placement);
     }
 }
 
 /// Collect the shared items used by `item`, including through other items of
 /// the same component.
-fn find_shared(api: &Api, item: ItemId, found: &mut HashSet<ItemId>) {
-    for used in api.item(item).kind.types().filter_map(Type::item) {
-        match api.item(used).home {
-            Home::Shared if found.insert(used) => find_shared(api, used, found),
-            Home::Nested => find_shared(api, used, found),
+fn find_shared(rust: &RustApi, item: ItemId, found: &mut HashSet<ItemId>) {
+    for used in rust.item(item).kind.types().into_iter().filter_map(RustType::item) {
+        match rust.item(used).home {
+            Home::Shared if found.insert(used) => find_shared(rust, used, found),
+            Home::Nested => find_shared(rust, used, found),
             Home::Shared | Home::Component(_) | Home::Override => {}
         }
     }

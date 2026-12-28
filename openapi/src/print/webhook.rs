@@ -9,7 +9,7 @@ use crate::crates::Crate;
 use crate::item_layout::SourceFile;
 use crate::output::GeneratedWorkspace;
 use crate::print::utils::write_doc_comment;
-use crate::types::RustIdent;
+use crate::rust_api::RustEvent;
 
 pub(crate) fn write_webhooks(
     printer: Printer<'_>,
@@ -20,21 +20,18 @@ pub(crate) fn write_webhooks(
     let mut enum_body = String::new();
     let mut match_inner = String::new();
     let mut match_inner_serde = String::new();
-    for event in &printer.model.api.events {
-        let event_type = &event.event_type;
-        let ident = RustIdent::create(event_type);
+    for RustEvent { ident, event_type, docs, payload } in &printer.model.rust.events {
         // The webhook crate does not always depend on the crates containing payloads.
-        let gate = event
-            .payload
+        let gate = payload
             .item()
             .and_then(|item| printer.layout.file_crate(printer.layout.item(item).file))
             .filter(|krate| *krate != Crate::SHARED)
             .map(|krate| format!("#[cfg(feature = \"{}\")]\n", krate.crate_name(printer.config)))
             .unwrap_or_default();
 
-        let docs = write_doc_comment(&event.docs, 1);
-        let payload = file.typ(&event.payload);
-        let _ = writeln!(enum_body, "{docs}{gate}{ident}(Box<{payload}>),");
+        let docs = write_doc_comment(docs, 1);
+        let payload = file.typ(payload);
+        let _ = writeln!(enum_body, "{docs}{gate}{ident}({payload}),");
         for out in [&mut match_inner, &mut match_inner_serde] {
             let _ = writeln!(
                 out,

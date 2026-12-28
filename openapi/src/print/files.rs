@@ -9,6 +9,7 @@ use crate::api::ItemId;
 use crate::component_catalog::ComponentId;
 use crate::crates::Crate;
 use crate::item_layout::SourceFile;
+use crate::model::Model;
 use crate::output::GeneratedWorkspace;
 
 /// Write every item and request. The order here is the order of declarations
@@ -17,7 +18,7 @@ pub(crate) fn write_items(
     printer: Printer<'_>,
     output: &mut GeneratedWorkspace,
 ) -> anyhow::Result<()> {
-    let api = &printer.model.api;
+    let Model { api, rust, .. } = printer.model;
     let mut writer = ItemWriter::new(printer, output);
     for (&component, source) in &api.components {
         writer.write_item(source.model)?;
@@ -33,7 +34,7 @@ pub(crate) fn write_items(
     for source in &api.overrides {
         writer.write_item(source.item)?;
     }
-    for item in api.events.iter().filter_map(|event| api.nested_in_type(&event.payload)) {
+    for item in rust.events.iter().filter_map(|event| rust.nested_in_type(&event.payload)) {
         writer.write_item(item)?;
     }
     let placed = printer.layout.iter().count();
@@ -64,7 +65,7 @@ impl<'a> ItemWriter<'a> {
         let mut text = String::new();
         printer.write_item(item, &mut text);
         self.output.append(&path, text)?;
-        for nested in self.printer.model.api.nested(item) {
+        for nested in self.printer.model.rust.nested(item) {
             self.write_item(nested)?;
         }
         let mut text = String::new();
@@ -75,8 +76,8 @@ impl<'a> ItemWriter<'a> {
     }
 
     fn write_requests(&mut self, component: ComponentId) -> anyhow::Result<()> {
-        let api = &self.printer.model.api;
-        let requests = &api.component(component).requests;
+        let rust = &self.printer.model.rust;
+        let requests = rust.requests(component);
         if requests.is_empty() {
             return Ok(());
         }
@@ -87,10 +88,9 @@ impl<'a> ItemWriter<'a> {
                 self.write_item(params)?;
             }
             let mut text = String::new();
-            FilePrinter { printer: self.printer, file }
-                .write_request(component, request, &mut text);
+            FilePrinter { printer: self.printer, file }.write_request(request, &mut text);
             self.output.append(&path, text)?;
-            if let Some(item) = api.nested_in_type(&request.returned) {
+            if let Some(item) = rust.nested_in_type(&request.returned) {
                 self.write_item(item)?;
             }
         }

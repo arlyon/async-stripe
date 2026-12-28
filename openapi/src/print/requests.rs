@@ -5,37 +5,33 @@ use indoc::{formatdoc, writedoc};
 use super::FilePrinter;
 use super::structs::StructStyle;
 use crate::analyze::{Traits, Usage};
-use crate::api::{Field, HttpMethod, ItemId, ItemKind, PageKind, Request, Type};
-use crate::component_catalog::ComponentId;
+use crate::api::{HttpMethod, ItemId};
 use crate::item_layout::SourceFile;
-use crate::names::field_ident;
 use crate::print::utils::{write_default_impl, write_doc_comment};
-use crate::types::RustIdent;
+use crate::rust_api::{RustField, RustRequest, RustType};
 
 impl FilePrinter<'_> {
     /// Whether `item` holds all of the parameters of one request.
     pub(super) fn is_request_params(&self, item: ItemId) -> bool {
         let SourceFile::ComponentRequests(component) = self.file else { return false };
-        let requests = &self.model.api.component(component).requests;
-        requests.iter().any(|request| request.params == Some(item))
+        self.model.rust.requests(component).iter().any(|request| request.params == Some(item))
     }
 
-    pub(super) fn write_request(
-        &self,
-        component: ComponentId,
-        request: &Request,
-        out: &mut String,
-    ) {
-        let name = self.model.names.request(component, request);
-        self.write_builder(&name, request, out);
+    pub(super) fn write_request(&self, request: &RustRequest, out: &mut String) {
+        let name = &request.name;
+        self.write_builder(request, out);
 
         let output = self.typ(&request.returned);
-        let paginate = match &request.returned {
-            Type::Page(kind, _) if request.params.is_some() => {
-                write_paginate(request, *kind, &output)
-            }
-            _ => String::new(),
+        // Pages after the first are requested with the same parameters.
+        let constructor = match &request.returned {
+            RustType::List(_) => Some("new_list"),
+            RustType::SearchList(_) => Some("new_search_list"),
+            _ => None,
         };
+        let paginate = constructor
+            .filter(|_| request.params.is_some())
+            .map(|constructor| write_paginate(request, constructor, &output))
+            .unwrap_or_default();
         let build = write_build(request);
         let _ = writedoc!(
             out,
@@ -65,16 +61,20 @@ impl FilePrinter<'_> {
 
     /// Write the public struct for a request: its path parameters, and `inner`
     /// for the parameters that are sent in the query or body.
-    fn write_builder(&self, name: &RustIdent, request: &Request, out: &mut String) {
+    fn write_builder(&self, request: &RustRequest, out: &mut String) {
         if let Some(docs) = &request.docs {
             let _ = writeln!(out, "{}", write_doc_comment(docs, 1).trim_end());
         }
 
-        let private =
-            |name: &str, typ| Field { wire_name: name.to_owned(), docs: None, typ, required: true };
-        let mut fields = Vec::new();
-        fields.extend(request.params.map(|params| private("inner", Type::Item(params))));
-        fields.extend(request.path_params.iter().map(|p| private(&p.name, p.typ.clone())));
+        let name = &request.name;
+        let inner = request.params.map(|params| RustField {
+            ident: "inner".to_owned(),
+            wire_name: "inner".to_owned(),
+            docs: None,
+            typ: RustType::Item(params),
+            required: true,
+        });
+        let fields = inner.into_iter().chain(request.path_params.clone()).collect::<Vec<_>>();
         let style = StructStyle {
             name,
             usage: Usage { sent: true, received: false },
@@ -85,22 +85,20 @@ impl FilePrinter<'_> {
         };
         self.write_struct(&fields, style, out);
 
-        let params = match request.params.map(|params| &self.model.api.item(params).kind) {
-            Some(ItemKind::Struct { fields, .. }) => fields.as_slice(),
-            _ => &[],
-        };
-        let (required, optional): (Vec<_>, Vec<_>) = params.iter().partition(|f| f.required);
+        let params = request.params.iter().flat_map(|&params| self.model.rust.fields(params));
+        let (required, optional): (Vec<_>, Vec<_>) = params.partition(|field| field.required);
 
         let mut args = Vec::new();
         let mut values = String::new();
         for param in &request.path_params {
-            args.push(format!("{}:impl Into<{}>", param.name, self.typ(&param.typ)));
-            let _ = write!(values, "{}: {}.into(),", param.name, param.name);
+            let ident = &param.ident;
+            args.push(format!("{ident}:impl Into<{}>", self.typ(&param.typ)));
+            let _ = write!(values, "{ident}: {ident}.into(),");
         }
         let mut inner_values = String::new();
         for field in required {
-            let ident = field_ident(&field.wire_name);
-            args.push(format!("{ident}:impl Into<{}>", self.field_type(field)));
+            let ident = &field.ident;
+            args.push(format!("{ident}:impl Into<{}>", self.typ(&field.typ)));
             let _ = write!(inner_values, "{ident}.into(),");
         }
         if let Some(params) = request.params {
@@ -119,8 +117,8 @@ impl FilePrinter<'_> {
                 "
         };
         for field in optional {
-            let ident = field_ident(&field.wire_name);
-            let typ = self.stored_type(field.typ.non_null());
+            let ident = &field.ident;
+            let typ = self.typ(field.typ.non_option());
             if let Some(docs) = &field.docs {
                 let _ = writeln!(body, "{}", write_doc_comment(docs, 1).trim_end());
             }
@@ -151,7 +149,7 @@ impl FilePrinter<'_> {
 
 /// An expression for the request's path, using variables named after its
 /// parameters.
-fn path_expression(request: &Request) -> String {
+fn path_expression(request: &RustRequest) -> String {
     let path = &request.path;
     if request.path_params.is_empty() {
         format!(r#""{path}""#)
@@ -160,16 +158,16 @@ fn path_expression(request: &Request) -> String {
     }
 }
 
-fn path_param_assignments(request: &Request) -> String {
+fn path_param_assignments(request: &RustRequest) -> String {
     let mut out = String::new();
     for param in &request.path_params {
-        let name = &param.name;
+        let name = &param.ident;
         let _ = writeln!(out, r#"let {name} = &self.{name};"#);
     }
     out
 }
 
-fn write_build(request: &Request) -> String {
+fn write_build(request: &RustRequest) -> String {
     let method = match request.method {
         HttpMethod::Get => "Get",
         HttpMethod::Post => "Post",
@@ -191,11 +189,7 @@ fn write_build(request: &Request) -> String {
     )
 }
 
-fn write_paginate(request: &Request, kind: PageKind, output: &str) -> String {
-    let constructor = match kind {
-        PageKind::List => "new_list",
-        PageKind::Search => "new_search_list",
-    };
+fn write_paginate(request: &RustRequest, constructor: &str, output: &str) -> String {
     let assignments = path_param_assignments(request);
     let path = path_expression(request);
     formatdoc!(

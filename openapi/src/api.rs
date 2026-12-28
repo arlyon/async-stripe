@@ -1,10 +1,10 @@
 //! What Stripe's API contains, independent of how it will look in Rust.
 //!
 //! Every declaration is an [`Item`] with an [`ItemId`], and types refer to each
-//! other only by ID. Later stages record what they decide in tables keyed by
-//! `ItemId`. Items change only in `unify`, which decides which are the same.
+//! other only by ID. Items change only in `unify`, which decides which are the same.
+//! `lower` then turns them into the Rust declarations in `rust_api`.
 
-use indexmap::{IndexMap, IndexSet};
+use indexmap::IndexMap;
 
 use crate::component_catalog::{ComponentCatalog, ComponentId};
 use crate::types::{ComponentName, index_id};
@@ -158,13 +158,6 @@ pub enum Variant {
     },
 }
 
-impl Field {
-    /// Whether the value can be left out or null. Rust treats these the same.
-    pub fn is_optional(&self) -> bool {
-        !self.required || matches!(self.typ, Type::Nullable(_))
-    }
-}
-
 impl ItemKind {
     pub fn types(&self) -> impl Iterator<Item = &Type> {
         let (fields, variants) = match self {
@@ -251,17 +244,6 @@ pub struct Override {
     pub module: &'static str,
 }
 
-/// A union whose options are all components.
-#[derive(Debug, Clone)]
-pub enum ComponentUnion {
-    /// Distinguished by the `object` field.
-    Tagged(IndexMap<String, ComponentId>),
-    MaybeDeleted {
-        base: ComponentId,
-        deleted: ComponentId,
-    },
-}
-
 pub struct Api {
     pub catalog: ComponentCatalog,
     pub items: Vec<Item>,
@@ -319,92 +301,6 @@ impl Api {
         match &self.item(self.component(component).model).kind {
             ItemKind::Struct { object_tag, .. } => object_tag.as_deref(),
             _ => None,
-        }
-    }
-
-    /// The model field holding the component's ID, if it has a typed one. A
-    /// deleted object has the ID type of the component it was deleted from.
-    pub fn id_field(&self, component: ComponentId) -> Option<&Field> {
-        let ItemKind::Struct { fields, .. } = &self.item(self.component(component).model).kind
-        else {
-            return None;
-        };
-        fields.iter().find(|field| {
-            field.wire_name == "id"
-                && matches!(field.typ.non_null(), Type::Item(item)
-                    if self.item(*item).kind == ItemKind::Id)
-        })
-    }
-
-    pub fn component_union(&self, variants: &[Variant]) -> Option<ComponentUnion> {
-        let members = variants
-            .iter()
-            .map(|variant| match variant {
-                Variant::Payload { typ: Type::Item(item), .. } => self.component_of_model(*item),
-                _ => None,
-            })
-            .collect::<Option<Vec<_>>>()?;
-        let tagged = members
-            .iter()
-            .map(|&component| Some((self.object_tag(component)?.to_owned(), component)))
-            .collect::<Option<IndexMap<_, _>>>();
-        // Two members with one tag could not be told apart.
-        if let Some(tagged) = tagged
-            && tagged.len() == members.len()
-        {
-            return Some(ComponentUnion::Tagged(tagged));
-        }
-        let deleted = |component: &ComponentId| self.component_name(*component).is_deleted_obj();
-        match members.as_slice() {
-            [base, other] if !deleted(base) && deleted(other) => {
-                Some(ComponentUnion::MaybeDeleted { base: *base, deleted: *other })
-            }
-            [other, base] if !deleted(base) && deleted(other) => {
-                Some(ComponentUnion::MaybeDeleted { base: *base, deleted: *other })
-            }
-            _ => None,
-        }
-    }
-
-    /// The components whose models or IDs are used by this component's model and
-    /// requests, in the order they are first used. `uses` decides which item,
-    /// if any, a type needs.
-    pub fn referenced_components(
-        &self,
-        component: ComponentId,
-        uses: &impl Fn(&Type) -> Option<ItemId>,
-    ) -> IndexSet<ComponentId> {
-        let mut found = IndexSet::new();
-        let source = self.component(component);
-        let model = &self.item(source.model).kind;
-        for typ in model.types() {
-            self.collect_components(typ, uses, &mut found);
-        }
-        for request in &source.requests {
-            for param in &request.path_params {
-                self.collect_components(&param.typ, uses, &mut found);
-            }
-            self.collect_components(&request.returned, uses, &mut found);
-            for typ in request.params.iter().flat_map(|&params| self.item(params).kind.types()) {
-                self.collect_components(typ, uses, &mut found);
-            }
-        }
-        found
-    }
-
-    pub fn collect_components(
-        &self,
-        typ: &Type,
-        uses: &impl Fn(&Type) -> Option<ItemId>,
-        found: &mut IndexSet<ComponentId>,
-    ) {
-        let Some(item) = uses(typ) else { return };
-        if let Home::Component(component) = self.item(item).home {
-            found.insert(component);
-        } else {
-            for typ in self.item(item).kind.types() {
-                self.collect_components(typ, uses, found);
-            }
         }
     }
 }

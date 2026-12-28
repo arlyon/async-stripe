@@ -18,12 +18,13 @@ pub(crate) use webhook::write_webhooks;
 
 use crate::STRIPE_TYPES;
 use crate::analyze::Traits;
-use crate::api::{Field, IntegerKind, ItemId, ItemKind, MapKey, PageKind, Scalar, Type};
+use crate::api::ItemId;
 use crate::component_catalog::ComponentId;
 use crate::crates::CrateConfig;
 use crate::item_layout::{ItemLayout, SourceFile};
 use crate::model::Model;
 use crate::print::utils::write_doc_comment;
+use crate::rust_api::{RustItemKind, RustType};
 use crate::types::RustIdent;
 
 /// What is being generated, regardless of the file it is written to.
@@ -70,83 +71,46 @@ impl<'a> FilePrinter<'a> {
         }
     }
 
-    /// The type of a value on its own. See `stored_type` for fields.
-    fn typ(&self, typ: &Type) -> String {
+    fn typ(&self, typ: &RustType) -> String {
         match typ {
-            Type::Scalar(scalar) => scalar_path(*scalar).to_owned(),
-            Type::Item(item) => self.item_path(*item),
-            Type::Expandable(item) => {
-                format!("{STRIPE_TYPES}::Expandable<{}>", self.item_path(*item))
+            RustType::Scalar(scalar) => scalar.path().to_owned(),
+            RustType::Item(item) => self.item_path(*item),
+            RustType::Box(inner) => format!("Box<{}>", self.typ(inner)),
+            RustType::Option(inner) => format!("Option<{}>", self.typ(inner)),
+            RustType::Vec(inner) => format!("Vec<{}>", self.typ(inner)),
+            RustType::HashMap(key, value) => {
+                format!("std::collections::HashMap<{}, {}>", key.path(), self.typ(value))
             }
-            Type::List(inner) => format!("Vec<{}>", self.typ(inner)),
-            Type::Page(PageKind::List, inner) => {
-                format!("{STRIPE_TYPES}::List<{}>", self.typ(inner))
+            RustType::Expandable(inner) => {
+                format!("{STRIPE_TYPES}::Expandable<{}>", self.typ(inner))
             }
-            Type::Page(PageKind::Search, inner) => {
+            RustType::List(inner) => format!("{STRIPE_TYPES}::List<{}>", self.typ(inner)),
+            RustType::SearchList(inner) => {
                 format!("{STRIPE_TYPES}::SearchList<{}>", self.typ(inner))
             }
-            Type::Map(key, value) => {
-                let key = match key {
-                    MapKey::String => scalar_path(Scalar::String),
-                    MapKey::Currency => scalar_path(Scalar::Currency),
-                };
-                format!("std::collections::HashMap<{key}, {}>", self.typ(value))
-            }
-            Type::Nullable(inner) => format!("Option<{}>", self.typ(inner)),
         }
-    }
-
-    /// The type of a value inside a struct or enum, which has to be boxed if it
-    /// could contain another of the same struct or enum.
-    fn stored_type(&self, typ: &Type) -> String {
-        match typ {
-            Type::Item(item) if self.model.representation.is_boxed(*item) => {
-                format!("Box<{}>", self.typ(typ))
-            }
-            Type::Nullable(inner) => format!("Option<{}>", self.stored_type(inner)),
-            _ => self.typ(typ),
-        }
-    }
-
-    fn field_type(&self, field: &Field) -> String {
-        let value = self.stored_type(field.typ.non_null());
-        if field.is_optional() { format!("Option<{value}>") } else { value }
     }
 
     /// Write the definition of `item`, not including anything nested in it.
     fn write_item(&self, item: ItemId, out: &mut String) {
         assert_eq!(self.layout.item(item).file, self.file, "item written to the wrong file");
-        let source = self.model.api.item(item);
+        let source = self.model.rust.item(item);
         if let Some(docs) = &source.docs {
             let _ = write!(out, "{}", write_doc_comment(docs, 0));
         }
         match &source.kind {
-            ItemKind::Struct { fields, object_tag } => {
+            RustItemKind::Struct { fields, object_tag } => {
                 self.write_struct_item(item, fields, object_tag.as_deref(), out)
             }
-            ItemKind::StringEnum(values) => self.write_string_enum(item, values, out),
-            ItemKind::Union(variants) => self.write_union(item, variants, out),
-            ItemKind::Id => {
+            RustItemKind::StringEnum(variants) => self.write_string_enum(item, variants, out),
+            RustItemKind::ParamEnum { literals, payloads } => {
+                self.write_param_enum(item, literals, payloads, out)
+            }
+            RustItemKind::ObjectEnum(options) => self.write_object_enum(item, options, out),
+            RustItemKind::Id => {
                 let _ = writeln!(out, "{STRIPE_TYPES}::def_id!({});", self.item_name(item));
             }
         }
-    }
-}
-
-fn scalar_path(scalar: Scalar) -> &'static str {
-    match scalar {
-        Scalar::Bool => "bool",
-        Scalar::AlwaysTrue => "stripe_types::AlwaysTrue",
-        Scalar::Float => "f64",
-        Scalar::Integer(IntegerKind::Any) => "i64",
-        Scalar::Integer(IntegerKind::Count) => "u64",
-        Scalar::Integer(IntegerKind::Days) => "u32",
-        Scalar::Integer(IntegerKind::DayOfMonth) => "u8",
-        Scalar::String => "String",
-        Scalar::Timestamp => "stripe_types::Timestamp",
-        Scalar::Currency => "stripe_types::Currency",
-        Scalar::TimestampRange => "stripe_types::RangeQueryTs",
-        Scalar::Json => "miniserde::json::Value",
     }
 }
 

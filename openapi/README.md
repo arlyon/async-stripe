@@ -58,16 +58,20 @@ No output means nothing changed. Otherwise `git diff` shows exactly what the cha
 
 ## Pipeline
 
-The spec is read into an `Api` (`src/api.rs`), which describes what Stripe declares rather than how it looks in Rust.
-Every declaration is an `Item` with an `ItemId`, and types refer to each other only by ID. Each stage after that makes
-one kind of decision and records it in a table keyed by `ItemId`, reading only what earlier stages decided:
+The generator has two descriptions of the code, and one step between them:
+
+- `Api` (`src/api.rs`) is what Stripe declares, without saying how it looks in Rust.
+- `RustApi` (`src/rust_api.rs`) is the Rust that will be generated: every struct, enum, field and type.
+
+In both, every declaration is an item with an `ItemId`, and types refer to each other only by ID. The stages up to Name
+work on the `Api`, Lower builds the `RustApi`, and the stages after it read Rust types only from there:
 
 | Stage | Code | Decides |
 |---|---|---|
 | Read | `read/` | What the spec declares, including details it leaves to be guessed, like currencies and ID types. Components that no request or event leads to are then dropped. |
 | Unify | `unify/` | Which items are the same. Applies overrides, then merges duplicates within each component. This is the only stage that changes items. |
 | Name | `names.rs` | What everything is called. Items are named after where they were found unless Unify chose something better. |
-| Represent | `represent.rs` | How references between items look in Rust, such as which are boxed. |
+| Lower | `lower.rs` | The Rust declaration of every item that is used, including which fields hold a `Box` and how the options of an enum are told apart. |
 | Analyze | `analyze.rs` | Which items are sent or received, and which can be `Copy` or `Eq`. |
 | Place | `crate_inference.rs`, `item_layout.rs`, `crate_dependencies.rs` | The crate of every component, the file and visibility of every item, and the resulting crate dependencies. |
 | Print | `print/` | Nothing. Writes the result as Rust source. |
@@ -77,10 +81,10 @@ writes the files to the staging directory, formats them, and installs them unles
 
 ### Where changes belong
 
-- **How references are written**, like an expandable that only holds an ID: `Representation`. Usage, crate inference and
-  crate dependencies all ask `Representation::uses` which item a reference needs. ID types are currently written beside
-  their models, so a reference to an ID still leads to the crate of the model. For ID-only expandables to need fewer
-  shared types, `place_items` also has to put ID types in the shared crate, and `Api::collect_components` has to stop
+- **How something looks in Rust**, like an expandable that only holds an ID: `lower.rs`. Boxing, traits, crate
+  dependencies and printing all follow from the `RustType` chosen there. ID types are currently written beside their
+  models, so a reference to an ID still leads to the crate of the model. For ID-only expandables to need fewer shared
+  types, `place_items` also has to put ID types in the shared crate, and `component_reference_graph` has to stop
   counting them.
 - **Merging more types**: `unify/duplicates.rs`. `Shape` is what has to match and `shared_name` decides whether matching
   items mean the same thing. `LegacyLabel` keeps existing output by also requiring nested names and docs to match;

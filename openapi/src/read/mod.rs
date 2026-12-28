@@ -7,7 +7,7 @@ use std::collections::{HashMap, HashSet};
 
 use anyhow::{Context, bail, ensure};
 use heck::ToSnakeCase;
-use indexmap::{IndexMap, IndexSet};
+use indexmap::IndexMap;
 use openapiv3::Schema;
 use schema::{Read, SchemaContext};
 
@@ -185,23 +185,34 @@ impl<'a> Reader<'a> {
 
 /// Keep only components that requests or events can lead to.
 fn remove_unused_components(api: &mut Api) {
-    let uses = |typ: &Type| -> Option<ItemId> { typ.item() };
-    let mut found = IndexSet::new();
-    for event in &api.events {
-        api.collect_components(&event.payload, &uses, &mut found);
-    }
+    let mut pending =
+        api.events.iter().filter_map(|event| event.payload.item()).collect::<Vec<_>>();
     for (component, name) in api.catalog.iter() {
         // Every request can return `error`, but the spec does not list it as
         // one of their responses.
         if api.has_requests(component) || name.as_ref() == "error" {
-            found.insert(component);
+            pending.push(api.component(component).model);
         }
     }
+    let mut visited = HashSet::new();
     let mut used = HashSet::new();
-    let mut pending = found.into_iter().collect::<Vec<_>>();
-    while let Some(component) = pending.pop() {
-        if used.insert(component) {
-            pending.extend(api.referenced_components(component, &uses));
+    while let Some(item) = pending.pop() {
+        if !visited.insert(item) {
+            continue;
+        }
+        let source = api.item(item);
+        pending.extend(source.kind.types().filter_map(Type::item));
+        // Using only the ID of a component still needs the rest of it.
+        if let Home::Component(component) = source.home
+            && used.insert(component)
+        {
+            let source = api.component(component);
+            pending.push(source.model);
+            for request in &source.requests {
+                pending.extend(request.params);
+                pending.extend(request.returned.item());
+                pending.extend(request.path_params.iter().filter_map(|param| param.typ.item()));
+            }
         }
     }
     api.components.retain(|component, _| used.contains(component));

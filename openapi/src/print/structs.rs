@@ -2,11 +2,11 @@ use std::fmt::Write;
 
 use indoc::{formatdoc, writedoc};
 
-use super::{FilePrinter, scalar_path, write_derives, write_redacted_debug_impl};
+use super::{FilePrinter, write_derives, write_redacted_debug_impl};
 use crate::analyze::{Traits, Usage};
-use crate::api::{Field, ItemId, Scalar, Type};
-use crate::names::field_ident;
+use crate::api::ItemId;
 use crate::print::utils::{SerdeDeriveState, ShouldDerive, write_default_impl, write_doc_comment};
+use crate::rust_api::{RustField, RustScalar, RustType};
 use crate::types::RustIdent;
 
 /// How to write a struct, apart from its fields.
@@ -25,7 +25,7 @@ impl FilePrinter<'_> {
     pub(super) fn write_struct_item(
         &self,
         item: ItemId,
-        fields: &[Field],
+        fields: &[RustField],
         object_tag: Option<&str>,
         out: &mut String,
     ) {
@@ -46,7 +46,12 @@ impl FilePrinter<'_> {
         }
     }
 
-    pub(super) fn write_struct(&self, fields: &[Field], style: StructStyle<'_>, out: &mut String) {
+    pub(super) fn write_struct(
+        &self,
+        fields: &[RustField],
+        style: StructStyle<'_>,
+        out: &mut String,
+    ) {
         let StructStyle { name, usage, traits, public, object_tag, .. } = style;
         let mut serde_derive = SerdeDeriveState::default();
         if usage.received {
@@ -87,48 +92,47 @@ impl FilePrinter<'_> {
 
     fn write_field(
         &self,
-        field: &Field,
+        field: &RustField,
         style: StructStyle<'_>,
         serde_derive: SerdeDeriveState,
         out: &mut String,
     ) {
         // `AlwaysTrue` only distinguishes types when deserializing, so there is
         // no reason to make it public.
-        let is_marker = !field.is_optional() && field.typ == Type::Scalar(Scalar::AlwaysTrue);
+        let is_marker = field.typ == RustType::Scalar(RustScalar::AlwaysTrue);
         let public = style.public_fields && !is_marker;
         // We skip writing the doc comment for private fields because we'll write them
         // later on the corresponding builder method.
         if public && let Some(docs) = &field.docs {
             let _ = writeln!(out, "{}", write_doc_comment(docs, 1).trim_end());
         }
-        let ident = field_ident(&field.wire_name);
-        if ident != field.wire_name {
+        let ident = &field.ident;
+        if *ident != field.wire_name {
             serde_derive.maybe_write_rename(out, &field.wire_name);
         }
 
-        let optional = field.is_optional();
         if !field.required && style.usage.sent {
             serde_derive.maybe_write_tag(out, r#"skip_serializing_if = "Option::is_none""#);
         }
-        if *field.typ.non_null() == Type::Scalar(Scalar::Json) {
+        if is_json(field) {
             let with = json_serde_module(field);
-            let default = if optional { "default, " } else { "" };
+            let default = if field.typ.is_option() { "default, " } else { "" };
             serde_derive.maybe_write_tag(out, format!(r#"{default}with = "stripe_types::{with}""#));
         }
         if is_marker {
             let _ = writeln!(out, "#[allow(dead_code)]");
         }
-        let _ = writeln!(out, "{} {ident}: {},", visibility(public), self.field_type(field));
+        let _ = writeln!(out, "{} {ident}: {},", visibility(public), self.typ(&field.typ));
     }
 
-    fn write_constructor(&self, fields: &[Field], style: StructStyle<'_>, out: &mut String) {
+    fn write_constructor(&self, fields: &[RustField], style: StructStyle<'_>, out: &mut String) {
         let name = style.name;
         let mut params = String::new();
         let mut values = String::new();
         for field in fields {
-            let ident = field_ident(&field.wire_name);
+            let ident = &field.ident;
             if field.required {
-                let _ = write!(params, "{ident}: impl Into<{}>,", self.field_type(field));
+                let _ = write!(params, "{ident}: impl Into<{}>,", self.typ(&field.typ));
                 let _ = write!(values, "{ident}: {ident}.into(),");
             } else {
                 // `Default::default()` would also work here, but nice to
@@ -168,22 +172,26 @@ fn visibility(public: bool) -> &'static str {
     if public { "pub" } else { "" }
 }
 
-/// The module of `stripe_types` that converts an arbitrary JSON field.
-fn json_serde_module(field: &Field) -> &'static str {
-    if field.is_optional() { "with_serde_json_opt" } else { "with_serde_json" }
+fn is_json(field: &RustField) -> bool {
+    *field.typ.non_option() == RustType::Scalar(RustScalar::JsonValue)
 }
 
-fn write_tagged_serialize(name: &str, fields: &[Field], object_tag: &str, out: &mut String) {
+/// The module of `stripe_types` that converts an arbitrary JSON field.
+fn json_serde_module(field: &RustField) -> &'static str {
+    if field.typ.is_option() { "with_serde_json_opt" } else { "with_serde_json" }
+}
+
+fn write_tagged_serialize(name: &str, fields: &[RustField], object_tag: &str, out: &mut String) {
     let field_count = fields.len() + 1;
     let mut fields_inner = String::new();
     for field in fields {
         let wire_name = &field.wire_name;
-        let ident = field_ident(&field.wire_name);
-        let value = if *field.typ.non_null() == Type::Scalar(Scalar::Json) {
+        let ident = &field.ident;
+        let value = if is_json(field) {
             // `Value` only implements the `miniserde` traits.
             let with = json_serde_module(field);
-            let typ = scalar_path(Scalar::Json);
-            let typ = if field.is_optional() { format!("Option<{typ}>") } else { typ.to_owned() };
+            let typ = RustScalar::JsonValue.path();
+            let typ = if field.typ.is_option() { format!("Option<{typ}>") } else { typ.to_owned() };
             formatdoc! {r#"
                 &{{
                     struct Json<'a>(&'a {typ});

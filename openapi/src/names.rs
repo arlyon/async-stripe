@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use heck::ToSnakeCase;
 
-use crate::api::{Api, IntegerKind, ItemId, ItemKind, Request, Scalar, Type, Variant};
+use crate::api::{Api, ItemId, ItemKind, Request, Variant};
 use crate::component_catalog::ComponentId;
 use crate::types::RustIdent;
 
@@ -190,28 +190,6 @@ pub fn literal_ident(value: &str) -> RustIdent {
         }
         _ => RustIdent::create(value),
     }
-}
-
-/// The name of an enum variant holding `typ`.
-pub fn payload_ident(label: Option<&str>, typ: &Type) -> RustIdent {
-    RustIdent::create(match (label, typ) {
-        (Some(label), _) => label,
-        (None, Type::Scalar(scalar)) => match scalar {
-            Scalar::Bool => "bool",
-            Scalar::AlwaysTrue => "AlwaysTrue",
-            Scalar::Float => "f64",
-            Scalar::Integer(IntegerKind::Any) => "i64",
-            Scalar::Integer(IntegerKind::Count) => "u64",
-            Scalar::Integer(IntegerKind::Days) => "u32",
-            Scalar::Integer(IntegerKind::DayOfMonth) => "u8",
-            Scalar::String => "String",
-            Scalar::Timestamp => "Timestamp",
-            Scalar::Currency => "Currency",
-            Scalar::TimestampRange => "RangeQueryTs",
-            Scalar::Json => "Value",
-        },
-        (None, _) => unreachable!("only scalar variants can be read without a label"),
-    })
 }
 
 #[cfg(test)]

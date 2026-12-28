@@ -2,50 +2,35 @@ use std::fmt::Write as _;
 
 use indoc::writedoc;
 
+use super::miniserde::object_enum_deserialize;
 use super::{FilePrinter, write_derives, write_redacted_debug_impl};
-use crate::api::{ComponentUnion, ItemId, Type, Variant};
-use crate::names::{literal_ident, payload_ident};
+use crate::api::ItemId;
 use crate::print::utils::{SerdeDeriveState, ShouldDerive};
+use crate::rust_api::{ObjectEnum, PayloadVariant, StringVariant};
 
 impl FilePrinter<'_> {
-    pub(super) fn write_union(&self, item: ItemId, variants: &[Variant], out: &mut String) {
-        let sent = self.model.analysis.usage(item).sent;
-        match self.model.api.component_union(variants) {
-            Some(union) if !sent => self.write_component_union(item, &union, out),
-            None if sent => self.write_untagged_union(item, variants, out),
-            // `check_unions` rejects these before anything is written.
-            _ => unreachable!("unsupported union: {}", self.item_name(item)),
-        }
-    }
-
-    /// Fallback case if no more specific structure inferred
-    fn write_untagged_union(&self, item: ItemId, variants: &[Variant], out: &mut String) {
+    pub(super) fn write_param_enum(
+        &self,
+        item: ItemId,
+        literals: &[StringVariant],
+        payloads: &[PayloadVariant],
+        out: &mut String,
+    ) {
         let mut serde_derive = SerdeDeriveState::default();
         serde_derive.serialize(ShouldDerive::Always);
 
         let enum_name = self.item_name(item);
 
-        // `untagged` variants have to come last
-        let mut literals = String::with_capacity(64);
-        let mut payloads = String::with_capacity(64);
-        for variant in variants {
-            match variant {
-                Variant::Literal(value) => {
-                    let ident = literal_ident(value);
-                    if serde_snake_case(&ident) != *value {
-                        let _ = writeln!(literals, "#[serde(rename = {value:?})]");
-                    }
-                    let _ = writeln!(literals, "{ident},");
-                }
-                Variant::Payload { label, typ } => {
-                    let variant = payload_ident(label.as_deref(), typ);
-                    let _ = writeln!(
-                        payloads,
-                        "#[serde(untagged)]\n{variant}({}),",
-                        self.stored_type(typ)
-                    );
-                }
+        let mut enum_body = String::with_capacity(64);
+        for StringVariant { ident, value } in literals {
+            if serde_snake_case(ident) != *value {
+                let _ = writeln!(enum_body, "#[serde(rename = {value:?})]");
             }
+            let _ = writeln!(enum_body, "{ident},");
+        }
+        // `untagged` variants have to come last
+        for PayloadVariant { ident, typ } in payloads {
+            let _ = writeln!(enum_body, "#[serde(untagged)]\n{ident}({}),", self.typ(typ));
         }
         write_derives(self.model.analysis.item_traits(item), true, out);
         serde_derive.write_derives(out);
@@ -54,14 +39,14 @@ impl FilePrinter<'_> {
             r#"
             #[serde(rename_all = "snake_case")]
             pub enum {enum_name} {{
-            {literals}{payloads}
+            {enum_body}
             }}
         "#
         );
         write_redacted_debug_impl(out, enum_name);
     }
 
-    fn write_component_union(&self, item: ItemId, union: &ComponentUnion, out: &mut String) {
+    pub(super) fn write_object_enum(&self, item: ItemId, options: &ObjectEnum, out: &mut String) {
         let mut serde_derive = SerdeDeriveState::default();
         serde_derive.serialize(ShouldDerive::Gated).deserialize(ShouldDerive::Gated);
 
@@ -69,31 +54,29 @@ impl FilePrinter<'_> {
 
         // Build the body of the enum definition
         let mut enum_body = String::with_capacity(64);
-        let mut write_variant = |component, tag: Option<&String>| {
+        let mut write_variant = |variant: &PayloadVariant, tag: Option<&str>| {
             if let Some(tag) = tag {
                 serde_derive.maybe_write_rename(&mut enum_body, tag);
             }
-            let name = self.component_name(component);
-            let model = Type::Item(self.model.api.component(component).model);
-            let _ = writeln!(enum_body, "{name}({}),", self.stored_type(&model));
+            let _ = writeln!(enum_body, "{}({}),", variant.ident, self.typ(&variant.typ));
         };
-        match union {
-            ComponentUnion::MaybeDeleted { base, deleted } => {
-                write_variant(*base, None);
-                write_variant(*deleted, None);
+        match options {
+            ObjectEnum::MaybeDeleted { base, deleted } => {
+                write_variant(base, None);
+                write_variant(deleted, None);
             }
-            ComponentUnion::Tagged(members) => {
-                members.iter().for_each(|(tag, component)| write_variant(*component, Some(tag)));
+            ObjectEnum::Tagged(variants) => {
+                variants.iter().for_each(|(tag, variant)| write_variant(variant, Some(tag)));
             }
         }
         write_derives(self.model.analysis.item_traits(item), true, out);
         serde_derive.write_derives(out);
-        match union {
-            ComponentUnion::MaybeDeleted { .. } => serde_derive.maybe_write_tag(out, "untagged"),
-            ComponentUnion::Tagged(_) => serde_derive.maybe_write_tag(out, r#"tag = "object""#),
+        match options {
+            ObjectEnum::MaybeDeleted { .. } => serde_derive.maybe_write_tag(out, "untagged"),
+            ObjectEnum::Tagged(_) => serde_derive.maybe_write_tag(out, r#"tag = "object""#),
         }
 
-        let miniserde_impl = self.component_union_deserialize(enum_name, union);
+        let miniserde_impl = object_enum_deserialize(enum_name, options);
         let _ = writedoc!(
             out,
             r#"
@@ -107,18 +90,22 @@ impl FilePrinter<'_> {
         write_redacted_debug_impl(out, enum_name);
     }
 
-    pub(super) fn write_string_enum(&self, item: ItemId, values: &[String], out: &mut String) {
+    pub(super) fn write_string_enum(
+        &self,
+        item: ItemId,
+        variants: &[StringVariant],
+        out: &mut String,
+    ) {
         let enum_name = self.item_name(item);
         let usage = self.model.analysis.usage(item);
-        let variants = values.iter().map(|value| (value, literal_ident(value))).collect::<Vec<_>>();
         // Stripe has its own `unknown` value in some enums
-        let clashes = variants.iter().any(|(_, ident)| ident.as_ref() == "Unknown");
+        let clashes = variants.iter().any(|variant| variant.ident.as_ref() == "Unknown");
         let unknown = if clashes { "_Unknown" } else { "Unknown" };
 
         let mut enum_def_body = String::with_capacity(128);
         let mut as_str_body = String::with_capacity(32);
         let mut from_str_body = String::with_capacity(32);
-        for (value, ident) in &variants {
+        for StringVariant { ident, value } in variants {
             let _ = writeln!(enum_def_body, "{ident},");
             let _ = writeln!(as_str_body, r#"{ident} => "{value}","#);
             let _ = writeln!(from_str_body, r#""{value}" => Ok({ident}),"#);
