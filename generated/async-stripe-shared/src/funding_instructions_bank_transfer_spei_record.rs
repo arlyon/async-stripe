@@ -93,32 +93,27 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(account_holder_address),
-                Some(account_holder_name),
-                Some(bank_address),
-                Some(bank_code),
-                Some(bank_name),
-                Some(clabe),
-            ) = (
-                self.account_holder_address.take(),
-                self.account_holder_name.take(),
-                self.bank_address.take(),
-                self.bank_code.take(),
-                self.bank_name.take(),
-                self.clabe.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                account_holder_address,
-                account_holder_name,
-                bank_address,
-                bank_code,
-                bank_name,
-                clabe,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    account_holder_address: Some(account_holder_address),
+                    account_holder_name: Some(account_holder_name),
+                    bank_address: Some(bank_address),
+                    bank_code: Some(bank_code),
+                    bank_name: Some(bank_name),
+                    clabe: Some(clabe),
+                } => Some(Self::Out {
+                    account_holder_address,
+                    account_holder_name,
+                    bank_address,
+                    bank_code,
+                    bank_name,
+                    clabe,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -139,24 +134,7 @@ const _: () = {
 
     impl FromValueOpt for FundingInstructionsBankTransferSpeiRecord {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = FundingInstructionsBankTransferSpeiRecordBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "account_holder_address" => {
-                        b.account_holder_address = FromValueOpt::from_value(v)
-                    }
-                    "account_holder_name" => b.account_holder_name = FromValueOpt::from_value(v),
-                    "bank_address" => b.bank_address = FromValueOpt::from_value(v),
-                    "bank_code" => b.bank_code = FromValueOpt::from_value(v),
-                    "bank_name" => b.bank_name = FromValueOpt::from_value(v),
-                    "clabe" => b.clabe = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

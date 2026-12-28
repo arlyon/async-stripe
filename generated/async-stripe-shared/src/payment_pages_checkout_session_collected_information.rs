@@ -80,14 +80,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(business_name), Some(individual_name), Some(shipping_details)) = (
-                self.business_name.take(),
-                self.individual_name.take(),
-                self.shipping_details.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { business_name, individual_name, shipping_details })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    business_name: Some(business_name),
+                    individual_name: Some(individual_name),
+                    shipping_details: Some(shipping_details),
+                } => Some(Self::Out { business_name, individual_name, shipping_details }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -108,19 +111,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentPagesCheckoutSessionCollectedInformation {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentPagesCheckoutSessionCollectedInformationBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "business_name" => b.business_name = FromValueOpt::from_value(v),
-                    "individual_name" => b.individual_name = FromValueOpt::from_value(v),
-                    "shipping_details" => b.shipping_details = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -97,32 +97,27 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount),
-                Some(tax_behavior),
-                Some(tax_rate_details),
-                Some(taxability_reason),
-                Some(taxable_amount),
-                Some(type_),
-            ) = (
-                self.amount,
-                self.tax_behavior.take(),
-                self.tax_rate_details.take(),
-                self.taxability_reason.take(),
-                self.taxable_amount,
-                self.type_.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount,
-                tax_behavior,
-                tax_rate_details,
-                taxability_reason,
-                taxable_amount,
-                type_,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    tax_behavior: Some(tax_behavior),
+                    tax_rate_details: Some(tax_rate_details),
+                    taxability_reason: Some(taxability_reason),
+                    taxable_amount: Some(taxable_amount),
+                    type_: Some(type_),
+                } => Some(Self::Out {
+                    amount,
+                    tax_behavior,
+                    tax_rate_details,
+                    taxability_reason,
+                    taxable_amount,
+                    type_,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -143,22 +138,7 @@ const _: () = {
 
     impl FromValueOpt for BillingBillResourceInvoicingTaxesTax {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = BillingBillResourceInvoicingTaxesTaxBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "tax_behavior" => b.tax_behavior = FromValueOpt::from_value(v),
-                    "tax_rate_details" => b.tax_rate_details = FromValueOpt::from_value(v),
-                    "taxability_reason" => b.taxability_reason = FromValueOpt::from_value(v),
-                    "taxable_amount" => b.taxable_amount = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

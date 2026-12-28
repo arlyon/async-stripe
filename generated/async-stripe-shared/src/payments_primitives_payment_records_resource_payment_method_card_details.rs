@@ -53,6 +53,8 @@ pub network_token: Option<stripe_shared::PaymentsPrimitivesPaymentRecordsResourc
     /// Visa calls this the Transaction ID, Mastercard calls this the Trace ID, and American Express calls this the Acquirer Reference Data.
     /// This value will be present if it is returned by the financial network in the authorization response, and null otherwise.
 pub network_transaction_id: Option<String>,
+        /// The transaction type that was passed for an off-session, Merchant-Initiated transaction, one of `recurring` or `unscheduled`.
+pub stored_credential_usage: Option<PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsStoredCredentialUsage>,
     /// Populated if this transaction used 3D Secure authentication.
 pub three_d_secure: Option<stripe_shared::PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecure>,
     /// If this Card is part of a card wallet, this contains the details of the card wallet.
@@ -88,6 +90,7 @@ network_advice_code: Option<Option<String>>,
 network_decline_code: Option<Option<String>>,
 network_token: Option<Option<stripe_shared::PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceNetworkToken>>,
 network_transaction_id: Option<Option<String>>,
+stored_credential_usage: Option<Option<PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsStoredCredentialUsage>>,
 three_d_secure: Option<Option<stripe_shared::PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecure>>,
 wallet: Option<Option<stripe_shared::PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWallet>>,
 
@@ -153,6 +156,7 @@ const _: () = {
                 "network_decline_code" => Deserialize::begin(&mut self.network_decline_code),
                 "network_token" => Deserialize::begin(&mut self.network_token),
                 "network_transaction_id" => Deserialize::begin(&mut self.network_transaction_id),
+                "stored_credential_usage" => Deserialize::begin(&mut self.stored_credential_usage),
                 "three_d_secure" => Deserialize::begin(&mut self.three_d_secure),
                 "wallet" => Deserialize::begin(&mut self.wallet),
                 _ => <dyn Visitor>::ignore(),
@@ -181,86 +185,68 @@ const _: () = {
                 network_decline_code: Some(None),
                 network_token: Some(None),
                 network_transaction_id: Some(None),
+                stored_credential_usage: Some(None),
                 three_d_secure: Some(None),
                 wallet: Some(None),
             }
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(authorization_code),
-                Some(brand),
-                Some(capture_before),
-                Some(checks),
-                Some(country),
-                Some(description),
-                Some(exp_month),
-                Some(exp_year),
-                Some(fingerprint),
-                Some(funding),
-                Some(iin),
-                Some(installments),
-                Some(issuer),
-                Some(last4),
-                Some(moto),
-                Some(network),
-                Some(network_advice_code),
-                Some(network_decline_code),
-                Some(network_token),
-                Some(network_transaction_id),
-                Some(three_d_secure),
-                Some(wallet),
-            ) = (
-                self.authorization_code.take(),
-                self.brand.take(),
-                self.capture_before,
-                self.checks.take(),
-                self.country.take(),
-                self.description.take(),
-                self.exp_month,
-                self.exp_year,
-                self.fingerprint.take(),
-                self.funding.take(),
-                self.iin.take(),
-                self.installments.take(),
-                self.issuer.take(),
-                self.last4.take(),
-                self.moto,
-                self.network.take(),
-                self.network_advice_code.take(),
-                self.network_decline_code.take(),
-                self.network_token,
-                self.network_transaction_id.take(),
-                self.three_d_secure.take(),
-                self.wallet.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                authorization_code,
-                brand,
-                capture_before,
-                checks,
-                country,
-                description,
-                exp_month,
-                exp_year,
-                fingerprint,
-                funding,
-                iin,
-                installments,
-                issuer,
-                last4,
-                moto,
-                network,
-                network_advice_code,
-                network_decline_code,
-                network_token,
-                network_transaction_id,
-                three_d_secure,
-                wallet,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    authorization_code: Some(authorization_code),
+                    brand: Some(brand),
+                    capture_before: Some(capture_before),
+                    checks: Some(checks),
+                    country: Some(country),
+                    description: Some(description),
+                    exp_month: Some(exp_month),
+                    exp_year: Some(exp_year),
+                    fingerprint: Some(fingerprint),
+                    funding: Some(funding),
+                    iin: Some(iin),
+                    installments: Some(installments),
+                    issuer: Some(issuer),
+                    last4: Some(last4),
+                    moto: Some(moto),
+                    network: Some(network),
+                    network_advice_code: Some(network_advice_code),
+                    network_decline_code: Some(network_decline_code),
+                    network_token: Some(network_token),
+                    network_transaction_id: Some(network_transaction_id),
+                    stored_credential_usage: Some(stored_credential_usage),
+                    three_d_secure: Some(three_d_secure),
+                    wallet: Some(wallet),
+                } => Some(Self::Out {
+                    authorization_code,
+                    brand,
+                    capture_before,
+                    checks,
+                    country,
+                    description,
+                    exp_month,
+                    exp_year,
+                    fingerprint,
+                    funding,
+                    iin,
+                    installments,
+                    issuer,
+                    last4,
+                    moto,
+                    network,
+                    network_advice_code,
+                    network_decline_code,
+                    network_token,
+                    network_transaction_id,
+                    stored_credential_usage,
+                    three_d_secure,
+                    wallet,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -281,40 +267,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "authorization_code" => b.authorization_code = FromValueOpt::from_value(v),
-                    "brand" => b.brand = FromValueOpt::from_value(v),
-                    "capture_before" => b.capture_before = FromValueOpt::from_value(v),
-                    "checks" => b.checks = FromValueOpt::from_value(v),
-                    "country" => b.country = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "exp_month" => b.exp_month = FromValueOpt::from_value(v),
-                    "exp_year" => b.exp_year = FromValueOpt::from_value(v),
-                    "fingerprint" => b.fingerprint = FromValueOpt::from_value(v),
-                    "funding" => b.funding = FromValueOpt::from_value(v),
-                    "iin" => b.iin = FromValueOpt::from_value(v),
-                    "installments" => b.installments = FromValueOpt::from_value(v),
-                    "issuer" => b.issuer = FromValueOpt::from_value(v),
-                    "last4" => b.last4 = FromValueOpt::from_value(v),
-                    "moto" => b.moto = FromValueOpt::from_value(v),
-                    "network" => b.network = FromValueOpt::from_value(v),
-                    "network_advice_code" => b.network_advice_code = FromValueOpt::from_value(v),
-                    "network_decline_code" => b.network_decline_code = FromValueOpt::from_value(v),
-                    "network_token" => b.network_token = FromValueOpt::from_value(v),
-                    "network_transaction_id" => {
-                        b.network_transaction_id = FromValueOpt::from_value(v)
-                    }
-                    "three_d_secure" => b.three_d_secure = FromValueOpt::from_value(v),
-                    "wallet" => b.wallet = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };
@@ -688,6 +641,120 @@ stripe_types::impl_from_val_with_from_str!(
 #[cfg(feature = "deserialize")]
 impl<'de> serde::Deserialize<'de>
     for PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsNetwork
+{
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        use std::str::FromStr;
+        let s: std::borrow::Cow<'de, str> = serde::Deserialize::deserialize(deserializer)?;
+        Ok(Self::from_str(&s).expect("infallible"))
+    }
+}
+/// The transaction type that was passed for an off-session, Merchant-Initiated transaction, one of `recurring` or `unscheduled`.
+#[derive(Clone, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsStoredCredentialUsage {
+    Installment,
+    Recurring,
+    Unscheduled,
+    /// An unrecognized value from Stripe. Should not be used as a request parameter.
+    Unknown(String),
+}
+impl PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsStoredCredentialUsage {
+    pub fn as_str(&self) -> &str {
+        use PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsStoredCredentialUsage::*;
+        match self {
+            Installment => "installment",
+            Recurring => "recurring",
+            Unscheduled => "unscheduled",
+            Unknown(v) => v,
+        }
+    }
+}
+
+impl std::str::FromStr
+    for PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsStoredCredentialUsage
+{
+    type Err = std::convert::Infallible;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        use PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsStoredCredentialUsage::*;
+        match s {
+            "installment" => Ok(Installment),
+            "recurring" => Ok(Recurring),
+            "unscheduled" => Ok(Unscheduled),
+            v => {
+                tracing::warn!(
+                    "Unknown value '{}' for enum '{}'",
+                    v,
+                    "PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsStoredCredentialUsage"
+                );
+                Ok(Unknown(v.to_owned()))
+            }
+        }
+    }
+}
+impl std::fmt::Display
+    for PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsStoredCredentialUsage
+{
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+#[cfg(not(feature = "redact-generated-debug"))]
+impl std::fmt::Debug
+    for PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsStoredCredentialUsage
+{
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+#[cfg(feature = "redact-generated-debug")]
+impl std::fmt::Debug
+    for PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsStoredCredentialUsage
+{
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.debug_struct(stringify!(
+            PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsStoredCredentialUsage
+        ))
+        .finish_non_exhaustive()
+    }
+}
+#[cfg(feature = "serialize")]
+impl serde::Serialize
+    for PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsStoredCredentialUsage
+{
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        serializer.serialize_str(self.as_str())
+    }
+}
+impl miniserde::Deserialize
+    for PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsStoredCredentialUsage
+{
+    fn begin(out: &mut Option<Self>) -> &mut dyn miniserde::de::Visitor {
+        crate::Place::new(out)
+    }
+}
+
+impl miniserde::de::Visitor
+    for crate::Place<
+        PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsStoredCredentialUsage,
+    >
+{
+    fn string(&mut self, s: &str) -> miniserde::Result<()> {
+        use std::str::FromStr;
+        self.out = Some(PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsStoredCredentialUsage::from_str(s).expect("infallible"));
+        Ok(())
+    }
+}
+
+stripe_types::impl_from_val_with_from_str!(
+    PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsStoredCredentialUsage
+);
+#[cfg(feature = "deserialize")]
+impl<'de> serde::Deserialize<'de>
+    for PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsStoredCredentialUsage
 {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         use std::str::FromStr;

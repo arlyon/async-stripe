@@ -104,23 +104,19 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(account),
-                Some(client_secret),
-                Some(components),
-                Some(expires_at),
-                Some(livemode),
-            ) = (
-                self.account.take(),
-                self.client_secret.take(),
-                self.components,
-                self.expires_at,
-                self.livemode,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { account, client_secret, components, expires_at, livemode })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    account: Some(account),
+                    client_secret: Some(client_secret),
+                    components: Some(components),
+                    expires_at: Some(expires_at),
+                    livemode: Some(livemode),
+                } => Some(Self::Out { account, client_secret, components, expires_at, livemode }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -141,21 +137,7 @@ const _: () = {
 
     impl FromValueOpt for AccountSession {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = AccountSessionBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "account" => b.account = FromValueOpt::from_value(v),
-                    "client_secret" => b.client_secret = FromValueOpt::from_value(v),
-                    "components" => b.components = FromValueOpt::from_value(v),
-                    "expires_at" => b.expires_at = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -123,47 +123,37 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(card),
-                Some(created),
-                Some(device_fingerprint),
-                Some(id),
-                Some(last4),
-                Some(livemode),
-                Some(network),
-                Some(network_data),
-                Some(network_updated_at),
-                Some(status),
-                Some(wallet_provider),
-            ) = (
-                self.card.take(),
-                self.created,
-                self.device_fingerprint.take(),
-                self.id.take(),
-                self.last4.take(),
-                self.livemode,
-                self.network.take(),
-                self.network_data.take(),
-                self.network_updated_at,
-                self.status.take(),
-                self.wallet_provider.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                card,
-                created,
-                device_fingerprint,
-                id,
-                last4,
-                livemode,
-                network,
-                network_data,
-                network_updated_at,
-                status,
-                wallet_provider,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    card: Some(card),
+                    created: Some(created),
+                    device_fingerprint: Some(device_fingerprint),
+                    id: Some(id),
+                    last4: Some(last4),
+                    livemode: Some(livemode),
+                    network: Some(network),
+                    network_data: Some(network_data),
+                    network_updated_at: Some(network_updated_at),
+                    status: Some(status),
+                    wallet_provider: Some(wallet_provider),
+                } => Some(Self::Out {
+                    card,
+                    created,
+                    device_fingerprint,
+                    id,
+                    last4,
+                    livemode,
+                    network,
+                    network_data,
+                    network_updated_at,
+                    status,
+                    wallet_provider,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -184,27 +174,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingToken {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingTokenBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "card" => b.card = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "device_fingerprint" => b.device_fingerprint = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "last4" => b.last4 = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "network" => b.network = FromValueOpt::from_value(v),
-                    "network_data" => b.network_data = FromValueOpt::from_value(v),
-                    "network_updated_at" => b.network_updated_at = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "wallet_provider" => b.wallet_provider = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -192,74 +192,55 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(active),
-                Some(billing_scheme),
-                Some(created),
-                Some(currency),
-                Some(currency_options),
-                Some(custom_unit_amount),
-                Some(id),
-                Some(livemode),
-                Some(lookup_key),
-                Some(metadata),
-                Some(nickname),
-                Some(product),
-                Some(recurring),
-                Some(tax_behavior),
-                Some(tiers),
-                Some(tiers_mode),
-                Some(transform_quantity),
-                Some(type_),
-                Some(unit_amount),
-                Some(unit_amount_decimal),
-            ) = (
-                self.active,
-                self.billing_scheme.take(),
-                self.created,
-                self.currency.take(),
-                self.currency_options.take(),
-                self.custom_unit_amount,
-                self.id.take(),
-                self.livemode,
-                self.lookup_key.take(),
-                self.metadata.take(),
-                self.nickname.take(),
-                self.product.take(),
-                self.recurring.take(),
-                self.tax_behavior.take(),
-                self.tiers.take(),
-                self.tiers_mode.take(),
-                self.transform_quantity.take(),
-                self.type_.take(),
-                self.unit_amount,
-                self.unit_amount_decimal.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                active,
-                billing_scheme,
-                created,
-                currency,
-                currency_options,
-                custom_unit_amount,
-                id,
-                livemode,
-                lookup_key,
-                metadata,
-                nickname,
-                product,
-                recurring,
-                tax_behavior,
-                tiers,
-                tiers_mode,
-                transform_quantity,
-                type_,
-                unit_amount,
-                unit_amount_decimal,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    active: Some(active),
+                    billing_scheme: Some(billing_scheme),
+                    created: Some(created),
+                    currency: Some(currency),
+                    currency_options: Some(currency_options),
+                    custom_unit_amount: Some(custom_unit_amount),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    lookup_key: Some(lookup_key),
+                    metadata: Some(metadata),
+                    nickname: Some(nickname),
+                    product: Some(product),
+                    recurring: Some(recurring),
+                    tax_behavior: Some(tax_behavior),
+                    tiers: Some(tiers),
+                    tiers_mode: Some(tiers_mode),
+                    transform_quantity: Some(transform_quantity),
+                    type_: Some(type_),
+                    unit_amount: Some(unit_amount),
+                    unit_amount_decimal: Some(unit_amount_decimal),
+                } => Some(Self::Out {
+                    active,
+                    billing_scheme,
+                    created,
+                    currency,
+                    currency_options,
+                    custom_unit_amount,
+                    id,
+                    livemode,
+                    lookup_key,
+                    metadata,
+                    nickname,
+                    product,
+                    recurring,
+                    tax_behavior,
+                    tiers,
+                    tiers_mode,
+                    transform_quantity,
+                    type_,
+                    unit_amount,
+                    unit_amount_decimal,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -280,36 +261,7 @@ const _: () = {
 
     impl FromValueOpt for Price {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PriceBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "active" => b.active = FromValueOpt::from_value(v),
-                    "billing_scheme" => b.billing_scheme = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "currency_options" => b.currency_options = FromValueOpt::from_value(v),
-                    "custom_unit_amount" => b.custom_unit_amount = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "lookup_key" => b.lookup_key = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "nickname" => b.nickname = FromValueOpt::from_value(v),
-                    "product" => b.product = FromValueOpt::from_value(v),
-                    "recurring" => b.recurring = FromValueOpt::from_value(v),
-                    "tax_behavior" => b.tax_behavior = FromValueOpt::from_value(v),
-                    "tiers" => b.tiers = FromValueOpt::from_value(v),
-                    "tiers_mode" => b.tiers_mode = FromValueOpt::from_value(v),
-                    "transform_quantity" => b.transform_quantity = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    "unit_amount" => b.unit_amount = FromValueOpt::from_value(v),
-                    "unit_amount_decimal" => b.unit_amount_decimal = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

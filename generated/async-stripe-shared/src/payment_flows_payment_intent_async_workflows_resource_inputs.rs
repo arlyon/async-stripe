@@ -71,10 +71,13 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(tax),) = (self.tax.take(),) else {
-                return None;
-            };
-            Some(Self::Out { tax })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { tax: Some(tax) } => Some(Self::Out { tax }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -95,18 +98,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentFlowsPaymentIntentAsyncWorkflowsResourceInputs {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b =
-                PaymentFlowsPaymentIntentAsyncWorkflowsResourceInputsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "tax" => b.tax = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

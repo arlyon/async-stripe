@@ -78,12 +78,16 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(capture_method), Some(setup_future_usage)) =
-                (self.capture_method.take(), self.setup_future_usage.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { capture_method, setup_future_usage })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    capture_method: Some(capture_method),
+                    setup_future_usage: Some(setup_future_usage),
+                } => Some(Self::Out { capture_method, setup_future_usage }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -104,18 +108,7 @@ const _: () = {
 
     impl FromValueOpt for CheckoutRevolutPayPaymentMethodOptions {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = CheckoutRevolutPayPaymentMethodOptionsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "capture_method" => b.capture_method = FromValueOpt::from_value(v),
-                    "setup_future_usage" => b.setup_future_usage = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

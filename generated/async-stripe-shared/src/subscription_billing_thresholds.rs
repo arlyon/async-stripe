@@ -75,12 +75,16 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(amount_gte), Some(reset_billing_cycle_anchor)) =
-                (self.amount_gte, self.reset_billing_cycle_anchor)
-            else {
-                return None;
-            };
-            Some(Self::Out { amount_gte, reset_billing_cycle_anchor })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount_gte: Some(amount_gte),
+                    reset_billing_cycle_anchor: Some(reset_billing_cycle_anchor),
+                } => Some(Self::Out { amount_gte, reset_billing_cycle_anchor }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -101,20 +105,7 @@ const _: () = {
 
     impl FromValueOpt for SubscriptionBillingThresholds {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SubscriptionBillingThresholdsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount_gte" => b.amount_gte = FromValueOpt::from_value(v),
-                    "reset_billing_cycle_anchor" => {
-                        b.reset_billing_cycle_anchor = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

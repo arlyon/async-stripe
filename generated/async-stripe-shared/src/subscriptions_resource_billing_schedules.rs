@@ -75,12 +75,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(applies_to), Some(bill_until), Some(key)) =
-                (self.applies_to.take(), self.bill_until.take(), self.key.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { applies_to, bill_until, key })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    applies_to: Some(applies_to),
+                    bill_until: Some(bill_until),
+                    key: Some(key),
+                } => Some(Self::Out { applies_to, bill_until, key }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -101,19 +106,7 @@ const _: () = {
 
     impl FromValueOpt for SubscriptionsResourceBillingSchedules {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SubscriptionsResourceBillingSchedulesBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "applies_to" => b.applies_to = FromValueOpt::from_value(v),
-                    "bill_until" => b.bill_until = FromValueOpt::from_value(v),
-                    "key" => b.key = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

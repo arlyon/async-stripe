@@ -72,12 +72,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(invoice), Some(invoice_line_item)) =
-                (self.invoice.take(), self.invoice_line_item.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { invoice, invoice_line_item })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { invoice: Some(invoice), invoice_line_item: Some(invoice_line_item) } => {
+                    Some(Self::Out { invoice, invoice_line_item })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -98,18 +101,7 @@ const _: () = {
 
     impl FromValueOpt for BillingCreditGrantsResourceBalanceCreditsApplicationInvoiceVoided {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = BillingCreditGrantsResourceBalanceCreditsApplicationInvoiceVoidedBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "invoice" => b.invoice = FromValueOpt::from_value(v),
-                    "invoice_line_item" => b.invoice_line_item = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

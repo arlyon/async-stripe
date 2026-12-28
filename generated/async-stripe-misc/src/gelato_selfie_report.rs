@@ -80,12 +80,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(document), Some(error), Some(selfie), Some(status)) =
-                (self.document.take(), self.error.take(), self.selfie.take(), self.status.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { document, error, selfie, status })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    document: Some(document),
+                    error: Some(error),
+                    selfie: Some(selfie),
+                    status: Some(status),
+                } => Some(Self::Out { document, error, selfie, status }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -106,20 +112,7 @@ const _: () = {
 
     impl FromValueOpt for GelatoSelfieReport {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = GelatoSelfieReportBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "document" => b.document = FromValueOpt::from_value(v),
-                    "error" => b.error = FromValueOpt::from_value(v),
-                    "selfie" => b.selfie = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

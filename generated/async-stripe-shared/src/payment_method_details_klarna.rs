@@ -91,29 +91,25 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(location),
-                Some(payer_details),
-                Some(payment_method_category),
-                Some(preferred_locale),
-                Some(reader),
-            ) = (
-                self.location.take(),
-                self.payer_details.take(),
-                self.payment_method_category.take(),
-                self.preferred_locale.take(),
-                self.reader.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                location,
-                payer_details,
-                payment_method_category,
-                preferred_locale,
-                reader,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    location: Some(location),
+                    payer_details: Some(payer_details),
+                    payment_method_category: Some(payment_method_category),
+                    preferred_locale: Some(preferred_locale),
+                    reader: Some(reader),
+                } => Some(Self::Out {
+                    location,
+                    payer_details,
+                    payment_method_category,
+                    preferred_locale,
+                    reader,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -134,23 +130,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentMethodDetailsKlarna {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentMethodDetailsKlarnaBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "location" => b.location = FromValueOpt::from_value(v),
-                    "payer_details" => b.payer_details = FromValueOpt::from_value(v),
-                    "payment_method_category" => {
-                        b.payment_method_category = FromValueOpt::from_value(v)
-                    }
-                    "preferred_locale" => b.preferred_locale = FromValueOpt::from_value(v),
-                    "reader" => b.reader = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -139,56 +139,43 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(billed_until),
-                Some(billing_thresholds),
-                Some(created),
-                Some(current_period_end),
-                Some(current_period_start),
-                Some(current_trial),
-                Some(discounts),
-                Some(id),
-                Some(metadata),
-                Some(plan),
-                Some(price),
-                Some(quantity),
-                Some(subscription),
-                Some(tax_rates),
-            ) = (
-                self.billed_until,
-                self.billing_thresholds,
-                self.created,
-                self.current_period_end,
-                self.current_period_start,
-                self.current_trial.take(),
-                self.discounts.take(),
-                self.id.take(),
-                self.metadata.take(),
-                self.plan.take(),
-                self.price.take(),
-                self.quantity,
-                self.subscription.take(),
-                self.tax_rates.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                billed_until,
-                billing_thresholds,
-                created,
-                current_period_end,
-                current_period_start,
-                current_trial,
-                discounts,
-                id,
-                metadata,
-                plan,
-                price,
-                quantity,
-                subscription,
-                tax_rates,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    billed_until: Some(billed_until),
+                    billing_thresholds: Some(billing_thresholds),
+                    created: Some(created),
+                    current_period_end: Some(current_period_end),
+                    current_period_start: Some(current_period_start),
+                    current_trial: Some(current_trial),
+                    discounts: Some(discounts),
+                    id: Some(id),
+                    metadata: Some(metadata),
+                    plan: Some(plan),
+                    price: Some(price),
+                    quantity: Some(quantity),
+                    subscription: Some(subscription),
+                    tax_rates: Some(tax_rates),
+                } => Some(Self::Out {
+                    billed_until,
+                    billing_thresholds,
+                    created,
+                    current_period_end,
+                    current_period_start,
+                    current_trial,
+                    discounts,
+                    id,
+                    metadata,
+                    plan,
+                    price,
+                    quantity,
+                    subscription,
+                    tax_rates,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -209,30 +196,7 @@ const _: () = {
 
     impl FromValueOpt for SubscriptionItem {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SubscriptionItemBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "billed_until" => b.billed_until = FromValueOpt::from_value(v),
-                    "billing_thresholds" => b.billing_thresholds = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "current_period_end" => b.current_period_end = FromValueOpt::from_value(v),
-                    "current_period_start" => b.current_period_start = FromValueOpt::from_value(v),
-                    "current_trial" => b.current_trial = FromValueOpt::from_value(v),
-                    "discounts" => b.discounts = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "plan" => b.plan = FromValueOpt::from_value(v),
-                    "price" => b.price = FromValueOpt::from_value(v),
-                    "quantity" => b.quantity = FromValueOpt::from_value(v),
-                    "subscription" => b.subscription = FromValueOpt::from_value(v),
-                    "tax_rates" => b.tax_rates = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -12,6 +12,9 @@ pub struct IssuingCardShipping {
     pub carrier: Option<IssuingCardShippingCarrier>,
     /// Additional information that may be required for clearing customs.
     pub customs: Option<stripe_shared::IssuingCardShippingCustoms>,
+    /// The time the card was reported as delivered.
+    /// Null for undelivered or untracked shipments, or if Stripe has not recorded a delivery time.
+    pub delivered_at: Option<stripe_types::Timestamp>,
     /// A unix timestamp representing a best estimate of when the card will be delivered.
     pub eta: Option<stripe_types::Timestamp>,
     /// Recipient name.
@@ -27,6 +30,8 @@ pub struct IssuingCardShipping {
     pub require_signature: Option<bool>,
     /// Shipment service, such as `standard` or `express`.
     pub service: IssuingCardShippingService,
+    /// The time the card was reported as shipped. Null if Stripe has not recorded a shipment time.
+    pub shipped_at: Option<stripe_types::Timestamp>,
     /// The delivery status of the card.
     pub status: Option<IssuingCardShippingStatus>,
     /// A tracking number for a card shipment.
@@ -50,11 +55,13 @@ pub struct IssuingCardShippingBuilder {
     business_name: Option<Option<String>>,
     carrier: Option<Option<IssuingCardShippingCarrier>>,
     customs: Option<Option<stripe_shared::IssuingCardShippingCustoms>>,
+    delivered_at: Option<Option<stripe_types::Timestamp>>,
     eta: Option<Option<stripe_types::Timestamp>>,
     name: Option<String>,
     phone_number: Option<Option<String>>,
     require_signature: Option<Option<bool>>,
     service: Option<IssuingCardShippingService>,
+    shipped_at: Option<Option<stripe_types::Timestamp>>,
     status: Option<Option<IssuingCardShippingStatus>>,
     tracking_number: Option<Option<String>>,
     tracking_url: Option<Option<String>>,
@@ -106,11 +113,13 @@ const _: () = {
                 "business_name" => Deserialize::begin(&mut self.business_name),
                 "carrier" => Deserialize::begin(&mut self.carrier),
                 "customs" => Deserialize::begin(&mut self.customs),
+                "delivered_at" => Deserialize::begin(&mut self.delivered_at),
                 "eta" => Deserialize::begin(&mut self.eta),
                 "name" => Deserialize::begin(&mut self.name),
                 "phone_number" => Deserialize::begin(&mut self.phone_number),
                 "require_signature" => Deserialize::begin(&mut self.require_signature),
                 "service" => Deserialize::begin(&mut self.service),
+                "shipped_at" => Deserialize::begin(&mut self.shipped_at),
                 "status" => Deserialize::begin(&mut self.status),
                 "tracking_number" => Deserialize::begin(&mut self.tracking_number),
                 "tracking_url" => Deserialize::begin(&mut self.tracking_url),
@@ -126,11 +135,13 @@ const _: () = {
                 business_name: Some(None),
                 carrier: Some(None),
                 customs: Some(None),
+                delivered_at: Some(None),
                 eta: Some(None),
                 name: None,
                 phone_number: Some(None),
                 require_signature: Some(None),
                 service: None,
+                shipped_at: Some(None),
                 status: Some(None),
                 tracking_number: Some(None),
                 tracking_url: Some(None),
@@ -139,56 +150,47 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(address),
-                Some(address_validation),
-                Some(business_name),
-                Some(carrier),
-                Some(customs),
-                Some(eta),
-                Some(name),
-                Some(phone_number),
-                Some(require_signature),
-                Some(service),
-                Some(status),
-                Some(tracking_number),
-                Some(tracking_url),
-                Some(type_),
-            ) = (
-                self.address.take(),
-                self.address_validation.take(),
-                self.business_name.take(),
-                self.carrier.take(),
-                self.customs.take(),
-                self.eta,
-                self.name.take(),
-                self.phone_number.take(),
-                self.require_signature,
-                self.service.take(),
-                self.status.take(),
-                self.tracking_number.take(),
-                self.tracking_url.take(),
-                self.type_.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                address,
-                address_validation,
-                business_name,
-                carrier,
-                customs,
-                eta,
-                name,
-                phone_number,
-                require_signature,
-                service,
-                status,
-                tracking_number,
-                tracking_url,
-                type_,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    address: Some(address),
+                    address_validation: Some(address_validation),
+                    business_name: Some(business_name),
+                    carrier: Some(carrier),
+                    customs: Some(customs),
+                    delivered_at: Some(delivered_at),
+                    eta: Some(eta),
+                    name: Some(name),
+                    phone_number: Some(phone_number),
+                    require_signature: Some(require_signature),
+                    service: Some(service),
+                    shipped_at: Some(shipped_at),
+                    status: Some(status),
+                    tracking_number: Some(tracking_number),
+                    tracking_url: Some(tracking_url),
+                    type_: Some(type_),
+                } => Some(Self::Out {
+                    address,
+                    address_validation,
+                    business_name,
+                    carrier,
+                    customs,
+                    delivered_at,
+                    eta,
+                    name,
+                    phone_number,
+                    require_signature,
+                    service,
+                    shipped_at,
+                    status,
+                    tracking_number,
+                    tracking_url,
+                    type_,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -209,30 +211,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingCardShipping {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingCardShippingBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "address" => b.address = FromValueOpt::from_value(v),
-                    "address_validation" => b.address_validation = FromValueOpt::from_value(v),
-                    "business_name" => b.business_name = FromValueOpt::from_value(v),
-                    "carrier" => b.carrier = FromValueOpt::from_value(v),
-                    "customs" => b.customs = FromValueOpt::from_value(v),
-                    "eta" => b.eta = FromValueOpt::from_value(v),
-                    "name" => b.name = FromValueOpt::from_value(v),
-                    "phone_number" => b.phone_number = FromValueOpt::from_value(v),
-                    "require_signature" => b.require_signature = FromValueOpt::from_value(v),
-                    "service" => b.service = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "tracking_number" => b.tracking_number = FromValueOpt::from_value(v),
-                    "tracking_url" => b.tracking_url = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

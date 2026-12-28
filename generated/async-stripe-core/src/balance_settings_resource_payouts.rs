@@ -109,29 +109,25 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(automatic_transfer_rules_by_currency),
-                Some(minimum_balance_by_currency),
-                Some(schedule),
-                Some(statement_descriptor),
-                Some(status),
-            ) = (
-                self.automatic_transfer_rules_by_currency.take(),
-                self.minimum_balance_by_currency.take(),
-                self.schedule.take(),
-                self.statement_descriptor.take(),
-                self.status.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                automatic_transfer_rules_by_currency,
-                minimum_balance_by_currency,
-                schedule,
-                statement_descriptor,
-                status,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    automatic_transfer_rules_by_currency: Some(automatic_transfer_rules_by_currency),
+                    minimum_balance_by_currency: Some(minimum_balance_by_currency),
+                    schedule: Some(schedule),
+                    statement_descriptor: Some(statement_descriptor),
+                    status: Some(status),
+                } => Some(Self::Out {
+                    automatic_transfer_rules_by_currency,
+                    minimum_balance_by_currency,
+                    schedule,
+                    statement_descriptor,
+                    status,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -152,25 +148,7 @@ const _: () = {
 
     impl FromValueOpt for BalanceSettingsResourcePayouts {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = BalanceSettingsResourcePayoutsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "automatic_transfer_rules_by_currency" => {
-                        b.automatic_transfer_rules_by_currency = FromValueOpt::from_value(v)
-                    }
-                    "minimum_balance_by_currency" => {
-                        b.minimum_balance_by_currency = FromValueOpt::from_value(v)
-                    }
-                    "schedule" => b.schedule = FromValueOpt::from_value(v),
-                    "statement_descriptor" => b.statement_descriptor = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

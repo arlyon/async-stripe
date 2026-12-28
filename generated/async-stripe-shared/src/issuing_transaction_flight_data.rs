@@ -89,23 +89,25 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(departure_at),
-                Some(passenger_name),
-                Some(refundable),
-                Some(segments),
-                Some(travel_agency),
-            ) = (
-                self.departure_at,
-                self.passenger_name.take(),
-                self.refundable,
-                self.segments.take(),
-                self.travel_agency.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { departure_at, passenger_name, refundable, segments, travel_agency })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    departure_at: Some(departure_at),
+                    passenger_name: Some(passenger_name),
+                    refundable: Some(refundable),
+                    segments: Some(segments),
+                    travel_agency: Some(travel_agency),
+                } => Some(Self::Out {
+                    departure_at,
+                    passenger_name,
+                    refundable,
+                    segments,
+                    travel_agency,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -126,21 +128,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingTransactionFlightData {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingTransactionFlightDataBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "departure_at" => b.departure_at = FromValueOpt::from_value(v),
-                    "passenger_name" => b.passenger_name = FromValueOpt::from_value(v),
-                    "refundable" => b.refundable = FromValueOpt::from_value(v),
-                    "segments" => b.segments = FromValueOpt::from_value(v),
-                    "travel_agency" => b.travel_agency = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

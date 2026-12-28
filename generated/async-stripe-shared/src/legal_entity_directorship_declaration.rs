@@ -75,12 +75,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(date), Some(ip), Some(user_agent)) =
-                (self.date, self.ip.take(), self.user_agent.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { date, ip, user_agent })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { date: Some(date), ip: Some(ip), user_agent: Some(user_agent) } => {
+                    Some(Self::Out { date, ip, user_agent })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -101,19 +104,7 @@ const _: () = {
 
     impl FromValueOpt for LegalEntityDirectorshipDeclaration {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = LegalEntityDirectorshipDeclarationBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "date" => b.date = FromValueOpt::from_value(v),
-                    "ip" => b.ip = FromValueOpt::from_value(v),
-                    "user_agent" => b.user_agent = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

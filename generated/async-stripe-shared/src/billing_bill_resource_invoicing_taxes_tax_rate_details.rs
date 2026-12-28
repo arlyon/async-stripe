@@ -67,10 +67,13 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(tax_rate),) = (self.tax_rate.take(),) else {
-                return None;
-            };
-            Some(Self::Out { tax_rate })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { tax_rate: Some(tax_rate) } => Some(Self::Out { tax_rate }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -91,17 +94,7 @@ const _: () = {
 
     impl FromValueOpt for BillingBillResourceInvoicingTaxesTaxRateDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = BillingBillResourceInvoicingTaxesTaxRateDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "tax_rate" => b.tax_rate = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

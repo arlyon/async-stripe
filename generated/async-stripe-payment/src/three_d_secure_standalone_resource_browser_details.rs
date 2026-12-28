@@ -115,44 +115,35 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(accept_header),
-                Some(color_depth),
-                Some(ip_address),
-                Some(java_enabled),
-                Some(javascript_enabled),
-                Some(language),
-                Some(screen_height),
-                Some(screen_width),
-                Some(timezone_offset),
-                Some(user_agent),
-            ) = (
-                self.accept_header.take(),
-                self.color_depth,
-                self.ip_address.take(),
-                self.java_enabled,
-                self.javascript_enabled,
-                self.language.take(),
-                self.screen_height,
-                self.screen_width,
-                self.timezone_offset,
-                self.user_agent.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                accept_header,
-                color_depth,
-                ip_address,
-                java_enabled,
-                javascript_enabled,
-                language,
-                screen_height,
-                screen_width,
-                timezone_offset,
-                user_agent,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    accept_header: Some(accept_header),
+                    color_depth: Some(color_depth),
+                    ip_address: Some(ip_address),
+                    java_enabled: Some(java_enabled),
+                    javascript_enabled: Some(javascript_enabled),
+                    language: Some(language),
+                    screen_height: Some(screen_height),
+                    screen_width: Some(screen_width),
+                    timezone_offset: Some(timezone_offset),
+                    user_agent: Some(user_agent),
+                } => Some(Self::Out {
+                    accept_header,
+                    color_depth,
+                    ip_address,
+                    java_enabled,
+                    javascript_enabled,
+                    language,
+                    screen_height,
+                    screen_width,
+                    timezone_offset,
+                    user_agent,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -173,26 +164,7 @@ const _: () = {
 
     impl FromValueOpt for ThreeDSecureStandaloneResourceBrowserDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ThreeDSecureStandaloneResourceBrowserDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "accept_header" => b.accept_header = FromValueOpt::from_value(v),
-                    "color_depth" => b.color_depth = FromValueOpt::from_value(v),
-                    "ip_address" => b.ip_address = FromValueOpt::from_value(v),
-                    "java_enabled" => b.java_enabled = FromValueOpt::from_value(v),
-                    "javascript_enabled" => b.javascript_enabled = FromValueOpt::from_value(v),
-                    "language" => b.language = FromValueOpt::from_value(v),
-                    "screen_height" => b.screen_height = FromValueOpt::from_value(v),
-                    "screen_width" => b.screen_width = FromValueOpt::from_value(v),
-                    "timezone_offset" => b.timezone_offset = FromValueOpt::from_value(v),
-                    "user_agent" => b.user_agent = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

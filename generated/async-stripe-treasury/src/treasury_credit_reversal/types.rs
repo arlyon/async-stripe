@@ -1,3 +1,6 @@
+/// Legacy CreditReversals are part of the v1 version of Treasury for platforms and do not support many of the features introduced in [Treasury for platforms v2](https://docs.stripe.com/treasury/connect).
+/// Use [Received Credits](https://docs.stripe.com/api/v2/money-management/received-credits?api-version=preview) instead of building a new v1 integration.
+///
 /// You can reverse some [ReceivedCredits](https://docs.stripe.com/api#received_credits) depending on their network and source flow.
 /// Reversing a ReceivedCredit leads to the creation of a new object known as a CreditReversal.
 #[derive(Clone)]
@@ -134,53 +137,41 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount),
-                Some(created),
-                Some(currency),
-                Some(financial_account),
-                Some(hosted_regulatory_receipt_url),
-                Some(id),
-                Some(livemode),
-                Some(metadata),
-                Some(network),
-                Some(received_credit),
-                Some(status),
-                Some(status_transitions),
-                Some(transaction),
-            ) = (
-                self.amount,
-                self.created,
-                self.currency.take(),
-                self.financial_account.take(),
-                self.hosted_regulatory_receipt_url.take(),
-                self.id.take(),
-                self.livemode,
-                self.metadata.take(),
-                self.network.take(),
-                self.received_credit.take(),
-                self.status.take(),
-                self.status_transitions,
-                self.transaction.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount,
-                created,
-                currency,
-                financial_account,
-                hosted_regulatory_receipt_url,
-                id,
-                livemode,
-                metadata,
-                network,
-                received_credit,
-                status,
-                status_transitions,
-                transaction,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    created: Some(created),
+                    currency: Some(currency),
+                    financial_account: Some(financial_account),
+                    hosted_regulatory_receipt_url: Some(hosted_regulatory_receipt_url),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    network: Some(network),
+                    received_credit: Some(received_credit),
+                    status: Some(status),
+                    status_transitions: Some(status_transitions),
+                    transaction: Some(transaction),
+                } => Some(Self::Out {
+                    amount,
+                    created,
+                    currency,
+                    financial_account,
+                    hosted_regulatory_receipt_url,
+                    id,
+                    livemode,
+                    metadata,
+                    network,
+                    received_credit,
+                    status,
+                    status_transitions,
+                    transaction,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -201,31 +192,7 @@ const _: () = {
 
     impl FromValueOpt for TreasuryCreditReversal {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TreasuryCreditReversalBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "financial_account" => b.financial_account = FromValueOpt::from_value(v),
-                    "hosted_regulatory_receipt_url" => {
-                        b.hosted_regulatory_receipt_url = FromValueOpt::from_value(v)
-                    }
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "network" => b.network = FromValueOpt::from_value(v),
-                    "received_credit" => b.received_credit = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "status_transitions" => b.status_transitions = FromValueOpt::from_value(v),
-                    "transaction" => b.transaction = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

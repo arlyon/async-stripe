@@ -68,10 +68,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(payments_pricing),) = (self.payments_pricing.take(),) else {
-                return None;
-            };
-            Some(Self::Out { payments_pricing })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { payments_pricing: Some(payments_pricing) } => {
+                    Some(Self::Out { payments_pricing })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -92,17 +97,7 @@ const _: () = {
 
     impl FromValueOpt for AccountGroupMembership {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = AccountGroupMembershipBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "payments_pricing" => b.payments_pricing = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

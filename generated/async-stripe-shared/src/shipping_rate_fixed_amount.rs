@@ -89,12 +89,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(amount), Some(currency), Some(currency_options)) =
-                (self.amount, self.currency.take(), self.currency_options.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { amount, currency, currency_options })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    currency: Some(currency),
+                    currency_options: Some(currency_options),
+                } => Some(Self::Out { amount, currency, currency_options }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -115,19 +120,7 @@ const _: () = {
 
     impl FromValueOpt for ShippingRateFixedAmount {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ShippingRateFixedAmountBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "currency_options" => b.currency_options = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

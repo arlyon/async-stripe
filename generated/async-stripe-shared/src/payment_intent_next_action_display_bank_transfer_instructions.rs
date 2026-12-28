@@ -101,32 +101,27 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount_remaining),
-                Some(currency),
-                Some(financial_addresses),
-                Some(hosted_instructions_url),
-                Some(reference),
-                Some(type_),
-            ) = (
-                self.amount_remaining,
-                self.currency.take(),
-                self.financial_addresses.take(),
-                self.hosted_instructions_url.take(),
-                self.reference.take(),
-                self.type_.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount_remaining,
-                currency,
-                financial_addresses,
-                hosted_instructions_url,
-                reference,
-                type_,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount_remaining: Some(amount_remaining),
+                    currency: Some(currency),
+                    financial_addresses: Some(financial_addresses),
+                    hosted_instructions_url: Some(hosted_instructions_url),
+                    reference: Some(reference),
+                    type_: Some(type_),
+                } => Some(Self::Out {
+                    amount_remaining,
+                    currency,
+                    financial_addresses,
+                    hosted_instructions_url,
+                    reference,
+                    type_,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -147,25 +142,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentIntentNextActionDisplayBankTransferInstructions {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b =
-                PaymentIntentNextActionDisplayBankTransferInstructionsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount_remaining" => b.amount_remaining = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "financial_addresses" => b.financial_addresses = FromValueOpt::from_value(v),
-                    "hosted_instructions_url" => {
-                        b.hosted_instructions_url = FromValueOpt::from_value(v)
-                    }
-                    "reference" => b.reference = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -92,35 +92,29 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(bank_code),
-                Some(bank_name),
-                Some(bic),
-                Some(country),
-                Some(iban_last4),
-                Some(preferred_language),
-                Some(statement_descriptor),
-            ) = (
-                self.bank_code.take(),
-                self.bank_name.take(),
-                self.bic.take(),
-                self.country.take(),
-                self.iban_last4.take(),
-                self.preferred_language.take(),
-                self.statement_descriptor.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                bank_code,
-                bank_name,
-                bic,
-                country,
-                iban_last4,
-                preferred_language,
-                statement_descriptor,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    bank_code: Some(bank_code),
+                    bank_name: Some(bank_name),
+                    bic: Some(bic),
+                    country: Some(country),
+                    iban_last4: Some(iban_last4),
+                    preferred_language: Some(preferred_language),
+                    statement_descriptor: Some(statement_descriptor),
+                } => Some(Self::Out {
+                    bank_code,
+                    bank_name,
+                    bic,
+                    country,
+                    iban_last4,
+                    preferred_language,
+                    statement_descriptor,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -141,23 +135,7 @@ const _: () = {
 
     impl FromValueOpt for SourceTypeSofort {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SourceTypeSofortBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "bank_code" => b.bank_code = FromValueOpt::from_value(v),
-                    "bank_name" => b.bank_name = FromValueOpt::from_value(v),
-                    "bic" => b.bic = FromValueOpt::from_value(v),
-                    "country" => b.country = FromValueOpt::from_value(v),
-                    "iban_last4" => b.iban_last4 = FromValueOpt::from_value(v),
-                    "preferred_language" => b.preferred_language = FromValueOpt::from_value(v),
-                    "statement_descriptor" => b.statement_descriptor = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

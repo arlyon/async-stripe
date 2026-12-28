@@ -121,47 +121,37 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(category),
-                Some(category_code),
-                Some(city),
-                Some(country),
-                Some(name),
-                Some(network_id),
-                Some(postal_code),
-                Some(state),
-                Some(tax_id),
-                Some(terminal_id),
-                Some(url),
-            ) = (
-                self.category.take(),
-                self.category_code.take(),
-                self.city.take(),
-                self.country.take(),
-                self.name.take(),
-                self.network_id.take(),
-                self.postal_code.take(),
-                self.state.take(),
-                self.tax_id.take(),
-                self.terminal_id.take(),
-                self.url.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                category,
-                category_code,
-                city,
-                country,
-                name,
-                network_id,
-                postal_code,
-                state,
-                tax_id,
-                terminal_id,
-                url,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    category: Some(category),
+                    category_code: Some(category_code),
+                    city: Some(city),
+                    country: Some(country),
+                    name: Some(name),
+                    network_id: Some(network_id),
+                    postal_code: Some(postal_code),
+                    state: Some(state),
+                    tax_id: Some(tax_id),
+                    terminal_id: Some(terminal_id),
+                    url: Some(url),
+                } => Some(Self::Out {
+                    category,
+                    category_code,
+                    city,
+                    country,
+                    name,
+                    network_id,
+                    postal_code,
+                    state,
+                    tax_id,
+                    terminal_id,
+                    url,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -182,27 +172,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingAuthorizationMerchantData {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingAuthorizationMerchantDataBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "category" => b.category = FromValueOpt::from_value(v),
-                    "category_code" => b.category_code = FromValueOpt::from_value(v),
-                    "city" => b.city = FromValueOpt::from_value(v),
-                    "country" => b.country = FromValueOpt::from_value(v),
-                    "name" => b.name = FromValueOpt::from_value(v),
-                    "network_id" => b.network_id = FromValueOpt::from_value(v),
-                    "postal_code" => b.postal_code = FromValueOpt::from_value(v),
-                    "state" => b.state = FromValueOpt::from_value(v),
-                    "tax_id" => b.tax_id = FromValueOpt::from_value(v),
-                    "terminal_id" => b.terminal_id = FromValueOpt::from_value(v),
-                    "url" => b.url = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

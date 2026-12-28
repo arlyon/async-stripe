@@ -79,14 +79,19 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(early_fraud_warning), Some(fraudulent_dispute), Some(fraudulent_payment)) = (
-                self.early_fraud_warning.take(),
-                self.fraudulent_dispute.take(),
-                self.fraudulent_payment.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { early_fraud_warning, fraudulent_dispute, fraudulent_payment })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    early_fraud_warning: Some(early_fraud_warning),
+                    fraudulent_dispute: Some(fraudulent_dispute),
+                    fraudulent_payment: Some(fraudulent_payment),
+                } => {
+                    Some(Self::Out { early_fraud_warning, fraudulent_dispute, fraudulent_payment })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -107,19 +112,7 @@ const _: () = {
 
     impl FromValueOpt for InsightsResourcesPaymentEvaluationSignals {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = InsightsResourcesPaymentEvaluationSignalsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "early_fraud_warning" => b.early_fraud_warning = FromValueOpt::from_value(v),
-                    "fraudulent_dispute" => b.fraudulent_dispute = FromValueOpt::from_value(v),
-                    "fraudulent_payment" => b.fraudulent_payment = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

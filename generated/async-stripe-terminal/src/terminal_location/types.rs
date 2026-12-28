@@ -122,47 +122,37 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(address),
-                Some(address_kana),
-                Some(address_kanji),
-                Some(configuration_overrides),
-                Some(display_name),
-                Some(display_name_kana),
-                Some(display_name_kanji),
-                Some(id),
-                Some(livemode),
-                Some(metadata),
-                Some(phone),
-            ) = (
-                self.address.take(),
-                self.address_kana.take(),
-                self.address_kanji.take(),
-                self.configuration_overrides.take(),
-                self.display_name.take(),
-                self.display_name_kana.take(),
-                self.display_name_kanji.take(),
-                self.id.take(),
-                self.livemode,
-                self.metadata.take(),
-                self.phone.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                address,
-                address_kana,
-                address_kanji,
-                configuration_overrides,
-                display_name,
-                display_name_kana,
-                display_name_kanji,
-                id,
-                livemode,
-                metadata,
-                phone,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    address: Some(address),
+                    address_kana: Some(address_kana),
+                    address_kanji: Some(address_kanji),
+                    configuration_overrides: Some(configuration_overrides),
+                    display_name: Some(display_name),
+                    display_name_kana: Some(display_name_kana),
+                    display_name_kanji: Some(display_name_kanji),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    phone: Some(phone),
+                } => Some(Self::Out {
+                    address,
+                    address_kana,
+                    address_kanji,
+                    configuration_overrides,
+                    display_name,
+                    display_name_kana,
+                    display_name_kanji,
+                    id,
+                    livemode,
+                    metadata,
+                    phone,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -183,29 +173,7 @@ const _: () = {
 
     impl FromValueOpt for TerminalLocation {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TerminalLocationBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "address" => b.address = FromValueOpt::from_value(v),
-                    "address_kana" => b.address_kana = FromValueOpt::from_value(v),
-                    "address_kanji" => b.address_kanji = FromValueOpt::from_value(v),
-                    "configuration_overrides" => {
-                        b.configuration_overrides = FromValueOpt::from_value(v)
-                    }
-                    "display_name" => b.display_name = FromValueOpt::from_value(v),
-                    "display_name_kana" => b.display_name_kana = FromValueOpt::from_value(v),
-                    "display_name_kanji" => b.display_name_kanji = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "phone" => b.phone = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

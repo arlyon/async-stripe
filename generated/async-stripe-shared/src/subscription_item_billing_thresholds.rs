@@ -67,10 +67,13 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(usage_gte),) = (self.usage_gte,) else {
-                return None;
-            };
-            Some(Self::Out { usage_gte })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { usage_gte: Some(usage_gte) } => Some(Self::Out { usage_gte }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -91,17 +94,7 @@ const _: () = {
 
     impl FromValueOpt for SubscriptionItemBillingThresholds {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SubscriptionItemBillingThresholdsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "usage_gte" => b.usage_gte = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

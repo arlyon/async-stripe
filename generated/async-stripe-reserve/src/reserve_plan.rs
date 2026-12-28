@@ -137,56 +137,43 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(created),
-                Some(created_by),
-                Some(currency),
-                Some(destination),
-                Some(disabled_at),
-                Some(fixed_release),
-                Some(id),
-                Some(livemode),
-                Some(manual_release),
-                Some(metadata),
-                Some(percent),
-                Some(rolling_release),
-                Some(status),
-                Some(type_),
-            ) = (
-                self.created,
-                self.created_by.take(),
-                self.currency.take(),
-                self.destination.take(),
-                self.disabled_at,
-                self.fixed_release,
-                self.id.take(),
-                self.livemode,
-                self.manual_release,
-                self.metadata.take(),
-                self.percent,
-                self.rolling_release,
-                self.status.take(),
-                self.type_.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                created,
-                created_by,
-                currency,
-                destination,
-                disabled_at,
-                fixed_release,
-                id,
-                livemode,
-                manual_release,
-                metadata,
-                percent,
-                rolling_release,
-                status,
-                type_,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    created: Some(created),
+                    created_by: Some(created_by),
+                    currency: Some(currency),
+                    destination: Some(destination),
+                    disabled_at: Some(disabled_at),
+                    fixed_release: Some(fixed_release),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    manual_release: Some(manual_release),
+                    metadata: Some(metadata),
+                    percent: Some(percent),
+                    rolling_release: Some(rolling_release),
+                    status: Some(status),
+                    type_: Some(type_),
+                } => Some(Self::Out {
+                    created,
+                    created_by,
+                    currency,
+                    destination,
+                    disabled_at,
+                    fixed_release,
+                    id,
+                    livemode,
+                    manual_release,
+                    metadata,
+                    percent,
+                    rolling_release,
+                    status,
+                    type_,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -207,30 +194,7 @@ const _: () = {
 
     impl FromValueOpt for ReservePlan {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ReservePlanBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "created_by" => b.created_by = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "destination" => b.destination = FromValueOpt::from_value(v),
-                    "disabled_at" => b.disabled_at = FromValueOpt::from_value(v),
-                    "fixed_release" => b.fixed_release = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "manual_release" => b.manual_release = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "percent" => b.percent = FromValueOpt::from_value(v),
-                    "rolling_release" => b.rolling_release = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

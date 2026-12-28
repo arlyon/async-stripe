@@ -103,27 +103,21 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(created),
-                Some(id),
-                Some(livemode),
-                Some(metadata),
-                Some(nickname),
-                Some(status),
-                Some(version),
-            ) = (
-                self.created,
-                self.id.take(),
-                self.livemode,
-                self.metadata.take(),
-                self.nickname.take(),
-                self.status.take(),
-                self.version,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { created, id, livemode, metadata, nickname, status, version })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    created: Some(created),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    nickname: Some(nickname),
+                    status: Some(status),
+                    version: Some(version),
+                } => Some(Self::Out { created, id, livemode, metadata, nickname, status, version }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -144,23 +138,7 @@ const _: () = {
 
     impl FromValueOpt for InvoiceRenderingTemplate {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = InvoiceRenderingTemplateBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "nickname" => b.nickname = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "version" => b.version = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -96,29 +96,26 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(capture_payments),
-                Some(destination_on_behalf_of_charge_management),
-                Some(dispute_management),
-                Some(refund_management),
-                Some(smart_disputes_management),
-            ) = (
-                self.capture_payments,
-                self.destination_on_behalf_of_charge_management,
-                self.dispute_management,
-                self.refund_management,
-                self.smart_disputes_management,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                capture_payments,
-                destination_on_behalf_of_charge_management,
-                dispute_management,
-                refund_management,
-                smart_disputes_management,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    capture_payments: Some(capture_payments),
+                    destination_on_behalf_of_charge_management:
+                        Some(destination_on_behalf_of_charge_management),
+                    dispute_management: Some(dispute_management),
+                    refund_management: Some(refund_management),
+                    smart_disputes_management: Some(smart_disputes_management),
+                } => Some(Self::Out {
+                    capture_payments,
+                    destination_on_behalf_of_charge_management,
+                    dispute_management,
+                    refund_management,
+                    smart_disputes_management,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -139,25 +136,7 @@ const _: () = {
 
     impl FromValueOpt for ConnectEmbeddedDisputesListFeatures {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ConnectEmbeddedDisputesListFeaturesBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "capture_payments" => b.capture_payments = FromValueOpt::from_value(v),
-                    "destination_on_behalf_of_charge_management" => {
-                        b.destination_on_behalf_of_charge_management = FromValueOpt::from_value(v)
-                    }
-                    "dispute_management" => b.dispute_management = FromValueOpt::from_value(v),
-                    "refund_management" => b.refund_management = FromValueOpt::from_value(v),
-                    "smart_disputes_management" => {
-                        b.smart_disputes_management = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

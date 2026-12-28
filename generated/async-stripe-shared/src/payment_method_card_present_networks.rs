@@ -71,11 +71,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(available), Some(preferred)) = (self.available.take(), self.preferred.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { available, preferred })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { available: Some(available), preferred: Some(preferred) } => {
+                    Some(Self::Out { available, preferred })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -96,18 +100,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentMethodCardPresentNetworks {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentMethodCardPresentNetworksBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "available" => b.available = FromValueOpt::from_value(v),
-                    "preferred" => b.preferred = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

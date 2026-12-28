@@ -93,23 +93,19 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount),
-                Some(description),
-                Some(destination),
-                Some(metadata),
-                Some(payment_data),
-            ) = (
-                self.amount,
-                self.description.take(),
-                self.destination.take(),
-                self.metadata.take(),
-                self.payment_data.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { amount, description, destination, metadata, payment_data })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    description: Some(description),
+                    destination: Some(destination),
+                    metadata: Some(metadata),
+                    payment_data: Some(payment_data),
+                } => Some(Self::Out { amount, description, destination, metadata, payment_data }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -130,21 +126,7 @@ const _: () = {
 
     impl FromValueOpt for TransferData {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TransferDataBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "destination" => b.destination = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "payment_data" => b.payment_data = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

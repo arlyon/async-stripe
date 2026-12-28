@@ -75,14 +75,15 @@ status: None,
     }
 
     fn take_out(&mut self) -> Option<Self::Out> {
-        let (Some(maximum_amount_capturable),
-Some(status),
-) = (self.maximum_amount_capturable,
-self.status.take(),
-) else {
-            return None;
-        };
-        Some(Self::Out { maximum_amount_capturable,status })
+        match core::mem::replace(self, Self::deser_default()) {
+                Self { maximum_amount_capturable: Some(maximum_amount_capturable),
+status: Some(status),
+ } => Some(Self::Out { maximum_amount_capturable,status }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
     }
 }
 
@@ -103,18 +104,7 @@ self.status.take(),
 
     impl FromValueOpt for PaymentFlowsPrivatePaymentMethodsCardDetailsApiResourceEnterpriseFeaturesOvercaptureOvercapture {
     fn from_value(v: Value) -> Option<Self> {
-        let Value::Object(obj) = v else {
-            return None;
-        };
-        let mut b = PaymentFlowsPrivatePaymentMethodsCardDetailsApiResourceEnterpriseFeaturesOvercaptureOvercaptureBuilder::deser_default();
-        for (k, v) in obj {
-            match k.as_str() {
-            "maximum_amount_capturable" => b.maximum_amount_capturable = FromValueOpt::from_value(v),
-            "status" => b.status = FromValueOpt::from_value(v),
-                _ => {}
-            }
-        }
-        b.take_out()
+        stripe_types::miniserde_helpers::from_value_via_deserialize(v)
     }
 }
 };

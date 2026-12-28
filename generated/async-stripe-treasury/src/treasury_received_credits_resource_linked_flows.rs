@@ -98,32 +98,27 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(credit_reversal),
-                Some(issuing_authorization),
-                Some(issuing_transaction),
-                Some(source_flow),
-                Some(source_flow_details),
-                Some(source_flow_type),
-            ) = (
-                self.credit_reversal.take(),
-                self.issuing_authorization.take(),
-                self.issuing_transaction.take(),
-                self.source_flow.take(),
-                self.source_flow_details.take(),
-                self.source_flow_type.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                credit_reversal,
-                issuing_authorization,
-                issuing_transaction,
-                source_flow,
-                source_flow_details,
-                source_flow_type,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    credit_reversal: Some(credit_reversal),
+                    issuing_authorization: Some(issuing_authorization),
+                    issuing_transaction: Some(issuing_transaction),
+                    source_flow: Some(source_flow),
+                    source_flow_details: Some(source_flow_details),
+                    source_flow_type: Some(source_flow_type),
+                } => Some(Self::Out {
+                    credit_reversal,
+                    issuing_authorization,
+                    issuing_transaction,
+                    source_flow,
+                    source_flow_details,
+                    source_flow_type,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -144,24 +139,7 @@ const _: () = {
 
     impl FromValueOpt for TreasuryReceivedCreditsResourceLinkedFlows {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TreasuryReceivedCreditsResourceLinkedFlowsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "credit_reversal" => b.credit_reversal = FromValueOpt::from_value(v),
-                    "issuing_authorization" => {
-                        b.issuing_authorization = FromValueOpt::from_value(v)
-                    }
-                    "issuing_transaction" => b.issuing_transaction = FromValueOpt::from_value(v),
-                    "source_flow" => b.source_flow = FromValueOpt::from_value(v),
-                    "source_flow_details" => b.source_flow_details = FromValueOpt::from_value(v),
-                    "source_flow_type" => b.source_flow_type = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

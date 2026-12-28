@@ -79,14 +79,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(ethnicity_details), Some(race_details), Some(self_identified_gender)) = (
-                self.ethnicity_details.take(),
-                self.race_details.take(),
-                self.self_identified_gender.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { ethnicity_details, race_details, self_identified_gender })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    ethnicity_details: Some(ethnicity_details),
+                    race_details: Some(race_details),
+                    self_identified_gender: Some(self_identified_gender),
+                } => Some(Self::Out { ethnicity_details, race_details, self_identified_gender }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -107,21 +110,7 @@ const _: () = {
 
     impl FromValueOpt for PersonUsCfpbData {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PersonUsCfpbDataBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "ethnicity_details" => b.ethnicity_details = FromValueOpt::from_value(v),
-                    "race_details" => b.race_details = FromValueOpt::from_value(v),
-                    "self_identified_gender" => {
-                        b.self_identified_gender = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

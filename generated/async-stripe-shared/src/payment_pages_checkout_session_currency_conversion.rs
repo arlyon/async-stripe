@@ -79,15 +79,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(amount_subtotal), Some(amount_total), Some(fx_rate), Some(source_currency)) = (
-                self.amount_subtotal,
-                self.amount_total,
-                self.fx_rate.take(),
-                self.source_currency.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { amount_subtotal, amount_total, fx_rate, source_currency })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount_subtotal: Some(amount_subtotal),
+                    amount_total: Some(amount_total),
+                    fx_rate: Some(fx_rate),
+                    source_currency: Some(source_currency),
+                } => Some(Self::Out { amount_subtotal, amount_total, fx_rate, source_currency }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -108,20 +111,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentPagesCheckoutSessionCurrencyConversion {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentPagesCheckoutSessionCurrencyConversionBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount_subtotal" => b.amount_subtotal = FromValueOpt::from_value(v),
-                    "amount_total" => b.amount_total = FromValueOpt::from_value(v),
-                    "fx_rate" => b.fx_rate = FromValueOpt::from_value(v),
-                    "source_currency" => b.source_currency = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

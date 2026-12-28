@@ -102,41 +102,33 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(credit_reversal),
-                Some(debit_reversal),
-                Some(inbound_transfer),
-                Some(issuing_authorization),
-                Some(outbound_payment),
-                Some(outbound_transfer),
-                Some(received_credit),
-                Some(received_debit),
-                Some(type_),
-            ) = (
-                self.credit_reversal.take(),
-                self.debit_reversal.take(),
-                self.inbound_transfer.take(),
-                self.issuing_authorization.take(),
-                self.outbound_payment.take(),
-                self.outbound_transfer.take(),
-                self.received_credit.take(),
-                self.received_debit.take(),
-                self.type_.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                credit_reversal,
-                debit_reversal,
-                inbound_transfer,
-                issuing_authorization,
-                outbound_payment,
-                outbound_transfer,
-                received_credit,
-                received_debit,
-                type_,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    credit_reversal: Some(credit_reversal),
+                    debit_reversal: Some(debit_reversal),
+                    inbound_transfer: Some(inbound_transfer),
+                    issuing_authorization: Some(issuing_authorization),
+                    outbound_payment: Some(outbound_payment),
+                    outbound_transfer: Some(outbound_transfer),
+                    received_credit: Some(received_credit),
+                    received_debit: Some(received_debit),
+                    type_: Some(type_),
+                } => Some(Self::Out {
+                    credit_reversal,
+                    debit_reversal,
+                    inbound_transfer,
+                    issuing_authorization,
+                    outbound_payment,
+                    outbound_transfer,
+                    received_credit,
+                    received_debit,
+                    type_,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -157,27 +149,7 @@ const _: () = {
 
     impl FromValueOpt for TreasuryTransactionsResourceFlowDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TreasuryTransactionsResourceFlowDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "credit_reversal" => b.credit_reversal = FromValueOpt::from_value(v),
-                    "debit_reversal" => b.debit_reversal = FromValueOpt::from_value(v),
-                    "inbound_transfer" => b.inbound_transfer = FromValueOpt::from_value(v),
-                    "issuing_authorization" => {
-                        b.issuing_authorization = FromValueOpt::from_value(v)
-                    }
-                    "outbound_payment" => b.outbound_payment = FromValueOpt::from_value(v),
-                    "outbound_transfer" => b.outbound_transfer = FromValueOpt::from_value(v),
-                    "received_credit" => b.received_credit = FromValueOpt::from_value(v),
-                    "received_debit" => b.received_debit = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

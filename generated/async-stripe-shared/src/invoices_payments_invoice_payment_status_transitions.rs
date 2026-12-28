@@ -71,10 +71,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(canceled_at), Some(paid_at)) = (self.canceled_at, self.paid_at) else {
-                return None;
-            };
-            Some(Self::Out { canceled_at, paid_at })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { canceled_at: Some(canceled_at), paid_at: Some(paid_at) } => {
+                    Some(Self::Out { canceled_at, paid_at })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -95,18 +100,7 @@ const _: () = {
 
     impl FromValueOpt for InvoicesPaymentsInvoicePaymentStatusTransitions {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = InvoicesPaymentsInvoicePaymentStatusTransitionsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "canceled_at" => b.canceled_at = FromValueOpt::from_value(v),
-                    "paid_at" => b.paid_at = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

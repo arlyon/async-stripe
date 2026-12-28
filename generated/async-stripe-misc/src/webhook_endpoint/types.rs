@@ -132,47 +132,37 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(api_version),
-                Some(application),
-                Some(created),
-                Some(description),
-                Some(enabled_events),
-                Some(id),
-                Some(livemode),
-                Some(metadata),
-                Some(secret),
-                Some(status),
-                Some(url),
-            ) = (
-                self.api_version.take(),
-                self.application.take(),
-                self.created,
-                self.description.take(),
-                self.enabled_events.take(),
-                self.id.take(),
-                self.livemode,
-                self.metadata.take(),
-                self.secret.take(),
-                self.status.take(),
-                self.url.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                api_version,
-                application,
-                created,
-                description,
-                enabled_events,
-                id,
-                livemode,
-                metadata,
-                secret,
-                status,
-                url,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    api_version: Some(api_version),
+                    application: Some(application),
+                    created: Some(created),
+                    description: Some(description),
+                    enabled_events: Some(enabled_events),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    secret: Some(secret),
+                    status: Some(status),
+                    url: Some(url),
+                } => Some(Self::Out {
+                    api_version,
+                    application,
+                    created,
+                    description,
+                    enabled_events,
+                    id,
+                    livemode,
+                    metadata,
+                    secret,
+                    status,
+                    url,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -193,27 +183,7 @@ const _: () = {
 
     impl FromValueOpt for WebhookEndpoint {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = WebhookEndpointBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "api_version" => b.api_version = FromValueOpt::from_value(v),
-                    "application" => b.application = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "enabled_events" => b.enabled_events = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "secret" => b.secret = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "url" => b.url = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

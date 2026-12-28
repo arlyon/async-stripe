@@ -149,56 +149,43 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(created),
-                Some(expires_at),
-                Some(id),
-                Some(livemode),
-                Some(mandate_data),
-                Some(metadata),
-                Some(payment_intent),
-                Some(payment_method_options),
-                Some(payment_method_preview),
-                Some(return_url),
-                Some(setup_future_usage),
-                Some(setup_intent),
-                Some(shipping),
-                Some(use_stripe_sdk),
-            ) = (
-                self.created,
-                self.expires_at,
-                self.id.take(),
-                self.livemode,
-                self.mandate_data.take(),
-                self.metadata.take(),
-                self.payment_intent.take(),
-                self.payment_method_options.take(),
-                self.payment_method_preview.take(),
-                self.return_url.take(),
-                self.setup_future_usage.take(),
-                self.setup_intent.take(),
-                self.shipping.take(),
-                self.use_stripe_sdk,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                created,
-                expires_at,
-                id,
-                livemode,
-                mandate_data,
-                metadata,
-                payment_intent,
-                payment_method_options,
-                payment_method_preview,
-                return_url,
-                setup_future_usage,
-                setup_intent,
-                shipping,
-                use_stripe_sdk,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    created: Some(created),
+                    expires_at: Some(expires_at),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    mandate_data: Some(mandate_data),
+                    metadata: Some(metadata),
+                    payment_intent: Some(payment_intent),
+                    payment_method_options: Some(payment_method_options),
+                    payment_method_preview: Some(payment_method_preview),
+                    return_url: Some(return_url),
+                    setup_future_usage: Some(setup_future_usage),
+                    setup_intent: Some(setup_intent),
+                    shipping: Some(shipping),
+                    use_stripe_sdk: Some(use_stripe_sdk),
+                } => Some(Self::Out {
+                    created,
+                    expires_at,
+                    id,
+                    livemode,
+                    mandate_data,
+                    metadata,
+                    payment_intent,
+                    payment_method_options,
+                    payment_method_preview,
+                    return_url,
+                    setup_future_usage,
+                    setup_intent,
+                    shipping,
+                    use_stripe_sdk,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -219,34 +206,7 @@ const _: () = {
 
     impl FromValueOpt for ConfirmationToken {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ConfirmationTokenBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "expires_at" => b.expires_at = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "mandate_data" => b.mandate_data = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "payment_intent" => b.payment_intent = FromValueOpt::from_value(v),
-                    "payment_method_options" => {
-                        b.payment_method_options = FromValueOpt::from_value(v)
-                    }
-                    "payment_method_preview" => {
-                        b.payment_method_preview = FromValueOpt::from_value(v)
-                    }
-                    "return_url" => b.return_url = FromValueOpt::from_value(v),
-                    "setup_future_usage" => b.setup_future_usage = FromValueOpt::from_value(v),
-                    "setup_intent" => b.setup_intent = FromValueOpt::from_value(v),
-                    "shipping" => b.shipping = FromValueOpt::from_value(v),
-                    "use_stripe_sdk" => b.use_stripe_sdk = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

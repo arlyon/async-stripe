@@ -119,44 +119,35 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(created),
-                Some(data_load_time),
-                Some(error),
-                Some(file),
-                Some(id),
-                Some(livemode),
-                Some(result_available_until),
-                Some(sql),
-                Some(status),
-                Some(title),
-            ) = (
-                self.created,
-                self.data_load_time,
-                self.error.take(),
-                self.file.take(),
-                self.id.take(),
-                self.livemode,
-                self.result_available_until,
-                self.sql.take(),
-                self.status.take(),
-                self.title.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                created,
-                data_load_time,
-                error,
-                file,
-                id,
-                livemode,
-                result_available_until,
-                sql,
-                status,
-                title,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    created: Some(created),
+                    data_load_time: Some(data_load_time),
+                    error: Some(error),
+                    file: Some(file),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    result_available_until: Some(result_available_until),
+                    sql: Some(sql),
+                    status: Some(status),
+                    title: Some(title),
+                } => Some(Self::Out {
+                    created,
+                    data_load_time,
+                    error,
+                    file,
+                    id,
+                    livemode,
+                    result_available_until,
+                    sql,
+                    status,
+                    title,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -177,28 +168,7 @@ const _: () = {
 
     impl FromValueOpt for ScheduledQueryRun {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ScheduledQueryRunBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "data_load_time" => b.data_load_time = FromValueOpt::from_value(v),
-                    "error" => b.error = FromValueOpt::from_value(v),
-                    "file" => b.file = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "result_available_until" => {
-                        b.result_available_until = FromValueOpt::from_value(v)
-                    }
-                    "sql" => b.sql = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "title" => b.title = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -90,16 +90,19 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(as_of), Some(cash), Some(credit), Some(current), Some(type_)) = (
-                self.as_of,
-                self.cash.take(),
-                self.credit.take(),
-                self.current.take(),
-                self.type_.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { as_of, cash, credit, current, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    as_of: Some(as_of),
+                    cash: Some(cash),
+                    credit: Some(credit),
+                    current: Some(current),
+                    type_: Some(type_),
+                } => Some(Self::Out { as_of, cash, credit, current, type_ }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -120,21 +123,7 @@ const _: () = {
 
     impl FromValueOpt for BankConnectionsResourceBalance {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = BankConnectionsResourceBalanceBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "as_of" => b.as_of = FromValueOpt::from_value(v),
-                    "cash" => b.cash = FromValueOpt::from_value(v),
-                    "credit" => b.credit = FromValueOpt::from_value(v),
-                    "current" => b.current = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

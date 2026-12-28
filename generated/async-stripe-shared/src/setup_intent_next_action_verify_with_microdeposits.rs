@@ -3,7 +3,7 @@
 #[cfg_attr(feature = "serialize", derive(serde::Serialize))]
 #[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
 pub struct SetupIntentNextActionVerifyWithMicrodeposits {
-    /// The timestamp when the microdeposits are expected to land.
+    /// The timestamp when the microdeposits are expected to land. Null for instant microdeposits.
     pub arrival_date: stripe_types::Timestamp,
     /// The URL for the hosted verification page, which allows customers to verify their bank account.
     pub hosted_verification_url: String,
@@ -80,14 +80,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(arrival_date), Some(hosted_verification_url), Some(microdeposit_type)) = (
-                self.arrival_date,
-                self.hosted_verification_url.take(),
-                self.microdeposit_type.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { arrival_date, hosted_verification_url, microdeposit_type })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    arrival_date: Some(arrival_date),
+                    hosted_verification_url: Some(hosted_verification_url),
+                    microdeposit_type: Some(microdeposit_type),
+                } => Some(Self::Out { arrival_date, hosted_verification_url, microdeposit_type }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -108,21 +111,7 @@ const _: () = {
 
     impl FromValueOpt for SetupIntentNextActionVerifyWithMicrodeposits {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SetupIntentNextActionVerifyWithMicrodepositsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "arrival_date" => b.arrival_date = FromValueOpt::from_value(v),
-                    "hosted_verification_url" => {
-                        b.hosted_verification_url = FromValueOpt::from_value(v)
-                    }
-                    "microdeposit_type" => b.microdeposit_type = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

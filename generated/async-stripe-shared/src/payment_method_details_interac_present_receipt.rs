@@ -125,41 +125,33 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(account_type),
-                Some(application_cryptogram),
-                Some(application_preferred_name),
-                Some(authorization_code),
-                Some(authorization_response_code),
-                Some(cardholder_verification_method),
-                Some(dedicated_file_name),
-                Some(terminal_verification_results),
-                Some(transaction_status_information),
-            ) = (
-                self.account_type.take(),
-                self.application_cryptogram.take(),
-                self.application_preferred_name.take(),
-                self.authorization_code.take(),
-                self.authorization_response_code.take(),
-                self.cardholder_verification_method.take(),
-                self.dedicated_file_name.take(),
-                self.terminal_verification_results.take(),
-                self.transaction_status_information.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                account_type,
-                application_cryptogram,
-                application_preferred_name,
-                authorization_code,
-                authorization_response_code,
-                cardholder_verification_method,
-                dedicated_file_name,
-                terminal_verification_results,
-                transaction_status_information,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    account_type: Some(account_type),
+                    application_cryptogram: Some(application_cryptogram),
+                    application_preferred_name: Some(application_preferred_name),
+                    authorization_code: Some(authorization_code),
+                    authorization_response_code: Some(authorization_response_code),
+                    cardholder_verification_method: Some(cardholder_verification_method),
+                    dedicated_file_name: Some(dedicated_file_name),
+                    terminal_verification_results: Some(terminal_verification_results),
+                    transaction_status_information: Some(transaction_status_information),
+                } => Some(Self::Out {
+                    account_type,
+                    application_cryptogram,
+                    application_preferred_name,
+                    authorization_code,
+                    authorization_response_code,
+                    cardholder_verification_method,
+                    dedicated_file_name,
+                    terminal_verification_results,
+                    transaction_status_information,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -180,37 +172,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentMethodDetailsInteracPresentReceipt {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentMethodDetailsInteracPresentReceiptBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "account_type" => b.account_type = FromValueOpt::from_value(v),
-                    "application_cryptogram" => {
-                        b.application_cryptogram = FromValueOpt::from_value(v)
-                    }
-                    "application_preferred_name" => {
-                        b.application_preferred_name = FromValueOpt::from_value(v)
-                    }
-                    "authorization_code" => b.authorization_code = FromValueOpt::from_value(v),
-                    "authorization_response_code" => {
-                        b.authorization_response_code = FromValueOpt::from_value(v)
-                    }
-                    "cardholder_verification_method" => {
-                        b.cardholder_verification_method = FromValueOpt::from_value(v)
-                    }
-                    "dedicated_file_name" => b.dedicated_file_name = FromValueOpt::from_value(v),
-                    "terminal_verification_results" => {
-                        b.terminal_verification_results = FromValueOpt::from_value(v)
-                    }
-                    "transaction_status_information" => {
-                        b.transaction_status_information = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

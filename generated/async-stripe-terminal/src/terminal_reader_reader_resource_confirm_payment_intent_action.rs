@@ -73,12 +73,16 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(confirm_config), Some(payment_intent)) =
-                (self.confirm_config.take(), self.payment_intent.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { confirm_config, payment_intent })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    confirm_config: Some(confirm_config),
+                    payment_intent: Some(payment_intent),
+                } => Some(Self::Out { confirm_config, payment_intent }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -99,19 +103,7 @@ const _: () = {
 
     impl FromValueOpt for TerminalReaderReaderResourceConfirmPaymentIntentAction {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b =
-                TerminalReaderReaderResourceConfirmPaymentIntentActionBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "confirm_config" => b.confirm_config = FromValueOpt::from_value(v),
-                    "payment_intent" => b.payment_intent = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -86,21 +86,23 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(enable_customer_cancellation),
-                Some(return_url),
-                Some(skip_tipping),
-                Some(tipping),
-            ) = (
-                self.enable_customer_cancellation,
-                self.return_url.take(),
-                self.skip_tipping,
-                self.tipping,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { enable_customer_cancellation, return_url, skip_tipping, tipping })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    enable_customer_cancellation: Some(enable_customer_cancellation),
+                    return_url: Some(return_url),
+                    skip_tipping: Some(skip_tipping),
+                    tipping: Some(tipping),
+                } => Some(Self::Out {
+                    enable_customer_cancellation,
+                    return_url,
+                    skip_tipping,
+                    tipping,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -121,22 +123,7 @@ const _: () = {
 
     impl FromValueOpt for TerminalReaderReaderResourceProcessConfig {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TerminalReaderReaderResourceProcessConfigBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "enable_customer_cancellation" => {
-                        b.enable_customer_cancellation = FromValueOpt::from_value(v)
-                    }
-                    "return_url" => b.return_url = FromValueOpt::from_value(v),
-                    "skip_tipping" => b.skip_tipping = FromValueOpt::from_value(v),
-                    "tipping" => b.tipping = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

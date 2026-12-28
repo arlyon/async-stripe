@@ -4,8 +4,11 @@
 #[cfg_attr(feature = "serialize", derive(serde::Serialize))]
 #[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
 pub struct SubscriptionsTrialsResourceCurrentTrial {
+    /// The time the current trial ends.
     pub end_date: stripe_types::Timestamp,
+    /// The time the current trial started.
     pub start_date: stripe_types::Timestamp,
+    /// The Trial Offer ID applied to the subscription item.
     pub trial_offer: String,
 }
 #[cfg(feature = "redact-generated-debug")]
@@ -73,12 +76,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(end_date), Some(start_date), Some(trial_offer)) =
-                (self.end_date, self.start_date, self.trial_offer.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { end_date, start_date, trial_offer })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    end_date: Some(end_date),
+                    start_date: Some(start_date),
+                    trial_offer: Some(trial_offer),
+                } => Some(Self::Out { end_date, start_date, trial_offer }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -99,19 +107,7 @@ const _: () = {
 
     impl FromValueOpt for SubscriptionsTrialsResourceCurrentTrial {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SubscriptionsTrialsResourceCurrentTrialBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "end_date" => b.end_date = FromValueOpt::from_value(v),
-                    "start_date" => b.start_date = FromValueOpt::from_value(v),
-                    "trial_offer" => b.trial_offer = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

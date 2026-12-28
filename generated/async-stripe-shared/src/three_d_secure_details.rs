@@ -100,32 +100,27 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(authentication_flow),
-                Some(electronic_commerce_indicator),
-                Some(result),
-                Some(result_reason),
-                Some(transaction_id),
-                Some(version),
-            ) = (
-                self.authentication_flow.take(),
-                self.electronic_commerce_indicator.take(),
-                self.result.take(),
-                self.result_reason.take(),
-                self.transaction_id.take(),
-                self.version.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                authentication_flow,
-                electronic_commerce_indicator,
-                result,
-                result_reason,
-                transaction_id,
-                version,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    authentication_flow: Some(authentication_flow),
+                    electronic_commerce_indicator: Some(electronic_commerce_indicator),
+                    result: Some(result),
+                    result_reason: Some(result_reason),
+                    transaction_id: Some(transaction_id),
+                    version: Some(version),
+                } => Some(Self::Out {
+                    authentication_flow,
+                    electronic_commerce_indicator,
+                    result,
+                    result_reason,
+                    transaction_id,
+                    version,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -146,24 +141,7 @@ const _: () = {
 
     impl FromValueOpt for ThreeDSecureDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ThreeDSecureDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "authentication_flow" => b.authentication_flow = FromValueOpt::from_value(v),
-                    "electronic_commerce_indicator" => {
-                        b.electronic_commerce_indicator = FromValueOpt::from_value(v)
-                    }
-                    "result" => b.result = FromValueOpt::from_value(v),
-                    "result_reason" => b.result_reason = FromValueOpt::from_value(v),
-                    "transaction_id" => b.transaction_id = FromValueOpt::from_value(v),
-                    "version" => b.version = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -75,14 +75,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(apple_pay), Some(google_pay), Some(primary_account_identifier)) = (
-                self.apple_pay.take(),
-                self.google_pay.take(),
-                self.primary_account_identifier.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { apple_pay, google_pay, primary_account_identifier })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    apple_pay: Some(apple_pay),
+                    google_pay: Some(google_pay),
+                    primary_account_identifier: Some(primary_account_identifier),
+                } => Some(Self::Out { apple_pay, google_pay, primary_account_identifier }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -103,21 +106,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingCardWallets {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingCardWalletsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "apple_pay" => b.apple_pay = FromValueOpt::from_value(v),
-                    "google_pay" => b.google_pay = FromValueOpt::from_value(v),
-                    "primary_account_identifier" => {
-                        b.primary_account_identifier = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

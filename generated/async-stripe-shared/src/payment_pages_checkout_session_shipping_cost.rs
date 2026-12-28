@@ -89,23 +89,25 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount_subtotal),
-                Some(amount_tax),
-                Some(amount_total),
-                Some(shipping_rate),
-                Some(taxes),
-            ) = (
-                self.amount_subtotal,
-                self.amount_tax,
-                self.amount_total,
-                self.shipping_rate.take(),
-                self.taxes.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { amount_subtotal, amount_tax, amount_total, shipping_rate, taxes })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount_subtotal: Some(amount_subtotal),
+                    amount_tax: Some(amount_tax),
+                    amount_total: Some(amount_total),
+                    shipping_rate: Some(shipping_rate),
+                    taxes: Some(taxes),
+                } => Some(Self::Out {
+                    amount_subtotal,
+                    amount_tax,
+                    amount_total,
+                    shipping_rate,
+                    taxes,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -126,21 +128,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentPagesCheckoutSessionShippingCost {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentPagesCheckoutSessionShippingCostBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount_subtotal" => b.amount_subtotal = FromValueOpt::from_value(v),
-                    "amount_tax" => b.amount_tax = FromValueOpt::from_value(v),
-                    "amount_total" => b.amount_total = FromValueOpt::from_value(v),
-                    "shipping_rate" => b.shipping_rate = FromValueOpt::from_value(v),
-                    "taxes" => b.taxes = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

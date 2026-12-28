@@ -67,10 +67,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(require_verification),) = (self.require_verification,) else {
-                return None;
-            };
-            Some(Self::Out { require_verification })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { require_verification: Some(require_verification) } => {
+                    Some(Self::Out { require_verification })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -91,17 +96,7 @@ const _: () = {
 
     impl FromValueOpt for GelatoSessionPhoneOptions {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = GelatoSessionPhoneOptionsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "require_verification" => b.require_verification = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

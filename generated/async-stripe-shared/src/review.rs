@@ -135,53 +135,41 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(billing_zip),
-                Some(charge),
-                Some(closed_reason),
-                Some(created),
-                Some(id),
-                Some(ip_address),
-                Some(ip_address_location),
-                Some(livemode),
-                Some(open),
-                Some(opened_reason),
-                Some(payment_intent),
-                Some(reason),
-                Some(session),
-            ) = (
-                self.billing_zip.take(),
-                self.charge.take(),
-                self.closed_reason.take(),
-                self.created,
-                self.id.take(),
-                self.ip_address.take(),
-                self.ip_address_location.take(),
-                self.livemode,
-                self.open,
-                self.opened_reason.take(),
-                self.payment_intent.take(),
-                self.reason.take(),
-                self.session.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                billing_zip,
-                charge,
-                closed_reason,
-                created,
-                id,
-                ip_address,
-                ip_address_location,
-                livemode,
-                open,
-                opened_reason,
-                payment_intent,
-                reason,
-                session,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    billing_zip: Some(billing_zip),
+                    charge: Some(charge),
+                    closed_reason: Some(closed_reason),
+                    created: Some(created),
+                    id: Some(id),
+                    ip_address: Some(ip_address),
+                    ip_address_location: Some(ip_address_location),
+                    livemode: Some(livemode),
+                    open: Some(open),
+                    opened_reason: Some(opened_reason),
+                    payment_intent: Some(payment_intent),
+                    reason: Some(reason),
+                    session: Some(session),
+                } => Some(Self::Out {
+                    billing_zip,
+                    charge,
+                    closed_reason,
+                    created,
+                    id,
+                    ip_address,
+                    ip_address_location,
+                    livemode,
+                    open,
+                    opened_reason,
+                    payment_intent,
+                    reason,
+                    session,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -202,29 +190,7 @@ const _: () = {
 
     impl FromValueOpt for Review {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ReviewBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "billing_zip" => b.billing_zip = FromValueOpt::from_value(v),
-                    "charge" => b.charge = FromValueOpt::from_value(v),
-                    "closed_reason" => b.closed_reason = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "ip_address" => b.ip_address = FromValueOpt::from_value(v),
-                    "ip_address_location" => b.ip_address_location = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "open" => b.open = FromValueOpt::from_value(v),
-                    "opened_reason" => b.opened_reason = FromValueOpt::from_value(v),
-                    "payment_intent" => b.payment_intent = FromValueOpt::from_value(v),
-                    "reason" => b.reason = FromValueOpt::from_value(v),
-                    "session" => b.session = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

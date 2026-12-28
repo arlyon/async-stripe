@@ -5,8 +5,8 @@
 pub struct InvoicePaymentMethodOptionsPix {
     /// Determines if the amount includes the IOF tax.
     pub amount_includes_iof: Option<InvoicePaymentMethodOptionsPixAmountIncludesIof>,
-    /// The number of seconds (between 10 and 1209600) after which Pix payment will expire.
-    /// Defaults to 86400 seconds.
+    /// The number of seconds after PaymentIntent confirmation when the Pix expires (between 60 and 1209600, inclusive).
+    /// If unspecified, defaults to 14400 seconds (4 hours).
     pub expires_after_seconds: Option<i64>,
 }
 #[cfg(feature = "redact-generated-debug")]
@@ -72,12 +72,16 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(amount_includes_iof), Some(expires_after_seconds)) =
-                (self.amount_includes_iof.take(), self.expires_after_seconds)
-            else {
-                return None;
-            };
-            Some(Self::Out { amount_includes_iof, expires_after_seconds })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount_includes_iof: Some(amount_includes_iof),
+                    expires_after_seconds: Some(expires_after_seconds),
+                } => Some(Self::Out { amount_includes_iof, expires_after_seconds }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -98,20 +102,7 @@ const _: () = {
 
     impl FromValueOpt for InvoicePaymentMethodOptionsPix {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = InvoicePaymentMethodOptionsPixBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount_includes_iof" => b.amount_includes_iof = FromValueOpt::from_value(v),
-                    "expires_after_seconds" => {
-                        b.expires_after_seconds = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

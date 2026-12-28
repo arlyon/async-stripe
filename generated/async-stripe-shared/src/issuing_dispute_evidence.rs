@@ -110,41 +110,33 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(canceled),
-                Some(duplicate),
-                Some(fraudulent),
-                Some(merchandise_not_as_described),
-                Some(no_valid_authorization),
-                Some(not_received),
-                Some(other),
-                Some(reason),
-                Some(service_not_as_described),
-            ) = (
-                self.canceled.take(),
-                self.duplicate.take(),
-                self.fraudulent.take(),
-                self.merchandise_not_as_described.take(),
-                self.no_valid_authorization.take(),
-                self.not_received.take(),
-                self.other.take(),
-                self.reason.take(),
-                self.service_not_as_described.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                canceled,
-                duplicate,
-                fraudulent,
-                merchandise_not_as_described,
-                no_valid_authorization,
-                not_received,
-                other,
-                reason,
-                service_not_as_described,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    canceled: Some(canceled),
+                    duplicate: Some(duplicate),
+                    fraudulent: Some(fraudulent),
+                    merchandise_not_as_described: Some(merchandise_not_as_described),
+                    no_valid_authorization: Some(no_valid_authorization),
+                    not_received: Some(not_received),
+                    other: Some(other),
+                    reason: Some(reason),
+                    service_not_as_described: Some(service_not_as_described),
+                } => Some(Self::Out {
+                    canceled,
+                    duplicate,
+                    fraudulent,
+                    merchandise_not_as_described,
+                    no_valid_authorization,
+                    not_received,
+                    other,
+                    reason,
+                    service_not_as_described,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -165,31 +157,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingDisputeEvidence {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingDisputeEvidenceBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "canceled" => b.canceled = FromValueOpt::from_value(v),
-                    "duplicate" => b.duplicate = FromValueOpt::from_value(v),
-                    "fraudulent" => b.fraudulent = FromValueOpt::from_value(v),
-                    "merchandise_not_as_described" => {
-                        b.merchandise_not_as_described = FromValueOpt::from_value(v)
-                    }
-                    "no_valid_authorization" => {
-                        b.no_valid_authorization = FromValueOpt::from_value(v)
-                    }
-                    "not_received" => b.not_received = FromValueOpt::from_value(v),
-                    "other" => b.other = FromValueOpt::from_value(v),
-                    "reason" => b.reason = FromValueOpt::from_value(v),
-                    "service_not_as_described" => {
-                        b.service_not_as_described = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

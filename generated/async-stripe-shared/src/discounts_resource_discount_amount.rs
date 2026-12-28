@@ -71,10 +71,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(amount), Some(discount)) = (self.amount, self.discount.take()) else {
-                return None;
-            };
-            Some(Self::Out { amount, discount })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { amount: Some(amount), discount: Some(discount) } => {
+                    Some(Self::Out { amount, discount })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -95,18 +100,7 @@ const _: () = {
 
     impl FromValueOpt for DiscountsResourceDiscountAmount {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = DiscountsResourceDiscountAmountBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "discount" => b.discount = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -75,12 +75,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(coupon), Some(discount), Some(promotion_code)) =
-                (self.coupon.take(), self.discount.take(), self.promotion_code.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { coupon, discount, promotion_code })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    coupon: Some(coupon),
+                    discount: Some(discount),
+                    promotion_code: Some(promotion_code),
+                } => Some(Self::Out { coupon, discount, promotion_code }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -101,19 +106,7 @@ const _: () = {
 
     impl FromValueOpt for StackableDiscountWithDiscountSettings {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = StackableDiscountWithDiscountSettingsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "coupon" => b.coupon = FromValueOpt::from_value(v),
-                    "discount" => b.discount = FromValueOpt::from_value(v),
-                    "promotion_code" => b.promotion_code = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -111,44 +111,35 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(customer_acceptance),
-                Some(id),
-                Some(livemode),
-                Some(multi_use),
-                Some(on_behalf_of),
-                Some(payment_method),
-                Some(payment_method_details),
-                Some(single_use),
-                Some(status),
-                Some(type_),
-            ) = (
-                self.customer_acceptance.take(),
-                self.id.take(),
-                self.livemode,
-                self.multi_use.take(),
-                self.on_behalf_of.take(),
-                self.payment_method.take(),
-                self.payment_method_details.take(),
-                self.single_use.take(),
-                self.status.take(),
-                self.type_.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                customer_acceptance,
-                id,
-                livemode,
-                multi_use,
-                on_behalf_of,
-                payment_method,
-                payment_method_details,
-                single_use,
-                status,
-                type_,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    customer_acceptance: Some(customer_acceptance),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    multi_use: Some(multi_use),
+                    on_behalf_of: Some(on_behalf_of),
+                    payment_method: Some(payment_method),
+                    payment_method_details: Some(payment_method_details),
+                    single_use: Some(single_use),
+                    status: Some(status),
+                    type_: Some(type_),
+                } => Some(Self::Out {
+                    customer_acceptance,
+                    id,
+                    livemode,
+                    multi_use,
+                    on_behalf_of,
+                    payment_method,
+                    payment_method_details,
+                    single_use,
+                    status,
+                    type_,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -169,28 +160,7 @@ const _: () = {
 
     impl FromValueOpt for Mandate {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = MandateBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "customer_acceptance" => b.customer_acceptance = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "multi_use" => b.multi_use = FromValueOpt::from_value(v),
-                    "on_behalf_of" => b.on_behalf_of = FromValueOpt::from_value(v),
-                    "payment_method" => b.payment_method = FromValueOpt::from_value(v),
-                    "payment_method_details" => {
-                        b.payment_method_details = FromValueOpt::from_value(v)
-                    }
-                    "single_use" => b.single_use = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

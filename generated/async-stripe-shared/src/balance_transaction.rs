@@ -22,10 +22,11 @@ pub struct BalanceTransaction {
     pub currency: stripe_types::Currency,
     /// An arbitrary string attached to the object. Often useful for displaying to users.
     pub description: Option<String>,
-    /// If applicable, this transaction uses an exchange rate.
-    /// If money converts from currency A to currency B, then the `amount` in currency A, multiplied by the `exchange_rate`, equals the `amount` in currency B.
-    /// For example, if you charge a customer 10.00 EUR, the PaymentIntent's `amount` is `1000` and `currency` is `eur`.
-    /// If this converts to 12.34 USD in your Stripe account, the BalanceTransaction's `amount` is `1234`, its `currency` is `usd`, and the `exchange_rate` is `1.234`.
+    /// The exchange rate used for this transaction, if applicable.
+    /// Multiplying the source `amount` by the `exchange_rate` gives the destination `amount`, both in their currencies' smallest units.
+    /// For example, `1000` EUR cents converts to `1234` USD cents at `1.234`.
+    /// For a zero-decimal currency such as JPY, `1000` JPY converts to `640` USD cents (6.40 USD) at `0.64`, equivalent to `0.0064` USD per JPY.
+    /// For JPY to USD, the API multiplier is 100 times the whole-unit rate because JPY amounts use yen and USD amounts use cents.
     pub exchange_rate: Option<f64>,
     /// Fees (in cents (or local equivalent)) paid for this transaction.
     /// Represented as a positive integer when assessed.
@@ -155,59 +156,45 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount),
-                Some(available_on),
-                Some(balance_type),
-                Some(created),
-                Some(currency),
-                Some(description),
-                Some(exchange_rate),
-                Some(fee),
-                Some(fee_details),
-                Some(id),
-                Some(net),
-                Some(reporting_category),
-                Some(source),
-                Some(status),
-                Some(type_),
-            ) = (
-                self.amount,
-                self.available_on,
-                self.balance_type.take(),
-                self.created,
-                self.currency.take(),
-                self.description.take(),
-                self.exchange_rate,
-                self.fee,
-                self.fee_details.take(),
-                self.id.take(),
-                self.net,
-                self.reporting_category.take(),
-                self.source.take(),
-                self.status.take(),
-                self.type_.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount,
-                available_on,
-                balance_type,
-                created,
-                currency,
-                description,
-                exchange_rate,
-                fee,
-                fee_details,
-                id,
-                net,
-                reporting_category,
-                source,
-                status,
-                type_,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    available_on: Some(available_on),
+                    balance_type: Some(balance_type),
+                    created: Some(created),
+                    currency: Some(currency),
+                    description: Some(description),
+                    exchange_rate: Some(exchange_rate),
+                    fee: Some(fee),
+                    fee_details: Some(fee_details),
+                    id: Some(id),
+                    net: Some(net),
+                    reporting_category: Some(reporting_category),
+                    source: Some(source),
+                    status: Some(status),
+                    type_: Some(type_),
+                } => Some(Self::Out {
+                    amount,
+                    available_on,
+                    balance_type,
+                    created,
+                    currency,
+                    description,
+                    exchange_rate,
+                    fee,
+                    fee_details,
+                    id,
+                    net,
+                    reporting_category,
+                    source,
+                    status,
+                    type_,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -228,31 +215,7 @@ const _: () = {
 
     impl FromValueOpt for BalanceTransaction {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = BalanceTransactionBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "available_on" => b.available_on = FromValueOpt::from_value(v),
-                    "balance_type" => b.balance_type = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "exchange_rate" => b.exchange_rate = FromValueOpt::from_value(v),
-                    "fee" => b.fee = FromValueOpt::from_value(v),
-                    "fee_details" => b.fee_details = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "net" => b.net = FromValueOpt::from_value(v),
-                    "reporting_category" => b.reporting_category = FromValueOpt::from_value(v),
-                    "source" => b.source = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -75,14 +75,15 @@ sender_name: Some(None),
     }
 
     fn take_out(&mut self) -> Option<Self::Out> {
-        let (Some(network),
-Some(sender_name),
-) = (self.network.take(),
-self.sender_name.take(),
-) else {
-            return None;
-        };
-        Some(Self::Out { network,sender_name })
+        match core::mem::replace(self, Self::deser_default()) {
+                Self { network: Some(network),
+sender_name: Some(sender_name),
+ } => Some(Self::Out { network,sender_name }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
     }
 }
 
@@ -103,18 +104,7 @@ self.sender_name.take(),
 
     impl FromValueOpt for CustomerBalanceResourceCashBalanceTransactionResourceFundedTransactionResourceBankTransferResourceUsBankTransfer {
     fn from_value(v: Value) -> Option<Self> {
-        let Value::Object(obj) = v else {
-            return None;
-        };
-        let mut b = CustomerBalanceResourceCashBalanceTransactionResourceFundedTransactionResourceBankTransferResourceUsBankTransferBuilder::deser_default();
-        for (k, v) in obj {
-            match k.as_str() {
-            "network" => b.network = FromValueOpt::from_value(v),
-            "sender_name" => b.sender_name = FromValueOpt::from_value(v),
-                _ => {}
-            }
-        }
-        b.take_out()
+        stripe_types::miniserde_helpers::from_value_via_deserialize(v)
     }
 }
 };
@@ -125,6 +115,8 @@ pub enum CustomerBalanceResourceCashBalanceTransactionResourceFundedTransactionR
 {
     Ach,
     DomesticWireUs,
+    Fednow,
+    Rtp,
     Swift,
     /// An unrecognized value from Stripe. Should not be used as a request parameter.
     Unknown(String),
@@ -135,6 +127,8 @@ impl CustomerBalanceResourceCashBalanceTransactionResourceFundedTransactionResou
         match self {
 Ach => "ach",
 DomesticWireUs => "domestic_wire_us",
+Fednow => "fednow",
+Rtp => "rtp",
 Swift => "swift",
 Unknown(v) => v,
 
@@ -149,6 +143,8 @@ impl std::str::FromStr for CustomerBalanceResourceCashBalanceTransactionResource
         match s {
     "ach" => Ok(Ach),
 "domestic_wire_us" => Ok(DomesticWireUs),
+"fednow" => Ok(Fednow),
+"rtp" => Ok(Rtp),
 "swift" => Ok(Swift),
 v => { tracing::warn!("Unknown value '{}' for enum '{}'", v, "CustomerBalanceResourceCashBalanceTransactionResourceFundedTransactionResourceBankTransferResourceUsBankTransferNetwork"); Ok(Unknown(v.to_owned())) }
 

@@ -127,8 +127,8 @@ pub struct Subscription {
     /// A subscription that is currently in a trial period is `trialing` and moves to `active` when the trial period is over.
     ///
     ///
-    /// A subscription can only enter a `paused` status [when a trial ends without a payment method](https://docs.stripe.com/billing/subscriptions/trials/free-trials#create-free-trials-without-payment).
-    /// A `paused` subscription doesn't generate invoices and can be resumed after your customer adds their payment method.
+    /// A subscription can enter a `paused` status in several ways, including [when a trial ends without a payment method](https://docs.stripe.com/billing/subscriptions/trials/free-trials#create-free-trials-without-payment) or when you pause it using the [pause endpoint](https://docs.stripe.com/api/subscriptions/pause).
+    /// A `paused` subscription doesn't advance to a new billing period or generate invoices until it resumes.
     /// The `paused` status is different from [pausing collection](https://docs.stripe.com/billing/subscriptions/pause-payment), which still generates invoices and leaves the subscription's status unchanged.
     ///
     ///
@@ -365,158 +365,111 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(application),
-                Some(application_fee_percent),
-                Some(automatic_tax),
-                Some(billing_cycle_anchor),
-                Some(billing_cycle_anchor_config),
-                Some(billing_mode),
-                Some(billing_schedules),
-                Some(billing_thresholds),
-                Some(cancel_at),
-                Some(cancel_at_period_end),
-                Some(canceled_at),
-                Some(cancellation_details),
-                Some(collection_method),
-                Some(created),
-                Some(currency),
-                Some(customer),
-                Some(customer_account),
-                Some(days_until_due),
-                Some(default_payment_method),
-                Some(default_source),
-                Some(default_tax_rates),
-                Some(description),
-                Some(discounts),
-                Some(ended_at),
-                Some(id),
-                Some(invoice_settings),
-                Some(items),
-                Some(latest_invoice),
-                Some(livemode),
-                Some(managed_payments),
-                Some(metadata),
-                Some(next_pending_invoice_item_invoice),
-                Some(on_behalf_of),
-                Some(pause_collection),
-                Some(payment_settings),
-                Some(pending_invoice_item_interval),
-                Some(pending_setup_intent),
-                Some(pending_update),
-                Some(presentment_details),
-                Some(schedule),
-                Some(start_date),
-                Some(status),
-                Some(status_details),
-                Some(test_clock),
-                Some(transfer_data),
-                Some(trial_end),
-                Some(trial_settings),
-                Some(trial_start),
-            ) = (
-                self.application.take(),
-                self.application_fee_percent,
-                self.automatic_tax.take(),
-                self.billing_cycle_anchor,
-                self.billing_cycle_anchor_config,
-                self.billing_mode.take(),
-                self.billing_schedules.take(),
-                self.billing_thresholds,
-                self.cancel_at,
-                self.cancel_at_period_end,
-                self.canceled_at,
-                self.cancellation_details.take(),
-                self.collection_method.take(),
-                self.created,
-                self.currency.take(),
-                self.customer.take(),
-                self.customer_account.take(),
-                self.days_until_due,
-                self.default_payment_method.take(),
-                self.default_source.take(),
-                self.default_tax_rates.take(),
-                self.description.take(),
-                self.discounts.take(),
-                self.ended_at,
-                self.id.take(),
-                self.invoice_settings.take(),
-                self.items.take(),
-                self.latest_invoice.take(),
-                self.livemode,
-                self.managed_payments,
-                self.metadata.take(),
-                self.next_pending_invoice_item_invoice,
-                self.on_behalf_of.take(),
-                self.pause_collection.take(),
-                self.payment_settings.take(),
-                self.pending_invoice_item_interval.take(),
-                self.pending_setup_intent.take(),
-                self.pending_update.take(),
-                self.presentment_details.take(),
-                self.schedule.take(),
-                self.start_date,
-                self.status.take(),
-                self.status_details.take(),
-                self.test_clock.take(),
-                self.transfer_data.take(),
-                self.trial_end,
-                self.trial_settings.take(),
-                self.trial_start,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                application,
-                application_fee_percent,
-                automatic_tax,
-                billing_cycle_anchor,
-                billing_cycle_anchor_config,
-                billing_mode,
-                billing_schedules,
-                billing_thresholds,
-                cancel_at,
-                cancel_at_period_end,
-                canceled_at,
-                cancellation_details,
-                collection_method,
-                created,
-                currency,
-                customer,
-                customer_account,
-                days_until_due,
-                default_payment_method,
-                default_source,
-                default_tax_rates,
-                description,
-                discounts,
-                ended_at,
-                id,
-                invoice_settings,
-                items,
-                latest_invoice,
-                livemode,
-                managed_payments,
-                metadata,
-                next_pending_invoice_item_invoice,
-                on_behalf_of,
-                pause_collection,
-                payment_settings,
-                pending_invoice_item_interval,
-                pending_setup_intent,
-                pending_update,
-                presentment_details,
-                schedule,
-                start_date,
-                status,
-                status_details,
-                test_clock,
-                transfer_data,
-                trial_end,
-                trial_settings,
-                trial_start,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    application: Some(application),
+                    application_fee_percent: Some(application_fee_percent),
+                    automatic_tax: Some(automatic_tax),
+                    billing_cycle_anchor: Some(billing_cycle_anchor),
+                    billing_cycle_anchor_config: Some(billing_cycle_anchor_config),
+                    billing_mode: Some(billing_mode),
+                    billing_schedules: Some(billing_schedules),
+                    billing_thresholds: Some(billing_thresholds),
+                    cancel_at: Some(cancel_at),
+                    cancel_at_period_end: Some(cancel_at_period_end),
+                    canceled_at: Some(canceled_at),
+                    cancellation_details: Some(cancellation_details),
+                    collection_method: Some(collection_method),
+                    created: Some(created),
+                    currency: Some(currency),
+                    customer: Some(customer),
+                    customer_account: Some(customer_account),
+                    days_until_due: Some(days_until_due),
+                    default_payment_method: Some(default_payment_method),
+                    default_source: Some(default_source),
+                    default_tax_rates: Some(default_tax_rates),
+                    description: Some(description),
+                    discounts: Some(discounts),
+                    ended_at: Some(ended_at),
+                    id: Some(id),
+                    invoice_settings: Some(invoice_settings),
+                    items: Some(items),
+                    latest_invoice: Some(latest_invoice),
+                    livemode: Some(livemode),
+                    managed_payments: Some(managed_payments),
+                    metadata: Some(metadata),
+                    next_pending_invoice_item_invoice: Some(next_pending_invoice_item_invoice),
+                    on_behalf_of: Some(on_behalf_of),
+                    pause_collection: Some(pause_collection),
+                    payment_settings: Some(payment_settings),
+                    pending_invoice_item_interval: Some(pending_invoice_item_interval),
+                    pending_setup_intent: Some(pending_setup_intent),
+                    pending_update: Some(pending_update),
+                    presentment_details: Some(presentment_details),
+                    schedule: Some(schedule),
+                    start_date: Some(start_date),
+                    status: Some(status),
+                    status_details: Some(status_details),
+                    test_clock: Some(test_clock),
+                    transfer_data: Some(transfer_data),
+                    trial_end: Some(trial_end),
+                    trial_settings: Some(trial_settings),
+                    trial_start: Some(trial_start),
+                } => Some(Self::Out {
+                    application,
+                    application_fee_percent,
+                    automatic_tax,
+                    billing_cycle_anchor,
+                    billing_cycle_anchor_config,
+                    billing_mode,
+                    billing_schedules,
+                    billing_thresholds,
+                    cancel_at,
+                    cancel_at_period_end,
+                    canceled_at,
+                    cancellation_details,
+                    collection_method,
+                    created,
+                    currency,
+                    customer,
+                    customer_account,
+                    days_until_due,
+                    default_payment_method,
+                    default_source,
+                    default_tax_rates,
+                    description,
+                    discounts,
+                    ended_at,
+                    id,
+                    invoice_settings,
+                    items,
+                    latest_invoice,
+                    livemode,
+                    managed_payments,
+                    metadata,
+                    next_pending_invoice_item_invoice,
+                    on_behalf_of,
+                    pause_collection,
+                    payment_settings,
+                    pending_invoice_item_interval,
+                    pending_setup_intent,
+                    pending_update,
+                    presentment_details,
+                    schedule,
+                    start_date,
+                    status,
+                    status_details,
+                    test_clock,
+                    transfer_data,
+                    trial_end,
+                    trial_settings,
+                    trial_start,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -537,74 +490,7 @@ const _: () = {
 
     impl FromValueOpt for Subscription {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SubscriptionBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "application" => b.application = FromValueOpt::from_value(v),
-                    "application_fee_percent" => {
-                        b.application_fee_percent = FromValueOpt::from_value(v)
-                    }
-                    "automatic_tax" => b.automatic_tax = FromValueOpt::from_value(v),
-                    "billing_cycle_anchor" => b.billing_cycle_anchor = FromValueOpt::from_value(v),
-                    "billing_cycle_anchor_config" => {
-                        b.billing_cycle_anchor_config = FromValueOpt::from_value(v)
-                    }
-                    "billing_mode" => b.billing_mode = FromValueOpt::from_value(v),
-                    "billing_schedules" => b.billing_schedules = FromValueOpt::from_value(v),
-                    "billing_thresholds" => b.billing_thresholds = FromValueOpt::from_value(v),
-                    "cancel_at" => b.cancel_at = FromValueOpt::from_value(v),
-                    "cancel_at_period_end" => b.cancel_at_period_end = FromValueOpt::from_value(v),
-                    "canceled_at" => b.canceled_at = FromValueOpt::from_value(v),
-                    "cancellation_details" => b.cancellation_details = FromValueOpt::from_value(v),
-                    "collection_method" => b.collection_method = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "customer" => b.customer = FromValueOpt::from_value(v),
-                    "customer_account" => b.customer_account = FromValueOpt::from_value(v),
-                    "days_until_due" => b.days_until_due = FromValueOpt::from_value(v),
-                    "default_payment_method" => {
-                        b.default_payment_method = FromValueOpt::from_value(v)
-                    }
-                    "default_source" => b.default_source = FromValueOpt::from_value(v),
-                    "default_tax_rates" => b.default_tax_rates = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "discounts" => b.discounts = FromValueOpt::from_value(v),
-                    "ended_at" => b.ended_at = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "invoice_settings" => b.invoice_settings = FromValueOpt::from_value(v),
-                    "items" => b.items = FromValueOpt::from_value(v),
-                    "latest_invoice" => b.latest_invoice = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "managed_payments" => b.managed_payments = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "next_pending_invoice_item_invoice" => {
-                        b.next_pending_invoice_item_invoice = FromValueOpt::from_value(v)
-                    }
-                    "on_behalf_of" => b.on_behalf_of = FromValueOpt::from_value(v),
-                    "pause_collection" => b.pause_collection = FromValueOpt::from_value(v),
-                    "payment_settings" => b.payment_settings = FromValueOpt::from_value(v),
-                    "pending_invoice_item_interval" => {
-                        b.pending_invoice_item_interval = FromValueOpt::from_value(v)
-                    }
-                    "pending_setup_intent" => b.pending_setup_intent = FromValueOpt::from_value(v),
-                    "pending_update" => b.pending_update = FromValueOpt::from_value(v),
-                    "presentment_details" => b.presentment_details = FromValueOpt::from_value(v),
-                    "schedule" => b.schedule = FromValueOpt::from_value(v),
-                    "start_date" => b.start_date = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "status_details" => b.status_details = FromValueOpt::from_value(v),
-                    "test_clock" => b.test_clock = FromValueOpt::from_value(v),
-                    "transfer_data" => b.transfer_data = FromValueOpt::from_value(v),
-                    "trial_end" => b.trial_end = FromValueOpt::from_value(v),
-                    "trial_settings" => b.trial_settings = FromValueOpt::from_value(v),
-                    "trial_start" => b.trial_start = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };
@@ -682,8 +568,8 @@ impl serde::Serialize for Subscription {
 /// A subscription that is currently in a trial period is `trialing` and moves to `active` when the trial period is over.
 ///
 ///
-/// A subscription can only enter a `paused` status [when a trial ends without a payment method](https://docs.stripe.com/billing/subscriptions/trials/free-trials#create-free-trials-without-payment).
-/// A `paused` subscription doesn't generate invoices and can be resumed after your customer adds their payment method.
+/// A subscription can enter a `paused` status in several ways, including [when a trial ends without a payment method](https://docs.stripe.com/billing/subscriptions/trials/free-trials#create-free-trials-without-payment) or when you pause it using the [pause endpoint](https://docs.stripe.com/api/subscriptions/pause).
+/// A `paused` subscription doesn't advance to a new billing period or generate invoices until it resumes.
 /// The `paused` status is different from [pausing collection](https://docs.stripe.com/billing/subscriptions/pause-payment), which still generates invoices and leaves the subscription's status unchanged.
 ///
 ///

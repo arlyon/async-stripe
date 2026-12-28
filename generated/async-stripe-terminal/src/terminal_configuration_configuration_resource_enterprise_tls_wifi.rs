@@ -92,29 +92,25 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(ca_certificate_file),
-                Some(client_certificate_file),
-                Some(private_key_file),
-                Some(private_key_file_password),
-                Some(ssid),
-            ) = (
-                self.ca_certificate_file.take(),
-                self.client_certificate_file.take(),
-                self.private_key_file.take(),
-                self.private_key_file_password.take(),
-                self.ssid.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                ca_certificate_file,
-                client_certificate_file,
-                private_key_file,
-                private_key_file_password,
-                ssid,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    ca_certificate_file: Some(ca_certificate_file),
+                    client_certificate_file: Some(client_certificate_file),
+                    private_key_file: Some(private_key_file),
+                    private_key_file_password: Some(private_key_file_password),
+                    ssid: Some(ssid),
+                } => Some(Self::Out {
+                    ca_certificate_file,
+                    client_certificate_file,
+                    private_key_file,
+                    private_key_file_password,
+                    ssid,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -135,26 +131,7 @@ const _: () = {
 
     impl FromValueOpt for TerminalConfigurationConfigurationResourceEnterpriseTlsWifi {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b =
-                TerminalConfigurationConfigurationResourceEnterpriseTlsWifiBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "ca_certificate_file" => b.ca_certificate_file = FromValueOpt::from_value(v),
-                    "client_certificate_file" => {
-                        b.client_certificate_file = FromValueOpt::from_value(v)
-                    }
-                    "private_key_file" => b.private_key_file = FromValueOpt::from_value(v),
-                    "private_key_file_password" => {
-                        b.private_key_file_password = FromValueOpt::from_value(v)
-                    }
-                    "ssid" => b.ssid = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

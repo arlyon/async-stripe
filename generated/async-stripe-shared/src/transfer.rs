@@ -160,62 +160,47 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount),
-                Some(amount_reversed),
-                Some(balance_transaction),
-                Some(created),
-                Some(currency),
-                Some(description),
-                Some(destination),
-                Some(destination_payment),
-                Some(id),
-                Some(livemode),
-                Some(metadata),
-                Some(reversals),
-                Some(reversed),
-                Some(source_transaction),
-                Some(source_type),
-                Some(transfer_group),
-            ) = (
-                self.amount,
-                self.amount_reversed,
-                self.balance_transaction.take(),
-                self.created,
-                self.currency.take(),
-                self.description.take(),
-                self.destination.take(),
-                self.destination_payment.take(),
-                self.id.take(),
-                self.livemode,
-                self.metadata.take(),
-                self.reversals.take(),
-                self.reversed,
-                self.source_transaction.take(),
-                self.source_type.take(),
-                self.transfer_group.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount,
-                amount_reversed,
-                balance_transaction,
-                created,
-                currency,
-                description,
-                destination,
-                destination_payment,
-                id,
-                livemode,
-                metadata,
-                reversals,
-                reversed,
-                source_transaction,
-                source_type,
-                transfer_group,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    amount_reversed: Some(amount_reversed),
+                    balance_transaction: Some(balance_transaction),
+                    created: Some(created),
+                    currency: Some(currency),
+                    description: Some(description),
+                    destination: Some(destination),
+                    destination_payment: Some(destination_payment),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    reversals: Some(reversals),
+                    reversed: Some(reversed),
+                    source_transaction: Some(source_transaction),
+                    source_type: Some(source_type),
+                    transfer_group: Some(transfer_group),
+                } => Some(Self::Out {
+                    amount,
+                    amount_reversed,
+                    balance_transaction,
+                    created,
+                    currency,
+                    description,
+                    destination,
+                    destination_payment,
+                    id,
+                    livemode,
+                    metadata,
+                    reversals,
+                    reversed,
+                    source_transaction,
+                    source_type,
+                    transfer_group,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -236,32 +221,7 @@ const _: () = {
 
     impl FromValueOpt for Transfer {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TransferBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "amount_reversed" => b.amount_reversed = FromValueOpt::from_value(v),
-                    "balance_transaction" => b.balance_transaction = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "destination" => b.destination = FromValueOpt::from_value(v),
-                    "destination_payment" => b.destination_payment = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "reversals" => b.reversals = FromValueOpt::from_value(v),
-                    "reversed" => b.reversed = FromValueOpt::from_value(v),
-                    "source_transaction" => b.source_transaction = FromValueOpt::from_value(v),
-                    "source_type" => b.source_type = FromValueOpt::from_value(v),
-                    "transfer_group" => b.transfer_group = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -132,50 +132,39 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(acs_transaction_id),
-                Some(ares),
-                Some(ares_trans_status),
-                Some(cryptogram),
-                Some(ds_transaction_id),
-                Some(eci),
-                Some(network_details),
-                Some(protocol_version),
-                Some(requestor_challenge_indicator),
-                Some(rreq),
-                Some(rreq_trans_status),
-                Some(three_ds_server_transaction_id),
-            ) = (
-                self.acs_transaction_id.take(),
-                self.ares.take(),
-                self.ares_trans_status.take(),
-                self.cryptogram.take(),
-                self.ds_transaction_id.take(),
-                self.eci.take(),
-                self.network_details.take(),
-                self.protocol_version.take(),
-                self.requestor_challenge_indicator.take(),
-                self.rreq.take(),
-                self.rreq_trans_status.take(),
-                self.three_ds_server_transaction_id.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                acs_transaction_id,
-                ares,
-                ares_trans_status,
-                cryptogram,
-                ds_transaction_id,
-                eci,
-                network_details,
-                protocol_version,
-                requestor_challenge_indicator,
-                rreq,
-                rreq_trans_status,
-                three_ds_server_transaction_id,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    acs_transaction_id: Some(acs_transaction_id),
+                    ares: Some(ares),
+                    ares_trans_status: Some(ares_trans_status),
+                    cryptogram: Some(cryptogram),
+                    ds_transaction_id: Some(ds_transaction_id),
+                    eci: Some(eci),
+                    network_details: Some(network_details),
+                    protocol_version: Some(protocol_version),
+                    requestor_challenge_indicator: Some(requestor_challenge_indicator),
+                    rreq: Some(rreq),
+                    rreq_trans_status: Some(rreq_trans_status),
+                    three_ds_server_transaction_id: Some(three_ds_server_transaction_id),
+                } => Some(Self::Out {
+                    acs_transaction_id,
+                    ares,
+                    ares_trans_status,
+                    cryptogram,
+                    ds_transaction_id,
+                    eci,
+                    network_details,
+                    protocol_version,
+                    requestor_challenge_indicator,
+                    rreq,
+                    rreq_trans_status,
+                    three_ds_server_transaction_id,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -196,32 +185,7 @@ const _: () = {
 
     impl FromValueOpt for ThreeDSecureStandaloneResourceOutcomeDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ThreeDSecureStandaloneResourceOutcomeDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "acs_transaction_id" => b.acs_transaction_id = FromValueOpt::from_value(v),
-                    "ares" => b.ares = FromValueOpt::from_value(v),
-                    "ares_trans_status" => b.ares_trans_status = FromValueOpt::from_value(v),
-                    "cryptogram" => b.cryptogram = FromValueOpt::from_value(v),
-                    "ds_transaction_id" => b.ds_transaction_id = FromValueOpt::from_value(v),
-                    "eci" => b.eci = FromValueOpt::from_value(v),
-                    "network_details" => b.network_details = FromValueOpt::from_value(v),
-                    "protocol_version" => b.protocol_version = FromValueOpt::from_value(v),
-                    "requestor_challenge_indicator" => {
-                        b.requestor_challenge_indicator = FromValueOpt::from_value(v)
-                    }
-                    "rreq" => b.rreq = FromValueOpt::from_value(v),
-                    "rreq_trans_status" => b.rreq_trans_status = FromValueOpt::from_value(v),
-                    "three_ds_server_transaction_id" => {
-                        b.three_ds_server_transaction_id = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

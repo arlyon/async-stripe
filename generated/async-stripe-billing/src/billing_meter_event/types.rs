@@ -99,25 +99,27 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(created),
-                Some(event_name),
-                Some(identifier),
-                Some(livemode),
-                Some(payload),
-                Some(timestamp),
-            ) = (
-                self.created,
-                self.event_name.take(),
-                self.identifier.take(),
-                self.livemode,
-                self.payload.take(),
-                self.timestamp,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { created, event_name, identifier, livemode, payload, timestamp })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    created: Some(created),
+                    event_name: Some(event_name),
+                    identifier: Some(identifier),
+                    livemode: Some(livemode),
+                    payload: Some(payload),
+                    timestamp: Some(timestamp),
+                } => Some(Self::Out {
+                    created,
+                    event_name,
+                    identifier,
+                    livemode,
+                    payload,
+                    timestamp,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -138,22 +140,7 @@ const _: () = {
 
     impl FromValueOpt for BillingMeterEvent {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = BillingMeterEventBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "event_name" => b.event_name = FromValueOpt::from_value(v),
-                    "identifier" => b.identifier = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "payload" => b.payload = FromValueOpt::from_value(v),
-                    "timestamp" => b.timestamp = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

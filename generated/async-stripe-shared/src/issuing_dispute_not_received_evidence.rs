@@ -91,29 +91,25 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(additional_documentation),
-                Some(expected_at),
-                Some(explanation),
-                Some(product_description),
-                Some(product_type),
-            ) = (
-                self.additional_documentation.take(),
-                self.expected_at,
-                self.explanation.take(),
-                self.product_description.take(),
-                self.product_type.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                additional_documentation,
-                expected_at,
-                explanation,
-                product_description,
-                product_type,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    additional_documentation: Some(additional_documentation),
+                    expected_at: Some(expected_at),
+                    explanation: Some(explanation),
+                    product_description: Some(product_description),
+                    product_type: Some(product_type),
+                } => Some(Self::Out {
+                    additional_documentation,
+                    expected_at,
+                    explanation,
+                    product_description,
+                    product_type,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -134,23 +130,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingDisputeNotReceivedEvidence {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingDisputeNotReceivedEvidenceBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "additional_documentation" => {
-                        b.additional_documentation = FromValueOpt::from_value(v)
-                    }
-                    "expected_at" => b.expected_at = FromValueOpt::from_value(v),
-                    "explanation" => b.explanation = FromValueOpt::from_value(v),
-                    "product_description" => b.product_description = FromValueOpt::from_value(v),
-                    "product_type" => b.product_type = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

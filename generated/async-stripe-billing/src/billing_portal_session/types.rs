@@ -16,6 +16,8 @@
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
 pub struct BillingPortalSession {
+    /// Behavior after the portal session expires.
+    pub after_expiration: Option<stripe_billing::PortalAfterExpiration>,
     /// The configuration used by this session, describing the features available.
     pub configuration: stripe_types::Expandable<stripe_billing::BillingPortalConfiguration>,
     /// Time at which the object was created. Measured in seconds since the Unix epoch.
@@ -53,6 +55,7 @@ impl std::fmt::Debug for BillingPortalSession {
 }
 #[doc(hidden)]
 pub struct BillingPortalSessionBuilder {
+    after_expiration: Option<Option<stripe_billing::PortalAfterExpiration>>,
     configuration: Option<stripe_types::Expandable<stripe_billing::BillingPortalConfiguration>>,
     created: Option<stripe_types::Timestamp>,
     customer: Option<String>,
@@ -106,6 +109,7 @@ const _: () = {
         type Out = BillingPortalSession;
         fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
             Ok(match k {
+                "after_expiration" => Deserialize::begin(&mut self.after_expiration),
                 "configuration" => Deserialize::begin(&mut self.configuration),
                 "created" => Deserialize::begin(&mut self.created),
                 "customer" => Deserialize::begin(&mut self.customer),
@@ -123,6 +127,7 @@ const _: () = {
 
         fn deser_default() -> Self {
             Self {
+                after_expiration: Some(None),
                 configuration: None,
                 created: None,
                 customer: None,
@@ -138,47 +143,39 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(configuration),
-                Some(created),
-                Some(customer),
-                Some(customer_account),
-                Some(flow),
-                Some(id),
-                Some(livemode),
-                Some(locale),
-                Some(on_behalf_of),
-                Some(return_url),
-                Some(url),
-            ) = (
-                self.configuration.take(),
-                self.created,
-                self.customer.take(),
-                self.customer_account.take(),
-                self.flow.take(),
-                self.id.take(),
-                self.livemode,
-                self.locale.take(),
-                self.on_behalf_of.take(),
-                self.return_url.take(),
-                self.url.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                configuration,
-                created,
-                customer,
-                customer_account,
-                flow,
-                id,
-                livemode,
-                locale,
-                on_behalf_of,
-                return_url,
-                url,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    after_expiration: Some(after_expiration),
+                    configuration: Some(configuration),
+                    created: Some(created),
+                    customer: Some(customer),
+                    customer_account: Some(customer_account),
+                    flow: Some(flow),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    locale: Some(locale),
+                    on_behalf_of: Some(on_behalf_of),
+                    return_url: Some(return_url),
+                    url: Some(url),
+                } => Some(Self::Out {
+                    after_expiration,
+                    configuration,
+                    created,
+                    customer,
+                    customer_account,
+                    flow,
+                    id,
+                    livemode,
+                    locale,
+                    on_behalf_of,
+                    return_url,
+                    url,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -199,27 +196,7 @@ const _: () = {
 
     impl FromValueOpt for BillingPortalSession {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = BillingPortalSessionBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "configuration" => b.configuration = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "customer" => b.customer = FromValueOpt::from_value(v),
-                    "customer_account" => b.customer_account = FromValueOpt::from_value(v),
-                    "flow" => b.flow = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "locale" => b.locale = FromValueOpt::from_value(v),
-                    "on_behalf_of" => b.on_behalf_of = FromValueOpt::from_value(v),
-                    "return_url" => b.return_url = FromValueOpt::from_value(v),
-                    "url" => b.url = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };
@@ -227,7 +204,8 @@ const _: () = {
 impl serde::Serialize for BillingPortalSession {
     fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
         use serde::ser::SerializeStruct;
-        let mut s = s.serialize_struct("BillingPortalSession", 12)?;
+        let mut s = s.serialize_struct("BillingPortalSession", 13)?;
+        s.serialize_field("after_expiration", &self.after_expiration)?;
         s.serialize_field("configuration", &self.configuration)?;
         s.serialize_field("created", &self.created)?;
         s.serialize_field("customer", &self.customer)?;

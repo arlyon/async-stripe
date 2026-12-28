@@ -84,15 +84,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(amount_tax_display), Some(pdf), Some(template), Some(template_version)) = (
-                self.amount_tax_display.take(),
-                self.pdf.take(),
-                self.template.take(),
-                self.template_version,
-            ) else {
-                return None;
-            };
-            Some(Self::Out { amount_tax_display, pdf, template, template_version })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount_tax_display: Some(amount_tax_display),
+                    pdf: Some(pdf),
+                    template: Some(template),
+                    template_version: Some(template_version),
+                } => Some(Self::Out { amount_tax_display, pdf, template, template_version }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -113,20 +116,7 @@ const _: () = {
 
     impl FromValueOpt for InvoicesResourceInvoiceRendering {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = InvoicesResourceInvoiceRenderingBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount_tax_display" => b.amount_tax_display = FromValueOpt::from_value(v),
-                    "pdf" => b.pdf = FromValueOpt::from_value(v),
-                    "template" => b.template = FromValueOpt::from_value(v),
-                    "template_version" => b.template_version = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

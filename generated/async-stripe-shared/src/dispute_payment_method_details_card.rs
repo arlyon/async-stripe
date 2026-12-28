@@ -82,15 +82,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(brand), Some(case_type), Some(network), Some(network_reason_code)) = (
-                self.brand.take(),
-                self.case_type.take(),
-                self.network.take(),
-                self.network_reason_code.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { brand, case_type, network, network_reason_code })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    brand: Some(brand),
+                    case_type: Some(case_type),
+                    network: Some(network),
+                    network_reason_code: Some(network_reason_code),
+                } => Some(Self::Out { brand, case_type, network, network_reason_code }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -111,20 +114,7 @@ const _: () = {
 
     impl FromValueOpt for DisputePaymentMethodDetailsCard {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = DisputePaymentMethodDetailsCardBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "brand" => b.brand = FromValueOpt::from_value(v),
-                    "case_type" => b.case_type = FromValueOpt::from_value(v),
-                    "network" => b.network = FromValueOpt::from_value(v),
-                    "network_reason_code" => b.network_reason_code = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

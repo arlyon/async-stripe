@@ -74,12 +74,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(interval), Some(interval_count)) =
-                (self.interval.take(), self.interval_count)
-            else {
-                return None;
-            };
-            Some(Self::Out { interval, interval_count })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { interval: Some(interval), interval_count: Some(interval_count) } => {
+                    Some(Self::Out { interval, interval_count })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -100,19 +103,7 @@ const _: () = {
 
     impl FromValueOpt for SubscriptionsResourceBillingSchedulesBillUntilDuration {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b =
-                SubscriptionsResourceBillingSchedulesBillUntilDurationBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "interval" => b.interval = FromValueOpt::from_value(v),
-                    "interval_count" => b.interval_count = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

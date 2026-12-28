@@ -207,80 +207,62 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(alipay_handle_redirect),
-                Some(blik_authorize),
-                Some(boleto_display_details),
-                Some(card_await_notification),
-                Some(cashapp_handle_redirect_or_display_qr_code),
-                Some(display_bank_transfer_instructions),
-                Some(klarna_display_qr_code),
-                Some(konbini_display_details),
-                Some(multibanco_display_details),
-                Some(oxxo_display_details),
-                Some(paynow_display_qr_code),
-                Some(pix_display_qr_code),
-                Some(promptpay_display_qr_code),
-                Some(redirect_to_url),
-                Some(swish_handle_redirect_or_display_qr_code),
-                Some(type_),
-                Some(upi_handle_redirect_or_display_qr_code),
-                Some(use_stripe_sdk),
-                Some(verify_with_microdeposits),
-                Some(wechat_pay_display_qr_code),
-                Some(wechat_pay_redirect_to_android_app),
-                Some(wechat_pay_redirect_to_ios_app),
-            ) = (
-                self.alipay_handle_redirect.take(),
-                self.blik_authorize,
-                self.boleto_display_details.take(),
-                self.card_await_notification,
-                self.cashapp_handle_redirect_or_display_qr_code.take(),
-                self.display_bank_transfer_instructions.take(),
-                self.klarna_display_qr_code.take(),
-                self.konbini_display_details.take(),
-                self.multibanco_display_details.take(),
-                self.oxxo_display_details.take(),
-                self.paynow_display_qr_code.take(),
-                self.pix_display_qr_code.take(),
-                self.promptpay_display_qr_code.take(),
-                self.redirect_to_url.take(),
-                self.swish_handle_redirect_or_display_qr_code.take(),
-                self.type_.take(),
-                self.upi_handle_redirect_or_display_qr_code.take(),
-                self.use_stripe_sdk.take(),
-                self.verify_with_microdeposits.take(),
-                self.wechat_pay_display_qr_code.take(),
-                self.wechat_pay_redirect_to_android_app.take(),
-                self.wechat_pay_redirect_to_ios_app.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                alipay_handle_redirect,
-                blik_authorize,
-                boleto_display_details,
-                card_await_notification,
-                cashapp_handle_redirect_or_display_qr_code,
-                display_bank_transfer_instructions,
-                klarna_display_qr_code,
-                konbini_display_details,
-                multibanco_display_details,
-                oxxo_display_details,
-                paynow_display_qr_code,
-                pix_display_qr_code,
-                promptpay_display_qr_code,
-                redirect_to_url,
-                swish_handle_redirect_or_display_qr_code,
-                type_,
-                upi_handle_redirect_or_display_qr_code,
-                use_stripe_sdk,
-                verify_with_microdeposits,
-                wechat_pay_display_qr_code,
-                wechat_pay_redirect_to_android_app,
-                wechat_pay_redirect_to_ios_app,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    alipay_handle_redirect: Some(alipay_handle_redirect),
+                    blik_authorize: Some(blik_authorize),
+                    boleto_display_details: Some(boleto_display_details),
+                    card_await_notification: Some(card_await_notification),
+                    cashapp_handle_redirect_or_display_qr_code:
+                        Some(cashapp_handle_redirect_or_display_qr_code),
+                    display_bank_transfer_instructions: Some(display_bank_transfer_instructions),
+                    klarna_display_qr_code: Some(klarna_display_qr_code),
+                    konbini_display_details: Some(konbini_display_details),
+                    multibanco_display_details: Some(multibanco_display_details),
+                    oxxo_display_details: Some(oxxo_display_details),
+                    paynow_display_qr_code: Some(paynow_display_qr_code),
+                    pix_display_qr_code: Some(pix_display_qr_code),
+                    promptpay_display_qr_code: Some(promptpay_display_qr_code),
+                    redirect_to_url: Some(redirect_to_url),
+                    swish_handle_redirect_or_display_qr_code:
+                        Some(swish_handle_redirect_or_display_qr_code),
+                    type_: Some(type_),
+                    upi_handle_redirect_or_display_qr_code:
+                        Some(upi_handle_redirect_or_display_qr_code),
+                    use_stripe_sdk: Some(use_stripe_sdk),
+                    verify_with_microdeposits: Some(verify_with_microdeposits),
+                    wechat_pay_display_qr_code: Some(wechat_pay_display_qr_code),
+                    wechat_pay_redirect_to_android_app: Some(wechat_pay_redirect_to_android_app),
+                    wechat_pay_redirect_to_ios_app: Some(wechat_pay_redirect_to_ios_app),
+                } => Some(Self::Out {
+                    alipay_handle_redirect,
+                    blik_authorize,
+                    boleto_display_details,
+                    card_await_notification,
+                    cashapp_handle_redirect_or_display_qr_code,
+                    display_bank_transfer_instructions,
+                    klarna_display_qr_code,
+                    konbini_display_details,
+                    multibanco_display_details,
+                    oxxo_display_details,
+                    paynow_display_qr_code,
+                    pix_display_qr_code,
+                    promptpay_display_qr_code,
+                    redirect_to_url,
+                    swish_handle_redirect_or_display_qr_code,
+                    type_,
+                    upi_handle_redirect_or_display_qr_code,
+                    use_stripe_sdk,
+                    verify_with_microdeposits,
+                    wechat_pay_display_qr_code,
+                    wechat_pay_redirect_to_android_app,
+                    wechat_pay_redirect_to_ios_app,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -301,70 +283,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentIntentNextAction {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentIntentNextActionBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "alipay_handle_redirect" => {
-                        b.alipay_handle_redirect = FromValueOpt::from_value(v)
-                    }
-                    "blik_authorize" => b.blik_authorize = FromValueOpt::from_value(v),
-                    "boleto_display_details" => {
-                        b.boleto_display_details = FromValueOpt::from_value(v)
-                    }
-                    "card_await_notification" => {
-                        b.card_await_notification = FromValueOpt::from_value(v)
-                    }
-                    "cashapp_handle_redirect_or_display_qr_code" => {
-                        b.cashapp_handle_redirect_or_display_qr_code = FromValueOpt::from_value(v)
-                    }
-                    "display_bank_transfer_instructions" => {
-                        b.display_bank_transfer_instructions = FromValueOpt::from_value(v)
-                    }
-                    "klarna_display_qr_code" => {
-                        b.klarna_display_qr_code = FromValueOpt::from_value(v)
-                    }
-                    "konbini_display_details" => {
-                        b.konbini_display_details = FromValueOpt::from_value(v)
-                    }
-                    "multibanco_display_details" => {
-                        b.multibanco_display_details = FromValueOpt::from_value(v)
-                    }
-                    "oxxo_display_details" => b.oxxo_display_details = FromValueOpt::from_value(v),
-                    "paynow_display_qr_code" => {
-                        b.paynow_display_qr_code = FromValueOpt::from_value(v)
-                    }
-                    "pix_display_qr_code" => b.pix_display_qr_code = FromValueOpt::from_value(v),
-                    "promptpay_display_qr_code" => {
-                        b.promptpay_display_qr_code = FromValueOpt::from_value(v)
-                    }
-                    "redirect_to_url" => b.redirect_to_url = FromValueOpt::from_value(v),
-                    "swish_handle_redirect_or_display_qr_code" => {
-                        b.swish_handle_redirect_or_display_qr_code = FromValueOpt::from_value(v)
-                    }
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    "upi_handle_redirect_or_display_qr_code" => {
-                        b.upi_handle_redirect_or_display_qr_code = FromValueOpt::from_value(v)
-                    }
-                    "use_stripe_sdk" => b.use_stripe_sdk = FromValueOpt::from_value(v),
-                    "verify_with_microdeposits" => {
-                        b.verify_with_microdeposits = FromValueOpt::from_value(v)
-                    }
-                    "wechat_pay_display_qr_code" => {
-                        b.wechat_pay_display_qr_code = FromValueOpt::from_value(v)
-                    }
-                    "wechat_pay_redirect_to_android_app" => {
-                        b.wechat_pay_redirect_to_android_app = FromValueOpt::from_value(v)
-                    }
-                    "wechat_pay_redirect_to_ios_app" => {
-                        b.wechat_pay_redirect_to_ios_app = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

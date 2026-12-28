@@ -92,23 +92,21 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(additional_document),
-                Some(details),
-                Some(details_code),
-                Some(document),
-                Some(status),
-            ) = (
-                self.additional_document.take(),
-                self.details.take(),
-                self.details_code.take(),
-                self.document.take(),
-                self.status.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { additional_document, details, details_code, document, status })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    additional_document: Some(additional_document),
+                    details: Some(details),
+                    details_code: Some(details_code),
+                    document: Some(document),
+                    status: Some(status),
+                } => {
+                    Some(Self::Out { additional_document, details, details_code, document, status })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -129,21 +127,7 @@ const _: () = {
 
     impl FromValueOpt for LegalEntityPersonVerification {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = LegalEntityPersonVerificationBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "additional_document" => b.additional_document = FromValueOpt::from_value(v),
-                    "details" => b.details = FromValueOpt::from_value(v),
-                    "details_code" => b.details_code = FromValueOpt::from_value(v),
-                    "document" => b.document = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -71,12 +71,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(disabled_reason), Some(past_due)) =
-                (self.disabled_reason.take(), self.past_due.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { disabled_reason, past_due })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { disabled_reason: Some(disabled_reason), past_due: Some(past_due) } => {
+                    Some(Self::Out { disabled_reason, past_due })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -97,18 +100,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingCardholderRequirements {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingCardholderRequirementsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "disabled_reason" => b.disabled_reason = FromValueOpt::from_value(v),
-                    "past_due" => b.past_due = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

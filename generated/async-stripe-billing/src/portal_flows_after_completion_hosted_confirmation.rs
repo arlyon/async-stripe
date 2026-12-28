@@ -67,10 +67,13 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(custom_message),) = (self.custom_message.take(),) else {
-                return None;
-            };
-            Some(Self::Out { custom_message })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { custom_message: Some(custom_message) } => Some(Self::Out { custom_message }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -91,17 +94,7 @@ const _: () = {
 
     impl FromValueOpt for PortalFlowsAfterCompletionHostedConfirmation {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PortalFlowsAfterCompletionHostedConfirmationBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "custom_message" => b.custom_message = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -89,23 +89,21 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(delivered_at),
-                Some(location),
-                Some(metric_tons),
-                Some(registry_url),
-                Some(supplier),
-            ) = (
-                self.delivered_at,
-                self.location.take(),
-                self.metric_tons.take(),
-                self.registry_url.take(),
-                self.supplier.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { delivered_at, location, metric_tons, registry_url, supplier })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    delivered_at: Some(delivered_at),
+                    location: Some(location),
+                    metric_tons: Some(metric_tons),
+                    registry_url: Some(registry_url),
+                    supplier: Some(supplier),
+                } => {
+                    Some(Self::Out { delivered_at, location, metric_tons, registry_url, supplier })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -126,21 +124,7 @@ const _: () = {
 
     impl FromValueOpt for ClimateRemovalsOrderDeliveries {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ClimateRemovalsOrderDeliveriesBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "delivered_at" => b.delivered_at = FromValueOpt::from_value(v),
-                    "location" => b.location = FromValueOpt::from_value(v),
-                    "metric_tons" => b.metric_tons = FromValueOpt::from_value(v),
-                    "registry_url" => b.registry_url = FromValueOpt::from_value(v),
-                    "supplier" => b.supplier = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

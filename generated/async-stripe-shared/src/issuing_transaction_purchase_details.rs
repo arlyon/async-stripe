@@ -94,25 +94,20 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(fleet),
-                Some(flight),
-                Some(fuel),
-                Some(lodging),
-                Some(receipt),
-                Some(reference),
-            ) = (
-                self.fleet.take(),
-                self.flight.take(),
-                self.fuel.take(),
-                self.lodging,
-                self.receipt.take(),
-                self.reference.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { fleet, flight, fuel, lodging, receipt, reference })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    fleet: Some(fleet),
+                    flight: Some(flight),
+                    fuel: Some(fuel),
+                    lodging: Some(lodging),
+                    receipt: Some(receipt),
+                    reference: Some(reference),
+                } => Some(Self::Out { fleet, flight, fuel, lodging, receipt, reference }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -133,22 +128,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingTransactionPurchaseDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingTransactionPurchaseDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "fleet" => b.fleet = FromValueOpt::from_value(v),
-                    "flight" => b.flight = FromValueOpt::from_value(v),
-                    "fuel" => b.fuel = FromValueOpt::from_value(v),
-                    "lodging" => b.lodging = FromValueOpt::from_value(v),
-                    "receipt" => b.receipt = FromValueOpt::from_value(v),
-                    "reference" => b.reference = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

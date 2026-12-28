@@ -105,35 +105,29 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(actionable),
-                Some(charge),
-                Some(created),
-                Some(fraud_type),
-                Some(id),
-                Some(livemode),
-                Some(payment_intent),
-            ) = (
-                self.actionable,
-                self.charge.take(),
-                self.created,
-                self.fraud_type.take(),
-                self.id.take(),
-                self.livemode,
-                self.payment_intent.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                actionable,
-                charge,
-                created,
-                fraud_type,
-                id,
-                livemode,
-                payment_intent,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    actionable: Some(actionable),
+                    charge: Some(charge),
+                    created: Some(created),
+                    fraud_type: Some(fraud_type),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    payment_intent: Some(payment_intent),
+                } => Some(Self::Out {
+                    actionable,
+                    charge,
+                    created,
+                    fraud_type,
+                    id,
+                    livemode,
+                    payment_intent,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -154,23 +148,7 @@ const _: () = {
 
     impl FromValueOpt for RadarEarlyFraudWarning {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = RadarEarlyFraudWarningBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "actionable" => b.actionable = FromValueOpt::from_value(v),
-                    "charge" => b.charge = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "fraud_type" => b.fraud_type = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "payment_intent" => b.payment_intent = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -100,35 +100,29 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(account_holder_name),
-                Some(bank_code),
-                Some(bank_name),
-                Some(branch_code),
-                Some(expected_debit_date),
-                Some(last4),
-                Some(suffix),
-            ) = (
-                self.account_holder_name.take(),
-                self.bank_code.take(),
-                self.bank_name.take(),
-                self.branch_code.take(),
-                self.expected_debit_date.take(),
-                self.last4.take(),
-                self.suffix.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                account_holder_name,
-                bank_code,
-                bank_name,
-                branch_code,
-                expected_debit_date,
-                last4,
-                suffix,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    account_holder_name: Some(account_holder_name),
+                    bank_code: Some(bank_code),
+                    bank_name: Some(bank_name),
+                    branch_code: Some(branch_code),
+                    expected_debit_date: Some(expected_debit_date),
+                    last4: Some(last4),
+                    suffix: Some(suffix),
+                } => Some(Self::Out {
+                    account_holder_name,
+                    bank_code,
+                    bank_name,
+                    branch_code,
+                    expected_debit_date,
+                    last4,
+                    suffix,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -149,23 +143,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentMethodDetailsPaymentRecordNzBankAccount {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentMethodDetailsPaymentRecordNzBankAccountBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "account_holder_name" => b.account_holder_name = FromValueOpt::from_value(v),
-                    "bank_code" => b.bank_code = FromValueOpt::from_value(v),
-                    "bank_name" => b.bank_name = FromValueOpt::from_value(v),
-                    "branch_code" => b.branch_code = FromValueOpt::from_value(v),
-                    "expected_debit_date" => b.expected_debit_date = FromValueOpt::from_value(v),
-                    "last4" => b.last4 = FromValueOpt::from_value(v),
-                    "suffix" => b.suffix = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

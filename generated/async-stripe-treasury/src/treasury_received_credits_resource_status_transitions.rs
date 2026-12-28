@@ -67,10 +67,13 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(posted_at),) = (self.posted_at,) else {
-                return None;
-            };
-            Some(Self::Out { posted_at })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { posted_at: Some(posted_at) } => Some(Self::Out { posted_at }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -91,17 +94,7 @@ const _: () = {
 
     impl FromValueOpt for TreasuryReceivedCreditsResourceStatusTransitions {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TreasuryReceivedCreditsResourceStatusTransitionsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "posted_at" => b.posted_at = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -108,38 +108,31 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(bank_code),
-                Some(bank_name),
-                Some(bic),
-                Some(generated_sepa_debit),
-                Some(generated_sepa_debit_mandate),
-                Some(iban_last4),
-                Some(preferred_language),
-                Some(verified_name),
-            ) = (
-                self.bank_code.take(),
-                self.bank_name.take(),
-                self.bic.take(),
-                self.generated_sepa_debit.take(),
-                self.generated_sepa_debit_mandate.take(),
-                self.iban_last4.take(),
-                self.preferred_language.take(),
-                self.verified_name.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                bank_code,
-                bank_name,
-                bic,
-                generated_sepa_debit,
-                generated_sepa_debit_mandate,
-                iban_last4,
-                preferred_language,
-                verified_name,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    bank_code: Some(bank_code),
+                    bank_name: Some(bank_name),
+                    bic: Some(bic),
+                    generated_sepa_debit: Some(generated_sepa_debit),
+                    generated_sepa_debit_mandate: Some(generated_sepa_debit_mandate),
+                    iban_last4: Some(iban_last4),
+                    preferred_language: Some(preferred_language),
+                    verified_name: Some(verified_name),
+                } => Some(Self::Out {
+                    bank_code,
+                    bank_name,
+                    bic,
+                    generated_sepa_debit,
+                    generated_sepa_debit_mandate,
+                    iban_last4,
+                    preferred_language,
+                    verified_name,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -160,26 +153,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentMethodDetailsBancontact {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentMethodDetailsBancontactBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "bank_code" => b.bank_code = FromValueOpt::from_value(v),
-                    "bank_name" => b.bank_name = FromValueOpt::from_value(v),
-                    "bic" => b.bic = FromValueOpt::from_value(v),
-                    "generated_sepa_debit" => b.generated_sepa_debit = FromValueOpt::from_value(v),
-                    "generated_sepa_debit_mandate" => {
-                        b.generated_sepa_debit_mandate = FromValueOpt::from_value(v)
-                    }
-                    "iban_last4" => b.iban_last4 = FromValueOpt::from_value(v),
-                    "preferred_language" => b.preferred_language = FromValueOpt::from_value(v),
-                    "verified_name" => b.verified_name = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

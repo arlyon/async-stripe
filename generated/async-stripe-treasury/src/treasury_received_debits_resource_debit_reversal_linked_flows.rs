@@ -69,10 +69,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(issuing_dispute),) = (self.issuing_dispute.take(),) else {
-                return None;
-            };
-            Some(Self::Out { issuing_dispute })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { issuing_dispute: Some(issuing_dispute) } => {
+                    Some(Self::Out { issuing_dispute })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -93,18 +98,7 @@ const _: () = {
 
     impl FromValueOpt for TreasuryReceivedDebitsResourceDebitReversalLinkedFlows {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b =
-                TreasuryReceivedDebitsResourceDebitReversalLinkedFlowsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "issuing_dispute" => b.issuing_dispute = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -68,10 +68,13 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(conditions),) = (self.conditions.take(),) else {
-                return None;
-            };
-            Some(Self::Out { conditions })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { conditions: Some(conditions) } => Some(Self::Out { conditions }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -92,17 +95,7 @@ const _: () = {
 
     impl FromValueOpt for PortalResourceScheduleUpdateAtPeriodEnd {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PortalResourceScheduleUpdateAtPeriodEndBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "conditions" => b.conditions = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

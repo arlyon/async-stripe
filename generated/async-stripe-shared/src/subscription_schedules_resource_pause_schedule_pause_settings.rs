@@ -79,12 +79,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(bill_for), Some(invoicing_behavior), Some(type_)) =
-                (self.bill_for.take(), self.invoicing_behavior.take(), self.type_.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { bill_for, invoicing_behavior, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    bill_for: Some(bill_for),
+                    invoicing_behavior: Some(invoicing_behavior),
+                    type_: Some(type_),
+                } => Some(Self::Out { bill_for, invoicing_behavior, type_ }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -105,20 +110,7 @@ const _: () = {
 
     impl FromValueOpt for SubscriptionSchedulesResourcePauseSchedulePauseSettings {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b =
-                SubscriptionSchedulesResourcePauseSchedulePauseSettingsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "bill_for" => b.bill_for = FromValueOpt::from_value(v),
-                    "invoicing_behavior" => b.invoicing_behavior = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

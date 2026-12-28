@@ -115,47 +115,37 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(custom_text),
-                Some(email),
-                Some(numeric),
-                Some(phone),
-                Some(required),
-                Some(selection),
-                Some(signature),
-                Some(skipped),
-                Some(text),
-                Some(toggles),
-                Some(type_),
-            ) = (
-                self.custom_text.take(),
-                self.email.take(),
-                self.numeric.take(),
-                self.phone.take(),
-                self.required,
-                self.selection.take(),
-                self.signature.take(),
-                self.skipped,
-                self.text.take(),
-                self.toggles.take(),
-                self.type_.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                custom_text,
-                email,
-                numeric,
-                phone,
-                required,
-                selection,
-                signature,
-                skipped,
-                text,
-                toggles,
-                type_,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    custom_text: Some(custom_text),
+                    email: Some(email),
+                    numeric: Some(numeric),
+                    phone: Some(phone),
+                    required: Some(required),
+                    selection: Some(selection),
+                    signature: Some(signature),
+                    skipped: Some(skipped),
+                    text: Some(text),
+                    toggles: Some(toggles),
+                    type_: Some(type_),
+                } => Some(Self::Out {
+                    custom_text,
+                    email,
+                    numeric,
+                    phone,
+                    required,
+                    selection,
+                    signature,
+                    skipped,
+                    text,
+                    toggles,
+                    type_,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -176,27 +166,7 @@ const _: () = {
 
     impl FromValueOpt for TerminalReaderReaderResourceInput {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TerminalReaderReaderResourceInputBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "custom_text" => b.custom_text = FromValueOpt::from_value(v),
-                    "email" => b.email = FromValueOpt::from_value(v),
-                    "numeric" => b.numeric = FromValueOpt::from_value(v),
-                    "phone" => b.phone = FromValueOpt::from_value(v),
-                    "required" => b.required = FromValueOpt::from_value(v),
-                    "selection" => b.selection = FromValueOpt::from_value(v),
-                    "signature" => b.signature = FromValueOpt::from_value(v),
-                    "skipped" => b.skipped = FromValueOpt::from_value(v),
-                    "text" => b.text = FromValueOpt::from_value(v),
-                    "toggles" => b.toggles = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

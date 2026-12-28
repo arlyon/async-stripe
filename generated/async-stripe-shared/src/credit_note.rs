@@ -246,113 +246,81 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount),
-                Some(amount_shipping),
-                Some(created),
-                Some(currency),
-                Some(customer),
-                Some(customer_account),
-                Some(customer_balance_transaction),
-                Some(discount_amount),
-                Some(discount_amounts),
-                Some(effective_at),
-                Some(id),
-                Some(invoice),
-                Some(lines),
-                Some(livemode),
-                Some(memo),
-                Some(metadata),
-                Some(number),
-                Some(out_of_band_amount),
-                Some(pdf),
-                Some(post_payment_amount),
-                Some(pre_payment_amount),
-                Some(pretax_credit_amounts),
-                Some(reason),
-                Some(refunds),
-                Some(shipping_cost),
-                Some(status),
-                Some(subtotal),
-                Some(subtotal_excluding_tax),
-                Some(total),
-                Some(total_excluding_tax),
-                Some(total_taxes),
-                Some(type_),
-                Some(voided_at),
-            ) = (
-                self.amount,
-                self.amount_shipping,
-                self.created,
-                self.currency.take(),
-                self.customer.take(),
-                self.customer_account.take(),
-                self.customer_balance_transaction.take(),
-                self.discount_amount,
-                self.discount_amounts.take(),
-                self.effective_at,
-                self.id.take(),
-                self.invoice.take(),
-                self.lines.take(),
-                self.livemode,
-                self.memo.take(),
-                self.metadata.take(),
-                self.number.take(),
-                self.out_of_band_amount,
-                self.pdf.take(),
-                self.post_payment_amount,
-                self.pre_payment_amount,
-                self.pretax_credit_amounts.take(),
-                self.reason.take(),
-                self.refunds.take(),
-                self.shipping_cost.take(),
-                self.status.take(),
-                self.subtotal,
-                self.subtotal_excluding_tax,
-                self.total,
-                self.total_excluding_tax,
-                self.total_taxes.take(),
-                self.type_.take(),
-                self.voided_at,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount,
-                amount_shipping,
-                created,
-                currency,
-                customer,
-                customer_account,
-                customer_balance_transaction,
-                discount_amount,
-                discount_amounts,
-                effective_at,
-                id,
-                invoice,
-                lines,
-                livemode,
-                memo,
-                metadata,
-                number,
-                out_of_band_amount,
-                pdf,
-                post_payment_amount,
-                pre_payment_amount,
-                pretax_credit_amounts,
-                reason,
-                refunds,
-                shipping_cost,
-                status,
-                subtotal,
-                subtotal_excluding_tax,
-                total,
-                total_excluding_tax,
-                total_taxes,
-                type_,
-                voided_at,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    amount_shipping: Some(amount_shipping),
+                    created: Some(created),
+                    currency: Some(currency),
+                    customer: Some(customer),
+                    customer_account: Some(customer_account),
+                    customer_balance_transaction: Some(customer_balance_transaction),
+                    discount_amount: Some(discount_amount),
+                    discount_amounts: Some(discount_amounts),
+                    effective_at: Some(effective_at),
+                    id: Some(id),
+                    invoice: Some(invoice),
+                    lines: Some(lines),
+                    livemode: Some(livemode),
+                    memo: Some(memo),
+                    metadata: Some(metadata),
+                    number: Some(number),
+                    out_of_band_amount: Some(out_of_band_amount),
+                    pdf: Some(pdf),
+                    post_payment_amount: Some(post_payment_amount),
+                    pre_payment_amount: Some(pre_payment_amount),
+                    pretax_credit_amounts: Some(pretax_credit_amounts),
+                    reason: Some(reason),
+                    refunds: Some(refunds),
+                    shipping_cost: Some(shipping_cost),
+                    status: Some(status),
+                    subtotal: Some(subtotal),
+                    subtotal_excluding_tax: Some(subtotal_excluding_tax),
+                    total: Some(total),
+                    total_excluding_tax: Some(total_excluding_tax),
+                    total_taxes: Some(total_taxes),
+                    type_: Some(type_),
+                    voided_at: Some(voided_at),
+                } => Some(Self::Out {
+                    amount,
+                    amount_shipping,
+                    created,
+                    currency,
+                    customer,
+                    customer_account,
+                    customer_balance_transaction,
+                    discount_amount,
+                    discount_amounts,
+                    effective_at,
+                    id,
+                    invoice,
+                    lines,
+                    livemode,
+                    memo,
+                    metadata,
+                    number,
+                    out_of_band_amount,
+                    pdf,
+                    post_payment_amount,
+                    pre_payment_amount,
+                    pretax_credit_amounts,
+                    reason,
+                    refunds,
+                    shipping_cost,
+                    status,
+                    subtotal,
+                    subtotal_excluding_tax,
+                    total,
+                    total_excluding_tax,
+                    total_taxes,
+                    type_,
+                    voided_at,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -373,55 +341,7 @@ const _: () = {
 
     impl FromValueOpt for CreditNote {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = CreditNoteBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "amount_shipping" => b.amount_shipping = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "customer" => b.customer = FromValueOpt::from_value(v),
-                    "customer_account" => b.customer_account = FromValueOpt::from_value(v),
-                    "customer_balance_transaction" => {
-                        b.customer_balance_transaction = FromValueOpt::from_value(v)
-                    }
-                    "discount_amount" => b.discount_amount = FromValueOpt::from_value(v),
-                    "discount_amounts" => b.discount_amounts = FromValueOpt::from_value(v),
-                    "effective_at" => b.effective_at = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "invoice" => b.invoice = FromValueOpt::from_value(v),
-                    "lines" => b.lines = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "memo" => b.memo = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "number" => b.number = FromValueOpt::from_value(v),
-                    "out_of_band_amount" => b.out_of_band_amount = FromValueOpt::from_value(v),
-                    "pdf" => b.pdf = FromValueOpt::from_value(v),
-                    "post_payment_amount" => b.post_payment_amount = FromValueOpt::from_value(v),
-                    "pre_payment_amount" => b.pre_payment_amount = FromValueOpt::from_value(v),
-                    "pretax_credit_amounts" => {
-                        b.pretax_credit_amounts = FromValueOpt::from_value(v)
-                    }
-                    "reason" => b.reason = FromValueOpt::from_value(v),
-                    "refunds" => b.refunds = FromValueOpt::from_value(v),
-                    "shipping_cost" => b.shipping_cost = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "subtotal" => b.subtotal = FromValueOpt::from_value(v),
-                    "subtotal_excluding_tax" => {
-                        b.subtotal_excluding_tax = FromValueOpt::from_value(v)
-                    }
-                    "total" => b.total = FromValueOpt::from_value(v),
-                    "total_excluding_tax" => b.total_excluding_tax = FromValueOpt::from_value(v),
-                    "total_taxes" => b.total_taxes = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    "voided_at" => b.voided_at = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

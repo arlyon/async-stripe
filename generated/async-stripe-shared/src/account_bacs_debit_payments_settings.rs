@@ -78,12 +78,16 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(display_name), Some(service_user_number)) =
-                (self.display_name.take(), self.service_user_number.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { display_name, service_user_number })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    display_name: Some(display_name),
+                    service_user_number: Some(service_user_number),
+                } => Some(Self::Out { display_name, service_user_number }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -104,18 +108,7 @@ const _: () = {
 
     impl FromValueOpt for AccountBacsDebitPaymentsSettings {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = AccountBacsDebitPaymentsSettingsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "display_name" => b.display_name = FromValueOpt::from_value(v),
-                    "service_user_number" => b.service_user_number = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

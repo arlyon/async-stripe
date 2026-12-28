@@ -76,12 +76,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(cash), Some(inbound_pending), Some(outbound_pending)) =
-                (self.cash.take(), self.inbound_pending.take(), self.outbound_pending.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { cash, inbound_pending, outbound_pending })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    cash: Some(cash),
+                    inbound_pending: Some(inbound_pending),
+                    outbound_pending: Some(outbound_pending),
+                } => Some(Self::Out { cash, inbound_pending, outbound_pending }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -102,19 +107,7 @@ const _: () = {
 
     impl FromValueOpt for TreasuryFinancialAccountsResourceBalance {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TreasuryFinancialAccountsResourceBalanceBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "cash" => b.cash = FromValueOpt::from_value(v),
-                    "inbound_pending" => b.inbound_pending = FromValueOpt::from_value(v),
-                    "outbound_pending" => b.outbound_pending = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

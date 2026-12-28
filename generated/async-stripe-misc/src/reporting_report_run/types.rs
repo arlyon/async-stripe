@@ -122,41 +122,33 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(created),
-                Some(error),
-                Some(id),
-                Some(livemode),
-                Some(parameters),
-                Some(report_type),
-                Some(result),
-                Some(status),
-                Some(succeeded_at),
-            ) = (
-                self.created,
-                self.error.take(),
-                self.id.take(),
-                self.livemode,
-                self.parameters.take(),
-                self.report_type.take(),
-                self.result.take(),
-                self.status.take(),
-                self.succeeded_at,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                created,
-                error,
-                id,
-                livemode,
-                parameters,
-                report_type,
-                result,
-                status,
-                succeeded_at,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    created: Some(created),
+                    error: Some(error),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    parameters: Some(parameters),
+                    report_type: Some(report_type),
+                    result: Some(result),
+                    status: Some(status),
+                    succeeded_at: Some(succeeded_at),
+                } => Some(Self::Out {
+                    created,
+                    error,
+                    id,
+                    livemode,
+                    parameters,
+                    report_type,
+                    result,
+                    status,
+                    succeeded_at,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -177,25 +169,7 @@ const _: () = {
 
     impl FromValueOpt for ReportingReportRun {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ReportingReportRunBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "error" => b.error = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "parameters" => b.parameters = FromValueOpt::from_value(v),
-                    "report_type" => b.report_type = FromValueOpt::from_value(v),
-                    "result" => b.result = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "succeeded_at" => b.succeeded_at = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

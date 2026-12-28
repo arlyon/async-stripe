@@ -89,12 +89,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(canceled_at), Some(failed_at), Some(posted_at), Some(returned_at)) =
-                (self.canceled_at, self.failed_at, self.posted_at, self.returned_at)
-            else {
-                return None;
-            };
-            Some(Self::Out { canceled_at, failed_at, posted_at, returned_at })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    canceled_at: Some(canceled_at),
+                    failed_at: Some(failed_at),
+                    posted_at: Some(posted_at),
+                    returned_at: Some(returned_at),
+                } => Some(Self::Out { canceled_at, failed_at, posted_at, returned_at }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -116,20 +122,7 @@ const _: () = {
 
     impl FromValueOpt for TreasuryOutboundPaymentsResourceOutboundPaymentResourceStatusTransitions {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TreasuryOutboundPaymentsResourceOutboundPaymentResourceStatusTransitionsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "canceled_at" => b.canceled_at = FromValueOpt::from_value(v),
-                    "failed_at" => b.failed_at = FromValueOpt::from_value(v),
-                    "posted_at" => b.posted_at = FromValueOpt::from_value(v),
-                    "returned_at" => b.returned_at = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

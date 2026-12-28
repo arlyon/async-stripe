@@ -105,16 +105,19 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(apple_pay), Some(dynamic_last4), Some(google_pay), Some(link), Some(type_)) = (
-                self.apple_pay.take(),
-                self.dynamic_last4.take(),
-                self.google_pay,
-                self.link,
-                self.type_.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { apple_pay, dynamic_last4, google_pay, link, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    apple_pay: Some(apple_pay),
+                    dynamic_last4: Some(dynamic_last4),
+                    google_pay: Some(google_pay),
+                    link: Some(link),
+                    type_: Some(type_),
+                } => Some(Self::Out { apple_pay, dynamic_last4, google_pay, link, type_ }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -140,21 +143,7 @@ const _: () = {
         for PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWallet
     {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWalletBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "apple_pay" => b.apple_pay = FromValueOpt::from_value(v),
-                    "dynamic_last4" => b.dynamic_last4 = FromValueOpt::from_value(v),
-                    "google_pay" => b.google_pay = FromValueOpt::from_value(v),
-                    "link" => b.link = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

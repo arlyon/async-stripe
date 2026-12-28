@@ -76,12 +76,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(account_holder_type), Some(bank), Some(transaction_id)) =
-                (self.account_holder_type.take(), self.bank.take(), self.transaction_id.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { account_holder_type, bank, transaction_id })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    account_holder_type: Some(account_holder_type),
+                    bank: Some(bank),
+                    transaction_id: Some(transaction_id),
+                } => Some(Self::Out { account_holder_type, bank, transaction_id }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -102,19 +107,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentMethodDetailsFpx {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentMethodDetailsFpxBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "account_holder_type" => b.account_holder_type = FromValueOpt::from_value(v),
-                    "bank" => b.bank = FromValueOpt::from_value(v),
-                    "transaction_id" => b.transaction_id = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

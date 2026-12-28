@@ -95,26 +95,23 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(decline_on),
-                Some(statement_descriptor_prefix),
-                Some(statement_descriptor_prefix_kana),
-                Some(statement_descriptor_prefix_kanji),
-            ) = (
-                self.decline_on,
-                self.statement_descriptor_prefix.take(),
-                self.statement_descriptor_prefix_kana.take(),
-                self.statement_descriptor_prefix_kanji.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                decline_on,
-                statement_descriptor_prefix,
-                statement_descriptor_prefix_kana,
-                statement_descriptor_prefix_kanji,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    decline_on: Some(decline_on),
+                    statement_descriptor_prefix: Some(statement_descriptor_prefix),
+                    statement_descriptor_prefix_kana: Some(statement_descriptor_prefix_kana),
+                    statement_descriptor_prefix_kanji: Some(statement_descriptor_prefix_kanji),
+                } => Some(Self::Out {
+                    decline_on,
+                    statement_descriptor_prefix,
+                    statement_descriptor_prefix_kana,
+                    statement_descriptor_prefix_kanji,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -135,26 +132,7 @@ const _: () = {
 
     impl FromValueOpt for AccountCardPaymentsSettings {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = AccountCardPaymentsSettingsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "decline_on" => b.decline_on = FromValueOpt::from_value(v),
-                    "statement_descriptor_prefix" => {
-                        b.statement_descriptor_prefix = FromValueOpt::from_value(v)
-                    }
-                    "statement_descriptor_prefix_kana" => {
-                        b.statement_descriptor_prefix_kana = FromValueOpt::from_value(v)
-                    }
-                    "statement_descriptor_prefix_kanji" => {
-                        b.statement_descriptor_prefix_kanji = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

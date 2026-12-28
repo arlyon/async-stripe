@@ -108,47 +108,37 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(bacs_debit_payments),
-                Some(branding),
-                Some(card_issuing),
-                Some(card_payments),
-                Some(dashboard),
-                Some(invoices),
-                Some(payments),
-                Some(payouts),
-                Some(paypay_payments),
-                Some(sepa_debit_payments),
-                Some(treasury),
-            ) = (
-                self.bacs_debit_payments.take(),
-                self.branding.take(),
-                self.card_issuing.take(),
-                self.card_payments.take(),
-                self.dashboard.take(),
-                self.invoices.take(),
-                self.payments.take(),
-                self.payouts.take(),
-                self.paypay_payments.take(),
-                self.sepa_debit_payments.take(),
-                self.treasury.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                bacs_debit_payments,
-                branding,
-                card_issuing,
-                card_payments,
-                dashboard,
-                invoices,
-                payments,
-                payouts,
-                paypay_payments,
-                sepa_debit_payments,
-                treasury,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    bacs_debit_payments: Some(bacs_debit_payments),
+                    branding: Some(branding),
+                    card_issuing: Some(card_issuing),
+                    card_payments: Some(card_payments),
+                    dashboard: Some(dashboard),
+                    invoices: Some(invoices),
+                    payments: Some(payments),
+                    payouts: Some(payouts),
+                    paypay_payments: Some(paypay_payments),
+                    sepa_debit_payments: Some(sepa_debit_payments),
+                    treasury: Some(treasury),
+                } => Some(Self::Out {
+                    bacs_debit_payments,
+                    branding,
+                    card_issuing,
+                    card_payments,
+                    dashboard,
+                    invoices,
+                    payments,
+                    payouts,
+                    paypay_payments,
+                    sepa_debit_payments,
+                    treasury,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -169,27 +159,7 @@ const _: () = {
 
     impl FromValueOpt for AccountSettings {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = AccountSettingsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "bacs_debit_payments" => b.bacs_debit_payments = FromValueOpt::from_value(v),
-                    "branding" => b.branding = FromValueOpt::from_value(v),
-                    "card_issuing" => b.card_issuing = FromValueOpt::from_value(v),
-                    "card_payments" => b.card_payments = FromValueOpt::from_value(v),
-                    "dashboard" => b.dashboard = FromValueOpt::from_value(v),
-                    "invoices" => b.invoices = FromValueOpt::from_value(v),
-                    "payments" => b.payments = FromValueOpt::from_value(v),
-                    "payouts" => b.payouts = FromValueOpt::from_value(v),
-                    "paypay_payments" => b.paypay_payments = FromValueOpt::from_value(v),
-                    "sepa_debit_payments" => b.sepa_debit_payments = FromValueOpt::from_value(v),
-                    "treasury" => b.treasury = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

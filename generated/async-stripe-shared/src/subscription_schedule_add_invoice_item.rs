@@ -100,35 +100,29 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(discountable),
-                Some(discounts),
-                Some(metadata),
-                Some(period),
-                Some(price),
-                Some(quantity),
-                Some(tax_rates),
-            ) = (
-                self.discountable,
-                self.discounts.take(),
-                self.metadata.take(),
-                self.period.take(),
-                self.price.take(),
-                self.quantity,
-                self.tax_rates.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                discountable,
-                discounts,
-                metadata,
-                period,
-                price,
-                quantity,
-                tax_rates,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    discountable: Some(discountable),
+                    discounts: Some(discounts),
+                    metadata: Some(metadata),
+                    period: Some(period),
+                    price: Some(price),
+                    quantity: Some(quantity),
+                    tax_rates: Some(tax_rates),
+                } => Some(Self::Out {
+                    discountable,
+                    discounts,
+                    metadata,
+                    period,
+                    price,
+                    quantity,
+                    tax_rates,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -149,23 +143,7 @@ const _: () = {
 
     impl FromValueOpt for SubscriptionScheduleAddInvoiceItem {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SubscriptionScheduleAddInvoiceItemBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "discountable" => b.discountable = FromValueOpt::from_value(v),
-                    "discounts" => b.discounts = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "period" => b.period = FromValueOpt::from_value(v),
-                    "price" => b.price = FromValueOpt::from_value(v),
-                    "quantity" => b.quantity = FromValueOpt::from_value(v),
-                    "tax_rates" => b.tax_rates = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

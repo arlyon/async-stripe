@@ -129,50 +129,39 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(card_logo),
-                Some(carrier_text),
-                Some(created),
-                Some(id),
-                Some(livemode),
-                Some(lookup_key),
-                Some(metadata),
-                Some(name),
-                Some(physical_bundle),
-                Some(preferences),
-                Some(rejection_reasons),
-                Some(status),
-            ) = (
-                self.card_logo.take(),
-                self.carrier_text.take(),
-                self.created,
-                self.id.take(),
-                self.livemode,
-                self.lookup_key.take(),
-                self.metadata.take(),
-                self.name.take(),
-                self.physical_bundle.take(),
-                self.preferences,
-                self.rejection_reasons.take(),
-                self.status.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                card_logo,
-                carrier_text,
-                created,
-                id,
-                livemode,
-                lookup_key,
-                metadata,
-                name,
-                physical_bundle,
-                preferences,
-                rejection_reasons,
-                status,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    card_logo: Some(card_logo),
+                    carrier_text: Some(carrier_text),
+                    created: Some(created),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    lookup_key: Some(lookup_key),
+                    metadata: Some(metadata),
+                    name: Some(name),
+                    physical_bundle: Some(physical_bundle),
+                    preferences: Some(preferences),
+                    rejection_reasons: Some(rejection_reasons),
+                    status: Some(status),
+                } => Some(Self::Out {
+                    card_logo,
+                    carrier_text,
+                    created,
+                    id,
+                    livemode,
+                    lookup_key,
+                    metadata,
+                    name,
+                    physical_bundle,
+                    preferences,
+                    rejection_reasons,
+                    status,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -193,28 +182,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingPersonalizationDesign {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingPersonalizationDesignBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "card_logo" => b.card_logo = FromValueOpt::from_value(v),
-                    "carrier_text" => b.carrier_text = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "lookup_key" => b.lookup_key = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "name" => b.name = FromValueOpt::from_value(v),
-                    "physical_bundle" => b.physical_bundle = FromValueOpt::from_value(v),
-                    "preferences" => b.preferences = FromValueOpt::from_value(v),
-                    "rejection_reasons" => b.rejection_reasons = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -72,12 +72,16 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(destination_duration), Some(destination_ip_address)) =
-                (self.destination_duration, self.destination_ip_address.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { destination_duration, destination_ip_address })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    destination_duration: Some(destination_duration),
+                    destination_ip_address: Some(destination_ip_address),
+                } => Some(Self::Out { destination_duration, destination_ip_address }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -98,20 +102,7 @@ const _: () = {
 
     impl FromValueOpt for ForwardedRequestContext {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ForwardedRequestContextBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "destination_duration" => b.destination_duration = FromValueOpt::from_value(v),
-                    "destination_ip_address" => {
-                        b.destination_ip_address = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

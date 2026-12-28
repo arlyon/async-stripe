@@ -94,32 +94,27 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(arrival_airport_code),
-                Some(carrier),
-                Some(departure_airport_code),
-                Some(flight_number),
-                Some(service_class),
-                Some(stopover_allowed),
-            ) = (
-                self.arrival_airport_code.take(),
-                self.carrier.take(),
-                self.departure_airport_code.take(),
-                self.flight_number.take(),
-                self.service_class.take(),
-                self.stopover_allowed,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                arrival_airport_code,
-                carrier,
-                departure_airport_code,
-                flight_number,
-                service_class,
-                stopover_allowed,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    arrival_airport_code: Some(arrival_airport_code),
+                    carrier: Some(carrier),
+                    departure_airport_code: Some(departure_airport_code),
+                    flight_number: Some(flight_number),
+                    service_class: Some(service_class),
+                    stopover_allowed: Some(stopover_allowed),
+                } => Some(Self::Out {
+                    arrival_airport_code,
+                    carrier,
+                    departure_airport_code,
+                    flight_number,
+                    service_class,
+                    stopover_allowed,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -140,24 +135,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingTransactionFlightDataLeg {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingTransactionFlightDataLegBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "arrival_airport_code" => b.arrival_airport_code = FromValueOpt::from_value(v),
-                    "carrier" => b.carrier = FromValueOpt::from_value(v),
-                    "departure_airport_code" => {
-                        b.departure_airport_code = FromValueOpt::from_value(v)
-                    }
-                    "flight_number" => b.flight_number = FromValueOpt::from_value(v),
-                    "service_class" => b.service_class = FromValueOpt::from_value(v),
-                    "stopover_allowed" => b.stopover_allowed = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

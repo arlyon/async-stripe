@@ -51,10 +51,6 @@ impl Analysis {
     pub fn item_traits(&self, item: ItemId) -> Traits {
         self.traits[&item]
     }
-
-    pub fn type_traits(&self, typ: &RustType) -> Traits {
-        type_traits(&self.traits, typ)
-    }
 }
 
 fn find_usage(rust: &RustApi) -> HashMap<ItemId, Usage> {

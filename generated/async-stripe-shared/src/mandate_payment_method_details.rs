@@ -155,80 +155,59 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(acss_debit),
-                Some(amazon_pay),
-                Some(au_becs_debit),
-                Some(bacs_debit),
-                Some(blik),
-                Some(card),
-                Some(cashapp),
-                Some(kakao_pay),
-                Some(klarna),
-                Some(kr_card),
-                Some(link),
-                Some(naver_pay),
-                Some(nz_bank_account),
-                Some(paypal),
-                Some(payto),
-                Some(pix),
-                Some(revolut_pay),
-                Some(sepa_debit),
-                Some(twint),
-                Some(type_),
-                Some(upi),
-                Some(us_bank_account),
-            ) = (
-                self.acss_debit.take(),
-                self.amazon_pay,
-                self.au_becs_debit.take(),
-                self.bacs_debit.take(),
-                self.blik.take(),
-                self.card.take(),
-                self.cashapp,
-                self.kakao_pay,
-                self.klarna,
-                self.kr_card,
-                self.link,
-                self.naver_pay,
-                self.nz_bank_account,
-                self.paypal.take(),
-                self.payto.take(),
-                self.pix.take(),
-                self.revolut_pay,
-                self.sepa_debit.take(),
-                self.twint,
-                self.type_.take(),
-                self.upi.take(),
-                self.us_bank_account.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                acss_debit,
-                amazon_pay,
-                au_becs_debit,
-                bacs_debit,
-                blik,
-                card,
-                cashapp,
-                kakao_pay,
-                klarna,
-                kr_card,
-                link,
-                naver_pay,
-                nz_bank_account,
-                paypal,
-                payto,
-                pix,
-                revolut_pay,
-                sepa_debit,
-                twint,
-                type_,
-                upi,
-                us_bank_account,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    acss_debit: Some(acss_debit),
+                    amazon_pay: Some(amazon_pay),
+                    au_becs_debit: Some(au_becs_debit),
+                    bacs_debit: Some(bacs_debit),
+                    blik: Some(blik),
+                    card: Some(card),
+                    cashapp: Some(cashapp),
+                    kakao_pay: Some(kakao_pay),
+                    klarna: Some(klarna),
+                    kr_card: Some(kr_card),
+                    link: Some(link),
+                    naver_pay: Some(naver_pay),
+                    nz_bank_account: Some(nz_bank_account),
+                    paypal: Some(paypal),
+                    payto: Some(payto),
+                    pix: Some(pix),
+                    revolut_pay: Some(revolut_pay),
+                    sepa_debit: Some(sepa_debit),
+                    twint: Some(twint),
+                    type_: Some(type_),
+                    upi: Some(upi),
+                    us_bank_account: Some(us_bank_account),
+                } => Some(Self::Out {
+                    acss_debit,
+                    amazon_pay,
+                    au_becs_debit,
+                    bacs_debit,
+                    blik,
+                    card,
+                    cashapp,
+                    kakao_pay,
+                    klarna,
+                    kr_card,
+                    link,
+                    naver_pay,
+                    nz_bank_account,
+                    paypal,
+                    payto,
+                    pix,
+                    revolut_pay,
+                    sepa_debit,
+                    twint,
+                    type_,
+                    upi,
+                    us_bank_account,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -249,38 +228,7 @@ const _: () = {
 
     impl FromValueOpt for MandatePaymentMethodDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = MandatePaymentMethodDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "acss_debit" => b.acss_debit = FromValueOpt::from_value(v),
-                    "amazon_pay" => b.amazon_pay = FromValueOpt::from_value(v),
-                    "au_becs_debit" => b.au_becs_debit = FromValueOpt::from_value(v),
-                    "bacs_debit" => b.bacs_debit = FromValueOpt::from_value(v),
-                    "blik" => b.blik = FromValueOpt::from_value(v),
-                    "card" => b.card = FromValueOpt::from_value(v),
-                    "cashapp" => b.cashapp = FromValueOpt::from_value(v),
-                    "kakao_pay" => b.kakao_pay = FromValueOpt::from_value(v),
-                    "klarna" => b.klarna = FromValueOpt::from_value(v),
-                    "kr_card" => b.kr_card = FromValueOpt::from_value(v),
-                    "link" => b.link = FromValueOpt::from_value(v),
-                    "naver_pay" => b.naver_pay = FromValueOpt::from_value(v),
-                    "nz_bank_account" => b.nz_bank_account = FromValueOpt::from_value(v),
-                    "paypal" => b.paypal = FromValueOpt::from_value(v),
-                    "payto" => b.payto = FromValueOpt::from_value(v),
-                    "pix" => b.pix = FromValueOpt::from_value(v),
-                    "revolut_pay" => b.revolut_pay = FromValueOpt::from_value(v),
-                    "sepa_debit" => b.sepa_debit = FromValueOpt::from_value(v),
-                    "twint" => b.twint = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    "upi" => b.upi = FromValueOpt::from_value(v),
-                    "us_bank_account" => b.us_bank_account = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

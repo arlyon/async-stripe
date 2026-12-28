@@ -149,59 +149,45 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(adjusted_for_overdraft),
-                Some(applied_to_payment),
-                Some(created),
-                Some(currency),
-                Some(customer),
-                Some(customer_account),
-                Some(ending_balance),
-                Some(funded),
-                Some(id),
-                Some(livemode),
-                Some(net_amount),
-                Some(refunded_from_payment),
-                Some(transferred_to_balance),
-                Some(type_),
-                Some(unapplied_from_payment),
-            ) = (
-                self.adjusted_for_overdraft.take(),
-                self.applied_to_payment.take(),
-                self.created,
-                self.currency.take(),
-                self.customer.take(),
-                self.customer_account.take(),
-                self.ending_balance,
-                self.funded.take(),
-                self.id.take(),
-                self.livemode,
-                self.net_amount,
-                self.refunded_from_payment.take(),
-                self.transferred_to_balance.take(),
-                self.type_.take(),
-                self.unapplied_from_payment.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                adjusted_for_overdraft,
-                applied_to_payment,
-                created,
-                currency,
-                customer,
-                customer_account,
-                ending_balance,
-                funded,
-                id,
-                livemode,
-                net_amount,
-                refunded_from_payment,
-                transferred_to_balance,
-                type_,
-                unapplied_from_payment,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    adjusted_for_overdraft: Some(adjusted_for_overdraft),
+                    applied_to_payment: Some(applied_to_payment),
+                    created: Some(created),
+                    currency: Some(currency),
+                    customer: Some(customer),
+                    customer_account: Some(customer_account),
+                    ending_balance: Some(ending_balance),
+                    funded: Some(funded),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    net_amount: Some(net_amount),
+                    refunded_from_payment: Some(refunded_from_payment),
+                    transferred_to_balance: Some(transferred_to_balance),
+                    type_: Some(type_),
+                    unapplied_from_payment: Some(unapplied_from_payment),
+                } => Some(Self::Out {
+                    adjusted_for_overdraft,
+                    applied_to_payment,
+                    created,
+                    currency,
+                    customer,
+                    customer_account,
+                    ending_balance,
+                    funded,
+                    id,
+                    livemode,
+                    net_amount,
+                    refunded_from_payment,
+                    transferred_to_balance,
+                    type_,
+                    unapplied_from_payment,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -222,39 +208,7 @@ const _: () = {
 
     impl FromValueOpt for CustomerCashBalanceTransaction {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = CustomerCashBalanceTransactionBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "adjusted_for_overdraft" => {
-                        b.adjusted_for_overdraft = FromValueOpt::from_value(v)
-                    }
-                    "applied_to_payment" => b.applied_to_payment = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "customer" => b.customer = FromValueOpt::from_value(v),
-                    "customer_account" => b.customer_account = FromValueOpt::from_value(v),
-                    "ending_balance" => b.ending_balance = FromValueOpt::from_value(v),
-                    "funded" => b.funded = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "net_amount" => b.net_amount = FromValueOpt::from_value(v),
-                    "refunded_from_payment" => {
-                        b.refunded_from_payment = FromValueOpt::from_value(v)
-                    }
-                    "transferred_to_balance" => {
-                        b.transferred_to_balance = FromValueOpt::from_value(v)
-                    }
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    "unapplied_from_payment" => {
-                        b.unapplied_from_payment = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -186,71 +186,53 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(active),
-                Some(amount),
-                Some(amount_decimal),
-                Some(billing_scheme),
-                Some(created),
-                Some(currency),
-                Some(id),
-                Some(interval),
-                Some(interval_count),
-                Some(livemode),
-                Some(metadata),
-                Some(meter),
-                Some(nickname),
-                Some(product),
-                Some(tiers),
-                Some(tiers_mode),
-                Some(transform_usage),
-                Some(trial_period_days),
-                Some(usage_type),
-            ) = (
-                self.active,
-                self.amount,
-                self.amount_decimal.take(),
-                self.billing_scheme.take(),
-                self.created,
-                self.currency.take(),
-                self.id.take(),
-                self.interval.take(),
-                self.interval_count,
-                self.livemode,
-                self.metadata.take(),
-                self.meter.take(),
-                self.nickname.take(),
-                self.product.take(),
-                self.tiers.take(),
-                self.tiers_mode.take(),
-                self.transform_usage.take(),
-                self.trial_period_days,
-                self.usage_type.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                active,
-                amount,
-                amount_decimal,
-                billing_scheme,
-                created,
-                currency,
-                id,
-                interval,
-                interval_count,
-                livemode,
-                metadata,
-                meter,
-                nickname,
-                product,
-                tiers,
-                tiers_mode,
-                transform_usage,
-                trial_period_days,
-                usage_type,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    active: Some(active),
+                    amount: Some(amount),
+                    amount_decimal: Some(amount_decimal),
+                    billing_scheme: Some(billing_scheme),
+                    created: Some(created),
+                    currency: Some(currency),
+                    id: Some(id),
+                    interval: Some(interval),
+                    interval_count: Some(interval_count),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    meter: Some(meter),
+                    nickname: Some(nickname),
+                    product: Some(product),
+                    tiers: Some(tiers),
+                    tiers_mode: Some(tiers_mode),
+                    transform_usage: Some(transform_usage),
+                    trial_period_days: Some(trial_period_days),
+                    usage_type: Some(usage_type),
+                } => Some(Self::Out {
+                    active,
+                    amount,
+                    amount_decimal,
+                    billing_scheme,
+                    created,
+                    currency,
+                    id,
+                    interval,
+                    interval_count,
+                    livemode,
+                    metadata,
+                    meter,
+                    nickname,
+                    product,
+                    tiers,
+                    tiers_mode,
+                    transform_usage,
+                    trial_period_days,
+                    usage_type,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -271,35 +253,7 @@ const _: () = {
 
     impl FromValueOpt for Plan {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PlanBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "active" => b.active = FromValueOpt::from_value(v),
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "amount_decimal" => b.amount_decimal = FromValueOpt::from_value(v),
-                    "billing_scheme" => b.billing_scheme = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "interval" => b.interval = FromValueOpt::from_value(v),
-                    "interval_count" => b.interval_count = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "meter" => b.meter = FromValueOpt::from_value(v),
-                    "nickname" => b.nickname = FromValueOpt::from_value(v),
-                    "product" => b.product = FromValueOpt::from_value(v),
-                    "tiers" => b.tiers = FromValueOpt::from_value(v),
-                    "tiers_mode" => b.tiers_mode = FromValueOpt::from_value(v),
-                    "transform_usage" => b.transform_usage = FromValueOpt::from_value(v),
-                    "trial_period_days" => b.trial_period_days = FromValueOpt::from_value(v),
-                    "usage_type" => b.usage_type = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -170,74 +170,55 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount),
-                Some(amount_authorized),
-                Some(amount_canceled),
-                Some(amount_failed),
-                Some(amount_guaranteed),
-                Some(amount_refunded),
-                Some(amount_requested),
-                Some(application),
-                Some(created),
-                Some(customer_details),
-                Some(customer_presence),
-                Some(description),
-                Some(id),
-                Some(livemode),
-                Some(metadata),
-                Some(payment_method_details),
-                Some(payment_record),
-                Some(processor_details),
-                Some(reported_by),
-                Some(shipping_details),
-            ) = (
-                self.amount.take(),
-                self.amount_authorized.take(),
-                self.amount_canceled.take(),
-                self.amount_failed.take(),
-                self.amount_guaranteed.take(),
-                self.amount_refunded.take(),
-                self.amount_requested.take(),
-                self.application.take(),
-                self.created,
-                self.customer_details.take(),
-                self.customer_presence.take(),
-                self.description.take(),
-                self.id.take(),
-                self.livemode,
-                self.metadata.take(),
-                self.payment_method_details.take(),
-                self.payment_record.take(),
-                self.processor_details.take(),
-                self.reported_by.take(),
-                self.shipping_details.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount,
-                amount_authorized,
-                amount_canceled,
-                amount_failed,
-                amount_guaranteed,
-                amount_refunded,
-                amount_requested,
-                application,
-                created,
-                customer_details,
-                customer_presence,
-                description,
-                id,
-                livemode,
-                metadata,
-                payment_method_details,
-                payment_record,
-                processor_details,
-                reported_by,
-                shipping_details,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    amount_authorized: Some(amount_authorized),
+                    amount_canceled: Some(amount_canceled),
+                    amount_failed: Some(amount_failed),
+                    amount_guaranteed: Some(amount_guaranteed),
+                    amount_refunded: Some(amount_refunded),
+                    amount_requested: Some(amount_requested),
+                    application: Some(application),
+                    created: Some(created),
+                    customer_details: Some(customer_details),
+                    customer_presence: Some(customer_presence),
+                    description: Some(description),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    payment_method_details: Some(payment_method_details),
+                    payment_record: Some(payment_record),
+                    processor_details: Some(processor_details),
+                    reported_by: Some(reported_by),
+                    shipping_details: Some(shipping_details),
+                } => Some(Self::Out {
+                    amount,
+                    amount_authorized,
+                    amount_canceled,
+                    amount_failed,
+                    amount_guaranteed,
+                    amount_refunded,
+                    amount_requested,
+                    application,
+                    created,
+                    customer_details,
+                    customer_presence,
+                    description,
+                    id,
+                    livemode,
+                    metadata,
+                    payment_method_details,
+                    payment_record,
+                    processor_details,
+                    reported_by,
+                    shipping_details,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -258,38 +239,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentAttemptRecord {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentAttemptRecordBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "amount_authorized" => b.amount_authorized = FromValueOpt::from_value(v),
-                    "amount_canceled" => b.amount_canceled = FromValueOpt::from_value(v),
-                    "amount_failed" => b.amount_failed = FromValueOpt::from_value(v),
-                    "amount_guaranteed" => b.amount_guaranteed = FromValueOpt::from_value(v),
-                    "amount_refunded" => b.amount_refunded = FromValueOpt::from_value(v),
-                    "amount_requested" => b.amount_requested = FromValueOpt::from_value(v),
-                    "application" => b.application = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "customer_details" => b.customer_details = FromValueOpt::from_value(v),
-                    "customer_presence" => b.customer_presence = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "payment_method_details" => {
-                        b.payment_method_details = FromValueOpt::from_value(v)
-                    }
-                    "payment_record" => b.payment_record = FromValueOpt::from_value(v),
-                    "processor_details" => b.processor_details = FromValueOpt::from_value(v),
-                    "reported_by" => b.reported_by = FromValueOpt::from_value(v),
-                    "shipping_details" => b.shipping_details = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

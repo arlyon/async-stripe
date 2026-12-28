@@ -69,10 +69,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(document), Some(id_number)) = (self.document.take(), self.id_number) else {
-                return None;
-            };
-            Some(Self::Out { document, id_number })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { document: Some(document), id_number: Some(id_number) } => {
+                    Some(Self::Out { document, id_number })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -93,18 +98,7 @@ const _: () = {
 
     impl FromValueOpt for GelatoVerificationReportOptions {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = GelatoVerificationReportOptionsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "document" => b.document = FromValueOpt::from_value(v),
-                    "id_number" => b.id_number = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -71,12 +71,16 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(confirmation_number), Some(payment_code)) =
-                (self.confirmation_number.take(), self.payment_code.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { confirmation_number, payment_code })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    confirmation_number: Some(confirmation_number),
+                    payment_code: Some(payment_code),
+                } => Some(Self::Out { confirmation_number, payment_code }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -97,18 +101,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentIntentNextActionKonbiniFamilymart {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentIntentNextActionKonbiniFamilymartBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "confirmation_number" => b.confirmation_number = FromValueOpt::from_value(v),
-                    "payment_code" => b.payment_code = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

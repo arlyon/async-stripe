@@ -96,25 +96,27 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(device_fingerprint),
-                Some(ip_address),
-                Some(location),
-                Some(name),
-                Some(phone_number),
-                Some(type_),
-            ) = (
-                self.device_fingerprint.take(),
-                self.ip_address.take(),
-                self.location.take(),
-                self.name.take(),
-                self.phone_number.take(),
-                self.type_.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { device_fingerprint, ip_address, location, name, phone_number, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    device_fingerprint: Some(device_fingerprint),
+                    ip_address: Some(ip_address),
+                    location: Some(location),
+                    name: Some(name),
+                    phone_number: Some(phone_number),
+                    type_: Some(type_),
+                } => Some(Self::Out {
+                    device_fingerprint,
+                    ip_address,
+                    location,
+                    name,
+                    phone_number,
+                    type_,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -135,22 +137,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingNetworkTokenDevice {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingNetworkTokenDeviceBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "device_fingerprint" => b.device_fingerprint = FromValueOpt::from_value(v),
-                    "ip_address" => b.ip_address = FromValueOpt::from_value(v),
-                    "location" => b.location = FromValueOpt::from_value(v),
-                    "name" => b.name = FromValueOpt::from_value(v),
-                    "phone_number" => b.phone_number = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

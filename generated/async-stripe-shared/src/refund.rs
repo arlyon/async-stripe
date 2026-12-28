@@ -11,6 +11,10 @@
 pub struct Refund {
     /// Amount, in cents (or local equivalent).
     pub amount: i64,
+    /// ID of the Connect application that created the refund.
+    /// This can differ from the application on the associated Charge or PaymentIntent.
+    /// A null value does not necessarily mean the refund was created without a Connect application.
+    pub application: Option<stripe_types::Expandable<stripe_shared::Application>>,
     /// Balance transaction that describes the impact on your account balance.
     pub balance_transaction: Option<stripe_types::Expandable<stripe_shared::BalanceTransaction>>,
     /// ID of the charge that's refunded.
@@ -74,6 +78,7 @@ impl std::fmt::Debug for Refund {
 #[doc(hidden)]
 pub struct RefundBuilder {
     amount: Option<i64>,
+    application: Option<Option<stripe_types::Expandable<stripe_shared::Application>>>,
     balance_transaction:
         Option<Option<stripe_types::Expandable<stripe_shared::BalanceTransaction>>>,
     charge: Option<Option<stripe_types::Expandable<stripe_shared::Charge>>>,
@@ -140,6 +145,7 @@ const _: () = {
         fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
             Ok(match k {
                 "amount" => Deserialize::begin(&mut self.amount),
+                "application" => Deserialize::begin(&mut self.application),
                 "balance_transaction" => Deserialize::begin(&mut self.balance_transaction),
                 "charge" => Deserialize::begin(&mut self.charge),
                 "created" => Deserialize::begin(&mut self.created),
@@ -174,6 +180,7 @@ const _: () = {
         fn deser_default() -> Self {
             Self {
                 amount: None,
+                application: Some(None),
                 balance_transaction: Some(None),
                 charge: Some(None),
                 created: None,
@@ -201,86 +208,65 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount),
-                Some(balance_transaction),
-                Some(charge),
-                Some(created),
-                Some(currency),
-                Some(customer),
-                Some(customer_account),
-                Some(description),
-                Some(destination_details),
-                Some(failure_balance_transaction),
-                Some(failure_reason),
-                Some(id),
-                Some(instructions_email),
-                Some(metadata),
-                Some(next_action),
-                Some(payment_intent),
-                Some(payment_method),
-                Some(pending_reason),
-                Some(presentment_details),
-                Some(reason),
-                Some(receipt_number),
-                Some(source_transfer_reversal),
-                Some(status),
-                Some(transfer_reversal),
-            ) = (
-                self.amount,
-                self.balance_transaction.take(),
-                self.charge.take(),
-                self.created,
-                self.currency.take(),
-                self.customer.take(),
-                self.customer_account.take(),
-                self.description.take(),
-                self.destination_details.take(),
-                self.failure_balance_transaction.take(),
-                self.failure_reason.take(),
-                self.id.take(),
-                self.instructions_email.take(),
-                self.metadata.take(),
-                self.next_action.take(),
-                self.payment_intent.take(),
-                self.payment_method.take(),
-                self.pending_reason.take(),
-                self.presentment_details.take(),
-                self.reason.take(),
-                self.receipt_number.take(),
-                self.source_transfer_reversal.take(),
-                self.status.take(),
-                self.transfer_reversal.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount,
-                balance_transaction,
-                charge,
-                created,
-                currency,
-                customer,
-                customer_account,
-                description,
-                destination_details,
-                failure_balance_transaction,
-                failure_reason,
-                id,
-                instructions_email,
-                metadata,
-                next_action,
-                payment_intent,
-                payment_method,
-                pending_reason,
-                presentment_details,
-                reason,
-                receipt_number,
-                source_transfer_reversal,
-                status,
-                transfer_reversal,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    application: Some(application),
+                    balance_transaction: Some(balance_transaction),
+                    charge: Some(charge),
+                    created: Some(created),
+                    currency: Some(currency),
+                    customer: Some(customer),
+                    customer_account: Some(customer_account),
+                    description: Some(description),
+                    destination_details: Some(destination_details),
+                    failure_balance_transaction: Some(failure_balance_transaction),
+                    failure_reason: Some(failure_reason),
+                    id: Some(id),
+                    instructions_email: Some(instructions_email),
+                    metadata: Some(metadata),
+                    next_action: Some(next_action),
+                    payment_intent: Some(payment_intent),
+                    payment_method: Some(payment_method),
+                    pending_reason: Some(pending_reason),
+                    presentment_details: Some(presentment_details),
+                    reason: Some(reason),
+                    receipt_number: Some(receipt_number),
+                    source_transfer_reversal: Some(source_transfer_reversal),
+                    status: Some(status),
+                    transfer_reversal: Some(transfer_reversal),
+                } => Some(Self::Out {
+                    amount,
+                    application,
+                    balance_transaction,
+                    charge,
+                    created,
+                    currency,
+                    customer,
+                    customer_account,
+                    description,
+                    destination_details,
+                    failure_balance_transaction,
+                    failure_reason,
+                    id,
+                    instructions_email,
+                    metadata,
+                    next_action,
+                    payment_intent,
+                    payment_method,
+                    pending_reason,
+                    presentment_details,
+                    reason,
+                    receipt_number,
+                    source_transfer_reversal,
+                    status,
+                    transfer_reversal,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -301,44 +287,7 @@ const _: () = {
 
     impl FromValueOpt for Refund {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = RefundBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "balance_transaction" => b.balance_transaction = FromValueOpt::from_value(v),
-                    "charge" => b.charge = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "customer" => b.customer = FromValueOpt::from_value(v),
-                    "customer_account" => b.customer_account = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "destination_details" => b.destination_details = FromValueOpt::from_value(v),
-                    "failure_balance_transaction" => {
-                        b.failure_balance_transaction = FromValueOpt::from_value(v)
-                    }
-                    "failure_reason" => b.failure_reason = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "instructions_email" => b.instructions_email = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "next_action" => b.next_action = FromValueOpt::from_value(v),
-                    "payment_intent" => b.payment_intent = FromValueOpt::from_value(v),
-                    "payment_method" => b.payment_method = FromValueOpt::from_value(v),
-                    "pending_reason" => b.pending_reason = FromValueOpt::from_value(v),
-                    "presentment_details" => b.presentment_details = FromValueOpt::from_value(v),
-                    "reason" => b.reason = FromValueOpt::from_value(v),
-                    "receipt_number" => b.receipt_number = FromValueOpt::from_value(v),
-                    "source_transfer_reversal" => {
-                        b.source_transfer_reversal = FromValueOpt::from_value(v)
-                    }
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "transfer_reversal" => b.transfer_reversal = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };
@@ -346,8 +295,9 @@ const _: () = {
 impl serde::Serialize for Refund {
     fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
         use serde::ser::SerializeStruct;
-        let mut s = s.serialize_struct("Refund", 25)?;
+        let mut s = s.serialize_struct("Refund", 26)?;
         s.serialize_field("amount", &self.amount)?;
+        s.serialize_field("application", &self.application)?;
         s.serialize_field("balance_transaction", &self.balance_transaction)?;
         s.serialize_field("charge", &self.charge)?;
         s.serialize_field("created", &self.created)?;

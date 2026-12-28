@@ -95,25 +95,20 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(discount_amount),
-                Some(error),
-                Some(line_items),
-                Some(shipping),
-                Some(tax),
-                Some(tip),
-            ) = (
-                self.discount_amount,
-                self.error.take(),
-                self.line_items.take(),
-                self.shipping.take(),
-                self.tax,
-                self.tip,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { discount_amount, error, line_items, shipping, tax, tip })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    discount_amount: Some(discount_amount),
+                    error: Some(error),
+                    line_items: Some(line_items),
+                    shipping: Some(shipping),
+                    tax: Some(tax),
+                    tip: Some(tip),
+                } => Some(Self::Out { discount_amount, error, line_items, shipping, tax, tip }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -134,22 +129,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentFlowsAmountDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentFlowsAmountDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "discount_amount" => b.discount_amount = FromValueOpt::from_value(v),
-                    "error" => b.error = FromValueOpt::from_value(v),
-                    "line_items" => b.line_items = FromValueOpt::from_value(v),
-                    "shipping" => b.shipping = FromValueOpt::from_value(v),
-                    "tax" => b.tax = FromValueOpt::from_value(v),
-                    "tip" => b.tip = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

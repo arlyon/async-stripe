@@ -76,12 +76,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(bank_name), Some(last4), Some(routing_number)) =
-                (self.bank_name.take(), self.last4.take(), self.routing_number.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { bank_name, last4, routing_number })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    bank_name: Some(bank_name),
+                    last4: Some(last4),
+                    routing_number: Some(routing_number),
+                } => Some(Self::Out { bank_name, last4, routing_number }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -102,19 +107,7 @@ const _: () = {
 
     impl FromValueOpt for TreasurySharedResourceInitiatingPaymentMethodDetailsUsBankAccount {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TreasurySharedResourceInitiatingPaymentMethodDetailsUsBankAccountBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "bank_name" => b.bank_name = FromValueOpt::from_value(v),
-                    "last4" => b.last4 = FromValueOpt::from_value(v),
-                    "routing_number" => b.routing_number = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

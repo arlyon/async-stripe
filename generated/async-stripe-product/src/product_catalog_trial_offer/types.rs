@@ -105,27 +105,29 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(active),
-                Some(duration),
-                Some(end_behavior),
-                Some(id),
-                Some(livemode),
-                Some(nickname),
-                Some(price),
-            ) = (
-                self.active,
-                self.duration.take(),
-                self.end_behavior.take(),
-                self.id.take(),
-                self.livemode,
-                self.nickname.take(),
-                self.price.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { active, duration, end_behavior, id, livemode, nickname, price })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    active: Some(active),
+                    duration: Some(duration),
+                    end_behavior: Some(end_behavior),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    nickname: Some(nickname),
+                    price: Some(price),
+                } => Some(Self::Out {
+                    active,
+                    duration,
+                    end_behavior,
+                    id,
+                    livemode,
+                    nickname,
+                    price,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -146,23 +148,7 @@ const _: () = {
 
     impl FromValueOpt for ProductCatalogTrialOffer {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ProductCatalogTrialOfferBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "active" => b.active = FromValueOpt::from_value(v),
-                    "duration" => b.duration = FromValueOpt::from_value(v),
-                    "end_behavior" => b.end_behavior = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "nickname" => b.nickname = FromValueOpt::from_value(v),
-                    "price" => b.price = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -76,10 +76,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(day), Some(month), Some(year)) = (self.day, self.month, self.year) else {
-                return None;
-            };
-            Some(Self::Out { day, month, year })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { day: Some(day), month: Some(month), year: Some(year) } => {
+                    Some(Self::Out { day, month, year })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -100,19 +105,7 @@ const _: () = {
 
     impl FromValueOpt for GelatoDataVerifiedOutputsDate {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = GelatoDataVerifiedOutputsDateBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "day" => b.day = FromValueOpt::from_value(v),
-                    "month" => b.month = FromValueOpt::from_value(v),
-                    "year" => b.year = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -71,10 +71,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(check_in_at), Some(nights)) = (self.check_in_at, self.nights) else {
-                return None;
-            };
-            Some(Self::Out { check_in_at, nights })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { check_in_at: Some(check_in_at), nights: Some(nights) } => {
+                    Some(Self::Out { check_in_at, nights })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -95,18 +100,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingTransactionLodgingData {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingTransactionLodgingDataBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "check_in_at" => b.check_in_at = FromValueOpt::from_value(v),
-                    "nights" => b.nights = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -87,23 +87,21 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(payment_method_options),
-                Some(payment_method_types),
-                Some(save_default_payment_method),
-            ) = (
-                self.payment_method_options.take(),
-                self.payment_method_types.take(),
-                self.save_default_payment_method.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                payment_method_options,
-                payment_method_types,
-                save_default_payment_method,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    payment_method_options: Some(payment_method_options),
+                    payment_method_types: Some(payment_method_types),
+                    save_default_payment_method: Some(save_default_payment_method),
+                } => Some(Self::Out {
+                    payment_method_options,
+                    payment_method_types,
+                    save_default_payment_method,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -124,23 +122,7 @@ const _: () = {
 
     impl FromValueOpt for SubscriptionsResourcePaymentSettings {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SubscriptionsResourcePaymentSettingsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "payment_method_options" => {
-                        b.payment_method_options = FromValueOpt::from_value(v)
-                    }
-                    "payment_method_types" => b.payment_method_types = FromValueOpt::from_value(v),
-                    "save_default_payment_method" => {
-                        b.save_default_payment_method = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };
@@ -193,6 +175,7 @@ pub enum SubscriptionsResourcePaymentSettingsPaymentMethodTypes {
     Satispay,
     SepaCreditTransfer,
     SepaDebit,
+    Sequra,
     Sofort,
     Swish,
     Twint,
@@ -250,6 +233,7 @@ impl SubscriptionsResourcePaymentSettingsPaymentMethodTypes {
             Satispay => "satispay",
             SepaCreditTransfer => "sepa_credit_transfer",
             SepaDebit => "sepa_debit",
+            Sequra => "sequra",
             Sofort => "sofort",
             Swish => "swish",
             Twint => "twint",
@@ -310,6 +294,7 @@ impl std::str::FromStr for SubscriptionsResourcePaymentSettingsPaymentMethodType
             "satispay" => Ok(Satispay),
             "sepa_credit_transfer" => Ok(SepaCreditTransfer),
             "sepa_debit" => Ok(SepaDebit),
+            "sequra" => Ok(Sequra),
             "sofort" => Ok(Sofort),
             "swish" => Ok(Swish),
             "twint" => Ok(Twint),

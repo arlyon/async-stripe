@@ -122,29 +122,31 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(bank_account),
-                Some(card),
-                Some(client_ip),
-                Some(created),
-                Some(id),
-                Some(livemode),
-                Some(type_),
-                Some(used),
-            ) = (
-                self.bank_account.take(),
-                self.card.take(),
-                self.client_ip.take(),
-                self.created,
-                self.id.take(),
-                self.livemode,
-                self.type_.take(),
-                self.used,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { bank_account, card, client_ip, created, id, livemode, type_, used })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    bank_account: Some(bank_account),
+                    card: Some(card),
+                    client_ip: Some(client_ip),
+                    created: Some(created),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    type_: Some(type_),
+                    used: Some(used),
+                } => Some(Self::Out {
+                    bank_account,
+                    card,
+                    client_ip,
+                    created,
+                    id,
+                    livemode,
+                    type_,
+                    used,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -165,24 +167,7 @@ const _: () = {
 
     impl FromValueOpt for Token {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TokenBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "bank_account" => b.bank_account = FromValueOpt::from_value(v),
-                    "card" => b.card = FromValueOpt::from_value(v),
-                    "client_ip" => b.client_ip = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    "used" => b.used = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

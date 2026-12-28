@@ -86,26 +86,23 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(cardholder_prompt_data),
-                Some(purchase_type),
-                Some(reported_breakdown),
-                Some(service_type),
-            ) = (
-                self.cardholder_prompt_data.take(),
-                self.purchase_type.take(),
-                self.reported_breakdown.take(),
-                self.service_type.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                cardholder_prompt_data,
-                purchase_type,
-                reported_breakdown,
-                service_type,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    cardholder_prompt_data: Some(cardholder_prompt_data),
+                    purchase_type: Some(purchase_type),
+                    reported_breakdown: Some(reported_breakdown),
+                    service_type: Some(service_type),
+                } => Some(Self::Out {
+                    cardholder_prompt_data,
+                    purchase_type,
+                    reported_breakdown,
+                    service_type,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -126,22 +123,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingTransactionFleetData {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingTransactionFleetDataBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "cardholder_prompt_data" => {
-                        b.cardholder_prompt_data = FromValueOpt::from_value(v)
-                    }
-                    "purchase_type" => b.purchase_type = FromValueOpt::from_value(v),
-                    "reported_breakdown" => b.reported_breakdown = FromValueOpt::from_value(v),
-                    "service_type" => b.service_type = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

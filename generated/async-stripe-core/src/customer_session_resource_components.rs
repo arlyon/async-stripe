@@ -97,35 +97,29 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(active_entitlements),
-                Some(buy_button),
-                Some(customer_portal),
-                Some(customer_sheet),
-                Some(mobile_payment_element),
-                Some(payment_element),
-                Some(pricing_table),
-            ) = (
-                self.active_entitlements,
-                self.buy_button,
-                self.customer_portal,
-                self.customer_sheet.take(),
-                self.mobile_payment_element.take(),
-                self.payment_element.take(),
-                self.pricing_table,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                active_entitlements,
-                buy_button,
-                customer_portal,
-                customer_sheet,
-                mobile_payment_element,
-                payment_element,
-                pricing_table,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    active_entitlements: Some(active_entitlements),
+                    buy_button: Some(buy_button),
+                    customer_portal: Some(customer_portal),
+                    customer_sheet: Some(customer_sheet),
+                    mobile_payment_element: Some(mobile_payment_element),
+                    payment_element: Some(payment_element),
+                    pricing_table: Some(pricing_table),
+                } => Some(Self::Out {
+                    active_entitlements,
+                    buy_button,
+                    customer_portal,
+                    customer_sheet,
+                    mobile_payment_element,
+                    payment_element,
+                    pricing_table,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -146,25 +140,7 @@ const _: () = {
 
     impl FromValueOpt for CustomerSessionResourceComponents {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = CustomerSessionResourceComponentsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "active_entitlements" => b.active_entitlements = FromValueOpt::from_value(v),
-                    "buy_button" => b.buy_button = FromValueOpt::from_value(v),
-                    "customer_portal" => b.customer_portal = FromValueOpt::from_value(v),
-                    "customer_sheet" => b.customer_sheet = FromValueOpt::from_value(v),
-                    "mobile_payment_element" => {
-                        b.mobile_payment_element = FromValueOpt::from_value(v)
-                    }
-                    "payment_element" => b.payment_element = FromValueOpt::from_value(v),
-                    "pricing_table" => b.pricing_table = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

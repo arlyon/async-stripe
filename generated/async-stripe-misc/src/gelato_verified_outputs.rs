@@ -119,47 +119,37 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(address),
-                Some(dob),
-                Some(email),
-                Some(first_name),
-                Some(id_number),
-                Some(id_number_type),
-                Some(last_name),
-                Some(phone),
-                Some(sex),
-                Some(unparsed_place_of_birth),
-                Some(unparsed_sex),
-            ) = (
-                self.address.take(),
-                self.dob,
-                self.email.take(),
-                self.first_name.take(),
-                self.id_number.take(),
-                self.id_number_type.take(),
-                self.last_name.take(),
-                self.phone.take(),
-                self.sex.take(),
-                self.unparsed_place_of_birth.take(),
-                self.unparsed_sex.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                address,
-                dob,
-                email,
-                first_name,
-                id_number,
-                id_number_type,
-                last_name,
-                phone,
-                sex,
-                unparsed_place_of_birth,
-                unparsed_sex,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    address: Some(address),
+                    dob: Some(dob),
+                    email: Some(email),
+                    first_name: Some(first_name),
+                    id_number: Some(id_number),
+                    id_number_type: Some(id_number_type),
+                    last_name: Some(last_name),
+                    phone: Some(phone),
+                    sex: Some(sex),
+                    unparsed_place_of_birth: Some(unparsed_place_of_birth),
+                    unparsed_sex: Some(unparsed_sex),
+                } => Some(Self::Out {
+                    address,
+                    dob,
+                    email,
+                    first_name,
+                    id_number,
+                    id_number_type,
+                    last_name,
+                    phone,
+                    sex,
+                    unparsed_place_of_birth,
+                    unparsed_sex,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -180,29 +170,7 @@ const _: () = {
 
     impl FromValueOpt for GelatoVerifiedOutputs {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = GelatoVerifiedOutputsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "address" => b.address = FromValueOpt::from_value(v),
-                    "dob" => b.dob = FromValueOpt::from_value(v),
-                    "email" => b.email = FromValueOpt::from_value(v),
-                    "first_name" => b.first_name = FromValueOpt::from_value(v),
-                    "id_number" => b.id_number = FromValueOpt::from_value(v),
-                    "id_number_type" => b.id_number_type = FromValueOpt::from_value(v),
-                    "last_name" => b.last_name = FromValueOpt::from_value(v),
-                    "phone" => b.phone = FromValueOpt::from_value(v),
-                    "sex" => b.sex = FromValueOpt::from_value(v),
-                    "unparsed_place_of_birth" => {
-                        b.unparsed_place_of_birth = FromValueOpt::from_value(v)
-                    }
-                    "unparsed_sex" => b.unparsed_sex = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

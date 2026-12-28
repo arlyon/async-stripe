@@ -76,12 +76,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(entitlement_feature), Some(id), Some(livemode)) =
-                (self.entitlement_feature.take(), self.id.take(), self.livemode)
-            else {
-                return None;
-            };
-            Some(Self::Out { entitlement_feature, id, livemode })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    entitlement_feature: Some(entitlement_feature),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                } => Some(Self::Out { entitlement_feature, id, livemode }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -102,19 +107,7 @@ const _: () = {
 
     impl FromValueOpt for ProductFeature {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ProductFeatureBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "entitlement_feature" => b.entitlement_feature = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

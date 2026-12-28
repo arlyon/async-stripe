@@ -89,29 +89,25 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(description),
-                Some(invoice_settings),
-                Some(metadata),
-                Some(trial_period_days),
-                Some(trial_settings),
-            ) = (
-                self.description.take(),
-                self.invoice_settings.take(),
-                self.metadata.take(),
-                self.trial_period_days,
-                self.trial_settings.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                description,
-                invoice_settings,
-                metadata,
-                trial_period_days,
-                trial_settings,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    description: Some(description),
+                    invoice_settings: Some(invoice_settings),
+                    metadata: Some(metadata),
+                    trial_period_days: Some(trial_period_days),
+                    trial_settings: Some(trial_settings),
+                } => Some(Self::Out {
+                    description,
+                    invoice_settings,
+                    metadata,
+                    trial_period_days,
+                    trial_settings,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -132,21 +128,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentLinksResourceSubscriptionData {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentLinksResourceSubscriptionDataBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "invoice_settings" => b.invoice_settings = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "trial_period_days" => b.trial_period_days = FromValueOpt::from_value(v),
-                    "trial_settings" => b.trial_settings = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

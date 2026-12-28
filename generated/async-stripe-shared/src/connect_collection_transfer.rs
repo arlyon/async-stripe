@@ -84,16 +84,19 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(amount), Some(currency), Some(destination), Some(id), Some(livemode)) = (
-                self.amount,
-                self.currency.take(),
-                self.destination.take(),
-                self.id.take(),
-                self.livemode,
-            ) else {
-                return None;
-            };
-            Some(Self::Out { amount, currency, destination, id, livemode })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    currency: Some(currency),
+                    destination: Some(destination),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                } => Some(Self::Out { amount, currency, destination, id, livemode }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -114,21 +117,7 @@ const _: () = {
 
     impl FromValueOpt for ConnectCollectionTransfer {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ConnectCollectionTransferBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "destination" => b.destination = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -76,12 +76,16 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(billing_cycle_anchor), Some(missing_payment_method)) =
-                (self.billing_cycle_anchor.take(), self.missing_payment_method.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { billing_cycle_anchor, missing_payment_method })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    billing_cycle_anchor: Some(billing_cycle_anchor),
+                    missing_payment_method: Some(missing_payment_method),
+                } => Some(Self::Out { billing_cycle_anchor, missing_payment_method }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -102,20 +106,7 @@ const _: () = {
 
     impl FromValueOpt for SubscriptionsResourceTrialSettingsEndBehavior {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SubscriptionsResourceTrialSettingsEndBehaviorBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "billing_cycle_anchor" => b.billing_cycle_anchor = FromValueOpt::from_value(v),
-                    "missing_payment_method" => {
-                        b.missing_payment_method = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

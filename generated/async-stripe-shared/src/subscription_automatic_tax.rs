@@ -77,12 +77,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(disabled_reason), Some(enabled), Some(liability)) =
-                (self.disabled_reason.take(), self.enabled, self.liability.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { disabled_reason, enabled, liability })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    disabled_reason: Some(disabled_reason),
+                    enabled: Some(enabled),
+                    liability: Some(liability),
+                } => Some(Self::Out { disabled_reason, enabled, liability }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -103,19 +108,7 @@ const _: () = {
 
     impl FromValueOpt for SubscriptionAutomaticTax {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SubscriptionAutomaticTaxBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "disabled_reason" => b.disabled_reason = FromValueOpt::from_value(v),
-                    "enabled" => b.enabled = FromValueOpt::from_value(v),
-                    "liability" => b.liability = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

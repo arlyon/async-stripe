@@ -69,11 +69,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(company), Some(individual)) = (self.company.take(), self.individual.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { company, individual })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { company: Some(company), individual: Some(individual) } => {
+                    Some(Self::Out { company, individual })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -94,18 +98,7 @@ const _: () = {
 
     impl FromValueOpt for CountrySpecVerificationFields {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = CountrySpecVerificationFieldsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "company" => b.company = FromValueOpt::from_value(v),
-                    "individual" => b.individual = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

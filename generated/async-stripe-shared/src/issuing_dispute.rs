@@ -132,50 +132,39 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount),
-                Some(balance_transactions),
-                Some(created),
-                Some(currency),
-                Some(evidence),
-                Some(id),
-                Some(livemode),
-                Some(loss_reason),
-                Some(metadata),
-                Some(status),
-                Some(transaction),
-                Some(treasury),
-            ) = (
-                self.amount,
-                self.balance_transactions.take(),
-                self.created,
-                self.currency.take(),
-                self.evidence.take(),
-                self.id.take(),
-                self.livemode,
-                self.loss_reason.take(),
-                self.metadata.take(),
-                self.status.take(),
-                self.transaction.take(),
-                self.treasury.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount,
-                balance_transactions,
-                created,
-                currency,
-                evidence,
-                id,
-                livemode,
-                loss_reason,
-                metadata,
-                status,
-                transaction,
-                treasury,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    balance_transactions: Some(balance_transactions),
+                    created: Some(created),
+                    currency: Some(currency),
+                    evidence: Some(evidence),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    loss_reason: Some(loss_reason),
+                    metadata: Some(metadata),
+                    status: Some(status),
+                    transaction: Some(transaction),
+                    treasury: Some(treasury),
+                } => Some(Self::Out {
+                    amount,
+                    balance_transactions,
+                    created,
+                    currency,
+                    evidence,
+                    id,
+                    livemode,
+                    loss_reason,
+                    metadata,
+                    status,
+                    transaction,
+                    treasury,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -196,28 +185,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingDispute {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingDisputeBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "balance_transactions" => b.balance_transactions = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "evidence" => b.evidence = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "loss_reason" => b.loss_reason = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "transaction" => b.transaction = FromValueOpt::from_value(v),
-                    "treasury" => b.treasury = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -84,12 +84,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(finalized_at), Some(marked_uncollectible_at), Some(paid_at), Some(voided_at)) =
-                (self.finalized_at, self.marked_uncollectible_at, self.paid_at, self.voided_at)
-            else {
-                return None;
-            };
-            Some(Self::Out { finalized_at, marked_uncollectible_at, paid_at, voided_at })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    finalized_at: Some(finalized_at),
+                    marked_uncollectible_at: Some(marked_uncollectible_at),
+                    paid_at: Some(paid_at),
+                    voided_at: Some(voided_at),
+                } => Some(Self::Out { finalized_at, marked_uncollectible_at, paid_at, voided_at }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -110,22 +116,7 @@ const _: () = {
 
     impl FromValueOpt for InvoicesResourceStatusTransitions {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = InvoicesResourceStatusTransitionsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "finalized_at" => b.finalized_at = FromValueOpt::from_value(v),
-                    "marked_uncollectible_at" => {
-                        b.marked_uncollectible_at = FromValueOpt::from_value(v)
-                    }
-                    "paid_at" => b.paid_at = FromValueOpt::from_value(v),
-                    "voided_at" => b.voided_at = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

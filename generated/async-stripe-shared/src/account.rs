@@ -186,80 +186,59 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(business_profile),
-                Some(business_type),
-                Some(capabilities),
-                Some(charges_enabled),
-                Some(company),
-                Some(controller),
-                Some(country),
-                Some(created),
-                Some(default_currency),
-                Some(details_submitted),
-                Some(email),
-                Some(external_accounts),
-                Some(future_requirements),
-                Some(groups),
-                Some(id),
-                Some(individual),
-                Some(metadata),
-                Some(payouts_enabled),
-                Some(requirements),
-                Some(settings),
-                Some(tos_acceptance),
-                Some(type_),
-            ) = (
-                self.business_profile.take(),
-                self.business_type.take(),
-                self.capabilities.take(),
-                self.charges_enabled,
-                self.company.take(),
-                self.controller.take(),
-                self.country.take(),
-                self.created,
-                self.default_currency.take(),
-                self.details_submitted,
-                self.email.take(),
-                self.external_accounts.take(),
-                self.future_requirements.take(),
-                self.groups.take(),
-                self.id.take(),
-                self.individual.take(),
-                self.metadata.take(),
-                self.payouts_enabled,
-                self.requirements.take(),
-                self.settings.take(),
-                self.tos_acceptance.take(),
-                self.type_.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                business_profile,
-                business_type,
-                capabilities,
-                charges_enabled,
-                company,
-                controller,
-                country,
-                created,
-                default_currency,
-                details_submitted,
-                email,
-                external_accounts,
-                future_requirements,
-                groups,
-                id,
-                individual,
-                metadata,
-                payouts_enabled,
-                requirements,
-                settings,
-                tos_acceptance,
-                type_,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    business_profile: Some(business_profile),
+                    business_type: Some(business_type),
+                    capabilities: Some(capabilities),
+                    charges_enabled: Some(charges_enabled),
+                    company: Some(company),
+                    controller: Some(controller),
+                    country: Some(country),
+                    created: Some(created),
+                    default_currency: Some(default_currency),
+                    details_submitted: Some(details_submitted),
+                    email: Some(email),
+                    external_accounts: Some(external_accounts),
+                    future_requirements: Some(future_requirements),
+                    groups: Some(groups),
+                    id: Some(id),
+                    individual: Some(individual),
+                    metadata: Some(metadata),
+                    payouts_enabled: Some(payouts_enabled),
+                    requirements: Some(requirements),
+                    settings: Some(settings),
+                    tos_acceptance: Some(tos_acceptance),
+                    type_: Some(type_),
+                } => Some(Self::Out {
+                    business_profile,
+                    business_type,
+                    capabilities,
+                    charges_enabled,
+                    company,
+                    controller,
+                    country,
+                    created,
+                    default_currency,
+                    details_submitted,
+                    email,
+                    external_accounts,
+                    future_requirements,
+                    groups,
+                    id,
+                    individual,
+                    metadata,
+                    payouts_enabled,
+                    requirements,
+                    settings,
+                    tos_acceptance,
+                    type_,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -280,38 +259,7 @@ const _: () = {
 
     impl FromValueOpt for Account {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = AccountBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "business_profile" => b.business_profile = FromValueOpt::from_value(v),
-                    "business_type" => b.business_type = FromValueOpt::from_value(v),
-                    "capabilities" => b.capabilities = FromValueOpt::from_value(v),
-                    "charges_enabled" => b.charges_enabled = FromValueOpt::from_value(v),
-                    "company" => b.company = FromValueOpt::from_value(v),
-                    "controller" => b.controller = FromValueOpt::from_value(v),
-                    "country" => b.country = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "default_currency" => b.default_currency = FromValueOpt::from_value(v),
-                    "details_submitted" => b.details_submitted = FromValueOpt::from_value(v),
-                    "email" => b.email = FromValueOpt::from_value(v),
-                    "external_accounts" => b.external_accounts = FromValueOpt::from_value(v),
-                    "future_requirements" => b.future_requirements = FromValueOpt::from_value(v),
-                    "groups" => b.groups = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "individual" => b.individual = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "payouts_enabled" => b.payouts_enabled = FromValueOpt::from_value(v),
-                    "requirements" => b.requirements = FromValueOpt::from_value(v),
-                    "settings" => b.settings = FromValueOpt::from_value(v),
-                    "tos_acceptance" => b.tos_acceptance = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -110,41 +110,33 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(account_holder_type),
-                Some(account_type),
-                Some(bank_name),
-                Some(expected_debit_date),
-                Some(fingerprint),
-                Some(last4),
-                Some(mandate),
-                Some(payment_reference),
-                Some(routing_number),
-            ) = (
-                self.account_holder_type.take(),
-                self.account_type.take(),
-                self.bank_name.take(),
-                self.expected_debit_date.take(),
-                self.fingerprint.take(),
-                self.last4.take(),
-                self.mandate.take(),
-                self.payment_reference.take(),
-                self.routing_number.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                account_holder_type,
-                account_type,
-                bank_name,
-                expected_debit_date,
-                fingerprint,
-                last4,
-                mandate,
-                payment_reference,
-                routing_number,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    account_holder_type: Some(account_holder_type),
+                    account_type: Some(account_type),
+                    bank_name: Some(bank_name),
+                    expected_debit_date: Some(expected_debit_date),
+                    fingerprint: Some(fingerprint),
+                    last4: Some(last4),
+                    mandate: Some(mandate),
+                    payment_reference: Some(payment_reference),
+                    routing_number: Some(routing_number),
+                } => Some(Self::Out {
+                    account_holder_type,
+                    account_type,
+                    bank_name,
+                    expected_debit_date,
+                    fingerprint,
+                    last4,
+                    mandate,
+                    payment_reference,
+                    routing_number,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -165,25 +157,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentMethodDetailsUsBankAccount {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentMethodDetailsUsBankAccountBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "account_holder_type" => b.account_holder_type = FromValueOpt::from_value(v),
-                    "account_type" => b.account_type = FromValueOpt::from_value(v),
-                    "bank_name" => b.bank_name = FromValueOpt::from_value(v),
-                    "expected_debit_date" => b.expected_debit_date = FromValueOpt::from_value(v),
-                    "fingerprint" => b.fingerprint = FromValueOpt::from_value(v),
-                    "last4" => b.last4 = FromValueOpt::from_value(v),
-                    "mandate" => b.mandate = FromValueOpt::from_value(v),
-                    "payment_reference" => b.payment_reference = FromValueOpt::from_value(v),
-                    "routing_number" => b.routing_number = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

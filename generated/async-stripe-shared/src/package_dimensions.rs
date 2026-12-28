@@ -79,12 +79,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(height), Some(length), Some(weight), Some(width)) =
-                (self.height, self.length, self.weight, self.width)
-            else {
-                return None;
-            };
-            Some(Self::Out { height, length, weight, width })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    height: Some(height),
+                    length: Some(length),
+                    weight: Some(weight),
+                    width: Some(width),
+                } => Some(Self::Out { height, length, weight, width }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -105,20 +111,7 @@ const _: () = {
 
     impl FromValueOpt for PackageDimensions {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PackageDimensionsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "height" => b.height = FromValueOpt::from_value(v),
-                    "length" => b.length = FromValueOpt::from_value(v),
-                    "weight" => b.weight = FromValueOpt::from_value(v),
-                    "width" => b.width = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -7,6 +7,8 @@ pub struct DisputeEvidence {
     /// Any server or activity logs showing proof that the customer accessed or downloaded the purchased digital product.
     /// This information should include IP addresses, corresponding timestamps, and any detailed recorded activity.
     pub access_activity_log: Option<String>,
+    /// Appeal evidence submitted during the appeal stage.
+    pub appeal: Option<stripe_shared::DisputeAppeal>,
     /// The billing address provided by the customer.
     pub billing_address: Option<String>,
     /// (ID of a [file upload](https://stripe.com/docs/guides/file-upload)) Your subscription cancellation policy, as shown to the customer.
@@ -78,6 +80,7 @@ impl std::fmt::Debug for DisputeEvidence {
 #[doc(hidden)]
 pub struct DisputeEvidenceBuilder {
     access_activity_log: Option<Option<String>>,
+    appeal: Option<Option<stripe_shared::DisputeAppeal>>,
     billing_address: Option<Option<String>>,
     cancellation_policy: Option<Option<stripe_types::Expandable<stripe_shared::File>>>,
     cancellation_policy_disclosure: Option<Option<String>>,
@@ -148,6 +151,7 @@ const _: () = {
         fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
             Ok(match k {
                 "access_activity_log" => Deserialize::begin(&mut self.access_activity_log),
+                "appeal" => Deserialize::begin(&mut self.appeal),
                 "billing_address" => Deserialize::begin(&mut self.billing_address),
                 "cancellation_policy" => Deserialize::begin(&mut self.cancellation_policy),
                 "cancellation_policy_disclosure" => {
@@ -194,6 +198,7 @@ const _: () = {
         fn deser_default() -> Self {
             Self {
                 access_activity_log: Some(None),
+                appeal: Some(None),
                 billing_address: Some(None),
                 cancellation_policy: Some(None),
                 cancellation_policy_disclosure: Some(None),
@@ -225,98 +230,73 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(access_activity_log),
-                Some(billing_address),
-                Some(cancellation_policy),
-                Some(cancellation_policy_disclosure),
-                Some(cancellation_rebuttal),
-                Some(customer_communication),
-                Some(customer_email_address),
-                Some(customer_name),
-                Some(customer_purchase_ip),
-                Some(customer_signature),
-                Some(duplicate_charge_documentation),
-                Some(duplicate_charge_explanation),
-                Some(duplicate_charge_id),
-                Some(enhanced_evidence),
-                Some(product_description),
-                Some(receipt),
-                Some(refund_policy),
-                Some(refund_policy_disclosure),
-                Some(refund_refusal_explanation),
-                Some(service_date),
-                Some(service_documentation),
-                Some(shipping_address),
-                Some(shipping_carrier),
-                Some(shipping_date),
-                Some(shipping_documentation),
-                Some(shipping_tracking_number),
-                Some(uncategorized_file),
-                Some(uncategorized_text),
-            ) = (
-                self.access_activity_log.take(),
-                self.billing_address.take(),
-                self.cancellation_policy.take(),
-                self.cancellation_policy_disclosure.take(),
-                self.cancellation_rebuttal.take(),
-                self.customer_communication.take(),
-                self.customer_email_address.take(),
-                self.customer_name.take(),
-                self.customer_purchase_ip.take(),
-                self.customer_signature.take(),
-                self.duplicate_charge_documentation.take(),
-                self.duplicate_charge_explanation.take(),
-                self.duplicate_charge_id.take(),
-                self.enhanced_evidence.take(),
-                self.product_description.take(),
-                self.receipt.take(),
-                self.refund_policy.take(),
-                self.refund_policy_disclosure.take(),
-                self.refund_refusal_explanation.take(),
-                self.service_date.take(),
-                self.service_documentation.take(),
-                self.shipping_address.take(),
-                self.shipping_carrier.take(),
-                self.shipping_date.take(),
-                self.shipping_documentation.take(),
-                self.shipping_tracking_number.take(),
-                self.uncategorized_file.take(),
-                self.uncategorized_text.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                access_activity_log,
-                billing_address,
-                cancellation_policy,
-                cancellation_policy_disclosure,
-                cancellation_rebuttal,
-                customer_communication,
-                customer_email_address,
-                customer_name,
-                customer_purchase_ip,
-                customer_signature,
-                duplicate_charge_documentation,
-                duplicate_charge_explanation,
-                duplicate_charge_id,
-                enhanced_evidence,
-                product_description,
-                receipt,
-                refund_policy,
-                refund_policy_disclosure,
-                refund_refusal_explanation,
-                service_date,
-                service_documentation,
-                shipping_address,
-                shipping_carrier,
-                shipping_date,
-                shipping_documentation,
-                shipping_tracking_number,
-                uncategorized_file,
-                uncategorized_text,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    access_activity_log: Some(access_activity_log),
+                    appeal: Some(appeal),
+                    billing_address: Some(billing_address),
+                    cancellation_policy: Some(cancellation_policy),
+                    cancellation_policy_disclosure: Some(cancellation_policy_disclosure),
+                    cancellation_rebuttal: Some(cancellation_rebuttal),
+                    customer_communication: Some(customer_communication),
+                    customer_email_address: Some(customer_email_address),
+                    customer_name: Some(customer_name),
+                    customer_purchase_ip: Some(customer_purchase_ip),
+                    customer_signature: Some(customer_signature),
+                    duplicate_charge_documentation: Some(duplicate_charge_documentation),
+                    duplicate_charge_explanation: Some(duplicate_charge_explanation),
+                    duplicate_charge_id: Some(duplicate_charge_id),
+                    enhanced_evidence: Some(enhanced_evidence),
+                    product_description: Some(product_description),
+                    receipt: Some(receipt),
+                    refund_policy: Some(refund_policy),
+                    refund_policy_disclosure: Some(refund_policy_disclosure),
+                    refund_refusal_explanation: Some(refund_refusal_explanation),
+                    service_date: Some(service_date),
+                    service_documentation: Some(service_documentation),
+                    shipping_address: Some(shipping_address),
+                    shipping_carrier: Some(shipping_carrier),
+                    shipping_date: Some(shipping_date),
+                    shipping_documentation: Some(shipping_documentation),
+                    shipping_tracking_number: Some(shipping_tracking_number),
+                    uncategorized_file: Some(uncategorized_file),
+                    uncategorized_text: Some(uncategorized_text),
+                } => Some(Self::Out {
+                    access_activity_log,
+                    appeal,
+                    billing_address,
+                    cancellation_policy,
+                    cancellation_policy_disclosure,
+                    cancellation_rebuttal,
+                    customer_communication,
+                    customer_email_address,
+                    customer_name,
+                    customer_purchase_ip,
+                    customer_signature,
+                    duplicate_charge_documentation,
+                    duplicate_charge_explanation,
+                    duplicate_charge_id,
+                    enhanced_evidence,
+                    product_description,
+                    receipt,
+                    refund_policy,
+                    refund_policy_disclosure,
+                    refund_refusal_explanation,
+                    service_date,
+                    service_documentation,
+                    shipping_address,
+                    shipping_carrier,
+                    shipping_date,
+                    shipping_documentation,
+                    shipping_tracking_number,
+                    uncategorized_file,
+                    uncategorized_text,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -337,66 +317,7 @@ const _: () = {
 
     impl FromValueOpt for DisputeEvidence {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = DisputeEvidenceBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "access_activity_log" => b.access_activity_log = FromValueOpt::from_value(v),
-                    "billing_address" => b.billing_address = FromValueOpt::from_value(v),
-                    "cancellation_policy" => b.cancellation_policy = FromValueOpt::from_value(v),
-                    "cancellation_policy_disclosure" => {
-                        b.cancellation_policy_disclosure = FromValueOpt::from_value(v)
-                    }
-                    "cancellation_rebuttal" => {
-                        b.cancellation_rebuttal = FromValueOpt::from_value(v)
-                    }
-                    "customer_communication" => {
-                        b.customer_communication = FromValueOpt::from_value(v)
-                    }
-                    "customer_email_address" => {
-                        b.customer_email_address = FromValueOpt::from_value(v)
-                    }
-                    "customer_name" => b.customer_name = FromValueOpt::from_value(v),
-                    "customer_purchase_ip" => b.customer_purchase_ip = FromValueOpt::from_value(v),
-                    "customer_signature" => b.customer_signature = FromValueOpt::from_value(v),
-                    "duplicate_charge_documentation" => {
-                        b.duplicate_charge_documentation = FromValueOpt::from_value(v)
-                    }
-                    "duplicate_charge_explanation" => {
-                        b.duplicate_charge_explanation = FromValueOpt::from_value(v)
-                    }
-                    "duplicate_charge_id" => b.duplicate_charge_id = FromValueOpt::from_value(v),
-                    "enhanced_evidence" => b.enhanced_evidence = FromValueOpt::from_value(v),
-                    "product_description" => b.product_description = FromValueOpt::from_value(v),
-                    "receipt" => b.receipt = FromValueOpt::from_value(v),
-                    "refund_policy" => b.refund_policy = FromValueOpt::from_value(v),
-                    "refund_policy_disclosure" => {
-                        b.refund_policy_disclosure = FromValueOpt::from_value(v)
-                    }
-                    "refund_refusal_explanation" => {
-                        b.refund_refusal_explanation = FromValueOpt::from_value(v)
-                    }
-                    "service_date" => b.service_date = FromValueOpt::from_value(v),
-                    "service_documentation" => {
-                        b.service_documentation = FromValueOpt::from_value(v)
-                    }
-                    "shipping_address" => b.shipping_address = FromValueOpt::from_value(v),
-                    "shipping_carrier" => b.shipping_carrier = FromValueOpt::from_value(v),
-                    "shipping_date" => b.shipping_date = FromValueOpt::from_value(v),
-                    "shipping_documentation" => {
-                        b.shipping_documentation = FromValueOpt::from_value(v)
-                    }
-                    "shipping_tracking_number" => {
-                        b.shipping_tracking_number = FromValueOpt::from_value(v)
-                    }
-                    "uncategorized_file" => b.uncategorized_file = FromValueOpt::from_value(v),
-                    "uncategorized_text" => b.uncategorized_text = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

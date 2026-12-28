@@ -150,59 +150,45 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(billing),
-                Some(company),
-                Some(created),
-                Some(email),
-                Some(id),
-                Some(individual),
-                Some(livemode),
-                Some(metadata),
-                Some(name),
-                Some(phone_number),
-                Some(preferred_locales),
-                Some(requirements),
-                Some(spending_controls),
-                Some(status),
-                Some(type_),
-            ) = (
-                self.billing.take(),
-                self.company,
-                self.created,
-                self.email.take(),
-                self.id.take(),
-                self.individual.take(),
-                self.livemode,
-                self.metadata.take(),
-                self.name.take(),
-                self.phone_number.take(),
-                self.preferred_locales.take(),
-                self.requirements.take(),
-                self.spending_controls.take(),
-                self.status.take(),
-                self.type_.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                billing,
-                company,
-                created,
-                email,
-                id,
-                individual,
-                livemode,
-                metadata,
-                name,
-                phone_number,
-                preferred_locales,
-                requirements,
-                spending_controls,
-                status,
-                type_,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    billing: Some(billing),
+                    company: Some(company),
+                    created: Some(created),
+                    email: Some(email),
+                    id: Some(id),
+                    individual: Some(individual),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    name: Some(name),
+                    phone_number: Some(phone_number),
+                    preferred_locales: Some(preferred_locales),
+                    requirements: Some(requirements),
+                    spending_controls: Some(spending_controls),
+                    status: Some(status),
+                    type_: Some(type_),
+                } => Some(Self::Out {
+                    billing,
+                    company,
+                    created,
+                    email,
+                    id,
+                    individual,
+                    livemode,
+                    metadata,
+                    name,
+                    phone_number,
+                    preferred_locales,
+                    requirements,
+                    spending_controls,
+                    status,
+                    type_,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -223,31 +209,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingCardholder {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingCardholderBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "billing" => b.billing = FromValueOpt::from_value(v),
-                    "company" => b.company = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "email" => b.email = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "individual" => b.individual = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "name" => b.name = FromValueOpt::from_value(v),
-                    "phone_number" => b.phone_number = FromValueOpt::from_value(v),
-                    "preferred_locales" => b.preferred_locales = FromValueOpt::from_value(v),
-                    "requirements" => b.requirements = FromValueOpt::from_value(v),
-                    "spending_controls" => b.spending_controls = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

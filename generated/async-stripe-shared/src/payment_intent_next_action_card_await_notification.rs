@@ -75,12 +75,16 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(charge_attempt_at), Some(customer_approval_required)) =
-                (self.charge_attempt_at, self.customer_approval_required)
-            else {
-                return None;
-            };
-            Some(Self::Out { charge_attempt_at, customer_approval_required })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    charge_attempt_at: Some(charge_attempt_at),
+                    customer_approval_required: Some(customer_approval_required),
+                } => Some(Self::Out { charge_attempt_at, customer_approval_required }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -101,20 +105,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentIntentNextActionCardAwaitNotification {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentIntentNextActionCardAwaitNotificationBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "charge_attempt_at" => b.charge_attempt_at = FromValueOpt::from_value(v),
-                    "customer_approval_required" => {
-                        b.customer_approval_required = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

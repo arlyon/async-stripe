@@ -240,104 +240,75 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(address),
-                Some(balance),
-                Some(business_name),
-                Some(cash_balance),
-                Some(created),
-                Some(currency),
-                Some(customer_account),
-                Some(default_source),
-                Some(delinquent),
-                Some(description),
-                Some(discount),
-                Some(email),
-                Some(id),
-                Some(individual_name),
-                Some(invoice_credit_balance),
-                Some(invoice_prefix),
-                Some(invoice_settings),
-                Some(livemode),
-                Some(metadata),
-                Some(name),
-                Some(next_invoice_sequence),
-                Some(phone),
-                Some(preferred_locales),
-                Some(shipping),
-                Some(sources),
-                Some(subscriptions),
-                Some(tax),
-                Some(tax_exempt),
-                Some(tax_ids),
-                Some(test_clock),
-            ) = (
-                self.address.take(),
-                self.balance,
-                self.business_name.take(),
-                self.cash_balance.take(),
-                self.created,
-                self.currency.take(),
-                self.customer_account.take(),
-                self.default_source.take(),
-                self.delinquent,
-                self.description.take(),
-                self.discount.take(),
-                self.email.take(),
-                self.id.take(),
-                self.individual_name.take(),
-                self.invoice_credit_balance.take(),
-                self.invoice_prefix.take(),
-                self.invoice_settings.take(),
-                self.livemode,
-                self.metadata.take(),
-                self.name.take(),
-                self.next_invoice_sequence,
-                self.phone.take(),
-                self.preferred_locales.take(),
-                self.shipping.take(),
-                self.sources.take(),
-                self.subscriptions.take(),
-                self.tax.take(),
-                self.tax_exempt.take(),
-                self.tax_ids.take(),
-                self.test_clock.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                address,
-                balance,
-                business_name,
-                cash_balance,
-                created,
-                currency,
-                customer_account,
-                default_source,
-                delinquent,
-                description,
-                discount,
-                email,
-                id,
-                individual_name,
-                invoice_credit_balance,
-                invoice_prefix,
-                invoice_settings,
-                livemode,
-                metadata,
-                name,
-                next_invoice_sequence,
-                phone,
-                preferred_locales,
-                shipping,
-                sources,
-                subscriptions,
-                tax,
-                tax_exempt,
-                tax_ids,
-                test_clock,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    address: Some(address),
+                    balance: Some(balance),
+                    business_name: Some(business_name),
+                    cash_balance: Some(cash_balance),
+                    created: Some(created),
+                    currency: Some(currency),
+                    customer_account: Some(customer_account),
+                    default_source: Some(default_source),
+                    delinquent: Some(delinquent),
+                    description: Some(description),
+                    discount: Some(discount),
+                    email: Some(email),
+                    id: Some(id),
+                    individual_name: Some(individual_name),
+                    invoice_credit_balance: Some(invoice_credit_balance),
+                    invoice_prefix: Some(invoice_prefix),
+                    invoice_settings: Some(invoice_settings),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    name: Some(name),
+                    next_invoice_sequence: Some(next_invoice_sequence),
+                    phone: Some(phone),
+                    preferred_locales: Some(preferred_locales),
+                    shipping: Some(shipping),
+                    sources: Some(sources),
+                    subscriptions: Some(subscriptions),
+                    tax: Some(tax),
+                    tax_exempt: Some(tax_exempt),
+                    tax_ids: Some(tax_ids),
+                    test_clock: Some(test_clock),
+                } => Some(Self::Out {
+                    address,
+                    balance,
+                    business_name,
+                    cash_balance,
+                    created,
+                    currency,
+                    customer_account,
+                    default_source,
+                    delinquent,
+                    description,
+                    discount,
+                    email,
+                    id,
+                    individual_name,
+                    invoice_credit_balance,
+                    invoice_prefix,
+                    invoice_settings,
+                    livemode,
+                    metadata,
+                    name,
+                    next_invoice_sequence,
+                    phone,
+                    preferred_locales,
+                    shipping,
+                    sources,
+                    subscriptions,
+                    tax,
+                    tax_exempt,
+                    tax_ids,
+                    test_clock,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -358,50 +329,7 @@ const _: () = {
 
     impl FromValueOpt for Customer {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = CustomerBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "address" => b.address = FromValueOpt::from_value(v),
-                    "balance" => b.balance = FromValueOpt::from_value(v),
-                    "business_name" => b.business_name = FromValueOpt::from_value(v),
-                    "cash_balance" => b.cash_balance = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "customer_account" => b.customer_account = FromValueOpt::from_value(v),
-                    "default_source" => b.default_source = FromValueOpt::from_value(v),
-                    "delinquent" => b.delinquent = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "discount" => b.discount = FromValueOpt::from_value(v),
-                    "email" => b.email = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "individual_name" => b.individual_name = FromValueOpt::from_value(v),
-                    "invoice_credit_balance" => {
-                        b.invoice_credit_balance = FromValueOpt::from_value(v)
-                    }
-                    "invoice_prefix" => b.invoice_prefix = FromValueOpt::from_value(v),
-                    "invoice_settings" => b.invoice_settings = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "name" => b.name = FromValueOpt::from_value(v),
-                    "next_invoice_sequence" => {
-                        b.next_invoice_sequence = FromValueOpt::from_value(v)
-                    }
-                    "phone" => b.phone = FromValueOpt::from_value(v),
-                    "preferred_locales" => b.preferred_locales = FromValueOpt::from_value(v),
-                    "shipping" => b.shipping = FromValueOpt::from_value(v),
-                    "sources" => b.sources = FromValueOpt::from_value(v),
-                    "subscriptions" => b.subscriptions = FromValueOpt::from_value(v),
-                    "tax" => b.tax = FromValueOpt::from_value(v),
-                    "tax_exempt" => b.tax_exempt = FromValueOpt::from_value(v),
-                    "tax_ids" => b.tax_ids = FromValueOpt::from_value(v),
-                    "test_clock" => b.test_clock = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

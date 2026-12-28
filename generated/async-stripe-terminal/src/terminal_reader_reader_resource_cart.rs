@@ -83,12 +83,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(currency), Some(line_items), Some(tax), Some(total)) =
-                (self.currency.take(), self.line_items.take(), self.tax, self.total)
-            else {
-                return None;
-            };
-            Some(Self::Out { currency, line_items, tax, total })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    currency: Some(currency),
+                    line_items: Some(line_items),
+                    tax: Some(tax),
+                    total: Some(total),
+                } => Some(Self::Out { currency, line_items, tax, total }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -109,20 +115,7 @@ const _: () = {
 
     impl FromValueOpt for TerminalReaderReaderResourceCart {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TerminalReaderReaderResourceCartBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "line_items" => b.line_items = FromValueOpt::from_value(v),
-                    "tax" => b.tax = FromValueOpt::from_value(v),
-                    "total" => b.total = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

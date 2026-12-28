@@ -98,27 +98,21 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(dropdown),
-                Some(key),
-                Some(label),
-                Some(numeric),
-                Some(optional),
-                Some(text),
-                Some(type_),
-            ) = (
-                self.dropdown.take(),
-                self.key.take(),
-                self.label.take(),
-                self.numeric.take(),
-                self.optional,
-                self.text.take(),
-                self.type_.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { dropdown, key, label, numeric, optional, text, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    dropdown: Some(dropdown),
+                    key: Some(key),
+                    label: Some(label),
+                    numeric: Some(numeric),
+                    optional: Some(optional),
+                    text: Some(text),
+                    type_: Some(type_),
+                } => Some(Self::Out { dropdown, key, label, numeric, optional, text, type_ }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -139,23 +133,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentPagesCheckoutSessionCustomFields {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentPagesCheckoutSessionCustomFieldsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "dropdown" => b.dropdown = FromValueOpt::from_value(v),
-                    "key" => b.key = FromValueOpt::from_value(v),
-                    "label" => b.label = FromValueOpt::from_value(v),
-                    "numeric" => b.numeric = FromValueOpt::from_value(v),
-                    "optional" => b.optional = FromValueOpt::from_value(v),
-                    "text" => b.text = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

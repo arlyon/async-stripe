@@ -148,47 +148,37 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(capture_method),
-                Some(installments),
-                Some(request_extended_authorization),
-                Some(request_incremental_authorization),
-                Some(request_multicapture),
-                Some(request_overcapture),
-                Some(request_three_d_secure),
-                Some(restrictions),
-                Some(setup_future_usage),
-                Some(statement_descriptor_suffix_kana),
-                Some(statement_descriptor_suffix_kanji),
-            ) = (
-                self.capture_method.take(),
-                self.installments,
-                self.request_extended_authorization.take(),
-                self.request_incremental_authorization.take(),
-                self.request_multicapture.take(),
-                self.request_overcapture.take(),
-                self.request_three_d_secure.take(),
-                self.restrictions.take(),
-                self.setup_future_usage.take(),
-                self.statement_descriptor_suffix_kana.take(),
-                self.statement_descriptor_suffix_kanji.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                capture_method,
-                installments,
-                request_extended_authorization,
-                request_incremental_authorization,
-                request_multicapture,
-                request_overcapture,
-                request_three_d_secure,
-                restrictions,
-                setup_future_usage,
-                statement_descriptor_suffix_kana,
-                statement_descriptor_suffix_kanji,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    capture_method: Some(capture_method),
+                    installments: Some(installments),
+                    request_extended_authorization: Some(request_extended_authorization),
+                    request_incremental_authorization: Some(request_incremental_authorization),
+                    request_multicapture: Some(request_multicapture),
+                    request_overcapture: Some(request_overcapture),
+                    request_three_d_secure: Some(request_three_d_secure),
+                    restrictions: Some(restrictions),
+                    setup_future_usage: Some(setup_future_usage),
+                    statement_descriptor_suffix_kana: Some(statement_descriptor_suffix_kana),
+                    statement_descriptor_suffix_kanji: Some(statement_descriptor_suffix_kanji),
+                } => Some(Self::Out {
+                    capture_method,
+                    installments,
+                    request_extended_authorization,
+                    request_incremental_authorization,
+                    request_multicapture,
+                    request_overcapture,
+                    request_three_d_secure,
+                    restrictions,
+                    setup_future_usage,
+                    statement_descriptor_suffix_kana,
+                    statement_descriptor_suffix_kanji,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -209,37 +199,7 @@ const _: () = {
 
     impl FromValueOpt for CheckoutCardPaymentMethodOptions {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = CheckoutCardPaymentMethodOptionsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "capture_method" => b.capture_method = FromValueOpt::from_value(v),
-                    "installments" => b.installments = FromValueOpt::from_value(v),
-                    "request_extended_authorization" => {
-                        b.request_extended_authorization = FromValueOpt::from_value(v)
-                    }
-                    "request_incremental_authorization" => {
-                        b.request_incremental_authorization = FromValueOpt::from_value(v)
-                    }
-                    "request_multicapture" => b.request_multicapture = FromValueOpt::from_value(v),
-                    "request_overcapture" => b.request_overcapture = FromValueOpt::from_value(v),
-                    "request_three_d_secure" => {
-                        b.request_three_d_secure = FromValueOpt::from_value(v)
-                    }
-                    "restrictions" => b.restrictions = FromValueOpt::from_value(v),
-                    "setup_future_usage" => b.setup_future_usage = FromValueOpt::from_value(v),
-                    "statement_descriptor_suffix_kana" => {
-                        b.statement_descriptor_suffix_kana = FromValueOpt::from_value(v)
-                    }
-                    "statement_descriptor_suffix_kanji" => {
-                        b.statement_descriptor_suffix_kanji = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

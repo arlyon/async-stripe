@@ -71,12 +71,16 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(available), Some(display_preference)) =
-                (self.available, self.display_preference.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { available, display_preference })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    available: Some(available),
+                    display_preference: Some(display_preference),
+                } => Some(Self::Out { available, display_preference }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -97,18 +101,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentMethodConfigResourcePaymentMethodProperties {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentMethodConfigResourcePaymentMethodPropertiesBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "available" => b.available = FromValueOpt::from_value(v),
-                    "display_preference" => b.display_preference = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

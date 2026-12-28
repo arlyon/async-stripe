@@ -69,10 +69,13 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(session),) = (self.session.take(),) else {
-                return None;
-            };
-            Some(Self::Out { session })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { session: Some(session) } => Some(Self::Out { session }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -93,17 +96,7 @@ const _: () = {
 
     impl FromValueOpt for RadarRadarOptions {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = RadarRadarOptionsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "session" => b.session = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

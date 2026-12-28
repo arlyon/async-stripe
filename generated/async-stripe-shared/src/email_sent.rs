@@ -68,12 +68,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(email_sent_at), Some(email_sent_to)) =
-                (self.email_sent_at, self.email_sent_to.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { email_sent_at, email_sent_to })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { email_sent_at: Some(email_sent_at), email_sent_to: Some(email_sent_to) } => {
+                    Some(Self::Out { email_sent_at, email_sent_to })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -94,18 +97,7 @@ const _: () = {
 
     impl FromValueOpt for EmailSent {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = EmailSentBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "email_sent_at" => b.email_sent_at = FromValueOpt::from_value(v),
-                    "email_sent_to" => b.email_sent_to = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

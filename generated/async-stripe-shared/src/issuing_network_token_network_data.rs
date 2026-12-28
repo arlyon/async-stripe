@@ -87,16 +87,19 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(device), Some(mastercard), Some(type_), Some(visa), Some(wallet_provider)) = (
-                self.device.take(),
-                self.mastercard.take(),
-                self.type_.take(),
-                self.visa.take(),
-                self.wallet_provider.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { device, mastercard, type_, visa, wallet_provider })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    device: Some(device),
+                    mastercard: Some(mastercard),
+                    type_: Some(type_),
+                    visa: Some(visa),
+                    wallet_provider: Some(wallet_provider),
+                } => Some(Self::Out { device, mastercard, type_, visa, wallet_provider }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -117,21 +120,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingNetworkTokenNetworkData {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingNetworkTokenNetworkDataBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "device" => b.device = FromValueOpt::from_value(v),
-                    "mastercard" => b.mastercard = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    "visa" => b.visa = FromValueOpt::from_value(v),
-                    "wallet_provider" => b.wallet_provider = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

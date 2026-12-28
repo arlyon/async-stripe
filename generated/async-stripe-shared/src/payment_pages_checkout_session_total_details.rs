@@ -84,12 +84,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(amount_discount), Some(amount_shipping), Some(amount_tax), Some(breakdown)) =
-                (self.amount_discount, self.amount_shipping, self.amount_tax, self.breakdown.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { amount_discount, amount_shipping, amount_tax, breakdown })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount_discount: Some(amount_discount),
+                    amount_shipping: Some(amount_shipping),
+                    amount_tax: Some(amount_tax),
+                    breakdown: Some(breakdown),
+                } => Some(Self::Out { amount_discount, amount_shipping, amount_tax, breakdown }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -110,20 +116,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentPagesCheckoutSessionTotalDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentPagesCheckoutSessionTotalDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount_discount" => b.amount_discount = FromValueOpt::from_value(v),
-                    "amount_shipping" => b.amount_shipping = FromValueOpt::from_value(v),
-                    "amount_tax" => b.amount_tax = FromValueOpt::from_value(v),
-                    "breakdown" => b.breakdown = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

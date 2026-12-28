@@ -163,74 +163,55 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(acquirer_details),
-                Some(amount),
-                Some(challenge_url),
-                Some(channel),
-                Some(created),
-                Some(currency),
-                Some(directory_server),
-                Some(fingerprinting_url),
-                Some(flow_preference),
-                Some(future_usage),
-                Some(id),
-                Some(livemode),
-                Some(message_category),
-                Some(metadata),
-                Some(outcome),
-                Some(outcome_details),
-                Some(payment_method),
-                Some(reason),
-                Some(shipping_address),
-                Some(status),
-            ) = (
-                self.acquirer_details.take(),
-                self.amount,
-                self.challenge_url.take(),
-                self.channel.take(),
-                self.created,
-                self.currency.take(),
-                self.directory_server.take(),
-                self.fingerprinting_url.take(),
-                self.flow_preference.take(),
-                self.future_usage.take(),
-                self.id.take(),
-                self.livemode,
-                self.message_category.take(),
-                self.metadata.take(),
-                self.outcome.take(),
-                self.outcome_details.take(),
-                self.payment_method.take(),
-                self.reason.take(),
-                self.shipping_address.take(),
-                self.status.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                acquirer_details,
-                amount,
-                challenge_url,
-                channel,
-                created,
-                currency,
-                directory_server,
-                fingerprinting_url,
-                flow_preference,
-                future_usage,
-                id,
-                livemode,
-                message_category,
-                metadata,
-                outcome,
-                outcome_details,
-                payment_method,
-                reason,
-                shipping_address,
-                status,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    acquirer_details: Some(acquirer_details),
+                    amount: Some(amount),
+                    challenge_url: Some(challenge_url),
+                    channel: Some(channel),
+                    created: Some(created),
+                    currency: Some(currency),
+                    directory_server: Some(directory_server),
+                    fingerprinting_url: Some(fingerprinting_url),
+                    flow_preference: Some(flow_preference),
+                    future_usage: Some(future_usage),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    message_category: Some(message_category),
+                    metadata: Some(metadata),
+                    outcome: Some(outcome),
+                    outcome_details: Some(outcome_details),
+                    payment_method: Some(payment_method),
+                    reason: Some(reason),
+                    shipping_address: Some(shipping_address),
+                    status: Some(status),
+                } => Some(Self::Out {
+                    acquirer_details,
+                    amount,
+                    challenge_url,
+                    channel,
+                    created,
+                    currency,
+                    directory_server,
+                    fingerprinting_url,
+                    flow_preference,
+                    future_usage,
+                    id,
+                    livemode,
+                    message_category,
+                    metadata,
+                    outcome,
+                    outcome_details,
+                    payment_method,
+                    reason,
+                    shipping_address,
+                    status,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -251,36 +232,7 @@ const _: () = {
 
     impl FromValueOpt for ThreeDSecureAuthentication {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ThreeDSecureAuthenticationBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "acquirer_details" => b.acquirer_details = FromValueOpt::from_value(v),
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "challenge_url" => b.challenge_url = FromValueOpt::from_value(v),
-                    "channel" => b.channel = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "directory_server" => b.directory_server = FromValueOpt::from_value(v),
-                    "fingerprinting_url" => b.fingerprinting_url = FromValueOpt::from_value(v),
-                    "flow_preference" => b.flow_preference = FromValueOpt::from_value(v),
-                    "future_usage" => b.future_usage = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "message_category" => b.message_category = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "outcome" => b.outcome = FromValueOpt::from_value(v),
-                    "outcome_details" => b.outcome_details = FromValueOpt::from_value(v),
-                    "payment_method" => b.payment_method = FromValueOpt::from_value(v),
-                    "reason" => b.reason = FromValueOpt::from_value(v),
-                    "shipping_address" => b.shipping_address = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

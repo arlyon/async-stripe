@@ -218,95 +218,69 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount_authorized),
-                Some(brand),
-                Some(brand_product),
-                Some(capture_before),
-                Some(cardholder_name),
-                Some(country),
-                Some(description),
-                Some(emv_auth_data),
-                Some(exp_month),
-                Some(exp_year),
-                Some(fingerprint),
-                Some(funding),
-                Some(generated_card),
-                Some(iin),
-                Some(incremental_authorization_supported),
-                Some(issuer),
-                Some(last4),
-                Some(location),
-                Some(network),
-                Some(network_transaction_id),
-                Some(offline),
-                Some(overcapture_supported),
-                Some(preferred_locales),
-                Some(read_method),
-                Some(reader),
-                Some(receipt),
-                Some(wallet),
-            ) = (
-                self.amount_authorized,
-                self.brand.take(),
-                self.brand_product.take(),
-                self.capture_before,
-                self.cardholder_name.take(),
-                self.country.take(),
-                self.description.take(),
-                self.emv_auth_data.take(),
-                self.exp_month,
-                self.exp_year,
-                self.fingerprint.take(),
-                self.funding.take(),
-                self.generated_card.take(),
-                self.iin.take(),
-                self.incremental_authorization_supported,
-                self.issuer.take(),
-                self.last4.take(),
-                self.location.take(),
-                self.network.take(),
-                self.network_transaction_id.take(),
-                self.offline.take(),
-                self.overcapture_supported,
-                self.preferred_locales.take(),
-                self.read_method.take(),
-                self.reader.take(),
-                self.receipt.take(),
-                self.wallet.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount_authorized,
-                brand,
-                brand_product,
-                capture_before,
-                cardholder_name,
-                country,
-                description,
-                emv_auth_data,
-                exp_month,
-                exp_year,
-                fingerprint,
-                funding,
-                generated_card,
-                iin,
-                incremental_authorization_supported,
-                issuer,
-                last4,
-                location,
-                network,
-                network_transaction_id,
-                offline,
-                overcapture_supported,
-                preferred_locales,
-                read_method,
-                reader,
-                receipt,
-                wallet,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount_authorized: Some(amount_authorized),
+                    brand: Some(brand),
+                    brand_product: Some(brand_product),
+                    capture_before: Some(capture_before),
+                    cardholder_name: Some(cardholder_name),
+                    country: Some(country),
+                    description: Some(description),
+                    emv_auth_data: Some(emv_auth_data),
+                    exp_month: Some(exp_month),
+                    exp_year: Some(exp_year),
+                    fingerprint: Some(fingerprint),
+                    funding: Some(funding),
+                    generated_card: Some(generated_card),
+                    iin: Some(iin),
+                    incremental_authorization_supported: Some(incremental_authorization_supported),
+                    issuer: Some(issuer),
+                    last4: Some(last4),
+                    location: Some(location),
+                    network: Some(network),
+                    network_transaction_id: Some(network_transaction_id),
+                    offline: Some(offline),
+                    overcapture_supported: Some(overcapture_supported),
+                    preferred_locales: Some(preferred_locales),
+                    read_method: Some(read_method),
+                    reader: Some(reader),
+                    receipt: Some(receipt),
+                    wallet: Some(wallet),
+                } => Some(Self::Out {
+                    amount_authorized,
+                    brand,
+                    brand_product,
+                    capture_before,
+                    cardholder_name,
+                    country,
+                    description,
+                    emv_auth_data,
+                    exp_month,
+                    exp_year,
+                    fingerprint,
+                    funding,
+                    generated_card,
+                    iin,
+                    incremental_authorization_supported,
+                    issuer,
+                    last4,
+                    location,
+                    network,
+                    network_transaction_id,
+                    offline,
+                    overcapture_supported,
+                    preferred_locales,
+                    read_method,
+                    reader,
+                    receipt,
+                    wallet,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -327,49 +301,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentMethodDetailsCardPresent {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentMethodDetailsCardPresentBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount_authorized" => b.amount_authorized = FromValueOpt::from_value(v),
-                    "brand" => b.brand = FromValueOpt::from_value(v),
-                    "brand_product" => b.brand_product = FromValueOpt::from_value(v),
-                    "capture_before" => b.capture_before = FromValueOpt::from_value(v),
-                    "cardholder_name" => b.cardholder_name = FromValueOpt::from_value(v),
-                    "country" => b.country = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "emv_auth_data" => b.emv_auth_data = FromValueOpt::from_value(v),
-                    "exp_month" => b.exp_month = FromValueOpt::from_value(v),
-                    "exp_year" => b.exp_year = FromValueOpt::from_value(v),
-                    "fingerprint" => b.fingerprint = FromValueOpt::from_value(v),
-                    "funding" => b.funding = FromValueOpt::from_value(v),
-                    "generated_card" => b.generated_card = FromValueOpt::from_value(v),
-                    "iin" => b.iin = FromValueOpt::from_value(v),
-                    "incremental_authorization_supported" => {
-                        b.incremental_authorization_supported = FromValueOpt::from_value(v)
-                    }
-                    "issuer" => b.issuer = FromValueOpt::from_value(v),
-                    "last4" => b.last4 = FromValueOpt::from_value(v),
-                    "location" => b.location = FromValueOpt::from_value(v),
-                    "network" => b.network = FromValueOpt::from_value(v),
-                    "network_transaction_id" => {
-                        b.network_transaction_id = FromValueOpt::from_value(v)
-                    }
-                    "offline" => b.offline = FromValueOpt::from_value(v),
-                    "overcapture_supported" => {
-                        b.overcapture_supported = FromValueOpt::from_value(v)
-                    }
-                    "preferred_locales" => b.preferred_locales = FromValueOpt::from_value(v),
-                    "read_method" => b.read_method = FromValueOpt::from_value(v),
-                    "reader" => b.reader = FromValueOpt::from_value(v),
-                    "receipt" => b.receipt = FromValueOpt::from_value(v),
-                    "wallet" => b.wallet = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -67,10 +67,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(customer_notification),) = (self.customer_notification,) else {
-                return None;
-            };
-            Some(Self::Out { customer_notification })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { customer_notification: Some(customer_notification) } => {
+                    Some(Self::Out { customer_notification })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -91,19 +96,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentIntentCardProcessing {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentIntentCardProcessingBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "customer_notification" => {
-                        b.customer_notification = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

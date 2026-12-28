@@ -89,23 +89,25 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(address),
-                Some(address_source),
-                Some(ip_address),
-                Some(tax_ids),
-                Some(taxability_override),
-            ) = (
-                self.address.take(),
-                self.address_source.take(),
-                self.ip_address.take(),
-                self.tax_ids.take(),
-                self.taxability_override.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { address, address_source, ip_address, tax_ids, taxability_override })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    address: Some(address),
+                    address_source: Some(address_source),
+                    ip_address: Some(ip_address),
+                    tax_ids: Some(tax_ids),
+                    taxability_override: Some(taxability_override),
+                } => Some(Self::Out {
+                    address,
+                    address_source,
+                    ip_address,
+                    tax_ids,
+                    taxability_override,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -126,21 +128,7 @@ const _: () = {
 
     impl FromValueOpt for TaxProductResourceCustomerDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TaxProductResourceCustomerDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "address" => b.address = FromValueOpt::from_value(v),
-                    "address_source" => b.address_source = FromValueOpt::from_value(v),
-                    "ip_address" => b.ip_address = FromValueOpt::from_value(v),
-                    "tax_ids" => b.tax_ids = FromValueOpt::from_value(v),
-                    "taxability_override" => b.taxability_override = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -92,15 +92,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(billing_address), Some(email), Some(name), Some(shipping_address)) = (
-                self.billing_address.take(),
-                self.email.take(),
-                self.name.take(),
-                self.shipping_address.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { billing_address, email, name, shipping_address })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    billing_address: Some(billing_address),
+                    email: Some(email),
+                    name: Some(name),
+                    shipping_address: Some(shipping_address),
+                } => Some(Self::Out { billing_address, email, name, shipping_address }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -121,20 +124,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentMethodDetailsCardWalletVisaCheckout {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentMethodDetailsCardWalletVisaCheckoutBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "billing_address" => b.billing_address = FromValueOpt::from_value(v),
-                    "email" => b.email = FromValueOpt::from_value(v),
-                    "name" => b.name = FromValueOpt::from_value(v),
-                    "shipping_address" => b.shipping_address = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

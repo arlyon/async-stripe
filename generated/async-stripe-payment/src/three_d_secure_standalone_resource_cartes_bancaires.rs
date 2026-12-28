@@ -83,12 +83,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(avalgo), Some(cb_exemption), Some(cb_score)) =
-                (self.avalgo.take(), self.cb_exemption.take(), self.cb_score.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { avalgo, cb_exemption, cb_score })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    avalgo: Some(avalgo),
+                    cb_exemption: Some(cb_exemption),
+                    cb_score: Some(cb_score),
+                } => Some(Self::Out { avalgo, cb_exemption, cb_score }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -109,19 +114,7 @@ const _: () = {
 
     impl FromValueOpt for ThreeDSecureStandaloneResourceCartesBancaires {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ThreeDSecureStandaloneResourceCartesBancairesBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "avalgo" => b.avalgo = FromValueOpt::from_value(v),
-                    "cb_exemption" => b.cb_exemption = FromValueOpt::from_value(v),
-                    "cb_score" => b.cb_score = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

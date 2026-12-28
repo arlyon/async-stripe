@@ -78,12 +78,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(created), Some(domain_name), Some(id), Some(livemode)) =
-                (self.created, self.domain_name.take(), self.id.take(), self.livemode)
-            else {
-                return None;
-            };
-            Some(Self::Out { created, domain_name, id, livemode })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    created: Some(created),
+                    domain_name: Some(domain_name),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                } => Some(Self::Out { created, domain_name, id, livemode }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -104,20 +110,7 @@ const _: () = {
 
     impl FromValueOpt for ApplePayDomain {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ApplePayDomainBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "domain_name" => b.domain_name = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

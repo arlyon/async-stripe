@@ -2,6 +2,9 @@
 /// later. You can also store multiple debit cards on a recipient in order to
 /// transfer to those cards later.
 ///
+/// This API is deprecated.
+/// Use the [PaymentMethods API](https://docs.stripe.com/api/payment_methods) instead.
+///
 /// Related guide: [Card payments with Sources](https://docs.stripe.com/sources/cards)
 ///
 /// For more details see <<https://stripe.com/docs/api/cards/object>>.
@@ -9,6 +12,8 @@
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
 pub struct Card {
+    /// The account this card belongs to.
+    /// Only applicable on Accounts (not customers or recipients) This property is only available when returned as an [External Account](/api/external_account_cards/object) where [controller.is_controller](/api/accounts/object#account_object-controller-is_controller) is `true`.
     pub account: Option<stripe_types::Expandable<stripe_shared::Account>>,
     /// City/District/Suburb/Town/Village.
     pub address_city: Option<String>,
@@ -256,113 +261,81 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(account),
-                Some(address_city),
-                Some(address_country),
-                Some(address_line1),
-                Some(address_line1_check),
-                Some(address_line2),
-                Some(address_state),
-                Some(address_zip),
-                Some(address_zip_check),
-                Some(allow_redisplay),
-                Some(available_payout_methods),
-                Some(brand),
-                Some(country),
-                Some(currency),
-                Some(customer),
-                Some(cvc_check),
-                Some(default_for_currency),
-                Some(description),
-                Some(dynamic_last4),
-                Some(exp_month),
-                Some(exp_year),
-                Some(fingerprint),
-                Some(funding),
-                Some(id),
-                Some(iin),
-                Some(issuer),
-                Some(last4),
-                Some(metadata),
-                Some(name),
-                Some(networks),
-                Some(regulated_status),
-                Some(status),
-                Some(tokenization_method),
-            ) = (
-                self.account.take(),
-                self.address_city.take(),
-                self.address_country.take(),
-                self.address_line1.take(),
-                self.address_line1_check.take(),
-                self.address_line2.take(),
-                self.address_state.take(),
-                self.address_zip.take(),
-                self.address_zip_check.take(),
-                self.allow_redisplay.take(),
-                self.available_payout_methods.take(),
-                self.brand.take(),
-                self.country.take(),
-                self.currency.take(),
-                self.customer.take(),
-                self.cvc_check.take(),
-                self.default_for_currency,
-                self.description.take(),
-                self.dynamic_last4.take(),
-                self.exp_month,
-                self.exp_year,
-                self.fingerprint.take(),
-                self.funding.take(),
-                self.id.take(),
-                self.iin.take(),
-                self.issuer.take(),
-                self.last4.take(),
-                self.metadata.take(),
-                self.name.take(),
-                self.networks.take(),
-                self.regulated_status.take(),
-                self.status.take(),
-                self.tokenization_method.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                account,
-                address_city,
-                address_country,
-                address_line1,
-                address_line1_check,
-                address_line2,
-                address_state,
-                address_zip,
-                address_zip_check,
-                allow_redisplay,
-                available_payout_methods,
-                brand,
-                country,
-                currency,
-                customer,
-                cvc_check,
-                default_for_currency,
-                description,
-                dynamic_last4,
-                exp_month,
-                exp_year,
-                fingerprint,
-                funding,
-                id,
-                iin,
-                issuer,
-                last4,
-                metadata,
-                name,
-                networks,
-                regulated_status,
-                status,
-                tokenization_method,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    account: Some(account),
+                    address_city: Some(address_city),
+                    address_country: Some(address_country),
+                    address_line1: Some(address_line1),
+                    address_line1_check: Some(address_line1_check),
+                    address_line2: Some(address_line2),
+                    address_state: Some(address_state),
+                    address_zip: Some(address_zip),
+                    address_zip_check: Some(address_zip_check),
+                    allow_redisplay: Some(allow_redisplay),
+                    available_payout_methods: Some(available_payout_methods),
+                    brand: Some(brand),
+                    country: Some(country),
+                    currency: Some(currency),
+                    customer: Some(customer),
+                    cvc_check: Some(cvc_check),
+                    default_for_currency: Some(default_for_currency),
+                    description: Some(description),
+                    dynamic_last4: Some(dynamic_last4),
+                    exp_month: Some(exp_month),
+                    exp_year: Some(exp_year),
+                    fingerprint: Some(fingerprint),
+                    funding: Some(funding),
+                    id: Some(id),
+                    iin: Some(iin),
+                    issuer: Some(issuer),
+                    last4: Some(last4),
+                    metadata: Some(metadata),
+                    name: Some(name),
+                    networks: Some(networks),
+                    regulated_status: Some(regulated_status),
+                    status: Some(status),
+                    tokenization_method: Some(tokenization_method),
+                } => Some(Self::Out {
+                    account,
+                    address_city,
+                    address_country,
+                    address_line1,
+                    address_line1_check,
+                    address_line2,
+                    address_state,
+                    address_zip,
+                    address_zip_check,
+                    allow_redisplay,
+                    available_payout_methods,
+                    brand,
+                    country,
+                    currency,
+                    customer,
+                    cvc_check,
+                    default_for_currency,
+                    description,
+                    dynamic_last4,
+                    exp_month,
+                    exp_year,
+                    fingerprint,
+                    funding,
+                    id,
+                    iin,
+                    issuer,
+                    last4,
+                    metadata,
+                    name,
+                    networks,
+                    regulated_status,
+                    status,
+                    tokenization_method,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -383,51 +356,7 @@ const _: () = {
 
     impl FromValueOpt for Card {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = CardBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "account" => b.account = FromValueOpt::from_value(v),
-                    "address_city" => b.address_city = FromValueOpt::from_value(v),
-                    "address_country" => b.address_country = FromValueOpt::from_value(v),
-                    "address_line1" => b.address_line1 = FromValueOpt::from_value(v),
-                    "address_line1_check" => b.address_line1_check = FromValueOpt::from_value(v),
-                    "address_line2" => b.address_line2 = FromValueOpt::from_value(v),
-                    "address_state" => b.address_state = FromValueOpt::from_value(v),
-                    "address_zip" => b.address_zip = FromValueOpt::from_value(v),
-                    "address_zip_check" => b.address_zip_check = FromValueOpt::from_value(v),
-                    "allow_redisplay" => b.allow_redisplay = FromValueOpt::from_value(v),
-                    "available_payout_methods" => {
-                        b.available_payout_methods = FromValueOpt::from_value(v)
-                    }
-                    "brand" => b.brand = FromValueOpt::from_value(v),
-                    "country" => b.country = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "customer" => b.customer = FromValueOpt::from_value(v),
-                    "cvc_check" => b.cvc_check = FromValueOpt::from_value(v),
-                    "default_for_currency" => b.default_for_currency = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "dynamic_last4" => b.dynamic_last4 = FromValueOpt::from_value(v),
-                    "exp_month" => b.exp_month = FromValueOpt::from_value(v),
-                    "exp_year" => b.exp_year = FromValueOpt::from_value(v),
-                    "fingerprint" => b.fingerprint = FromValueOpt::from_value(v),
-                    "funding" => b.funding = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "iin" => b.iin = FromValueOpt::from_value(v),
-                    "issuer" => b.issuer = FromValueOpt::from_value(v),
-                    "last4" => b.last4 = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "name" => b.name = FromValueOpt::from_value(v),
-                    "networks" => b.networks = FromValueOpt::from_value(v),
-                    "regulated_status" => b.regulated_status = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "tokenization_method" => b.tokenization_method = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -28,7 +28,7 @@ pub struct FinancialConnectionsAccount {
     /// If the object exists in live mode, the value is `true`.
     /// If the object exists in test mode, the value is `false`.
     pub livemode: bool,
-    /// The most recent information about the account's owners.
+    /// The ID of the [Financial Connections Account Ownership](https://docs.stripe.com/api/financial_connections/ownership) object associated with this account.
     pub ownership:
         Option<stripe_types::Expandable<stripe_misc::FinancialConnectionsAccountOwnership>>,
     /// The state of the most recent attempt to refresh the account owners.
@@ -184,74 +184,55 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(account_holder),
-                Some(account_numbers),
-                Some(balance),
-                Some(balance_refresh),
-                Some(category),
-                Some(created),
-                Some(display_name),
-                Some(id),
-                Some(institution_name),
-                Some(last4),
-                Some(livemode),
-                Some(ownership),
-                Some(ownership_refresh),
-                Some(permissions),
-                Some(status),
-                Some(status_details),
-                Some(subcategory),
-                Some(subscriptions),
-                Some(supported_payment_method_types),
-                Some(transaction_refresh),
-            ) = (
-                self.account_holder.take(),
-                self.account_numbers.take(),
-                self.balance.take(),
-                self.balance_refresh.take(),
-                self.category.take(),
-                self.created,
-                self.display_name.take(),
-                self.id.take(),
-                self.institution_name.take(),
-                self.last4.take(),
-                self.livemode,
-                self.ownership.take(),
-                self.ownership_refresh.take(),
-                self.permissions.take(),
-                self.status.take(),
-                self.status_details.take(),
-                self.subcategory.take(),
-                self.subscriptions.take(),
-                self.supported_payment_method_types.take(),
-                self.transaction_refresh.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                account_holder,
-                account_numbers,
-                balance,
-                balance_refresh,
-                category,
-                created,
-                display_name,
-                id,
-                institution_name,
-                last4,
-                livemode,
-                ownership,
-                ownership_refresh,
-                permissions,
-                status,
-                status_details,
-                subcategory,
-                subscriptions,
-                supported_payment_method_types,
-                transaction_refresh,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    account_holder: Some(account_holder),
+                    account_numbers: Some(account_numbers),
+                    balance: Some(balance),
+                    balance_refresh: Some(balance_refresh),
+                    category: Some(category),
+                    created: Some(created),
+                    display_name: Some(display_name),
+                    id: Some(id),
+                    institution_name: Some(institution_name),
+                    last4: Some(last4),
+                    livemode: Some(livemode),
+                    ownership: Some(ownership),
+                    ownership_refresh: Some(ownership_refresh),
+                    permissions: Some(permissions),
+                    status: Some(status),
+                    status_details: Some(status_details),
+                    subcategory: Some(subcategory),
+                    subscriptions: Some(subscriptions),
+                    supported_payment_method_types: Some(supported_payment_method_types),
+                    transaction_refresh: Some(transaction_refresh),
+                } => Some(Self::Out {
+                    account_holder,
+                    account_numbers,
+                    balance,
+                    balance_refresh,
+                    category,
+                    created,
+                    display_name,
+                    id,
+                    institution_name,
+                    last4,
+                    livemode,
+                    ownership,
+                    ownership_refresh,
+                    permissions,
+                    status,
+                    status_details,
+                    subcategory,
+                    subscriptions,
+                    supported_payment_method_types,
+                    transaction_refresh,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -272,38 +253,7 @@ const _: () = {
 
     impl FromValueOpt for FinancialConnectionsAccount {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = FinancialConnectionsAccountBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "account_holder" => b.account_holder = FromValueOpt::from_value(v),
-                    "account_numbers" => b.account_numbers = FromValueOpt::from_value(v),
-                    "balance" => b.balance = FromValueOpt::from_value(v),
-                    "balance_refresh" => b.balance_refresh = FromValueOpt::from_value(v),
-                    "category" => b.category = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "display_name" => b.display_name = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "institution_name" => b.institution_name = FromValueOpt::from_value(v),
-                    "last4" => b.last4 = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "ownership" => b.ownership = FromValueOpt::from_value(v),
-                    "ownership_refresh" => b.ownership_refresh = FromValueOpt::from_value(v),
-                    "permissions" => b.permissions = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "status_details" => b.status_details = FromValueOpt::from_value(v),
-                    "subcategory" => b.subcategory = FromValueOpt::from_value(v),
-                    "subscriptions" => b.subscriptions = FromValueOpt::from_value(v),
-                    "supported_payment_method_types" => {
-                        b.supported_payment_method_types = FromValueOpt::from_value(v)
-                    }
-                    "transaction_refresh" => b.transaction_refresh = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

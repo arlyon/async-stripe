@@ -1,3 +1,6 @@
+/// Legacy OutboundTransfers are part of the v1 version of Treasury for platforms and do not support many of the features introduced in [Treasury for platforms v2](https://docs.stripe.com/treasury/connect).
+/// Use [Outbound Transfers](https://docs.stripe.com/api/v2/money-management/outbound-transfers?api-version=preview) instead of building a new v1 integration.
+///
 /// Use [OutboundTransfers](https://docs.stripe.com/docs/treasury/moving-money/financial-accounts/out-of/outbound-transfers) to transfer funds from a [FinancialAccount](https://docs.stripe.com/api#financial_accounts) to a PaymentMethod belonging to the same entity.
 /// To send funds to a different party, use [OutboundPayments](https://docs.stripe.com/api#outbound_payments) instead.
 /// You can send funds over ACH rails or through a domestic wire transfer to a user's own external bank account.
@@ -179,71 +182,53 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount),
-                Some(cancelable),
-                Some(created),
-                Some(currency),
-                Some(description),
-                Some(destination_payment_method),
-                Some(destination_payment_method_details),
-                Some(expected_arrival_date),
-                Some(financial_account),
-                Some(hosted_regulatory_receipt_url),
-                Some(id),
-                Some(livemode),
-                Some(metadata),
-                Some(returned_details),
-                Some(statement_descriptor),
-                Some(status),
-                Some(status_transitions),
-                Some(tracking_details),
-                Some(transaction),
-            ) = (
-                self.amount,
-                self.cancelable,
-                self.created,
-                self.currency.take(),
-                self.description.take(),
-                self.destination_payment_method.take(),
-                self.destination_payment_method_details.take(),
-                self.expected_arrival_date,
-                self.financial_account.take(),
-                self.hosted_regulatory_receipt_url.take(),
-                self.id.take(),
-                self.livemode,
-                self.metadata.take(),
-                self.returned_details.take(),
-                self.statement_descriptor.take(),
-                self.status.take(),
-                self.status_transitions,
-                self.tracking_details.take(),
-                self.transaction.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount,
-                cancelable,
-                created,
-                currency,
-                description,
-                destination_payment_method,
-                destination_payment_method_details,
-                expected_arrival_date,
-                financial_account,
-                hosted_regulatory_receipt_url,
-                id,
-                livemode,
-                metadata,
-                returned_details,
-                statement_descriptor,
-                status,
-                status_transitions,
-                tracking_details,
-                transaction,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    cancelable: Some(cancelable),
+                    created: Some(created),
+                    currency: Some(currency),
+                    description: Some(description),
+                    destination_payment_method: Some(destination_payment_method),
+                    destination_payment_method_details: Some(destination_payment_method_details),
+                    expected_arrival_date: Some(expected_arrival_date),
+                    financial_account: Some(financial_account),
+                    hosted_regulatory_receipt_url: Some(hosted_regulatory_receipt_url),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    returned_details: Some(returned_details),
+                    statement_descriptor: Some(statement_descriptor),
+                    status: Some(status),
+                    status_transitions: Some(status_transitions),
+                    tracking_details: Some(tracking_details),
+                    transaction: Some(transaction),
+                } => Some(Self::Out {
+                    amount,
+                    cancelable,
+                    created,
+                    currency,
+                    description,
+                    destination_payment_method,
+                    destination_payment_method_details,
+                    expected_arrival_date,
+                    financial_account,
+                    hosted_regulatory_receipt_url,
+                    id,
+                    livemode,
+                    metadata,
+                    returned_details,
+                    statement_descriptor,
+                    status,
+                    status_transitions,
+                    tracking_details,
+                    transaction,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -264,43 +249,7 @@ const _: () = {
 
     impl FromValueOpt for TreasuryOutboundTransfer {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TreasuryOutboundTransferBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "cancelable" => b.cancelable = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "destination_payment_method" => {
-                        b.destination_payment_method = FromValueOpt::from_value(v)
-                    }
-                    "destination_payment_method_details" => {
-                        b.destination_payment_method_details = FromValueOpt::from_value(v)
-                    }
-                    "expected_arrival_date" => {
-                        b.expected_arrival_date = FromValueOpt::from_value(v)
-                    }
-                    "financial_account" => b.financial_account = FromValueOpt::from_value(v),
-                    "hosted_regulatory_receipt_url" => {
-                        b.hosted_regulatory_receipt_url = FromValueOpt::from_value(v)
-                    }
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "returned_details" => b.returned_details = FromValueOpt::from_value(v),
-                    "statement_descriptor" => b.statement_descriptor = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "status_transitions" => b.status_transitions = FromValueOpt::from_value(v),
-                    "tracking_details" => b.tracking_details = FromValueOpt::from_value(v),
-                    "transaction" => b.transaction = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

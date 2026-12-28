@@ -77,12 +77,16 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(disputed_transaction), Some(prior_undisputed_transactions)) =
-                (self.disputed_transaction.take(), self.prior_undisputed_transactions.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { disputed_transaction, prior_undisputed_transactions })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    disputed_transaction: Some(disputed_transaction),
+                    prior_undisputed_transactions: Some(prior_undisputed_transactions),
+                } => Some(Self::Out { disputed_transaction, prior_undisputed_transactions }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -103,20 +107,7 @@ const _: () = {
 
     impl FromValueOpt for DisputeEnhancedEvidenceVisaCompellingEvidence3 {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = DisputeEnhancedEvidenceVisaCompellingEvidence3Builder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "disputed_transaction" => b.disputed_transaction = FromValueOpt::from_value(v),
-                    "prior_undisputed_transactions" => {
-                        b.prior_undisputed_transactions = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

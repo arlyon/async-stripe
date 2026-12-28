@@ -140,53 +140,41 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(api_error),
-                Some(collect_inputs),
-                Some(collect_payment_method),
-                Some(confirm_payment_intent),
-                Some(failure_code),
-                Some(failure_message),
-                Some(print_content),
-                Some(process_payment_intent),
-                Some(process_setup_intent),
-                Some(refund_payment),
-                Some(set_reader_display),
-                Some(status),
-                Some(type_),
-            ) = (
-                self.api_error.take(),
-                self.collect_inputs.take(),
-                self.collect_payment_method.take(),
-                self.confirm_payment_intent.take(),
-                self.failure_code.take(),
-                self.failure_message.take(),
-                self.print_content.take(),
-                self.process_payment_intent.take(),
-                self.process_setup_intent.take(),
-                self.refund_payment.take(),
-                self.set_reader_display.take(),
-                self.status.take(),
-                self.type_.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                api_error,
-                collect_inputs,
-                collect_payment_method,
-                confirm_payment_intent,
-                failure_code,
-                failure_message,
-                print_content,
-                process_payment_intent,
-                process_setup_intent,
-                refund_payment,
-                set_reader_display,
-                status,
-                type_,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    api_error: Some(api_error),
+                    collect_inputs: Some(collect_inputs),
+                    collect_payment_method: Some(collect_payment_method),
+                    confirm_payment_intent: Some(confirm_payment_intent),
+                    failure_code: Some(failure_code),
+                    failure_message: Some(failure_message),
+                    print_content: Some(print_content),
+                    process_payment_intent: Some(process_payment_intent),
+                    process_setup_intent: Some(process_setup_intent),
+                    refund_payment: Some(refund_payment),
+                    set_reader_display: Some(set_reader_display),
+                    status: Some(status),
+                    type_: Some(type_),
+                } => Some(Self::Out {
+                    api_error,
+                    collect_inputs,
+                    collect_payment_method,
+                    confirm_payment_intent,
+                    failure_code,
+                    failure_message,
+                    print_content,
+                    process_payment_intent,
+                    process_setup_intent,
+                    refund_payment,
+                    set_reader_display,
+                    status,
+                    type_,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -207,35 +195,7 @@ const _: () = {
 
     impl FromValueOpt for TerminalReaderReaderResourceReaderAction {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TerminalReaderReaderResourceReaderActionBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "api_error" => b.api_error = FromValueOpt::from_value(v),
-                    "collect_inputs" => b.collect_inputs = FromValueOpt::from_value(v),
-                    "collect_payment_method" => {
-                        b.collect_payment_method = FromValueOpt::from_value(v)
-                    }
-                    "confirm_payment_intent" => {
-                        b.confirm_payment_intent = FromValueOpt::from_value(v)
-                    }
-                    "failure_code" => b.failure_code = FromValueOpt::from_value(v),
-                    "failure_message" => b.failure_message = FromValueOpt::from_value(v),
-                    "print_content" => b.print_content = FromValueOpt::from_value(v),
-                    "process_payment_intent" => {
-                        b.process_payment_intent = FromValueOpt::from_value(v)
-                    }
-                    "process_setup_intent" => b.process_setup_intent = FromValueOpt::from_value(v),
-                    "refund_payment" => b.refund_payment = FromValueOpt::from_value(v),
-                    "set_reader_display" => b.set_reader_display = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

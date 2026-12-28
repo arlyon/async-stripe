@@ -84,15 +84,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(entity), Some(expires_at), Some(hosted_voucher_url), Some(reference)) = (
-                self.entity.take(),
-                self.expires_at,
-                self.hosted_voucher_url.take(),
-                self.reference.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { entity, expires_at, hosted_voucher_url, reference })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    entity: Some(entity),
+                    expires_at: Some(expires_at),
+                    hosted_voucher_url: Some(hosted_voucher_url),
+                    reference: Some(reference),
+                } => Some(Self::Out { entity, expires_at, hosted_voucher_url, reference }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -113,20 +116,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentIntentNextActionDisplayMultibancoDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentIntentNextActionDisplayMultibancoDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "entity" => b.entity = FromValueOpt::from_value(v),
-                    "expires_at" => b.expires_at = FromValueOpt::from_value(v),
-                    "hosted_voucher_url" => b.hosted_voucher_url = FromValueOpt::from_value(v),
-                    "reference" => b.reference = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

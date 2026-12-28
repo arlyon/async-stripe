@@ -159,65 +159,49 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(brand),
-                Some(checks),
-                Some(country),
-                Some(description),
-                Some(display_brand),
-                Some(exp_month),
-                Some(exp_year),
-                Some(fingerprint),
-                Some(funding),
-                Some(generated_from),
-                Some(iin),
-                Some(issuer),
-                Some(last4),
-                Some(networks),
-                Some(regulated_status),
-                Some(three_d_secure_usage),
-                Some(wallet),
-            ) = (
-                self.brand.take(),
-                self.checks.take(),
-                self.country.take(),
-                self.description.take(),
-                self.display_brand.take(),
-                self.exp_month,
-                self.exp_year,
-                self.fingerprint.take(),
-                self.funding.take(),
-                self.generated_from.take(),
-                self.iin.take(),
-                self.issuer.take(),
-                self.last4.take(),
-                self.networks.take(),
-                self.regulated_status.take(),
-                self.three_d_secure_usage,
-                self.wallet.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                brand,
-                checks,
-                country,
-                description,
-                display_brand,
-                exp_month,
-                exp_year,
-                fingerprint,
-                funding,
-                generated_from,
-                iin,
-                issuer,
-                last4,
-                networks,
-                regulated_status,
-                three_d_secure_usage,
-                wallet,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    brand: Some(brand),
+                    checks: Some(checks),
+                    country: Some(country),
+                    description: Some(description),
+                    display_brand: Some(display_brand),
+                    exp_month: Some(exp_month),
+                    exp_year: Some(exp_year),
+                    fingerprint: Some(fingerprint),
+                    funding: Some(funding),
+                    generated_from: Some(generated_from),
+                    iin: Some(iin),
+                    issuer: Some(issuer),
+                    last4: Some(last4),
+                    networks: Some(networks),
+                    regulated_status: Some(regulated_status),
+                    three_d_secure_usage: Some(three_d_secure_usage),
+                    wallet: Some(wallet),
+                } => Some(Self::Out {
+                    brand,
+                    checks,
+                    country,
+                    description,
+                    display_brand,
+                    exp_month,
+                    exp_year,
+                    fingerprint,
+                    funding,
+                    generated_from,
+                    iin,
+                    issuer,
+                    last4,
+                    networks,
+                    regulated_status,
+                    three_d_secure_usage,
+                    wallet,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -238,33 +222,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentMethodCard {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentMethodCardBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "brand" => b.brand = FromValueOpt::from_value(v),
-                    "checks" => b.checks = FromValueOpt::from_value(v),
-                    "country" => b.country = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "display_brand" => b.display_brand = FromValueOpt::from_value(v),
-                    "exp_month" => b.exp_month = FromValueOpt::from_value(v),
-                    "exp_year" => b.exp_year = FromValueOpt::from_value(v),
-                    "fingerprint" => b.fingerprint = FromValueOpt::from_value(v),
-                    "funding" => b.funding = FromValueOpt::from_value(v),
-                    "generated_from" => b.generated_from = FromValueOpt::from_value(v),
-                    "iin" => b.iin = FromValueOpt::from_value(v),
-                    "issuer" => b.issuer = FromValueOpt::from_value(v),
-                    "last4" => b.last4 = FromValueOpt::from_value(v),
-                    "networks" => b.networks = FromValueOpt::from_value(v),
-                    "regulated_status" => b.regulated_status = FromValueOpt::from_value(v),
-                    "three_d_secure_usage" => b.three_d_secure_usage = FromValueOpt::from_value(v),
-                    "wallet" => b.wallet = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -109,35 +109,29 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(client_secret),
-                Some(components),
-                Some(created),
-                Some(customer),
-                Some(customer_account),
-                Some(expires_at),
-                Some(livemode),
-            ) = (
-                self.client_secret.take(),
-                self.components.take(),
-                self.created,
-                self.customer.take(),
-                self.customer_account.take(),
-                self.expires_at,
-                self.livemode,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                client_secret,
-                components,
-                created,
-                customer,
-                customer_account,
-                expires_at,
-                livemode,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    client_secret: Some(client_secret),
+                    components: Some(components),
+                    created: Some(created),
+                    customer: Some(customer),
+                    customer_account: Some(customer_account),
+                    expires_at: Some(expires_at),
+                    livemode: Some(livemode),
+                } => Some(Self::Out {
+                    client_secret,
+                    components,
+                    created,
+                    customer,
+                    customer_account,
+                    expires_at,
+                    livemode,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -158,23 +152,7 @@ const _: () = {
 
     impl FromValueOpt for CustomerSession {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = CustomerSessionBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "client_secret" => b.client_secret = FromValueOpt::from_value(v),
-                    "components" => b.components = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "customer" => b.customer = FromValueOpt::from_value(v),
-                    "customer_account" => b.customer_account = FromValueOpt::from_value(v),
-                    "expires_at" => b.expires_at = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

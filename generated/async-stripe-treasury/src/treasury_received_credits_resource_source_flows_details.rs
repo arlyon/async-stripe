@@ -86,23 +86,25 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(credit_reversal),
-                Some(outbound_payment),
-                Some(outbound_transfer),
-                Some(payout),
-                Some(type_),
-            ) = (
-                self.credit_reversal.take(),
-                self.outbound_payment.take(),
-                self.outbound_transfer.take(),
-                self.payout.take(),
-                self.type_.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { credit_reversal, outbound_payment, outbound_transfer, payout, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    credit_reversal: Some(credit_reversal),
+                    outbound_payment: Some(outbound_payment),
+                    outbound_transfer: Some(outbound_transfer),
+                    payout: Some(payout),
+                    type_: Some(type_),
+                } => Some(Self::Out {
+                    credit_reversal,
+                    outbound_payment,
+                    outbound_transfer,
+                    payout,
+                    type_,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -123,21 +125,7 @@ const _: () = {
 
     impl FromValueOpt for TreasuryReceivedCreditsResourceSourceFlowsDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TreasuryReceivedCreditsResourceSourceFlowsDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "credit_reversal" => b.credit_reversal = FromValueOpt::from_value(v),
-                    "outbound_payment" => b.outbound_payment = FromValueOpt::from_value(v),
-                    "outbound_transfer" => b.outbound_transfer = FromValueOpt::from_value(v),
-                    "payout" => b.payout = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

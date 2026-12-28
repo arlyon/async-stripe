@@ -1,8 +1,9 @@
-/// A coupon contains information about a percent-off or amount-off discount you
-/// might want to apply to a customer.
-/// Coupons may be applied to [subscriptions](https://docs.stripe.com/api#subscriptions), [invoices](https://docs.stripe.com/api#invoices),.
-/// [checkout sessions](https://docs.stripe.com/api/checkout/sessions), [quotes](https://docs.stripe.com/api#quotes), and more.
-/// Coupons do not work with conventional one-off [charges](/api/charges/create) or [payment intents](https://docs.stripe.com/api/payment_intents).
+/// A coupon defines a fixed or custom discount. Fixed discounts take a percentage or amount off, while
+/// [custom coupons](https://docs.stripe.com/billing/subscriptions/script-coupons) use scripts to calculate discounts dynamically for subscriptions and invoices.
+/// You can apply coupons to customers' [subscriptions](https://docs.stripe.com/api#subscriptions), [invoices](https://docs.stripe.com/api#invoices),.
+/// [Checkout Sessions](https://docs.stripe.com/api/checkout/sessions), [quotes](https://docs.stripe.com/api#quotes), and other supported billing objects.
+/// The optional [applies_to.products](/api/coupons/object#coupon_object-applies_to-products) property limits which product line items are eligible for the discount, independently of where you apply the coupon.
+/// Coupons don't work with conventional one-off [charges](/api/charges/create) or [payment intents](https://docs.stripe.com/api/payment_intents).
 ///
 /// For more details see <<https://stripe.com/docs/api/coupons/object>>.
 #[derive(Clone)]
@@ -158,62 +159,47 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount_off),
-                Some(applies_to),
-                Some(created),
-                Some(currency),
-                Some(currency_options),
-                Some(duration),
-                Some(duration_in_months),
-                Some(id),
-                Some(livemode),
-                Some(max_redemptions),
-                Some(metadata),
-                Some(name),
-                Some(percent_off),
-                Some(redeem_by),
-                Some(times_redeemed),
-                Some(valid),
-            ) = (
-                self.amount_off,
-                self.applies_to.take(),
-                self.created,
-                self.currency.take(),
-                self.currency_options.take(),
-                self.duration.take(),
-                self.duration_in_months,
-                self.id.take(),
-                self.livemode,
-                self.max_redemptions,
-                self.metadata.take(),
-                self.name.take(),
-                self.percent_off,
-                self.redeem_by,
-                self.times_redeemed,
-                self.valid,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount_off,
-                applies_to,
-                created,
-                currency,
-                currency_options,
-                duration,
-                duration_in_months,
-                id,
-                livemode,
-                max_redemptions,
-                metadata,
-                name,
-                percent_off,
-                redeem_by,
-                times_redeemed,
-                valid,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount_off: Some(amount_off),
+                    applies_to: Some(applies_to),
+                    created: Some(created),
+                    currency: Some(currency),
+                    currency_options: Some(currency_options),
+                    duration: Some(duration),
+                    duration_in_months: Some(duration_in_months),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    max_redemptions: Some(max_redemptions),
+                    metadata: Some(metadata),
+                    name: Some(name),
+                    percent_off: Some(percent_off),
+                    redeem_by: Some(redeem_by),
+                    times_redeemed: Some(times_redeemed),
+                    valid: Some(valid),
+                } => Some(Self::Out {
+                    amount_off,
+                    applies_to,
+                    created,
+                    currency,
+                    currency_options,
+                    duration,
+                    duration_in_months,
+                    id,
+                    livemode,
+                    max_redemptions,
+                    metadata,
+                    name,
+                    percent_off,
+                    redeem_by,
+                    times_redeemed,
+                    valid,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -234,32 +220,7 @@ const _: () = {
 
     impl FromValueOpt for Coupon {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = CouponBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount_off" => b.amount_off = FromValueOpt::from_value(v),
-                    "applies_to" => b.applies_to = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "currency_options" => b.currency_options = FromValueOpt::from_value(v),
-                    "duration" => b.duration = FromValueOpt::from_value(v),
-                    "duration_in_months" => b.duration_in_months = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "max_redemptions" => b.max_redemptions = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "name" => b.name = FromValueOpt::from_value(v),
-                    "percent_off" => b.percent_off = FromValueOpt::from_value(v),
-                    "redeem_by" => b.redeem_by = FromValueOpt::from_value(v),
-                    "times_redeemed" => b.times_redeemed = FromValueOpt::from_value(v),
-                    "valid" => b.valid = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -79,14 +79,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(network_decline_code), Some(reference), Some(reference_status)) = (
-                self.network_decline_code.take(),
-                self.reference.take(),
-                self.reference_status.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { network_decline_code, reference, reference_status })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    network_decline_code: Some(network_decline_code),
+                    reference: Some(reference),
+                    reference_status: Some(reference_status),
+                } => Some(Self::Out { network_decline_code, reference, reference_status }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -107,19 +110,7 @@ const _: () = {
 
     impl FromValueOpt for RefundDestinationDetailsBlik {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = RefundDestinationDetailsBlikBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "network_decline_code" => b.network_decline_code = FromValueOpt::from_value(v),
-                    "reference" => b.reference = FromValueOpt::from_value(v),
-                    "reference_status" => b.reference_status = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

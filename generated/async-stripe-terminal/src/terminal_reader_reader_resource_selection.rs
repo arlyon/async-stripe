@@ -76,12 +76,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(choices), Some(id), Some(text)) =
-                (self.choices.take(), self.id.take(), self.text.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { choices, id, text })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { choices: Some(choices), id: Some(id), text: Some(text) } => {
+                    Some(Self::Out { choices, id, text })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -102,19 +105,7 @@ const _: () = {
 
     impl FromValueOpt for TerminalReaderReaderResourceSelection {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TerminalReaderReaderResourceSelectionBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "choices" => b.choices = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "text" => b.text = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

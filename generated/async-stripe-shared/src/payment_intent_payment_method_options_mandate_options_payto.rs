@@ -102,32 +102,27 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount),
-                Some(amount_type),
-                Some(end_date),
-                Some(payment_schedule),
-                Some(payments_per_period),
-                Some(purpose),
-            ) = (
-                self.amount,
-                self.amount_type.take(),
-                self.end_date.take(),
-                self.payment_schedule.take(),
-                self.payments_per_period,
-                self.purpose.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount,
-                amount_type,
-                end_date,
-                payment_schedule,
-                payments_per_period,
-                purpose,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    amount_type: Some(amount_type),
+                    end_date: Some(end_date),
+                    payment_schedule: Some(payment_schedule),
+                    payments_per_period: Some(payments_per_period),
+                    purpose: Some(purpose),
+                } => Some(Self::Out {
+                    amount,
+                    amount_type,
+                    end_date,
+                    payment_schedule,
+                    payments_per_period,
+                    purpose,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -148,23 +143,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentIntentPaymentMethodOptionsMandateOptionsPayto {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b =
-                PaymentIntentPaymentMethodOptionsMandateOptionsPaytoBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "amount_type" => b.amount_type = FromValueOpt::from_value(v),
-                    "end_date" => b.end_date = FromValueOpt::from_value(v),
-                    "payment_schedule" => b.payment_schedule = FromValueOpt::from_value(v),
-                    "payments_per_period" => b.payments_per_period = FromValueOpt::from_value(v),
-                    "purpose" => b.purpose = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

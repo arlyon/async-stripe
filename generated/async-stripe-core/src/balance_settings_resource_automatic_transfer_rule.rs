@@ -77,12 +77,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(payout_method), Some(transfer_up_to_amount), Some(type_)) =
-                (self.payout_method.take(), self.transfer_up_to_amount, self.type_.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { payout_method, transfer_up_to_amount, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    payout_method: Some(payout_method),
+                    transfer_up_to_amount: Some(transfer_up_to_amount),
+                    type_: Some(type_),
+                } => Some(Self::Out { payout_method, transfer_up_to_amount, type_ }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -103,21 +108,7 @@ const _: () = {
 
     impl FromValueOpt for BalanceSettingsResourceAutomaticTransferRule {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = BalanceSettingsResourceAutomaticTransferRuleBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "payout_method" => b.payout_method = FromValueOpt::from_value(v),
-                    "transfer_up_to_amount" => {
-                        b.transfer_up_to_amount = FromValueOpt::from_value(v)
-                    }
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

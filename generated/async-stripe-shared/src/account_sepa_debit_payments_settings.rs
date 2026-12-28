@@ -67,10 +67,13 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(creditor_id),) = (self.creditor_id.take(),) else {
-                return None;
-            };
-            Some(Self::Out { creditor_id })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { creditor_id: Some(creditor_id) } => Some(Self::Out { creditor_id }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -91,17 +94,7 @@ const _: () = {
 
     impl FromValueOpt for AccountSepaDebitPaymentsSettings {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = AccountSepaDebitPaymentsSettingsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "creditor_id" => b.creditor_id = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

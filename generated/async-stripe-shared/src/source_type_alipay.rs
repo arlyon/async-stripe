@@ -76,12 +76,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(data_string), Some(native_url), Some(statement_descriptor)) =
-                (self.data_string.take(), self.native_url.take(), self.statement_descriptor.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { data_string, native_url, statement_descriptor })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    data_string: Some(data_string),
+                    native_url: Some(native_url),
+                    statement_descriptor: Some(statement_descriptor),
+                } => Some(Self::Out { data_string, native_url, statement_descriptor }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -102,19 +107,7 @@ const _: () = {
 
     impl FromValueOpt for SourceTypeAlipay {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SourceTypeAlipayBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "data_string" => b.data_string = FromValueOpt::from_value(v),
-                    "native_url" => b.native_url = FromValueOpt::from_value(v),
-                    "statement_descriptor" => b.statement_descriptor = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

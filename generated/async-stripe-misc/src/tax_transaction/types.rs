@@ -149,59 +149,45 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(created),
-                Some(currency),
-                Some(customer),
-                Some(customer_details),
-                Some(id),
-                Some(line_items),
-                Some(livemode),
-                Some(metadata),
-                Some(posted_at),
-                Some(reference),
-                Some(reversal),
-                Some(ship_from_details),
-                Some(shipping_cost),
-                Some(tax_date),
-                Some(type_),
-            ) = (
-                self.created,
-                self.currency.take(),
-                self.customer.take(),
-                self.customer_details.take(),
-                self.id.take(),
-                self.line_items.take(),
-                self.livemode,
-                self.metadata.take(),
-                self.posted_at,
-                self.reference.take(),
-                self.reversal.take(),
-                self.ship_from_details.take(),
-                self.shipping_cost.take(),
-                self.tax_date,
-                self.type_.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                created,
-                currency,
-                customer,
-                customer_details,
-                id,
-                line_items,
-                livemode,
-                metadata,
-                posted_at,
-                reference,
-                reversal,
-                ship_from_details,
-                shipping_cost,
-                tax_date,
-                type_,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    created: Some(created),
+                    currency: Some(currency),
+                    customer: Some(customer),
+                    customer_details: Some(customer_details),
+                    id: Some(id),
+                    line_items: Some(line_items),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    posted_at: Some(posted_at),
+                    reference: Some(reference),
+                    reversal: Some(reversal),
+                    ship_from_details: Some(ship_from_details),
+                    shipping_cost: Some(shipping_cost),
+                    tax_date: Some(tax_date),
+                    type_: Some(type_),
+                } => Some(Self::Out {
+                    created,
+                    currency,
+                    customer,
+                    customer_details,
+                    id,
+                    line_items,
+                    livemode,
+                    metadata,
+                    posted_at,
+                    reference,
+                    reversal,
+                    ship_from_details,
+                    shipping_cost,
+                    tax_date,
+                    type_,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -222,31 +208,7 @@ const _: () = {
 
     impl FromValueOpt for TaxTransaction {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TaxTransactionBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "customer" => b.customer = FromValueOpt::from_value(v),
-                    "customer_details" => b.customer_details = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "line_items" => b.line_items = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "posted_at" => b.posted_at = FromValueOpt::from_value(v),
-                    "reference" => b.reference = FromValueOpt::from_value(v),
-                    "reversal" => b.reversal = FromValueOpt::from_value(v),
-                    "ship_from_details" => b.ship_from_details = FromValueOpt::from_value(v),
-                    "shipping_cost" => b.shipping_cost = FromValueOpt::from_value(v),
-                    "tax_date" => b.tax_date = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

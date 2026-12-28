@@ -72,12 +72,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(amount_tax_display), Some(template)) =
-                (self.amount_tax_display.take(), self.template.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { amount_tax_display, template })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { amount_tax_display: Some(amount_tax_display), template: Some(template) } => {
+                    Some(Self::Out { amount_tax_display, template })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -98,18 +101,7 @@ const _: () = {
 
     impl FromValueOpt for InvoiceSettingCustomerRenderingOptions {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = InvoiceSettingCustomerRenderingOptionsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount_tax_display" => b.amount_tax_display = FromValueOpt::from_value(v),
-                    "template" => b.template = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

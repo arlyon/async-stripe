@@ -75,12 +75,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(expires_after), Some(hosted_voucher_url), Some(number)) =
-                (self.expires_after, self.hosted_voucher_url.take(), self.number.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { expires_after, hosted_voucher_url, number })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    expires_after: Some(expires_after),
+                    hosted_voucher_url: Some(hosted_voucher_url),
+                    number: Some(number),
+                } => Some(Self::Out { expires_after, hosted_voucher_url, number }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -101,19 +106,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentIntentNextActionDisplayOxxoDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentIntentNextActionDisplayOxxoDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "expires_after" => b.expires_after = FromValueOpt::from_value(v),
-                    "hosted_voucher_url" => b.hosted_voucher_url = FromValueOpt::from_value(v),
-                    "number" => b.number = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

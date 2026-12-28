@@ -77,12 +77,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(provider), Some(tax_behavior), Some(tax_code)) =
-                (self.provider.take(), self.tax_behavior.take(), self.tax_code.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { provider, tax_behavior, tax_code })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    provider: Some(provider),
+                    tax_behavior: Some(tax_behavior),
+                    tax_code: Some(tax_code),
+                } => Some(Self::Out { provider, tax_behavior, tax_code }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -103,19 +108,7 @@ const _: () = {
 
     impl FromValueOpt for TaxProductResourceTaxSettingsDefaults {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TaxProductResourceTaxSettingsDefaultsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "provider" => b.provider = FromValueOpt::from_value(v),
-                    "tax_behavior" => b.tax_behavior = FromValueOpt::from_value(v),
-                    "tax_code" => b.tax_code = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

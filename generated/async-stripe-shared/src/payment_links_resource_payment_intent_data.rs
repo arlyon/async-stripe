@@ -103,35 +103,29 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(capture_method),
-                Some(description),
-                Some(metadata),
-                Some(setup_future_usage),
-                Some(statement_descriptor),
-                Some(statement_descriptor_suffix),
-                Some(transfer_group),
-            ) = (
-                self.capture_method.take(),
-                self.description.take(),
-                self.metadata.take(),
-                self.setup_future_usage.take(),
-                self.statement_descriptor.take(),
-                self.statement_descriptor_suffix.take(),
-                self.transfer_group.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                capture_method,
-                description,
-                metadata,
-                setup_future_usage,
-                statement_descriptor,
-                statement_descriptor_suffix,
-                transfer_group,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    capture_method: Some(capture_method),
+                    description: Some(description),
+                    metadata: Some(metadata),
+                    setup_future_usage: Some(setup_future_usage),
+                    statement_descriptor: Some(statement_descriptor),
+                    statement_descriptor_suffix: Some(statement_descriptor_suffix),
+                    transfer_group: Some(transfer_group),
+                } => Some(Self::Out {
+                    capture_method,
+                    description,
+                    metadata,
+                    setup_future_usage,
+                    statement_descriptor,
+                    statement_descriptor_suffix,
+                    transfer_group,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -152,25 +146,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentLinksResourcePaymentIntentData {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentLinksResourcePaymentIntentDataBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "capture_method" => b.capture_method = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "setup_future_usage" => b.setup_future_usage = FromValueOpt::from_value(v),
-                    "statement_descriptor" => b.statement_descriptor = FromValueOpt::from_value(v),
-                    "statement_descriptor_suffix" => {
-                        b.statement_descriptor_suffix = FromValueOpt::from_value(v)
-                    }
-                    "transfer_group" => b.transfer_group = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

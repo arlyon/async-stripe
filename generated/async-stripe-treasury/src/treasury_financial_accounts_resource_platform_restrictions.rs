@@ -76,12 +76,16 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(inbound_flows), Some(outbound_flows)) =
-                (self.inbound_flows.take(), self.outbound_flows.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { inbound_flows, outbound_flows })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    inbound_flows: Some(inbound_flows),
+                    outbound_flows: Some(outbound_flows),
+                } => Some(Self::Out { inbound_flows, outbound_flows }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -102,19 +106,7 @@ const _: () = {
 
     impl FromValueOpt for TreasuryFinancialAccountsResourcePlatformRestrictions {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b =
-                TreasuryFinancialAccountsResourcePlatformRestrictionsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "inbound_flows" => b.inbound_flows = FromValueOpt::from_value(v),
-                    "outbound_flows" => b.outbound_flows = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -88,26 +88,24 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(capture_method),
-                Some(request_extended_authorization),
-                Some(request_incremental_authorization_support),
-                Some(routing),
-            ) = (
-                self.capture_method.take(),
-                self.request_extended_authorization,
-                self.request_incremental_authorization_support,
-                self.routing.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                capture_method,
-                request_extended_authorization,
-                request_incremental_authorization_support,
-                routing,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    capture_method: Some(capture_method),
+                    request_extended_authorization: Some(request_extended_authorization),
+                    request_incremental_authorization_support:
+                        Some(request_incremental_authorization_support),
+                    routing: Some(routing),
+                } => Some(Self::Out {
+                    capture_method,
+                    request_extended_authorization,
+                    request_incremental_authorization_support,
+                    routing,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -128,24 +126,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentMethodOptionsCardPresent {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentMethodOptionsCardPresentBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "capture_method" => b.capture_method = FromValueOpt::from_value(v),
-                    "request_extended_authorization" => {
-                        b.request_extended_authorization = FromValueOpt::from_value(v)
-                    }
-                    "request_incremental_authorization_support" => {
-                        b.request_incremental_authorization_support = FromValueOpt::from_value(v)
-                    }
-                    "routing" => b.routing = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

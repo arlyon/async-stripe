@@ -93,12 +93,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(category), Some(description), Some(sold_by)) =
-                (self.category.take(), self.description.take(), self.sold_by.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { category, description, sold_by })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    category: Some(category),
+                    description: Some(description),
+                    sold_by: Some(sold_by),
+                } => Some(Self::Out { category, description, sold_by }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -124,19 +129,7 @@ const _: () = {
         for PaymentFlowsPrivatePaymentMethodsPaypalAmountDetailsLineItemPaymentMethodOptions
     {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentFlowsPrivatePaymentMethodsPaypalAmountDetailsLineItemPaymentMethodOptionsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "category" => b.category = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "sold_by" => b.sold_by = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

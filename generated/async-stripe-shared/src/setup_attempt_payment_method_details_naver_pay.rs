@@ -68,10 +68,13 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(buyer_id),) = (self.buyer_id.take(),) else {
-                return None;
-            };
-            Some(Self::Out { buyer_id })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { buyer_id: Some(buyer_id) } => Some(Self::Out { buyer_id }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -92,17 +95,7 @@ const _: () = {
 
     impl FromValueOpt for SetupAttemptPaymentMethodDetailsNaverPay {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SetupAttemptPaymentMethodDetailsNaverPayBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "buyer_id" => b.buyer_id = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

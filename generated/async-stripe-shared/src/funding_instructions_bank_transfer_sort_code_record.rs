@@ -88,29 +88,25 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(account_holder_address),
-                Some(account_holder_name),
-                Some(account_number),
-                Some(bank_address),
-                Some(sort_code),
-            ) = (
-                self.account_holder_address.take(),
-                self.account_holder_name.take(),
-                self.account_number.take(),
-                self.bank_address.take(),
-                self.sort_code.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                account_holder_address,
-                account_holder_name,
-                account_number,
-                bank_address,
-                sort_code,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    account_holder_address: Some(account_holder_address),
+                    account_holder_name: Some(account_holder_name),
+                    account_number: Some(account_number),
+                    bank_address: Some(bank_address),
+                    sort_code: Some(sort_code),
+                } => Some(Self::Out {
+                    account_holder_address,
+                    account_holder_name,
+                    account_number,
+                    bank_address,
+                    sort_code,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -131,23 +127,7 @@ const _: () = {
 
     impl FromValueOpt for FundingInstructionsBankTransferSortCodeRecord {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = FundingInstructionsBankTransferSortCodeRecordBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "account_holder_address" => {
-                        b.account_holder_address = FromValueOpt::from_value(v)
-                    }
-                    "account_holder_name" => b.account_holder_name = FromValueOpt::from_value(v),
-                    "account_number" => b.account_number = FromValueOpt::from_value(v),
-                    "bank_address" => b.bank_address = FromValueOpt::from_value(v),
-                    "sort_code" => b.sort_code = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

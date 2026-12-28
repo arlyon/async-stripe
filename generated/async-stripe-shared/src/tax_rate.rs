@@ -166,65 +166,49 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(active),
-                Some(country),
-                Some(created),
-                Some(description),
-                Some(display_name),
-                Some(effective_percentage),
-                Some(flat_amount),
-                Some(id),
-                Some(inclusive),
-                Some(jurisdiction),
-                Some(jurisdiction_level),
-                Some(livemode),
-                Some(metadata),
-                Some(percentage),
-                Some(rate_type),
-                Some(state),
-                Some(tax_type),
-            ) = (
-                self.active,
-                self.country.take(),
-                self.created,
-                self.description.take(),
-                self.display_name.take(),
-                self.effective_percentage,
-                self.flat_amount.take(),
-                self.id.take(),
-                self.inclusive,
-                self.jurisdiction.take(),
-                self.jurisdiction_level.take(),
-                self.livemode,
-                self.metadata.take(),
-                self.percentage,
-                self.rate_type.take(),
-                self.state.take(),
-                self.tax_type.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                active,
-                country,
-                created,
-                description,
-                display_name,
-                effective_percentage,
-                flat_amount,
-                id,
-                inclusive,
-                jurisdiction,
-                jurisdiction_level,
-                livemode,
-                metadata,
-                percentage,
-                rate_type,
-                state,
-                tax_type,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    active: Some(active),
+                    country: Some(country),
+                    created: Some(created),
+                    description: Some(description),
+                    display_name: Some(display_name),
+                    effective_percentage: Some(effective_percentage),
+                    flat_amount: Some(flat_amount),
+                    id: Some(id),
+                    inclusive: Some(inclusive),
+                    jurisdiction: Some(jurisdiction),
+                    jurisdiction_level: Some(jurisdiction_level),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    percentage: Some(percentage),
+                    rate_type: Some(rate_type),
+                    state: Some(state),
+                    tax_type: Some(tax_type),
+                } => Some(Self::Out {
+                    active,
+                    country,
+                    created,
+                    description,
+                    display_name,
+                    effective_percentage,
+                    flat_amount,
+                    id,
+                    inclusive,
+                    jurisdiction,
+                    jurisdiction_level,
+                    livemode,
+                    metadata,
+                    percentage,
+                    rate_type,
+                    state,
+                    tax_type,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -245,33 +229,7 @@ const _: () = {
 
     impl FromValueOpt for TaxRate {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TaxRateBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "active" => b.active = FromValueOpt::from_value(v),
-                    "country" => b.country = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "display_name" => b.display_name = FromValueOpt::from_value(v),
-                    "effective_percentage" => b.effective_percentage = FromValueOpt::from_value(v),
-                    "flat_amount" => b.flat_amount = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "inclusive" => b.inclusive = FromValueOpt::from_value(v),
-                    "jurisdiction" => b.jurisdiction = FromValueOpt::from_value(v),
-                    "jurisdiction_level" => b.jurisdiction_level = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "percentage" => b.percentage = FromValueOpt::from_value(v),
-                    "rate_type" => b.rate_type = FromValueOpt::from_value(v),
-                    "state" => b.state = FromValueOpt::from_value(v),
-                    "tax_type" => b.tax_type = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };
@@ -499,22 +457,32 @@ stripe_types::def_id!(TaxRateId);
 #[derive(Clone, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum TaxRateTaxType {
+    AdmissionsTax,
     AmusementTax,
+    AttendanceTax,
     CommunicationsTax,
     DigitalExciseTax,
+    EntertainmentTax,
+    GetFund,
+    GrossReceiptsTax,
     Gst,
+    HospitalityTax,
     Hst,
     Igst,
     Jct,
     LeaseTax,
+    LuxuryTax,
     MassTransitParkingTax,
+    Nhil,
     ParkingTax,
     Pst,
     Qst,
+    ResortTax,
     RetailDeliveryFee,
     Rst,
     SalesTax,
     ServiceTax,
+    TourismTax,
     UtilityUsersTax,
     Vat,
     /// An unrecognized value from Stripe. Should not be used as a request parameter.
@@ -524,22 +492,32 @@ impl TaxRateTaxType {
     pub fn as_str(&self) -> &str {
         use TaxRateTaxType::*;
         match self {
+            AdmissionsTax => "admissions_tax",
             AmusementTax => "amusement_tax",
+            AttendanceTax => "attendance_tax",
             CommunicationsTax => "communications_tax",
             DigitalExciseTax => "digital_excise_tax",
+            EntertainmentTax => "entertainment_tax",
+            GetFund => "get_fund",
+            GrossReceiptsTax => "gross_receipts_tax",
             Gst => "gst",
+            HospitalityTax => "hospitality_tax",
             Hst => "hst",
             Igst => "igst",
             Jct => "jct",
             LeaseTax => "lease_tax",
+            LuxuryTax => "luxury_tax",
             MassTransitParkingTax => "mass_transit_parking_tax",
+            Nhil => "nhil",
             ParkingTax => "parking_tax",
             Pst => "pst",
             Qst => "qst",
+            ResortTax => "resort_tax",
             RetailDeliveryFee => "retail_delivery_fee",
             Rst => "rst",
             SalesTax => "sales_tax",
             ServiceTax => "service_tax",
+            TourismTax => "tourism_tax",
             UtilityUsersTax => "utility_users_tax",
             Vat => "vat",
             Unknown(v) => v,
@@ -552,22 +530,32 @@ impl std::str::FromStr for TaxRateTaxType {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         use TaxRateTaxType::*;
         match s {
+            "admissions_tax" => Ok(AdmissionsTax),
             "amusement_tax" => Ok(AmusementTax),
+            "attendance_tax" => Ok(AttendanceTax),
             "communications_tax" => Ok(CommunicationsTax),
             "digital_excise_tax" => Ok(DigitalExciseTax),
+            "entertainment_tax" => Ok(EntertainmentTax),
+            "get_fund" => Ok(GetFund),
+            "gross_receipts_tax" => Ok(GrossReceiptsTax),
             "gst" => Ok(Gst),
+            "hospitality_tax" => Ok(HospitalityTax),
             "hst" => Ok(Hst),
             "igst" => Ok(Igst),
             "jct" => Ok(Jct),
             "lease_tax" => Ok(LeaseTax),
+            "luxury_tax" => Ok(LuxuryTax),
             "mass_transit_parking_tax" => Ok(MassTransitParkingTax),
+            "nhil" => Ok(Nhil),
             "parking_tax" => Ok(ParkingTax),
             "pst" => Ok(Pst),
             "qst" => Ok(Qst),
+            "resort_tax" => Ok(ResortTax),
             "retail_delivery_fee" => Ok(RetailDeliveryFee),
             "rst" => Ok(Rst),
             "sales_tax" => Ok(SalesTax),
             "service_tax" => Ok(ServiceTax),
+            "tourism_tax" => Ok(TourismTax),
             "utility_users_tax" => Ok(UtilityUsersTax),
             "vat" => Ok(Vat),
             v => {

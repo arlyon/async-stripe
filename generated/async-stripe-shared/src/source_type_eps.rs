@@ -69,12 +69,16 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(reference), Some(statement_descriptor)) =
-                (self.reference.take(), self.statement_descriptor.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { reference, statement_descriptor })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    reference: Some(reference),
+                    statement_descriptor: Some(statement_descriptor),
+                } => Some(Self::Out { reference, statement_descriptor }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -95,18 +99,7 @@ const _: () = {
 
     impl FromValueOpt for SourceTypeEps {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SourceTypeEpsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "reference" => b.reference = FromValueOpt::from_value(v),
-                    "statement_descriptor" => b.statement_descriptor = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

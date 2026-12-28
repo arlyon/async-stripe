@@ -108,35 +108,29 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(dispute_opened),
-                Some(early_fraud_warning_received),
-                Some(occurred_at),
-                Some(refunded),
-                Some(type_),
-                Some(user_intervention_raised),
-                Some(user_intervention_resolved),
-            ) = (
-                self.dispute_opened.take(),
-                self.early_fraud_warning_received.take(),
-                self.occurred_at,
-                self.refunded.take(),
-                self.type_.take(),
-                self.user_intervention_raised.take(),
-                self.user_intervention_resolved.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                dispute_opened,
-                early_fraud_warning_received,
-                occurred_at,
-                refunded,
-                type_,
-                user_intervention_raised,
-                user_intervention_resolved,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    dispute_opened: Some(dispute_opened),
+                    early_fraud_warning_received: Some(early_fraud_warning_received),
+                    occurred_at: Some(occurred_at),
+                    refunded: Some(refunded),
+                    type_: Some(type_),
+                    user_intervention_raised: Some(user_intervention_raised),
+                    user_intervention_resolved: Some(user_intervention_resolved),
+                } => Some(Self::Out {
+                    dispute_opened,
+                    early_fraud_warning_received,
+                    occurred_at,
+                    refunded,
+                    type_,
+                    user_intervention_raised,
+                    user_intervention_resolved,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -157,29 +151,7 @@ const _: () = {
 
     impl FromValueOpt for InsightsResourcesPaymentEvaluationEvent {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = InsightsResourcesPaymentEvaluationEventBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "dispute_opened" => b.dispute_opened = FromValueOpt::from_value(v),
-                    "early_fraud_warning_received" => {
-                        b.early_fraud_warning_received = FromValueOpt::from_value(v)
-                    }
-                    "occurred_at" => b.occurred_at = FromValueOpt::from_value(v),
-                    "refunded" => b.refunded = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    "user_intervention_raised" => {
-                        b.user_intervention_raised = FromValueOpt::from_value(v)
-                    }
-                    "user_intervention_resolved" => {
-                        b.user_intervention_resolved = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

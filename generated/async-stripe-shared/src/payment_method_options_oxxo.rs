@@ -79,12 +79,16 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(expires_after_days), Some(setup_future_usage)) =
-                (self.expires_after_days, self.setup_future_usage.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { expires_after_days, setup_future_usage })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    expires_after_days: Some(expires_after_days),
+                    setup_future_usage: Some(setup_future_usage),
+                } => Some(Self::Out { expires_after_days, setup_future_usage }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -105,18 +109,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentMethodOptionsOxxo {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentMethodOptionsOxxoBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "expires_after_days" => b.expires_after_days = FromValueOpt::from_value(v),
-                    "setup_future_usage" => b.setup_future_usage = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

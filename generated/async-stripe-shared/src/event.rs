@@ -38,7 +38,10 @@ pub struct Event {
     /// If the object exists in live mode, the value is `true`.
     /// If the object exists in test mode, the value is `false`.
     pub livemode: bool,
-    /// Number of webhooks that haven't been successfully delivered (for example, to return a 20x response) to the URLs you specify.
+    /// Number of webhooks that haven't been successfully delivered (for example, to return a 20x response).
+    /// This count can include deliveries to endpoints that belong to Connect platforms or apps with access to your account.
+    /// These endpoints don't appear when you list your account's webhook endpoints or event destinations.
+    /// To see the delivery status for each endpoint, view the event in [Workbench](https://docs.stripe.com/workbench/overview#events).
     pub pending_webhooks: i64,
     /// Information on the API request that triggers the event.
     pub request: Option<stripe_shared::NotificationEventRequest>,
@@ -133,44 +136,35 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(account),
-                Some(api_version),
-                Some(context),
-                Some(created),
-                Some(data),
-                Some(id),
-                Some(livemode),
-                Some(pending_webhooks),
-                Some(request),
-                Some(type_),
-            ) = (
-                self.account.take(),
-                self.api_version.take(),
-                self.context.take(),
-                self.created,
-                self.data.take(),
-                self.id.take(),
-                self.livemode,
-                self.pending_webhooks,
-                self.request.take(),
-                self.type_.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                account,
-                api_version,
-                context,
-                created,
-                data,
-                id,
-                livemode,
-                pending_webhooks,
-                request,
-                type_,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    account: Some(account),
+                    api_version: Some(api_version),
+                    context: Some(context),
+                    created: Some(created),
+                    data: Some(data),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    pending_webhooks: Some(pending_webhooks),
+                    request: Some(request),
+                    type_: Some(type_),
+                } => Some(Self::Out {
+                    account,
+                    api_version,
+                    context,
+                    created,
+                    data,
+                    id,
+                    livemode,
+                    pending_webhooks,
+                    request,
+                    type_,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -191,26 +185,7 @@ const _: () = {
 
     impl FromValueOpt for Event {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = EventBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "account" => b.account = FromValueOpt::from_value(v),
-                    "api_version" => b.api_version = FromValueOpt::from_value(v),
-                    "context" => b.context = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "data" => b.data = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "pending_webhooks" => b.pending_webhooks = FromValueOpt::from_value(v),
-                    "request" => b.request = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };
@@ -468,6 +443,13 @@ pub enum EventType {
     TestHelpersTestClockDeleted,
     TestHelpersTestClockInternalFailure,
     TestHelpersTestClockReady,
+    ThreeDSecureAuthenticationCanceled,
+    ThreeDSecureAuthenticationChallengeStarted,
+    ThreeDSecureAuthenticationErrored,
+    ThreeDSecureAuthenticationFailed,
+    ThreeDSecureAuthenticationRequiresChallenge,
+    ThreeDSecureAuthenticationRequiresSubmission,
+    ThreeDSecureAuthenticationSucceeded,
     TopupCanceled,
     TopupCreated,
     TopupFailed,
@@ -773,6 +755,19 @@ impl EventType {
             TestHelpersTestClockDeleted => "test_helpers.test_clock.deleted",
             TestHelpersTestClockInternalFailure => "test_helpers.test_clock.internal_failure",
             TestHelpersTestClockReady => "test_helpers.test_clock.ready",
+            ThreeDSecureAuthenticationCanceled => "three_d_secure.authentication.canceled",
+            ThreeDSecureAuthenticationChallengeStarted => {
+                "three_d_secure.authentication.challenge_started"
+            }
+            ThreeDSecureAuthenticationErrored => "three_d_secure.authentication.errored",
+            ThreeDSecureAuthenticationFailed => "three_d_secure.authentication.failed",
+            ThreeDSecureAuthenticationRequiresChallenge => {
+                "three_d_secure.authentication.requires_challenge"
+            }
+            ThreeDSecureAuthenticationRequiresSubmission => {
+                "three_d_secure.authentication.requires_submission"
+            }
+            ThreeDSecureAuthenticationSucceeded => "three_d_secure.authentication.succeeded",
             TopupCanceled => "topup.canceled",
             TopupCreated => "topup.created",
             TopupFailed => "topup.failed",
@@ -1105,6 +1100,19 @@ impl std::str::FromStr for EventType {
             "test_helpers.test_clock.deleted" => Ok(TestHelpersTestClockDeleted),
             "test_helpers.test_clock.internal_failure" => Ok(TestHelpersTestClockInternalFailure),
             "test_helpers.test_clock.ready" => Ok(TestHelpersTestClockReady),
+            "three_d_secure.authentication.canceled" => Ok(ThreeDSecureAuthenticationCanceled),
+            "three_d_secure.authentication.challenge_started" => {
+                Ok(ThreeDSecureAuthenticationChallengeStarted)
+            }
+            "three_d_secure.authentication.errored" => Ok(ThreeDSecureAuthenticationErrored),
+            "three_d_secure.authentication.failed" => Ok(ThreeDSecureAuthenticationFailed),
+            "three_d_secure.authentication.requires_challenge" => {
+                Ok(ThreeDSecureAuthenticationRequiresChallenge)
+            }
+            "three_d_secure.authentication.requires_submission" => {
+                Ok(ThreeDSecureAuthenticationRequiresSubmission)
+            }
+            "three_d_secure.authentication.succeeded" => Ok(ThreeDSecureAuthenticationSucceeded),
             "topup.canceled" => Ok(TopupCanceled),
             "topup.created" => Ok(TopupCreated),
             "topup.failed" => Ok(TopupFailed),

@@ -95,32 +95,27 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(display_name),
-                Some(network_status),
-                Some(reference),
-                Some(revocation_reason),
-                Some(service_user_number),
-                Some(url),
-            ) = (
-                self.display_name.take(),
-                self.network_status.take(),
-                self.reference.take(),
-                self.revocation_reason.take(),
-                self.service_user_number.take(),
-                self.url.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                display_name,
-                network_status,
-                reference,
-                revocation_reason,
-                service_user_number,
-                url,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    display_name: Some(display_name),
+                    network_status: Some(network_status),
+                    reference: Some(reference),
+                    revocation_reason: Some(revocation_reason),
+                    service_user_number: Some(service_user_number),
+                    url: Some(url),
+                } => Some(Self::Out {
+                    display_name,
+                    network_status,
+                    reference,
+                    revocation_reason,
+                    service_user_number,
+                    url,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -141,22 +136,7 @@ const _: () = {
 
     impl FromValueOpt for MandateBacsDebit {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = MandateBacsDebitBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "display_name" => b.display_name = FromValueOpt::from_value(v),
-                    "network_status" => b.network_status = FromValueOpt::from_value(v),
-                    "reference" => b.reference = FromValueOpt::from_value(v),
-                    "revocation_reason" => b.revocation_reason = FromValueOpt::from_value(v),
-                    "service_user_number" => b.service_user_number = FromValueOpt::from_value(v),
-                    "url" => b.url = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

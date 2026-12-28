@@ -128,41 +128,33 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount),
-                Some(balance_transaction),
-                Some(created),
-                Some(currency),
-                Some(destination_payment_refund),
-                Some(id),
-                Some(metadata),
-                Some(source_refund),
-                Some(transfer),
-            ) = (
-                self.amount,
-                self.balance_transaction.take(),
-                self.created,
-                self.currency.take(),
-                self.destination_payment_refund.take(),
-                self.id.take(),
-                self.metadata.take(),
-                self.source_refund.take(),
-                self.transfer.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount,
-                balance_transaction,
-                created,
-                currency,
-                destination_payment_refund,
-                id,
-                metadata,
-                source_refund,
-                transfer,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    balance_transaction: Some(balance_transaction),
+                    created: Some(created),
+                    currency: Some(currency),
+                    destination_payment_refund: Some(destination_payment_refund),
+                    id: Some(id),
+                    metadata: Some(metadata),
+                    source_refund: Some(source_refund),
+                    transfer: Some(transfer),
+                } => Some(Self::Out {
+                    amount,
+                    balance_transaction,
+                    created,
+                    currency,
+                    destination_payment_refund,
+                    id,
+                    metadata,
+                    source_refund,
+                    transfer,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -183,27 +175,7 @@ const _: () = {
 
     impl FromValueOpt for TransferReversal {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TransferReversalBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "balance_transaction" => b.balance_transaction = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "destination_payment_refund" => {
-                        b.destination_payment_refund = FromValueOpt::from_value(v)
-                    }
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "source_refund" => b.source_refund = FromValueOpt::from_value(v),
-                    "transfer" => b.transfer = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

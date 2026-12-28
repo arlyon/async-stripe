@@ -1,3 +1,6 @@
+/// Legacy FinancialAccounts are part of the v1 version of Treasury for platforms and do not support many of the features introduced in [Treasury for platforms v2](https://docs.stripe.com/treasury/connect).
+/// Use [Financial Accounts](https://docs.stripe.com/api/v2/money-management/financial-accounts) instead of building a new v1 integration.
+///
 /// Stripe Treasury for Platforms provides users with a container for money called a FinancialAccount that is separate from their Payments balance.
 /// FinancialAccounts serve as the source and destination of Treasury for Platform’s money movement APIs.
 #[derive(Clone)]
@@ -153,65 +156,49 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(active_features),
-                Some(balance),
-                Some(country),
-                Some(created),
-                Some(features),
-                Some(financial_addresses),
-                Some(id),
-                Some(is_default),
-                Some(livemode),
-                Some(metadata),
-                Some(nickname),
-                Some(pending_features),
-                Some(platform_restrictions),
-                Some(restricted_features),
-                Some(status),
-                Some(status_details),
-                Some(supported_currencies),
-            ) = (
-                self.active_features.take(),
-                self.balance.take(),
-                self.country.take(),
-                self.created,
-                self.features.take(),
-                self.financial_addresses.take(),
-                self.id.take(),
-                self.is_default,
-                self.livemode,
-                self.metadata.take(),
-                self.nickname.take(),
-                self.pending_features.take(),
-                self.platform_restrictions.take(),
-                self.restricted_features.take(),
-                self.status.take(),
-                self.status_details.take(),
-                self.supported_currencies.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                active_features,
-                balance,
-                country,
-                created,
-                features,
-                financial_addresses,
-                id,
-                is_default,
-                livemode,
-                metadata,
-                nickname,
-                pending_features,
-                platform_restrictions,
-                restricted_features,
-                status,
-                status_details,
-                supported_currencies,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    active_features: Some(active_features),
+                    balance: Some(balance),
+                    country: Some(country),
+                    created: Some(created),
+                    features: Some(features),
+                    financial_addresses: Some(financial_addresses),
+                    id: Some(id),
+                    is_default: Some(is_default),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    nickname: Some(nickname),
+                    pending_features: Some(pending_features),
+                    platform_restrictions: Some(platform_restrictions),
+                    restricted_features: Some(restricted_features),
+                    status: Some(status),
+                    status_details: Some(status_details),
+                    supported_currencies: Some(supported_currencies),
+                } => Some(Self::Out {
+                    active_features,
+                    balance,
+                    country,
+                    created,
+                    features,
+                    financial_addresses,
+                    id,
+                    is_default,
+                    livemode,
+                    metadata,
+                    nickname,
+                    pending_features,
+                    platform_restrictions,
+                    restricted_features,
+                    status,
+                    status_details,
+                    supported_currencies,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -232,35 +219,7 @@ const _: () = {
 
     impl FromValueOpt for TreasuryFinancialAccount {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TreasuryFinancialAccountBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "active_features" => b.active_features = FromValueOpt::from_value(v),
-                    "balance" => b.balance = FromValueOpt::from_value(v),
-                    "country" => b.country = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "features" => b.features = FromValueOpt::from_value(v),
-                    "financial_addresses" => b.financial_addresses = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "is_default" => b.is_default = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "nickname" => b.nickname = FromValueOpt::from_value(v),
-                    "pending_features" => b.pending_features = FromValueOpt::from_value(v),
-                    "platform_restrictions" => {
-                        b.platform_restrictions = FromValueOpt::from_value(v)
-                    }
-                    "restricted_features" => b.restricted_features = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "status_details" => b.status_details = FromValueOpt::from_value(v),
-                    "supported_currencies" => b.supported_currencies = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

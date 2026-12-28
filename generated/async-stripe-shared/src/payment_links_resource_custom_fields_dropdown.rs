@@ -71,12 +71,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(default_value), Some(options)) =
-                (self.default_value.take(), self.options.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { default_value, options })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { default_value: Some(default_value), options: Some(options) } => {
+                    Some(Self::Out { default_value, options })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -97,18 +100,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentLinksResourceCustomFieldsDropdown {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentLinksResourceCustomFieldsDropdownBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "default_value" => b.default_value = FromValueOpt::from_value(v),
-                    "options" => b.options = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -106,32 +106,27 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(financial_connections),
-                Some(mandate_options),
-                Some(setup_future_usage),
-                Some(target_date),
-                Some(transaction_purpose),
-                Some(verification_method),
-            ) = (
-                self.financial_connections.take(),
-                self.mandate_options.take(),
-                self.setup_future_usage.take(),
-                self.target_date.take(),
-                self.transaction_purpose.take(),
-                self.verification_method.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                financial_connections,
-                mandate_options,
-                setup_future_usage,
-                target_date,
-                transaction_purpose,
-                verification_method,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    financial_connections: Some(financial_connections),
+                    mandate_options: Some(mandate_options),
+                    setup_future_usage: Some(setup_future_usage),
+                    target_date: Some(target_date),
+                    transaction_purpose: Some(transaction_purpose),
+                    verification_method: Some(verification_method),
+                } => Some(Self::Out {
+                    financial_connections,
+                    mandate_options,
+                    setup_future_usage,
+                    target_date,
+                    transaction_purpose,
+                    verification_method,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -152,24 +147,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentIntentPaymentMethodOptionsUsBankAccount {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentIntentPaymentMethodOptionsUsBankAccountBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "financial_connections" => {
-                        b.financial_connections = FromValueOpt::from_value(v)
-                    }
-                    "mandate_options" => b.mandate_options = FromValueOpt::from_value(v),
-                    "setup_future_usage" => b.setup_future_usage = FromValueOpt::from_value(v),
-                    "target_date" => b.target_date = FromValueOpt::from_value(v),
-                    "transaction_purpose" => b.transaction_purpose = FromValueOpt::from_value(v),
-                    "verification_method" => b.verification_method = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -89,12 +89,19 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(day_of_month), Some(hour), Some(minute), Some(month), Some(second)) =
-                (self.day_of_month, self.hour, self.minute, self.month, self.second)
-            else {
-                return None;
-            };
-            Some(Self::Out { day_of_month, hour, minute, month, second })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    day_of_month: Some(day_of_month),
+                    hour: Some(hour),
+                    minute: Some(minute),
+                    month: Some(month),
+                    second: Some(second),
+                } => Some(Self::Out { day_of_month, hour, minute, month, second }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -115,21 +122,7 @@ const _: () = {
 
     impl FromValueOpt for SubscriptionsResourceBillingCycleAnchorConfig {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SubscriptionsResourceBillingCycleAnchorConfigBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "day_of_month" => b.day_of_month = FromValueOpt::from_value(v),
-                    "hour" => b.hour = FromValueOpt::from_value(v),
-                    "minute" => b.minute = FromValueOpt::from_value(v),
-                    "month" => b.month = FromValueOpt::from_value(v),
-                    "second" => b.second = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

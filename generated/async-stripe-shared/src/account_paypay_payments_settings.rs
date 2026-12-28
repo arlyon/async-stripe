@@ -76,12 +76,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(additional_files), Some(goods_type), Some(site)) =
-                (self.additional_files.take(), self.goods_type.take(), self.site.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { additional_files, goods_type, site })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    additional_files: Some(additional_files),
+                    goods_type: Some(goods_type),
+                    site: Some(site),
+                } => Some(Self::Out { additional_files, goods_type, site }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -102,19 +107,7 @@ const _: () = {
 
     impl FromValueOpt for AccountPaypayPaymentsSettings {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = AccountPaypayPaymentsSettingsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "additional_files" => b.additional_files = FromValueOpt::from_value(v),
-                    "goods_type" => b.goods_type = FromValueOpt::from_value(v),
-                    "site" => b.site = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

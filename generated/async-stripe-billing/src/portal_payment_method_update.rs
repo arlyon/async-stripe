@@ -75,12 +75,16 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(enabled), Some(payment_method_configuration)) =
-                (self.enabled, self.payment_method_configuration.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { enabled, payment_method_configuration })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    enabled: Some(enabled),
+                    payment_method_configuration: Some(payment_method_configuration),
+                } => Some(Self::Out { enabled, payment_method_configuration }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -101,20 +105,7 @@ const _: () = {
 
     impl FromValueOpt for PortalPaymentMethodUpdate {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PortalPaymentMethodUpdateBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "enabled" => b.enabled = FromValueOpt::from_value(v),
-                    "payment_method_configuration" => {
-                        b.payment_method_configuration = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

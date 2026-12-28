@@ -75,12 +75,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(code), Some(reason), Some(requirement)) =
-                (self.code.take(), self.reason.take(), self.requirement.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { code, reason, requirement })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { code: Some(code), reason: Some(reason), requirement: Some(requirement) } => {
+                    Some(Self::Out { code, reason, requirement })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -101,19 +104,7 @@ const _: () = {
 
     impl FromValueOpt for AccountRequirementsError {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = AccountRequirementsErrorBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "code" => b.code = FromValueOpt::from_value(v),
-                    "reason" => b.reason = FromValueOpt::from_value(v),
-                    "requirement" => b.requirement = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

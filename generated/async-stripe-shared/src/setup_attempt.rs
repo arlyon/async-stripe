@@ -151,59 +151,45 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(application),
-                Some(attach_to_self),
-                Some(created),
-                Some(customer),
-                Some(customer_account),
-                Some(flow_directions),
-                Some(id),
-                Some(livemode),
-                Some(on_behalf_of),
-                Some(payment_method),
-                Some(payment_method_details),
-                Some(setup_error),
-                Some(setup_intent),
-                Some(status),
-                Some(usage),
-            ) = (
-                self.application.take(),
-                self.attach_to_self,
-                self.created,
-                self.customer.take(),
-                self.customer_account.take(),
-                self.flow_directions.take(),
-                self.id.take(),
-                self.livemode,
-                self.on_behalf_of.take(),
-                self.payment_method.take(),
-                self.payment_method_details.take(),
-                self.setup_error.take(),
-                self.setup_intent.take(),
-                self.status.take(),
-                self.usage.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                application,
-                attach_to_self,
-                created,
-                customer,
-                customer_account,
-                flow_directions,
-                id,
-                livemode,
-                on_behalf_of,
-                payment_method,
-                payment_method_details,
-                setup_error,
-                setup_intent,
-                status,
-                usage,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    application: Some(application),
+                    attach_to_self: Some(attach_to_self),
+                    created: Some(created),
+                    customer: Some(customer),
+                    customer_account: Some(customer_account),
+                    flow_directions: Some(flow_directions),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    on_behalf_of: Some(on_behalf_of),
+                    payment_method: Some(payment_method),
+                    payment_method_details: Some(payment_method_details),
+                    setup_error: Some(setup_error),
+                    setup_intent: Some(setup_intent),
+                    status: Some(status),
+                    usage: Some(usage),
+                } => Some(Self::Out {
+                    application,
+                    attach_to_self,
+                    created,
+                    customer,
+                    customer_account,
+                    flow_directions,
+                    id,
+                    livemode,
+                    on_behalf_of,
+                    payment_method,
+                    payment_method_details,
+                    setup_error,
+                    setup_intent,
+                    status,
+                    usage,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -224,33 +210,7 @@ const _: () = {
 
     impl FromValueOpt for SetupAttempt {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SetupAttemptBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "application" => b.application = FromValueOpt::from_value(v),
-                    "attach_to_self" => b.attach_to_self = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "customer" => b.customer = FromValueOpt::from_value(v),
-                    "customer_account" => b.customer_account = FromValueOpt::from_value(v),
-                    "flow_directions" => b.flow_directions = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "on_behalf_of" => b.on_behalf_of = FromValueOpt::from_value(v),
-                    "payment_method" => b.payment_method = FromValueOpt::from_value(v),
-                    "payment_method_details" => {
-                        b.payment_method_details = FromValueOpt::from_value(v)
-                    }
-                    "setup_error" => b.setup_error = FromValueOpt::from_value(v),
-                    "setup_intent" => b.setup_intent = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "usage" => b.usage = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

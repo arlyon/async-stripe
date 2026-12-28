@@ -30,7 +30,8 @@ pub struct IssuingCard {
     /// The last 4 digits of the card number.
     pub last4: String,
     /// Stripe’s assessment of whether this card’s details have been compromised.
-    /// If this property isn't null, cancel and reissue the card to prevent fraudulent activity risk.
+    /// If this property isn’t null, cancel and reissue the card to reduce the risk of fraudulent activity.
+    /// Stripe may remove a fraud warning if the cardholder confirms that the activity on the card is legitimate.
     pub latest_fraud_warning: Option<stripe_shared::IssuingCardFraudWarning>,
     /// Rules that control the lifecycle of this card, such as automatic cancellation.
     /// Refer to our [documentation](/issuing/controls/lifecycle-controls) for more details.
@@ -208,92 +209,67 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(brand),
-                Some(cancellation_reason),
-                Some(cardholder),
-                Some(created),
-                Some(currency),
-                Some(cvc),
-                Some(exp_month),
-                Some(exp_year),
-                Some(financial_account),
-                Some(id),
-                Some(last4),
-                Some(latest_fraud_warning),
-                Some(lifecycle_controls),
-                Some(livemode),
-                Some(metadata),
-                Some(number),
-                Some(personalization_design),
-                Some(replaced_by),
-                Some(replacement_for),
-                Some(replacement_reason),
-                Some(second_line),
-                Some(shipping),
-                Some(spending_controls),
-                Some(status),
-                Some(type_),
-                Some(wallets),
-            ) = (
-                self.brand.take(),
-                self.cancellation_reason.take(),
-                self.cardholder.take(),
-                self.created,
-                self.currency.take(),
-                self.cvc.take(),
-                self.exp_month,
-                self.exp_year,
-                self.financial_account.take(),
-                self.id.take(),
-                self.last4.take(),
-                self.latest_fraud_warning.take(),
-                self.lifecycle_controls,
-                self.livemode,
-                self.metadata.take(),
-                self.number.take(),
-                self.personalization_design.take(),
-                self.replaced_by.take(),
-                self.replacement_for.take(),
-                self.replacement_reason.take(),
-                self.second_line.take(),
-                self.shipping.take(),
-                self.spending_controls.take(),
-                self.status.take(),
-                self.type_.take(),
-                self.wallets.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                brand,
-                cancellation_reason,
-                cardholder,
-                created,
-                currency,
-                cvc,
-                exp_month,
-                exp_year,
-                financial_account,
-                id,
-                last4,
-                latest_fraud_warning,
-                lifecycle_controls,
-                livemode,
-                metadata,
-                number,
-                personalization_design,
-                replaced_by,
-                replacement_for,
-                replacement_reason,
-                second_line,
-                shipping,
-                spending_controls,
-                status,
-                type_,
-                wallets,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    brand: Some(brand),
+                    cancellation_reason: Some(cancellation_reason),
+                    cardholder: Some(cardholder),
+                    created: Some(created),
+                    currency: Some(currency),
+                    cvc: Some(cvc),
+                    exp_month: Some(exp_month),
+                    exp_year: Some(exp_year),
+                    financial_account: Some(financial_account),
+                    id: Some(id),
+                    last4: Some(last4),
+                    latest_fraud_warning: Some(latest_fraud_warning),
+                    lifecycle_controls: Some(lifecycle_controls),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    number: Some(number),
+                    personalization_design: Some(personalization_design),
+                    replaced_by: Some(replaced_by),
+                    replacement_for: Some(replacement_for),
+                    replacement_reason: Some(replacement_reason),
+                    second_line: Some(second_line),
+                    shipping: Some(shipping),
+                    spending_controls: Some(spending_controls),
+                    status: Some(status),
+                    type_: Some(type_),
+                    wallets: Some(wallets),
+                } => Some(Self::Out {
+                    brand,
+                    cancellation_reason,
+                    cardholder,
+                    created,
+                    currency,
+                    cvc,
+                    exp_month,
+                    exp_year,
+                    financial_account,
+                    id,
+                    last4,
+                    latest_fraud_warning,
+                    lifecycle_controls,
+                    livemode,
+                    metadata,
+                    number,
+                    personalization_design,
+                    replaced_by,
+                    replacement_for,
+                    replacement_reason,
+                    second_line,
+                    shipping,
+                    spending_controls,
+                    status,
+                    type_,
+                    wallets,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -314,44 +290,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingCard {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingCardBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "brand" => b.brand = FromValueOpt::from_value(v),
-                    "cancellation_reason" => b.cancellation_reason = FromValueOpt::from_value(v),
-                    "cardholder" => b.cardholder = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "cvc" => b.cvc = FromValueOpt::from_value(v),
-                    "exp_month" => b.exp_month = FromValueOpt::from_value(v),
-                    "exp_year" => b.exp_year = FromValueOpt::from_value(v),
-                    "financial_account" => b.financial_account = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "last4" => b.last4 = FromValueOpt::from_value(v),
-                    "latest_fraud_warning" => b.latest_fraud_warning = FromValueOpt::from_value(v),
-                    "lifecycle_controls" => b.lifecycle_controls = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "number" => b.number = FromValueOpt::from_value(v),
-                    "personalization_design" => {
-                        b.personalization_design = FromValueOpt::from_value(v)
-                    }
-                    "replaced_by" => b.replaced_by = FromValueOpt::from_value(v),
-                    "replacement_for" => b.replacement_for = FromValueOpt::from_value(v),
-                    "replacement_reason" => b.replacement_reason = FromValueOpt::from_value(v),
-                    "second_line" => b.second_line = FromValueOpt::from_value(v),
-                    "shipping" => b.shipping = FromValueOpt::from_value(v),
-                    "spending_controls" => b.spending_controls = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    "wallets" => b.wallets = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

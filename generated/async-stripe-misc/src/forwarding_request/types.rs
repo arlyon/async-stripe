@@ -133,44 +133,35 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(created),
-                Some(id),
-                Some(livemode),
-                Some(metadata),
-                Some(payment_method),
-                Some(replacements),
-                Some(request_context),
-                Some(request_details),
-                Some(response_details),
-                Some(url),
-            ) = (
-                self.created,
-                self.id.take(),
-                self.livemode,
-                self.metadata.take(),
-                self.payment_method.take(),
-                self.replacements.take(),
-                self.request_context.take(),
-                self.request_details.take(),
-                self.response_details.take(),
-                self.url.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                created,
-                id,
-                livemode,
-                metadata,
-                payment_method,
-                replacements,
-                request_context,
-                request_details,
-                response_details,
-                url,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    created: Some(created),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    payment_method: Some(payment_method),
+                    replacements: Some(replacements),
+                    request_context: Some(request_context),
+                    request_details: Some(request_details),
+                    response_details: Some(response_details),
+                    url: Some(url),
+                } => Some(Self::Out {
+                    created,
+                    id,
+                    livemode,
+                    metadata,
+                    payment_method,
+                    replacements,
+                    request_context,
+                    request_details,
+                    response_details,
+                    url,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -191,26 +182,7 @@ const _: () = {
 
     impl FromValueOpt for ForwardingRequest {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ForwardingRequestBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "payment_method" => b.payment_method = FromValueOpt::from_value(v),
-                    "replacements" => b.replacements = FromValueOpt::from_value(v),
-                    "request_context" => b.request_context = FromValueOpt::from_value(v),
-                    "request_details" => b.request_details = FromValueOpt::from_value(v),
-                    "response_details" => b.response_details = FromValueOpt::from_value(v),
-                    "url" => b.url = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

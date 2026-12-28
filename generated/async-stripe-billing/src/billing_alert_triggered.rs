@@ -82,12 +82,19 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(alert), Some(created), Some(customer), Some(livemode), Some(value)) =
-                (self.alert.take(), self.created, self.customer.take(), self.livemode, self.value)
-            else {
-                return None;
-            };
-            Some(Self::Out { alert, created, customer, livemode, value })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    alert: Some(alert),
+                    created: Some(created),
+                    customer: Some(customer),
+                    livemode: Some(livemode),
+                    value: Some(value),
+                } => Some(Self::Out { alert, created, customer, livemode, value }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -108,21 +115,7 @@ const _: () = {
 
     impl FromValueOpt for BillingAlertTriggered {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = BillingAlertTriggeredBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "alert" => b.alert = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "customer" => b.customer = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "value" => b.value = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

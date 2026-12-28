@@ -79,15 +79,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(data), Some(expires_at), Some(image_url_png), Some(image_url_svg)) = (
-                self.data.take(),
-                self.expires_at,
-                self.image_url_png.take(),
-                self.image_url_svg.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { data, expires_at, image_url_png, image_url_svg })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    data: Some(data),
+                    expires_at: Some(expires_at),
+                    image_url_png: Some(image_url_png),
+                    image_url_svg: Some(image_url_svg),
+                } => Some(Self::Out { data, expires_at, image_url_png, image_url_svg }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -108,20 +111,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentIntentNextActionSwishQrCode {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentIntentNextActionSwishQrCodeBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "data" => b.data = FromValueOpt::from_value(v),
-                    "expires_at" => b.expires_at = FromValueOpt::from_value(v),
-                    "image_url_png" => b.image_url_png = FromValueOpt::from_value(v),
-                    "image_url_svg" => b.image_url_svg = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

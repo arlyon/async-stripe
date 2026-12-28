@@ -76,12 +76,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(cvc_token), Some(installments)) =
-                (self.cvc_token.take(), self.installments.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { cvc_token, installments })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { cvc_token: Some(cvc_token), installments: Some(installments) } => {
+                    Some(Self::Out { cvc_token, installments })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -102,19 +105,7 @@ const _: () = {
 
     impl FromValueOpt for ConfirmationTokensResourcePaymentMethodOptionsResourceCard {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b =
-                ConfirmationTokensResourcePaymentMethodOptionsResourceCardBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "cvc_token" => b.cvc_token = FromValueOpt::from_value(v),
-                    "installments" => b.installments = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

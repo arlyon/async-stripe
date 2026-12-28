@@ -77,12 +77,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(enabled), Some(feedback_options), Some(options)) =
-                (self.enabled, self.feedback_options.take(), self.options.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { enabled, feedback_options, options })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    enabled: Some(enabled),
+                    feedback_options: Some(feedback_options),
+                    options: Some(options),
+                } => Some(Self::Out { enabled, feedback_options, options }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -103,19 +108,7 @@ const _: () = {
 
     impl FromValueOpt for PortalSubscriptionCancellationReason {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PortalSubscriptionCancellationReasonBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "enabled" => b.enabled = FromValueOpt::from_value(v),
-                    "feedback_options" => b.feedback_options = FromValueOpt::from_value(v),
-                    "options" => b.options = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

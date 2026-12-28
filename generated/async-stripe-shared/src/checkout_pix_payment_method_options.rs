@@ -90,26 +90,23 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount_includes_iof),
-                Some(expires_after_seconds),
-                Some(mandate_options),
-                Some(setup_future_usage),
-            ) = (
-                self.amount_includes_iof.take(),
-                self.expires_after_seconds,
-                self.mandate_options.take(),
-                self.setup_future_usage.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount_includes_iof,
-                expires_after_seconds,
-                mandate_options,
-                setup_future_usage,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount_includes_iof: Some(amount_includes_iof),
+                    expires_after_seconds: Some(expires_after_seconds),
+                    mandate_options: Some(mandate_options),
+                    setup_future_usage: Some(setup_future_usage),
+                } => Some(Self::Out {
+                    amount_includes_iof,
+                    expires_after_seconds,
+                    mandate_options,
+                    setup_future_usage,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -130,22 +127,7 @@ const _: () = {
 
     impl FromValueOpt for CheckoutPixPaymentMethodOptions {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = CheckoutPixPaymentMethodOptionsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount_includes_iof" => b.amount_includes_iof = FromValueOpt::from_value(v),
-                    "expires_after_seconds" => {
-                        b.expires_after_seconds = FromValueOpt::from_value(v)
-                    }
-                    "mandate_options" => b.mandate_options = FromValueOpt::from_value(v),
-                    "setup_future_usage" => b.setup_future_usage = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

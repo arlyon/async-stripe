@@ -116,29 +116,31 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(created),
-                Some(deleted),
-                Some(expires_at),
-                Some(id),
-                Some(livemode),
-                Some(name),
-                Some(payload),
-                Some(scope),
-            ) = (
-                self.created,
-                self.deleted,
-                self.expires_at,
-                self.id.take(),
-                self.livemode,
-                self.name.take(),
-                self.payload.take(),
-                self.scope.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { created, deleted, expires_at, id, livemode, name, payload, scope })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    created: Some(created),
+                    deleted: Some(deleted),
+                    expires_at: Some(expires_at),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    name: Some(name),
+                    payload: Some(payload),
+                    scope: Some(scope),
+                } => Some(Self::Out {
+                    created,
+                    deleted,
+                    expires_at,
+                    id,
+                    livemode,
+                    name,
+                    payload,
+                    scope,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -159,24 +161,7 @@ const _: () = {
 
     impl FromValueOpt for AppsSecret {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = AppsSecretBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "deleted" => b.deleted = FromValueOpt::from_value(v),
-                    "expires_at" => b.expires_at = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "name" => b.name = FromValueOpt::from_value(v),
-                    "payload" => b.payload = FromValueOpt::from_value(v),
-                    "scope" => b.scope = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

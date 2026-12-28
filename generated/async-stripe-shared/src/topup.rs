@@ -169,68 +169,51 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount),
-                Some(balance_transaction),
-                Some(created),
-                Some(currency),
-                Some(description),
-                Some(expected_availability_date),
-                Some(failure_code),
-                Some(failure_message),
-                Some(id),
-                Some(initiated_by),
-                Some(livemode),
-                Some(metadata),
-                Some(payment_method),
-                Some(payment_method_options),
-                Some(source),
-                Some(statement_descriptor),
-                Some(status),
-                Some(transfer_group),
-            ) = (
-                self.amount,
-                self.balance_transaction.take(),
-                self.created,
-                self.currency.take(),
-                self.description.take(),
-                self.expected_availability_date,
-                self.failure_code.take(),
-                self.failure_message.take(),
-                self.id.take(),
-                self.initiated_by.take(),
-                self.livemode,
-                self.metadata.take(),
-                self.payment_method.take(),
-                self.payment_method_options.take(),
-                self.source.take(),
-                self.statement_descriptor.take(),
-                self.status.take(),
-                self.transfer_group.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount,
-                balance_transaction,
-                created,
-                currency,
-                description,
-                expected_availability_date,
-                failure_code,
-                failure_message,
-                id,
-                initiated_by,
-                livemode,
-                metadata,
-                payment_method,
-                payment_method_options,
-                source,
-                statement_descriptor,
-                status,
-                transfer_group,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    balance_transaction: Some(balance_transaction),
+                    created: Some(created),
+                    currency: Some(currency),
+                    description: Some(description),
+                    expected_availability_date: Some(expected_availability_date),
+                    failure_code: Some(failure_code),
+                    failure_message: Some(failure_message),
+                    id: Some(id),
+                    initiated_by: Some(initiated_by),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    payment_method: Some(payment_method),
+                    payment_method_options: Some(payment_method_options),
+                    source: Some(source),
+                    statement_descriptor: Some(statement_descriptor),
+                    status: Some(status),
+                    transfer_group: Some(transfer_group),
+                } => Some(Self::Out {
+                    amount,
+                    balance_transaction,
+                    created,
+                    currency,
+                    description,
+                    expected_availability_date,
+                    failure_code,
+                    failure_message,
+                    id,
+                    initiated_by,
+                    livemode,
+                    metadata,
+                    payment_method,
+                    payment_method_options,
+                    source,
+                    statement_descriptor,
+                    status,
+                    transfer_group,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -251,38 +234,7 @@ const _: () = {
 
     impl FromValueOpt for Topup {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TopupBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "balance_transaction" => b.balance_transaction = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "expected_availability_date" => {
-                        b.expected_availability_date = FromValueOpt::from_value(v)
-                    }
-                    "failure_code" => b.failure_code = FromValueOpt::from_value(v),
-                    "failure_message" => b.failure_message = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "initiated_by" => b.initiated_by = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "payment_method" => b.payment_method = FromValueOpt::from_value(v),
-                    "payment_method_options" => {
-                        b.payment_method_options = FromValueOpt::from_value(v)
-                    }
-                    "source" => b.source = FromValueOpt::from_value(v),
-                    "statement_descriptor" => b.statement_descriptor = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "transfer_group" => b.transfer_group = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

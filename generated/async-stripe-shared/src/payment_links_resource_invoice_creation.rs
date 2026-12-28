@@ -71,11 +71,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(enabled), Some(invoice_data)) = (self.enabled, self.invoice_data.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { enabled, invoice_data })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { enabled: Some(enabled), invoice_data: Some(invoice_data) } => {
+                    Some(Self::Out { enabled, invoice_data })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -96,18 +100,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentLinksResourceInvoiceCreation {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentLinksResourceInvoiceCreationBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "enabled" => b.enabled = FromValueOpt::from_value(v),
-                    "invoice_data" => b.invoice_data = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

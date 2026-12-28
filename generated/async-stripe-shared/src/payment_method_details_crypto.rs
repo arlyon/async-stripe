@@ -84,15 +84,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(buyer_address), Some(network), Some(token_currency), Some(transaction_hash)) = (
-                self.buyer_address.take(),
-                self.network.take(),
-                self.token_currency.take(),
-                self.transaction_hash.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { buyer_address, network, token_currency, transaction_hash })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    buyer_address: Some(buyer_address),
+                    network: Some(network),
+                    token_currency: Some(token_currency),
+                    transaction_hash: Some(transaction_hash),
+                } => Some(Self::Out { buyer_address, network, token_currency, transaction_hash }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -113,20 +116,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentMethodDetailsCrypto {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentMethodDetailsCryptoBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "buyer_address" => b.buyer_address = FromValueOpt::from_value(v),
-                    "network" => b.network = FromValueOpt::from_value(v),
-                    "token_currency" => b.token_currency = FromValueOpt::from_value(v),
-                    "transaction_hash" => b.transaction_hash = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };
@@ -140,6 +130,7 @@ pub enum PaymentMethodDetailsCryptoNetwork {
     Solana,
     Sui,
     Tempo,
+    Tron,
     /// An unrecognized value from Stripe. Should not be used as a request parameter.
     Unknown(String),
 }
@@ -153,6 +144,7 @@ impl PaymentMethodDetailsCryptoNetwork {
             Solana => "solana",
             Sui => "sui",
             Tempo => "tempo",
+            Tron => "tron",
             Unknown(v) => v,
         }
     }
@@ -169,6 +161,7 @@ impl std::str::FromStr for PaymentMethodDetailsCryptoNetwork {
             "solana" => Ok(Solana),
             "sui" => Ok(Sui),
             "tempo" => Ok(Tempo),
+            "tron" => Ok(Tron),
             v => {
                 tracing::warn!(
                     "Unknown value '{}' for enum '{}'",
@@ -234,6 +227,7 @@ impl<'de> serde::Deserialize<'de> for PaymentMethodDetailsCryptoNetwork {
 #[derive(Clone, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum PaymentMethodDetailsCryptoTokenCurrency {
+    Ousd,
     PhantomCash,
     Usdc,
     Usdg,
@@ -247,6 +241,7 @@ impl PaymentMethodDetailsCryptoTokenCurrency {
     pub fn as_str(&self) -> &str {
         use PaymentMethodDetailsCryptoTokenCurrency::*;
         match self {
+            Ousd => "ousd",
             PhantomCash => "phantom_cash",
             Usdc => "usdc",
             Usdg => "usdg",
@@ -263,6 +258,7 @@ impl std::str::FromStr for PaymentMethodDetailsCryptoTokenCurrency {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         use PaymentMethodDetailsCryptoTokenCurrency::*;
         match s {
+            "ousd" => Ok(Ousd),
             "phantom_cash" => Ok(PhantomCash),
             "usdc" => Ok(Usdc),
             "usdg" => Ok(Usdg),

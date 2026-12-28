@@ -67,10 +67,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(requested_priority),) = (self.requested_priority.take(),) else {
-                return None;
-            };
-            Some(Self::Out { requested_priority })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { requested_priority: Some(requested_priority) } => {
+                    Some(Self::Out { requested_priority })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -91,17 +96,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentMethodOptionsCardPresentRouting {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentMethodOptionsCardPresentRoutingBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "requested_priority" => b.requested_priority = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -101,35 +101,29 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(fingerprint),
-                Some(funding_method),
-                Some(last4),
-                Some(reference),
-                Some(sender_account_number),
-                Some(sender_name),
-                Some(sender_sort_code),
-            ) = (
-                self.fingerprint.take(),
-                self.funding_method.take(),
-                self.last4.take(),
-                self.reference.take(),
-                self.sender_account_number.take(),
-                self.sender_name.take(),
-                self.sender_sort_code.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                fingerprint,
-                funding_method,
-                last4,
-                reference,
-                sender_account_number,
-                sender_name,
-                sender_sort_code,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    fingerprint: Some(fingerprint),
+                    funding_method: Some(funding_method),
+                    last4: Some(last4),
+                    reference: Some(reference),
+                    sender_account_number: Some(sender_account_number),
+                    sender_name: Some(sender_name),
+                    sender_sort_code: Some(sender_sort_code),
+                } => Some(Self::Out {
+                    fingerprint,
+                    funding_method,
+                    last4,
+                    reference,
+                    sender_account_number,
+                    sender_name,
+                    sender_sort_code,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -150,25 +144,7 @@ const _: () = {
 
     impl FromValueOpt for SourceTransactionGbpCreditTransferData {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SourceTransactionGbpCreditTransferDataBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "fingerprint" => b.fingerprint = FromValueOpt::from_value(v),
-                    "funding_method" => b.funding_method = FromValueOpt::from_value(v),
-                    "last4" => b.last4 = FromValueOpt::from_value(v),
-                    "reference" => b.reference = FromValueOpt::from_value(v),
-                    "sender_account_number" => {
-                        b.sender_account_number = FromValueOpt::from_value(v)
-                    }
-                    "sender_name" => b.sender_name = FromValueOpt::from_value(v),
-                    "sender_sort_code" => b.sender_sort_code = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

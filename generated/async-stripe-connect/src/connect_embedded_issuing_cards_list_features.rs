@@ -98,29 +98,25 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(card_management),
-                Some(card_spend_dispute_management),
-                Some(cardholder_management),
-                Some(disable_stripe_user_authentication),
-                Some(spend_control_management),
-            ) = (
-                self.card_management,
-                self.card_spend_dispute_management,
-                self.cardholder_management,
-                self.disable_stripe_user_authentication,
-                self.spend_control_management,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                card_management,
-                card_spend_dispute_management,
-                cardholder_management,
-                disable_stripe_user_authentication,
-                spend_control_management,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    card_management: Some(card_management),
+                    card_spend_dispute_management: Some(card_spend_dispute_management),
+                    cardholder_management: Some(cardholder_management),
+                    disable_stripe_user_authentication: Some(disable_stripe_user_authentication),
+                    spend_control_management: Some(spend_control_management),
+                } => Some(Self::Out {
+                    card_management,
+                    card_spend_dispute_management,
+                    cardholder_management,
+                    disable_stripe_user_authentication,
+                    spend_control_management,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -141,29 +137,7 @@ const _: () = {
 
     impl FromValueOpt for ConnectEmbeddedIssuingCardsListFeatures {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ConnectEmbeddedIssuingCardsListFeaturesBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "card_management" => b.card_management = FromValueOpt::from_value(v),
-                    "card_spend_dispute_management" => {
-                        b.card_spend_dispute_management = FromValueOpt::from_value(v)
-                    }
-                    "cardholder_management" => {
-                        b.cardholder_management = FromValueOpt::from_value(v)
-                    }
-                    "disable_stripe_user_authentication" => {
-                        b.disable_stripe_user_authentication = FromValueOpt::from_value(v)
-                    }
-                    "spend_control_management" => {
-                        b.spend_control_management = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -67,10 +67,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(mandate_options),) = (self.mandate_options,) else {
-                return None;
-            };
-            Some(Self::Out { mandate_options })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { mandate_options: Some(mandate_options) } => {
+                    Some(Self::Out { mandate_options })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -91,17 +96,7 @@ const _: () = {
 
     impl FromValueOpt for SubscriptionPaymentMethodOptionsBlik {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SubscriptionPaymentMethodOptionsBlikBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "mandate_options" => b.mandate_options = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

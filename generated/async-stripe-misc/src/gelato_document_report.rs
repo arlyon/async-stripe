@@ -141,59 +141,45 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(address),
-                Some(dob),
-                Some(error),
-                Some(expiration_date),
-                Some(files),
-                Some(first_name),
-                Some(issued_date),
-                Some(issuing_country),
-                Some(last_name),
-                Some(number),
-                Some(sex),
-                Some(status),
-                Some(type_),
-                Some(unparsed_place_of_birth),
-                Some(unparsed_sex),
-            ) = (
-                self.address.take(),
-                self.dob,
-                self.error.take(),
-                self.expiration_date,
-                self.files.take(),
-                self.first_name.take(),
-                self.issued_date,
-                self.issuing_country.take(),
-                self.last_name.take(),
-                self.number.take(),
-                self.sex.take(),
-                self.status.take(),
-                self.type_.take(),
-                self.unparsed_place_of_birth.take(),
-                self.unparsed_sex.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                address,
-                dob,
-                error,
-                expiration_date,
-                files,
-                first_name,
-                issued_date,
-                issuing_country,
-                last_name,
-                number,
-                sex,
-                status,
-                type_,
-                unparsed_place_of_birth,
-                unparsed_sex,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    address: Some(address),
+                    dob: Some(dob),
+                    error: Some(error),
+                    expiration_date: Some(expiration_date),
+                    files: Some(files),
+                    first_name: Some(first_name),
+                    issued_date: Some(issued_date),
+                    issuing_country: Some(issuing_country),
+                    last_name: Some(last_name),
+                    number: Some(number),
+                    sex: Some(sex),
+                    status: Some(status),
+                    type_: Some(type_),
+                    unparsed_place_of_birth: Some(unparsed_place_of_birth),
+                    unparsed_sex: Some(unparsed_sex),
+                } => Some(Self::Out {
+                    address,
+                    dob,
+                    error,
+                    expiration_date,
+                    files,
+                    first_name,
+                    issued_date,
+                    issuing_country,
+                    last_name,
+                    number,
+                    sex,
+                    status,
+                    type_,
+                    unparsed_place_of_birth,
+                    unparsed_sex,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -214,33 +200,7 @@ const _: () = {
 
     impl FromValueOpt for GelatoDocumentReport {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = GelatoDocumentReportBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "address" => b.address = FromValueOpt::from_value(v),
-                    "dob" => b.dob = FromValueOpt::from_value(v),
-                    "error" => b.error = FromValueOpt::from_value(v),
-                    "expiration_date" => b.expiration_date = FromValueOpt::from_value(v),
-                    "files" => b.files = FromValueOpt::from_value(v),
-                    "first_name" => b.first_name = FromValueOpt::from_value(v),
-                    "issued_date" => b.issued_date = FromValueOpt::from_value(v),
-                    "issuing_country" => b.issuing_country = FromValueOpt::from_value(v),
-                    "last_name" => b.last_name = FromValueOpt::from_value(v),
-                    "number" => b.number = FromValueOpt::from_value(v),
-                    "sex" => b.sex = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    "unparsed_place_of_birth" => {
-                        b.unparsed_place_of_birth = FromValueOpt::from_value(v)
-                    }
-                    "unparsed_sex" => b.unparsed_sex = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -101,29 +101,25 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(disable_stripe_user_authentication),
-                Some(edit_payout_schedule),
-                Some(external_account_collection),
-                Some(instant_payouts),
-                Some(standard_payouts),
-            ) = (
-                self.disable_stripe_user_authentication,
-                self.edit_payout_schedule,
-                self.external_account_collection,
-                self.instant_payouts,
-                self.standard_payouts,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                disable_stripe_user_authentication,
-                edit_payout_schedule,
-                external_account_collection,
-                instant_payouts,
-                standard_payouts,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    disable_stripe_user_authentication: Some(disable_stripe_user_authentication),
+                    edit_payout_schedule: Some(edit_payout_schedule),
+                    external_account_collection: Some(external_account_collection),
+                    instant_payouts: Some(instant_payouts),
+                    standard_payouts: Some(standard_payouts),
+                } => Some(Self::Out {
+                    disable_stripe_user_authentication,
+                    edit_payout_schedule,
+                    external_account_collection,
+                    instant_payouts,
+                    standard_payouts,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -144,25 +140,7 @@ const _: () = {
 
     impl FromValueOpt for ConnectEmbeddedPayoutsFeatures {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ConnectEmbeddedPayoutsFeaturesBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "disable_stripe_user_authentication" => {
-                        b.disable_stripe_user_authentication = FromValueOpt::from_value(v)
-                    }
-                    "edit_payout_schedule" => b.edit_payout_schedule = FromValueOpt::from_value(v),
-                    "external_account_collection" => {
-                        b.external_account_collection = FromValueOpt::from_value(v)
-                    }
-                    "instant_payouts" => b.instant_payouts = FromValueOpt::from_value(v),
-                    "standard_payouts" => b.standard_payouts = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

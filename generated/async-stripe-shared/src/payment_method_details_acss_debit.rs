@@ -100,35 +100,29 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(bank_name),
-                Some(expected_debit_date),
-                Some(fingerprint),
-                Some(institution_number),
-                Some(last4),
-                Some(mandate),
-                Some(transit_number),
-            ) = (
-                self.bank_name.take(),
-                self.expected_debit_date.take(),
-                self.fingerprint.take(),
-                self.institution_number.take(),
-                self.last4.take(),
-                self.mandate.take(),
-                self.transit_number.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                bank_name,
-                expected_debit_date,
-                fingerprint,
-                institution_number,
-                last4,
-                mandate,
-                transit_number,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    bank_name: Some(bank_name),
+                    expected_debit_date: Some(expected_debit_date),
+                    fingerprint: Some(fingerprint),
+                    institution_number: Some(institution_number),
+                    last4: Some(last4),
+                    mandate: Some(mandate),
+                    transit_number: Some(transit_number),
+                } => Some(Self::Out {
+                    bank_name,
+                    expected_debit_date,
+                    fingerprint,
+                    institution_number,
+                    last4,
+                    mandate,
+                    transit_number,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -149,23 +143,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentMethodDetailsAcssDebit {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentMethodDetailsAcssDebitBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "bank_name" => b.bank_name = FromValueOpt::from_value(v),
-                    "expected_debit_date" => b.expected_debit_date = FromValueOpt::from_value(v),
-                    "fingerprint" => b.fingerprint = FromValueOpt::from_value(v),
-                    "institution_number" => b.institution_number = FromValueOpt::from_value(v),
-                    "last4" => b.last4 = FromValueOpt::from_value(v),
-                    "mandate" => b.mandate = FromValueOpt::from_value(v),
-                    "transit_number" => b.transit_number = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

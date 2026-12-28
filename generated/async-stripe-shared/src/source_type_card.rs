@@ -132,65 +132,49 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(address_line1_check),
-                Some(address_zip_check),
-                Some(brand),
-                Some(country),
-                Some(cvc_check),
-                Some(description),
-                Some(dynamic_last4),
-                Some(exp_month),
-                Some(exp_year),
-                Some(fingerprint),
-                Some(funding),
-                Some(iin),
-                Some(issuer),
-                Some(last4),
-                Some(name),
-                Some(three_d_secure),
-                Some(tokenization_method),
-            ) = (
-                self.address_line1_check.take(),
-                self.address_zip_check.take(),
-                self.brand.take(),
-                self.country.take(),
-                self.cvc_check.take(),
-                self.description.take(),
-                self.dynamic_last4.take(),
-                self.exp_month,
-                self.exp_year,
-                self.fingerprint.take(),
-                self.funding.take(),
-                self.iin.take(),
-                self.issuer.take(),
-                self.last4.take(),
-                self.name.take(),
-                self.three_d_secure.take(),
-                self.tokenization_method.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                address_line1_check,
-                address_zip_check,
-                brand,
-                country,
-                cvc_check,
-                description,
-                dynamic_last4,
-                exp_month,
-                exp_year,
-                fingerprint,
-                funding,
-                iin,
-                issuer,
-                last4,
-                name,
-                three_d_secure,
-                tokenization_method,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    address_line1_check: Some(address_line1_check),
+                    address_zip_check: Some(address_zip_check),
+                    brand: Some(brand),
+                    country: Some(country),
+                    cvc_check: Some(cvc_check),
+                    description: Some(description),
+                    dynamic_last4: Some(dynamic_last4),
+                    exp_month: Some(exp_month),
+                    exp_year: Some(exp_year),
+                    fingerprint: Some(fingerprint),
+                    funding: Some(funding),
+                    iin: Some(iin),
+                    issuer: Some(issuer),
+                    last4: Some(last4),
+                    name: Some(name),
+                    three_d_secure: Some(three_d_secure),
+                    tokenization_method: Some(tokenization_method),
+                } => Some(Self::Out {
+                    address_line1_check,
+                    address_zip_check,
+                    brand,
+                    country,
+                    cvc_check,
+                    description,
+                    dynamic_last4,
+                    exp_month,
+                    exp_year,
+                    fingerprint,
+                    funding,
+                    iin,
+                    issuer,
+                    last4,
+                    name,
+                    three_d_secure,
+                    tokenization_method,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -211,33 +195,7 @@ const _: () = {
 
     impl FromValueOpt for SourceTypeCard {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SourceTypeCardBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "address_line1_check" => b.address_line1_check = FromValueOpt::from_value(v),
-                    "address_zip_check" => b.address_zip_check = FromValueOpt::from_value(v),
-                    "brand" => b.brand = FromValueOpt::from_value(v),
-                    "country" => b.country = FromValueOpt::from_value(v),
-                    "cvc_check" => b.cvc_check = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "dynamic_last4" => b.dynamic_last4 = FromValueOpt::from_value(v),
-                    "exp_month" => b.exp_month = FromValueOpt::from_value(v),
-                    "exp_year" => b.exp_year = FromValueOpt::from_value(v),
-                    "fingerprint" => b.fingerprint = FromValueOpt::from_value(v),
-                    "funding" => b.funding = FromValueOpt::from_value(v),
-                    "iin" => b.iin = FromValueOpt::from_value(v),
-                    "issuer" => b.issuer = FromValueOpt::from_value(v),
-                    "last4" => b.last4 = FromValueOpt::from_value(v),
-                    "name" => b.name = FromValueOpt::from_value(v),
-                    "three_d_secure" => b.three_d_secure = FromValueOpt::from_value(v),
-                    "tokenization_method" => b.tokenization_method = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

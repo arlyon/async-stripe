@@ -74,12 +74,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(allow_redirects), Some(enabled)) =
-                (self.allow_redirects.take(), self.enabled)
-            else {
-                return None;
-            };
-            Some(Self::Out { allow_redirects, enabled })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { allow_redirects: Some(allow_redirects), enabled: Some(enabled) } => {
+                    Some(Self::Out { allow_redirects, enabled })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -100,18 +103,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentFlowsAutomaticPaymentMethodsSetupIntent {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentFlowsAutomaticPaymentMethodsSetupIntentBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "allow_redirects" => b.allow_redirects = FromValueOpt::from_value(v),
-                    "enabled" => b.enabled = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

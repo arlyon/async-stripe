@@ -72,12 +72,16 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(allow_relinking), Some(merchant_display_name)) =
-                (self.allow_relinking, self.merchant_display_name.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { allow_relinking, merchant_display_name })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    allow_relinking: Some(allow_relinking),
+                    merchant_display_name: Some(merchant_display_name),
+                } => Some(Self::Out { allow_relinking, merchant_display_name }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -98,20 +102,7 @@ const _: () = {
 
     impl FromValueOpt for TerminalOnboardingLinkAppleTermsAndConditions {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TerminalOnboardingLinkAppleTermsAndConditionsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "allow_relinking" => b.allow_relinking = FromValueOpt::from_value(v),
-                    "merchant_display_name" => {
-                        b.merchant_display_name = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

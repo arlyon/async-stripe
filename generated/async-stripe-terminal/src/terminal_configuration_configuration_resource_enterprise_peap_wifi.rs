@@ -80,15 +80,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(ca_certificate_file), Some(password), Some(ssid), Some(username)) = (
-                self.ca_certificate_file.take(),
-                self.password.take(),
-                self.ssid.take(),
-                self.username.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { ca_certificate_file, password, ssid, username })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    ca_certificate_file: Some(ca_certificate_file),
+                    password: Some(password),
+                    ssid: Some(ssid),
+                    username: Some(username),
+                } => Some(Self::Out { ca_certificate_file, password, ssid, username }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -109,22 +112,7 @@ const _: () = {
 
     impl FromValueOpt for TerminalConfigurationConfigurationResourceEnterprisePeapWifi {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b =
-                TerminalConfigurationConfigurationResourceEnterprisePeapWifiBuilder::deser_default(
-                );
-            for (k, v) in obj {
-                match k.as_str() {
-                    "ca_certificate_file" => b.ca_certificate_file = FromValueOpt::from_value(v),
-                    "password" => b.password = FromValueOpt::from_value(v),
-                    "ssid" => b.ssid = FromValueOpt::from_value(v),
-                    "username" => b.username = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

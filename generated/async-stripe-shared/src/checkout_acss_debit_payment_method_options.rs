@@ -97,29 +97,25 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(currency),
-                Some(mandate_options),
-                Some(setup_future_usage),
-                Some(target_date),
-                Some(verification_method),
-            ) = (
-                self.currency.take(),
-                self.mandate_options.take(),
-                self.setup_future_usage.take(),
-                self.target_date.take(),
-                self.verification_method.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                currency,
-                mandate_options,
-                setup_future_usage,
-                target_date,
-                verification_method,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    currency: Some(currency),
+                    mandate_options: Some(mandate_options),
+                    setup_future_usage: Some(setup_future_usage),
+                    target_date: Some(target_date),
+                    verification_method: Some(verification_method),
+                } => Some(Self::Out {
+                    currency,
+                    mandate_options,
+                    setup_future_usage,
+                    target_date,
+                    verification_method,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -140,21 +136,7 @@ const _: () = {
 
     impl FromValueOpt for CheckoutAcssDebitPaymentMethodOptions {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = CheckoutAcssDebitPaymentMethodOptionsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "mandate_options" => b.mandate_options = FromValueOpt::from_value(v),
-                    "setup_future_usage" => b.setup_future_usage = FromValueOpt::from_value(v),
-                    "target_date" => b.target_date = FromValueOpt::from_value(v),
-                    "verification_method" => b.verification_method = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

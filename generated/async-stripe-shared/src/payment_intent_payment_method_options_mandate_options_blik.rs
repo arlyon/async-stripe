@@ -74,10 +74,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(expires_at), Some(type_)) = (self.expires_at, self.type_.take()) else {
-                return None;
-            };
-            Some(Self::Out { expires_at, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { expires_at: Some(expires_at), type_: Some(type_) } => {
+                    Some(Self::Out { expires_at, type_ })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -98,18 +103,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentIntentPaymentMethodOptionsMandateOptionsBlik {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentIntentPaymentMethodOptionsMandateOptionsBlikBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "expires_at" => b.expires_at = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -182,68 +182,51 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(account),
-                Some(account_holder_name),
-                Some(account_holder_type),
-                Some(account_type),
-                Some(available_payout_methods),
-                Some(bank_name),
-                Some(country),
-                Some(currency),
-                Some(customer),
-                Some(default_for_currency),
-                Some(fingerprint),
-                Some(future_requirements),
-                Some(id),
-                Some(last4),
-                Some(metadata),
-                Some(requirements),
-                Some(routing_number),
-                Some(status),
-            ) = (
-                self.account.take(),
-                self.account_holder_name.take(),
-                self.account_holder_type.take(),
-                self.account_type.take(),
-                self.available_payout_methods.take(),
-                self.bank_name.take(),
-                self.country.take(),
-                self.currency.take(),
-                self.customer.take(),
-                self.default_for_currency,
-                self.fingerprint.take(),
-                self.future_requirements.take(),
-                self.id.take(),
-                self.last4.take(),
-                self.metadata.take(),
-                self.requirements.take(),
-                self.routing_number.take(),
-                self.status.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                account,
-                account_holder_name,
-                account_holder_type,
-                account_type,
-                available_payout_methods,
-                bank_name,
-                country,
-                currency,
-                customer,
-                default_for_currency,
-                fingerprint,
-                future_requirements,
-                id,
-                last4,
-                metadata,
-                requirements,
-                routing_number,
-                status,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    account: Some(account),
+                    account_holder_name: Some(account_holder_name),
+                    account_holder_type: Some(account_holder_type),
+                    account_type: Some(account_type),
+                    available_payout_methods: Some(available_payout_methods),
+                    bank_name: Some(bank_name),
+                    country: Some(country),
+                    currency: Some(currency),
+                    customer: Some(customer),
+                    default_for_currency: Some(default_for_currency),
+                    fingerprint: Some(fingerprint),
+                    future_requirements: Some(future_requirements),
+                    id: Some(id),
+                    last4: Some(last4),
+                    metadata: Some(metadata),
+                    requirements: Some(requirements),
+                    routing_number: Some(routing_number),
+                    status: Some(status),
+                } => Some(Self::Out {
+                    account,
+                    account_holder_name,
+                    account_holder_type,
+                    account_type,
+                    available_payout_methods,
+                    bank_name,
+                    country,
+                    currency,
+                    customer,
+                    default_for_currency,
+                    fingerprint,
+                    future_requirements,
+                    id,
+                    last4,
+                    metadata,
+                    requirements,
+                    routing_number,
+                    status,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -264,36 +247,7 @@ const _: () = {
 
     impl FromValueOpt for BankAccount {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = BankAccountBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "account" => b.account = FromValueOpt::from_value(v),
-                    "account_holder_name" => b.account_holder_name = FromValueOpt::from_value(v),
-                    "account_holder_type" => b.account_holder_type = FromValueOpt::from_value(v),
-                    "account_type" => b.account_type = FromValueOpt::from_value(v),
-                    "available_payout_methods" => {
-                        b.available_payout_methods = FromValueOpt::from_value(v)
-                    }
-                    "bank_name" => b.bank_name = FromValueOpt::from_value(v),
-                    "country" => b.country = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "customer" => b.customer = FromValueOpt::from_value(v),
-                    "default_for_currency" => b.default_for_currency = FromValueOpt::from_value(v),
-                    "fingerprint" => b.fingerprint = FromValueOpt::from_value(v),
-                    "future_requirements" => b.future_requirements = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "last4" => b.last4 = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "requirements" => b.requirements = FromValueOpt::from_value(v),
-                    "routing_number" => b.routing_number = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

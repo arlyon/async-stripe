@@ -112,38 +112,31 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(active_from),
-                Some(country),
-                Some(country_options),
-                Some(created),
-                Some(expires_at),
-                Some(id),
-                Some(livemode),
-                Some(status),
-            ) = (
-                self.active_from,
-                self.country.take(),
-                self.country_options.take(),
-                self.created,
-                self.expires_at,
-                self.id.take(),
-                self.livemode,
-                self.status.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                active_from,
-                country,
-                country_options,
-                created,
-                expires_at,
-                id,
-                livemode,
-                status,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    active_from: Some(active_from),
+                    country: Some(country),
+                    country_options: Some(country_options),
+                    created: Some(created),
+                    expires_at: Some(expires_at),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    status: Some(status),
+                } => Some(Self::Out {
+                    active_from,
+                    country,
+                    country_options,
+                    created,
+                    expires_at,
+                    id,
+                    livemode,
+                    status,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -164,24 +157,7 @@ const _: () = {
 
     impl FromValueOpt for TaxRegistration {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TaxRegistrationBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "active_from" => b.active_from = FromValueOpt::from_value(v),
-                    "country" => b.country = FromValueOpt::from_value(v),
-                    "country_options" => b.country_options = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "expires_at" => b.expires_at = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

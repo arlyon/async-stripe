@@ -72,12 +72,16 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(hosted_instructions_url), Some(qr_code)) =
-                (self.hosted_instructions_url.take(), self.qr_code.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { hosted_instructions_url, qr_code })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    hosted_instructions_url: Some(hosted_instructions_url),
+                    qr_code: Some(qr_code),
+                } => Some(Self::Out { hosted_instructions_url, qr_code }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -98,21 +102,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentIntentNextActionUpiHandleRedirectOrDisplayQrCode {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b =
-                PaymentIntentNextActionUpiHandleRedirectOrDisplayQrCodeBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "hosted_instructions_url" => {
-                        b.hosted_instructions_url = FromValueOpt::from_value(v)
-                    }
-                    "qr_code" => b.qr_code = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

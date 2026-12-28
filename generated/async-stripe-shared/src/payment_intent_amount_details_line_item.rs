@@ -122,41 +122,33 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(discount_amount),
-                Some(id),
-                Some(payment_method_options),
-                Some(product_code),
-                Some(product_name),
-                Some(quantity),
-                Some(tax),
-                Some(unit_cost),
-                Some(unit_of_measure),
-            ) = (
-                self.discount_amount,
-                self.id.take(),
-                self.payment_method_options.take(),
-                self.product_code.take(),
-                self.product_name.take(),
-                self.quantity,
-                self.tax,
-                self.unit_cost,
-                self.unit_of_measure.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                discount_amount,
-                id,
-                payment_method_options,
-                product_code,
-                product_name,
-                quantity,
-                tax,
-                unit_cost,
-                unit_of_measure,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    discount_amount: Some(discount_amount),
+                    id: Some(id),
+                    payment_method_options: Some(payment_method_options),
+                    product_code: Some(product_code),
+                    product_name: Some(product_name),
+                    quantity: Some(quantity),
+                    tax: Some(tax),
+                    unit_cost: Some(unit_cost),
+                    unit_of_measure: Some(unit_of_measure),
+                } => Some(Self::Out {
+                    discount_amount,
+                    id,
+                    payment_method_options,
+                    product_code,
+                    product_name,
+                    quantity,
+                    tax,
+                    unit_cost,
+                    unit_of_measure,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -177,27 +169,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentIntentAmountDetailsLineItem {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentIntentAmountDetailsLineItemBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "discount_amount" => b.discount_amount = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "payment_method_options" => {
-                        b.payment_method_options = FromValueOpt::from_value(v)
-                    }
-                    "product_code" => b.product_code = FromValueOpt::from_value(v),
-                    "product_name" => b.product_name = FromValueOpt::from_value(v),
-                    "quantity" => b.quantity = FromValueOpt::from_value(v),
-                    "tax" => b.tax = FromValueOpt::from_value(v),
-                    "unit_cost" => b.unit_cost = FromValueOpt::from_value(v),
-                    "unit_of_measure" => b.unit_of_measure = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

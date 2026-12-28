@@ -73,11 +73,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(transition), Some(type_)) = (self.transition.take(), self.type_.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { transition, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { transition: Some(transition), type_: Some(type_) } => {
+                    Some(Self::Out { transition, type_ })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -98,18 +102,7 @@ const _: () = {
 
     impl FromValueOpt for ProductCatalogImplEndpointsTrialOfferResourceTrialOfferEndBehavior {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ProductCatalogImplEndpointsTrialOfferResourceTrialOfferEndBehaviorBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "transition" => b.transition = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

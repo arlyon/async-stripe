@@ -76,12 +76,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(overridable), Some(preference), Some(value)) =
-                (self.overridable, self.preference.take(), self.value.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { overridable, preference, value })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    overridable: Some(overridable),
+                    preference: Some(preference),
+                    value: Some(value),
+                } => Some(Self::Out { overridable, preference, value }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -102,19 +107,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentMethodConfigResourceDisplayPreference {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentMethodConfigResourceDisplayPreferenceBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "overridable" => b.overridable = FromValueOpt::from_value(v),
-                    "preference" => b.preference = FromValueOpt::from_value(v),
-                    "value" => b.value = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

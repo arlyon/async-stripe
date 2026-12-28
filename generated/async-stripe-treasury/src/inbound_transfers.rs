@@ -76,12 +76,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(billing_details), Some(type_), Some(us_bank_account)) =
-                (self.billing_details.take(), self.type_.take(), self.us_bank_account.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { billing_details, type_, us_bank_account })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    billing_details: Some(billing_details),
+                    type_: Some(type_),
+                    us_bank_account: Some(us_bank_account),
+                } => Some(Self::Out { billing_details, type_, us_bank_account }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -102,19 +107,7 @@ const _: () = {
 
     impl FromValueOpt for InboundTransfers {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = InboundTransfersBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "billing_details" => b.billing_details = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    "us_bank_account" => b.us_bank_account = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

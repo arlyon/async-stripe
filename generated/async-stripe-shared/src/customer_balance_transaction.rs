@@ -149,56 +149,43 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount),
-                Some(checkout_session),
-                Some(created),
-                Some(credit_note),
-                Some(currency),
-                Some(customer),
-                Some(customer_account),
-                Some(description),
-                Some(ending_balance),
-                Some(id),
-                Some(invoice),
-                Some(livemode),
-                Some(metadata),
-                Some(type_),
-            ) = (
-                self.amount,
-                self.checkout_session.take(),
-                self.created,
-                self.credit_note.take(),
-                self.currency.take(),
-                self.customer.take(),
-                self.customer_account.take(),
-                self.description.take(),
-                self.ending_balance,
-                self.id.take(),
-                self.invoice.take(),
-                self.livemode,
-                self.metadata.take(),
-                self.type_.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount,
-                checkout_session,
-                created,
-                credit_note,
-                currency,
-                customer,
-                customer_account,
-                description,
-                ending_balance,
-                id,
-                invoice,
-                livemode,
-                metadata,
-                type_,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    checkout_session: Some(checkout_session),
+                    created: Some(created),
+                    credit_note: Some(credit_note),
+                    currency: Some(currency),
+                    customer: Some(customer),
+                    customer_account: Some(customer_account),
+                    description: Some(description),
+                    ending_balance: Some(ending_balance),
+                    id: Some(id),
+                    invoice: Some(invoice),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    type_: Some(type_),
+                } => Some(Self::Out {
+                    amount,
+                    checkout_session,
+                    created,
+                    credit_note,
+                    currency,
+                    customer,
+                    customer_account,
+                    description,
+                    ending_balance,
+                    id,
+                    invoice,
+                    livemode,
+                    metadata,
+                    type_,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -219,30 +206,7 @@ const _: () = {
 
     impl FromValueOpt for CustomerBalanceTransaction {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = CustomerBalanceTransactionBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "checkout_session" => b.checkout_session = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "credit_note" => b.credit_note = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "customer" => b.customer = FromValueOpt::from_value(v),
-                    "customer_account" => b.customer_account = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "ending_balance" => b.ending_balance = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "invoice" => b.invoice = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

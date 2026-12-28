@@ -82,12 +82,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(app_id), Some(client), Some(setup_future_usage)) =
-                (self.app_id.take(), self.client.take(), self.setup_future_usage.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { app_id, client, setup_future_usage })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    app_id: Some(app_id),
+                    client: Some(client),
+                    setup_future_usage: Some(setup_future_usage),
+                } => Some(Self::Out { app_id, client, setup_future_usage }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -108,19 +113,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentMethodOptionsWechatPay {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentMethodOptionsWechatPayBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "app_id" => b.app_id = FromValueOpt::from_value(v),
-                    "client" => b.client = FromValueOpt::from_value(v),
-                    "setup_future_usage" => b.setup_future_usage = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

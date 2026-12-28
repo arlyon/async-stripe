@@ -86,14 +86,15 @@ type_: Some(None),
     }
 
     fn take_out(&mut self) -> Option<Self::Out> {
-        let (Some(card),
-Some(type_),
-) = (self.card.take(),
-self.type_.take(),
-) else {
-            return None;
-        };
-        Some(Self::Out { card,type_ })
+        match core::mem::replace(self, Self::deser_default()) {
+                Self { card: Some(card),
+type_: Some(type_),
+ } => Some(Self::Out { card,type_ }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
     }
 }
 
@@ -118,18 +119,7 @@ self.type_.take(),
         for PaymentsPrimitivesPaymentRecordsResourcePaymentMethodRevolutPayDetailsResourceFunding
     {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentsPrimitivesPaymentRecordsResourcePaymentMethodRevolutPayDetailsResourceFundingBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "card" => b.card = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

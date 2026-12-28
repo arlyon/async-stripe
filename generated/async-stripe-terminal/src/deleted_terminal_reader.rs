@@ -78,12 +78,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(deleted), Some(device_type), Some(id), Some(serial_number)) =
-                (self.deleted, self.device_type.take(), self.id.take(), self.serial_number.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { deleted, device_type, id, serial_number })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    deleted: Some(deleted),
+                    device_type: Some(device_type),
+                    id: Some(id),
+                    serial_number: Some(serial_number),
+                } => Some(Self::Out { deleted, device_type, id, serial_number }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -104,20 +110,7 @@ const _: () = {
 
     impl FromValueOpt for DeletedTerminalReader {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = DeletedTerminalReaderBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "deleted" => b.deleted = FromValueOpt::from_value(v),
-                    "device_type" => b.device_type = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "serial_number" => b.serial_number = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };
@@ -145,6 +138,7 @@ pub enum DeletedTerminalReaderDeviceType {
     MobilePhoneReader,
     SimulatedStripeS700,
     SimulatedStripeS710,
+    SimulatedStripeT600,
     SimulatedVerifoneM425,
     SimulatedVerifoneP630,
     SimulatedVerifoneUx700,
@@ -152,12 +146,18 @@ pub enum DeletedTerminalReaderDeviceType {
     SimulatedWiseposE,
     StripeM2,
     StripeS700,
+    StripeS700Devkit,
     StripeS710,
+    StripeS710Devkit,
+    StripeT600,
+    StripeT600Devkit,
     VerifoneP400,
     VerifoneM425,
     VerifoneP630,
     VerifoneUx700,
+    VerifoneUx700Devkit,
     VerifoneV660p,
+    VerifoneV660pDevkit,
     /// An unrecognized value from Stripe. Should not be used as a request parameter.
     Unknown(String),
 }
@@ -171,6 +171,7 @@ impl DeletedTerminalReaderDeviceType {
             MobilePhoneReader => "mobile_phone_reader",
             SimulatedStripeS700 => "simulated_stripe_s700",
             SimulatedStripeS710 => "simulated_stripe_s710",
+            SimulatedStripeT600 => "simulated_stripe_t600",
             SimulatedVerifoneM425 => "simulated_verifone_m425",
             SimulatedVerifoneP630 => "simulated_verifone_p630",
             SimulatedVerifoneUx700 => "simulated_verifone_ux700",
@@ -178,12 +179,18 @@ impl DeletedTerminalReaderDeviceType {
             SimulatedWiseposE => "simulated_wisepos_e",
             StripeM2 => "stripe_m2",
             StripeS700 => "stripe_s700",
+            StripeS700Devkit => "stripe_s700_devkit",
             StripeS710 => "stripe_s710",
+            StripeS710Devkit => "stripe_s710_devkit",
+            StripeT600 => "stripe_t600",
+            StripeT600Devkit => "stripe_t600_devkit",
             VerifoneP400 => "verifone_P400",
             VerifoneM425 => "verifone_m425",
             VerifoneP630 => "verifone_p630",
             VerifoneUx700 => "verifone_ux700",
+            VerifoneUx700Devkit => "verifone_ux700_devkit",
             VerifoneV660p => "verifone_v660p",
+            VerifoneV660pDevkit => "verifone_v660p_devkit",
             Unknown(v) => v,
         }
     }
@@ -200,6 +207,7 @@ impl std::str::FromStr for DeletedTerminalReaderDeviceType {
             "mobile_phone_reader" => Ok(MobilePhoneReader),
             "simulated_stripe_s700" => Ok(SimulatedStripeS700),
             "simulated_stripe_s710" => Ok(SimulatedStripeS710),
+            "simulated_stripe_t600" => Ok(SimulatedStripeT600),
             "simulated_verifone_m425" => Ok(SimulatedVerifoneM425),
             "simulated_verifone_p630" => Ok(SimulatedVerifoneP630),
             "simulated_verifone_ux700" => Ok(SimulatedVerifoneUx700),
@@ -207,12 +215,18 @@ impl std::str::FromStr for DeletedTerminalReaderDeviceType {
             "simulated_wisepos_e" => Ok(SimulatedWiseposE),
             "stripe_m2" => Ok(StripeM2),
             "stripe_s700" => Ok(StripeS700),
+            "stripe_s700_devkit" => Ok(StripeS700Devkit),
             "stripe_s710" => Ok(StripeS710),
+            "stripe_s710_devkit" => Ok(StripeS710Devkit),
+            "stripe_t600" => Ok(StripeT600),
+            "stripe_t600_devkit" => Ok(StripeT600Devkit),
             "verifone_P400" => Ok(VerifoneP400),
             "verifone_m425" => Ok(VerifoneM425),
             "verifone_p630" => Ok(VerifoneP630),
             "verifone_ux700" => Ok(VerifoneUx700),
+            "verifone_ux700_devkit" => Ok(VerifoneUx700Devkit),
             "verifone_v660p" => Ok(VerifoneV660p),
+            "verifone_v660p_devkit" => Ok(VerifoneV660pDevkit),
             v => {
                 tracing::warn!(
                     "Unknown value '{}' for enum '{}'",

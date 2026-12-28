@@ -86,15 +86,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(icon), Some(logo), Some(primary_color), Some(secondary_color)) = (
-                self.icon.take(),
-                self.logo.take(),
-                self.primary_color.take(),
-                self.secondary_color.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { icon, logo, primary_color, secondary_color })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    icon: Some(icon),
+                    logo: Some(logo),
+                    primary_color: Some(primary_color),
+                    secondary_color: Some(secondary_color),
+                } => Some(Self::Out { icon, logo, primary_color, secondary_color }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -115,20 +118,7 @@ const _: () = {
 
     impl FromValueOpt for AccountBrandingSettings {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = AccountBrandingSettingsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "icon" => b.icon = FromValueOpt::from_value(v),
-                    "logo" => b.logo = FromValueOpt::from_value(v),
-                    "primary_color" => b.primary_color = FromValueOpt::from_value(v),
-                    "secondary_color" => b.secondary_color = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

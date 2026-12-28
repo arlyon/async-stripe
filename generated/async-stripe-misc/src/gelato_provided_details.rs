@@ -71,10 +71,13 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(email), Some(phone)) = (self.email.take(), self.phone.take()) else {
-                return None;
-            };
-            Some(Self::Out { email, phone })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { email: Some(email), phone: Some(phone) } => Some(Self::Out { email, phone }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -95,18 +98,7 @@ const _: () = {
 
     impl FromValueOpt for GelatoProvidedDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = GelatoProvidedDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "email" => b.email = FromValueOpt::from_value(v),
-                    "phone" => b.phone = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

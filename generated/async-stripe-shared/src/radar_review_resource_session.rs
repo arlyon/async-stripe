@@ -84,15 +84,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(browser), Some(device), Some(platform), Some(version)) = (
-                self.browser.take(),
-                self.device.take(),
-                self.platform.take(),
-                self.version.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { browser, device, platform, version })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    browser: Some(browser),
+                    device: Some(device),
+                    platform: Some(platform),
+                    version: Some(version),
+                } => Some(Self::Out { browser, device, platform, version }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -113,20 +116,7 @@ const _: () = {
 
     impl FromValueOpt for RadarReviewResourceSession {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = RadarReviewResourceSessionBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "browser" => b.browser = FromValueOpt::from_value(v),
-                    "device" => b.device = FromValueOpt::from_value(v),
-                    "platform" => b.platform = FromValueOpt::from_value(v),
-                    "version" => b.version = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

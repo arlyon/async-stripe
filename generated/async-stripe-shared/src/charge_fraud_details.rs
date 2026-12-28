@@ -71,12 +71,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(stripe_report), Some(user_report)) =
-                (self.stripe_report.take(), self.user_report.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { stripe_report, user_report })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { stripe_report: Some(stripe_report), user_report: Some(user_report) } => {
+                    Some(Self::Out { stripe_report, user_report })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -97,18 +100,7 @@ const _: () = {
 
     impl FromValueOpt for ChargeFraudDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ChargeFraudDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "stripe_report" => b.stripe_report = FromValueOpt::from_value(v),
-                    "user_report" => b.user_report = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

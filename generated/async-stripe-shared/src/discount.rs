@@ -129,50 +129,39 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(checkout_session),
-                Some(customer),
-                Some(customer_account),
-                Some(end),
-                Some(id),
-                Some(invoice),
-                Some(invoice_item),
-                Some(promotion_code),
-                Some(source),
-                Some(start),
-                Some(subscription),
-                Some(subscription_item),
-            ) = (
-                self.checkout_session.take(),
-                self.customer.take(),
-                self.customer_account.take(),
-                self.end,
-                self.id.take(),
-                self.invoice.take(),
-                self.invoice_item.take(),
-                self.promotion_code.take(),
-                self.source.take(),
-                self.start,
-                self.subscription.take(),
-                self.subscription_item.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                checkout_session,
-                customer,
-                customer_account,
-                end,
-                id,
-                invoice,
-                invoice_item,
-                promotion_code,
-                source,
-                start,
-                subscription,
-                subscription_item,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    checkout_session: Some(checkout_session),
+                    customer: Some(customer),
+                    customer_account: Some(customer_account),
+                    end: Some(end),
+                    id: Some(id),
+                    invoice: Some(invoice),
+                    invoice_item: Some(invoice_item),
+                    promotion_code: Some(promotion_code),
+                    source: Some(source),
+                    start: Some(start),
+                    subscription: Some(subscription),
+                    subscription_item: Some(subscription_item),
+                } => Some(Self::Out {
+                    checkout_session,
+                    customer,
+                    customer_account,
+                    end,
+                    id,
+                    invoice,
+                    invoice_item,
+                    promotion_code,
+                    source,
+                    start,
+                    subscription,
+                    subscription_item,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -193,28 +182,7 @@ const _: () = {
 
     impl FromValueOpt for Discount {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = DiscountBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "checkout_session" => b.checkout_session = FromValueOpt::from_value(v),
-                    "customer" => b.customer = FromValueOpt::from_value(v),
-                    "customer_account" => b.customer_account = FromValueOpt::from_value(v),
-                    "end" => b.end = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "invoice" => b.invoice = FromValueOpt::from_value(v),
-                    "invoice_item" => b.invoice_item = FromValueOpt::from_value(v),
-                    "promotion_code" => b.promotion_code = FromValueOpt::from_value(v),
-                    "source" => b.source = FromValueOpt::from_value(v),
-                    "start" => b.start = FromValueOpt::from_value(v),
-                    "subscription" => b.subscription = FromValueOpt::from_value(v),
-                    "subscription_item" => b.subscription_item = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

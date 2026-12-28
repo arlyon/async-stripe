@@ -71,12 +71,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(line_item_ids), Some(usage_gte)) =
-                (self.line_item_ids.take(), self.usage_gte)
-            else {
-                return None;
-            };
-            Some(Self::Out { line_item_ids, usage_gte })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { line_item_ids: Some(line_item_ids), usage_gte: Some(usage_gte) } => {
+                    Some(Self::Out { line_item_ids, usage_gte })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -97,18 +100,7 @@ const _: () = {
 
     impl FromValueOpt for InvoiceItemThresholdReason {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = InvoiceItemThresholdReasonBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "line_item_ids" => b.line_item_ids = FromValueOpt::from_value(v),
-                    "usage_gte" => b.usage_gte = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

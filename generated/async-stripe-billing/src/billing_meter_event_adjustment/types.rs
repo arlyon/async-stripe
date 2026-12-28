@@ -87,16 +87,19 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(cancel), Some(event_name), Some(livemode), Some(status), Some(type_)) = (
-                self.cancel.take(),
-                self.event_name.take(),
-                self.livemode,
-                self.status.take(),
-                self.type_.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { cancel, event_name, livemode, status, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    cancel: Some(cancel),
+                    event_name: Some(event_name),
+                    livemode: Some(livemode),
+                    status: Some(status),
+                    type_: Some(type_),
+                } => Some(Self::Out { cancel, event_name, livemode, status, type_ }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -117,21 +120,7 @@ const _: () = {
 
     impl FromValueOpt for BillingMeterEventAdjustment {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = BillingMeterEventAdjustmentBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "cancel" => b.cancel = FromValueOpt::from_value(v),
-                    "event_name" => b.event_name = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

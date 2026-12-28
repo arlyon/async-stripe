@@ -77,12 +77,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(buyer_id), Some(fingerprint), Some(transaction_id)) =
-                (self.buyer_id.take(), self.fingerprint.take(), self.transaction_id.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { buyer_id, fingerprint, transaction_id })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    buyer_id: Some(buyer_id),
+                    fingerprint: Some(fingerprint),
+                    transaction_id: Some(transaction_id),
+                } => Some(Self::Out { buyer_id, fingerprint, transaction_id }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -103,19 +108,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentMethodDetailsAlipay {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentMethodDetailsAlipayBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "buyer_id" => b.buyer_id = FromValueOpt::from_value(v),
-                    "fingerprint" => b.fingerprint = FromValueOpt::from_value(v),
-                    "transaction_id" => b.transaction_id = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

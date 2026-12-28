@@ -75,12 +75,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(amount_fees), Some(amount_subtotal), Some(amount_total)) =
-                (self.amount_fees, self.amount_subtotal, self.amount_total)
-            else {
-                return None;
-            };
-            Some(Self::Out { amount_fees, amount_subtotal, amount_total })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount_fees: Some(amount_fees),
+                    amount_subtotal: Some(amount_subtotal),
+                    amount_total: Some(amount_total),
+                } => Some(Self::Out { amount_fees, amount_subtotal, amount_total }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -101,19 +106,7 @@ const _: () = {
 
     impl FromValueOpt for ClimateRemovalsProductsPrice {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ClimateRemovalsProductsPriceBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount_fees" => b.amount_fees = FromValueOpt::from_value(v),
-                    "amount_subtotal" => b.amount_subtotal = FromValueOpt::from_value(v),
-                    "amount_total" => b.amount_total = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

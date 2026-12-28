@@ -135,53 +135,41 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount),
-                Some(created),
-                Some(created_by),
-                Some(currency),
-                Some(destination),
-                Some(id),
-                Some(livemode),
-                Some(metadata),
-                Some(reason),
-                Some(released_at),
-                Some(reserve_hold),
-                Some(reserve_plan),
-                Some(source_transaction),
-            ) = (
-                self.amount,
-                self.created,
-                self.created_by.take(),
-                self.currency.take(),
-                self.destination.take(),
-                self.id.take(),
-                self.livemode,
-                self.metadata.take(),
-                self.reason.take(),
-                self.released_at,
-                self.reserve_hold.take(),
-                self.reserve_plan.take(),
-                self.source_transaction.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount,
-                created,
-                created_by,
-                currency,
-                destination,
-                id,
-                livemode,
-                metadata,
-                reason,
-                released_at,
-                reserve_hold,
-                reserve_plan,
-                source_transaction,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    created: Some(created),
+                    created_by: Some(created_by),
+                    currency: Some(currency),
+                    destination: Some(destination),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    reason: Some(reason),
+                    released_at: Some(released_at),
+                    reserve_hold: Some(reserve_hold),
+                    reserve_plan: Some(reserve_plan),
+                    source_transaction: Some(source_transaction),
+                } => Some(Self::Out {
+                    amount,
+                    created,
+                    created_by,
+                    currency,
+                    destination,
+                    id,
+                    livemode,
+                    metadata,
+                    reason,
+                    released_at,
+                    reserve_hold,
+                    reserve_plan,
+                    source_transaction,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -202,29 +190,7 @@ const _: () = {
 
     impl FromValueOpt for ReserveRelease {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ReserveReleaseBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "created_by" => b.created_by = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "destination" => b.destination = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "reason" => b.reason = FromValueOpt::from_value(v),
-                    "released_at" => b.released_at = FromValueOpt::from_value(v),
-                    "reserve_hold" => b.reserve_hold = FromValueOpt::from_value(v),
-                    "reserve_plan" => b.reserve_plan = FromValueOpt::from_value(v),
-                    "source_transaction" => b.source_transaction = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

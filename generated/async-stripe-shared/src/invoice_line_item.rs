@@ -171,71 +171,53 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount),
-                Some(currency),
-                Some(description),
-                Some(discount_amounts),
-                Some(discountable),
-                Some(discounts),
-                Some(id),
-                Some(invoice),
-                Some(livemode),
-                Some(metadata),
-                Some(parent),
-                Some(period),
-                Some(pretax_credit_amounts),
-                Some(pricing),
-                Some(quantity),
-                Some(quantity_decimal),
-                Some(subscription),
-                Some(subtotal),
-                Some(taxes),
-            ) = (
-                self.amount,
-                self.currency.take(),
-                self.description.take(),
-                self.discount_amounts.take(),
-                self.discountable,
-                self.discounts.take(),
-                self.id.take(),
-                self.invoice.take(),
-                self.livemode,
-                self.metadata.take(),
-                self.parent.take(),
-                self.period,
-                self.pretax_credit_amounts.take(),
-                self.pricing.take(),
-                self.quantity,
-                self.quantity_decimal.take(),
-                self.subscription.take(),
-                self.subtotal,
-                self.taxes.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount,
-                currency,
-                description,
-                discount_amounts,
-                discountable,
-                discounts,
-                id,
-                invoice,
-                livemode,
-                metadata,
-                parent,
-                period,
-                pretax_credit_amounts,
-                pricing,
-                quantity,
-                quantity_decimal,
-                subscription,
-                subtotal,
-                taxes,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    currency: Some(currency),
+                    description: Some(description),
+                    discount_amounts: Some(discount_amounts),
+                    discountable: Some(discountable),
+                    discounts: Some(discounts),
+                    id: Some(id),
+                    invoice: Some(invoice),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    parent: Some(parent),
+                    period: Some(period),
+                    pretax_credit_amounts: Some(pretax_credit_amounts),
+                    pricing: Some(pricing),
+                    quantity: Some(quantity),
+                    quantity_decimal: Some(quantity_decimal),
+                    subscription: Some(subscription),
+                    subtotal: Some(subtotal),
+                    taxes: Some(taxes),
+                } => Some(Self::Out {
+                    amount,
+                    currency,
+                    description,
+                    discount_amounts,
+                    discountable,
+                    discounts,
+                    id,
+                    invoice,
+                    livemode,
+                    metadata,
+                    parent,
+                    period,
+                    pretax_credit_amounts,
+                    pricing,
+                    quantity,
+                    quantity_decimal,
+                    subscription,
+                    subtotal,
+                    taxes,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -256,37 +238,7 @@ const _: () = {
 
     impl FromValueOpt for InvoiceLineItem {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = InvoiceLineItemBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "discount_amounts" => b.discount_amounts = FromValueOpt::from_value(v),
-                    "discountable" => b.discountable = FromValueOpt::from_value(v),
-                    "discounts" => b.discounts = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "invoice" => b.invoice = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "parent" => b.parent = FromValueOpt::from_value(v),
-                    "period" => b.period = FromValueOpt::from_value(v),
-                    "pretax_credit_amounts" => {
-                        b.pretax_credit_amounts = FromValueOpt::from_value(v)
-                    }
-                    "pricing" => b.pricing = FromValueOpt::from_value(v),
-                    "quantity" => b.quantity = FromValueOpt::from_value(v),
-                    "quantity_decimal" => b.quantity_decimal = FromValueOpt::from_value(v),
-                    "subscription" => b.subscription = FromValueOpt::from_value(v),
-                    "subtotal" => b.subtotal = FromValueOpt::from_value(v),
-                    "taxes" => b.taxes = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

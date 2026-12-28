@@ -131,50 +131,39 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount),
-                Some(amount_tax),
-                Some(id),
-                Some(livemode),
-                Some(metadata),
-                Some(performance_location),
-                Some(product),
-                Some(quantity),
-                Some(reference),
-                Some(tax_behavior),
-                Some(tax_breakdown),
-                Some(tax_code),
-            ) = (
-                self.amount,
-                self.amount_tax,
-                self.id.take(),
-                self.livemode,
-                self.metadata.take(),
-                self.performance_location.take(),
-                self.product.take(),
-                self.quantity,
-                self.reference.take(),
-                self.tax_behavior.take(),
-                self.tax_breakdown.take(),
-                self.tax_code.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount,
-                amount_tax,
-                id,
-                livemode,
-                metadata,
-                performance_location,
-                product,
-                quantity,
-                reference,
-                tax_behavior,
-                tax_breakdown,
-                tax_code,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    amount_tax: Some(amount_tax),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    performance_location: Some(performance_location),
+                    product: Some(product),
+                    quantity: Some(quantity),
+                    reference: Some(reference),
+                    tax_behavior: Some(tax_behavior),
+                    tax_breakdown: Some(tax_breakdown),
+                    tax_code: Some(tax_code),
+                } => Some(Self::Out {
+                    amount,
+                    amount_tax,
+                    id,
+                    livemode,
+                    metadata,
+                    performance_location,
+                    product,
+                    quantity,
+                    reference,
+                    tax_behavior,
+                    tax_breakdown,
+                    tax_code,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -195,28 +184,7 @@ const _: () = {
 
     impl FromValueOpt for TaxCalculationLineItem {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TaxCalculationLineItemBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "amount_tax" => b.amount_tax = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "performance_location" => b.performance_location = FromValueOpt::from_value(v),
-                    "product" => b.product = FromValueOpt::from_value(v),
-                    "quantity" => b.quantity = FromValueOpt::from_value(v),
-                    "reference" => b.reference = FromValueOpt::from_value(v),
-                    "tax_behavior" => b.tax_behavior = FromValueOpt::from_value(v),
-                    "tax_breakdown" => b.tax_breakdown = FromValueOpt::from_value(v),
-                    "tax_code" => b.tax_code = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

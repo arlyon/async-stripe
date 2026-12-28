@@ -68,10 +68,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(missing_payment_method),) = (self.missing_payment_method.take(),) else {
-                return None;
-            };
-            Some(Self::Out { missing_payment_method })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { missing_payment_method: Some(missing_payment_method) } => {
+                    Some(Self::Out { missing_payment_method })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -92,19 +97,7 @@ const _: () = {
 
     impl FromValueOpt for SubscriptionsTrialsResourceEndBehavior {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SubscriptionsTrialsResourceEndBehaviorBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "missing_payment_method" => {
-                        b.missing_payment_method = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -108,38 +108,31 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(authorizer),
-                Some(director),
-                Some(executive),
-                Some(legal_guardian),
-                Some(owner),
-                Some(percent_ownership),
-                Some(representative),
-                Some(title),
-            ) = (
-                self.authorizer,
-                self.director,
-                self.executive,
-                self.legal_guardian,
-                self.owner,
-                self.percent_ownership,
-                self.representative,
-                self.title.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                authorizer,
-                director,
-                executive,
-                legal_guardian,
-                owner,
-                percent_ownership,
-                representative,
-                title,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    authorizer: Some(authorizer),
+                    director: Some(director),
+                    executive: Some(executive),
+                    legal_guardian: Some(legal_guardian),
+                    owner: Some(owner),
+                    percent_ownership: Some(percent_ownership),
+                    representative: Some(representative),
+                    title: Some(title),
+                } => Some(Self::Out {
+                    authorizer,
+                    director,
+                    executive,
+                    legal_guardian,
+                    owner,
+                    percent_ownership,
+                    representative,
+                    title,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -160,24 +153,7 @@ const _: () = {
 
     impl FromValueOpt for PersonRelationship {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PersonRelationshipBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "authorizer" => b.authorizer = FromValueOpt::from_value(v),
-                    "director" => b.director = FromValueOpt::from_value(v),
-                    "executive" => b.executive = FromValueOpt::from_value(v),
-                    "legal_guardian" => b.legal_guardian = FromValueOpt::from_value(v),
-                    "owner" => b.owner = FromValueOpt::from_value(v),
-                    "percent_ownership" => b.percent_ownership = FromValueOpt::from_value(v),
-                    "representative" => b.representative = FromValueOpt::from_value(v),
-                    "title" => b.title = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

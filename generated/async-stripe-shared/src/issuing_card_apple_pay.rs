@@ -71,12 +71,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(eligible), Some(ineligible_reason)) =
-                (self.eligible, self.ineligible_reason.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { eligible, ineligible_reason })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { eligible: Some(eligible), ineligible_reason: Some(ineligible_reason) } => {
+                    Some(Self::Out { eligible, ineligible_reason })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -97,18 +100,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingCardApplePay {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingCardApplePayBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "eligible" => b.eligible = FromValueOpt::from_value(v),
-                    "ineligible_reason" => b.ineligible_reason = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -113,38 +113,31 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(created),
-                Some(current_prices_per_metric_ton),
-                Some(delivery_year),
-                Some(id),
-                Some(livemode),
-                Some(metric_tons_available),
-                Some(name),
-                Some(suppliers),
-            ) = (
-                self.created,
-                self.current_prices_per_metric_ton.take(),
-                self.delivery_year,
-                self.id.take(),
-                self.livemode,
-                self.metric_tons_available.take(),
-                self.name.take(),
-                self.suppliers.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                created,
-                current_prices_per_metric_ton,
-                delivery_year,
-                id,
-                livemode,
-                metric_tons_available,
-                name,
-                suppliers,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    created: Some(created),
+                    current_prices_per_metric_ton: Some(current_prices_per_metric_ton),
+                    delivery_year: Some(delivery_year),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    metric_tons_available: Some(metric_tons_available),
+                    name: Some(name),
+                    suppliers: Some(suppliers),
+                } => Some(Self::Out {
+                    created,
+                    current_prices_per_metric_ton,
+                    delivery_year,
+                    id,
+                    livemode,
+                    metric_tons_available,
+                    name,
+                    suppliers,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -165,28 +158,7 @@ const _: () = {
 
     impl FromValueOpt for ClimateProduct {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ClimateProductBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "current_prices_per_metric_ton" => {
-                        b.current_prices_per_metric_ton = FromValueOpt::from_value(v)
-                    }
-                    "delivery_year" => b.delivery_year = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metric_tons_available" => {
-                        b.metric_tons_available = FromValueOpt::from_value(v)
-                    }
-                    "name" => b.name = FromValueOpt::from_value(v),
-                    "suppliers" => b.suppliers = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

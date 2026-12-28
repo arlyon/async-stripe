@@ -77,12 +77,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(price_details), Some(type_), Some(unit_amount_decimal)) =
-                (self.price_details.take(), self.type_.take(), self.unit_amount_decimal.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { price_details, type_, unit_amount_decimal })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    price_details: Some(price_details),
+                    type_: Some(type_),
+                    unit_amount_decimal: Some(unit_amount_decimal),
+                } => Some(Self::Out { price_details, type_, unit_amount_decimal }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -103,19 +108,7 @@ const _: () = {
 
     impl FromValueOpt for BillingBillResourceInvoicingPricingPricing {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = BillingBillResourceInvoicingPricingPricingBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "price_details" => b.price_details = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    "unit_amount_decimal" => b.unit_amount_decimal = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

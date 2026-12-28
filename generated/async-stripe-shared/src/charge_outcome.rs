@@ -31,7 +31,7 @@ pub struct ChargeOutcome {
     /// This field is only available with Radar for Fraud Teams.
     pub risk_score: Option<i64>,
     /// The ID of the Radar rule that matched the payment, if applicable.
-    pub rule: Option<stripe_types::Expandable<stripe_shared::Rule>>,
+    pub rule: Option<stripe_types::Expandable<stripe_shared::RadarRule>>,
     /// A human-readable description of the outcome type and reason, designed for you (the recipient of the payment), not your customer.
     pub seller_message: Option<String>,
     /// Possible values are `authorized`, `manual_review`, `issuer_declined`, `blocked`, and `invalid`.
@@ -54,7 +54,7 @@ pub struct ChargeOutcomeBuilder {
     reason: Option<Option<String>>,
     risk_level: Option<Option<String>>,
     risk_score: Option<Option<i64>>,
-    rule: Option<Option<stripe_types::Expandable<stripe_shared::Rule>>>,
+    rule: Option<Option<stripe_types::Expandable<stripe_shared::RadarRule>>>,
     seller_message: Option<Option<String>>,
     type_: Option<String>,
 }
@@ -129,44 +129,35 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(advice_code),
-                Some(network_advice_code),
-                Some(network_decline_code),
-                Some(network_status),
-                Some(reason),
-                Some(risk_level),
-                Some(risk_score),
-                Some(rule),
-                Some(seller_message),
-                Some(type_),
-            ) = (
-                self.advice_code.take(),
-                self.network_advice_code.take(),
-                self.network_decline_code.take(),
-                self.network_status.take(),
-                self.reason.take(),
-                self.risk_level.take(),
-                self.risk_score,
-                self.rule.take(),
-                self.seller_message.take(),
-                self.type_.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                advice_code,
-                network_advice_code,
-                network_decline_code,
-                network_status,
-                reason,
-                risk_level,
-                risk_score,
-                rule,
-                seller_message,
-                type_,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    advice_code: Some(advice_code),
+                    network_advice_code: Some(network_advice_code),
+                    network_decline_code: Some(network_decline_code),
+                    network_status: Some(network_status),
+                    reason: Some(reason),
+                    risk_level: Some(risk_level),
+                    risk_score: Some(risk_score),
+                    rule: Some(rule),
+                    seller_message: Some(seller_message),
+                    type_: Some(type_),
+                } => Some(Self::Out {
+                    advice_code,
+                    network_advice_code,
+                    network_decline_code,
+                    network_status,
+                    reason,
+                    risk_level,
+                    risk_score,
+                    rule,
+                    seller_message,
+                    type_,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -187,26 +178,7 @@ const _: () = {
 
     impl FromValueOpt for ChargeOutcome {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ChargeOutcomeBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "advice_code" => b.advice_code = FromValueOpt::from_value(v),
-                    "network_advice_code" => b.network_advice_code = FromValueOpt::from_value(v),
-                    "network_decline_code" => b.network_decline_code = FromValueOpt::from_value(v),
-                    "network_status" => b.network_status = FromValueOpt::from_value(v),
-                    "reason" => b.reason = FromValueOpt::from_value(v),
-                    "risk_level" => b.risk_level = FromValueOpt::from_value(v),
-                    "risk_score" => b.risk_score = FromValueOpt::from_value(v),
-                    "rule" => b.rule = FromValueOpt::from_value(v),
-                    "seller_message" => b.seller_message = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -86,16 +86,19 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(amazon_pay), Some(card), Some(klarna), Some(paypal), Some(type_)) = (
-                self.amazon_pay.take(),
-                self.card.take(),
-                self.klarna.take(),
-                self.paypal.take(),
-                self.type_.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { amazon_pay, card, klarna, paypal, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amazon_pay: Some(amazon_pay),
+                    card: Some(card),
+                    klarna: Some(klarna),
+                    paypal: Some(paypal),
+                    type_: Some(type_),
+                } => Some(Self::Out { amazon_pay, card, klarna, paypal, type_ }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -116,21 +119,7 @@ const _: () = {
 
     impl FromValueOpt for DisputePaymentMethodDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = DisputePaymentMethodDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amazon_pay" => b.amazon_pay = FromValueOpt::from_value(v),
-                    "card" => b.card = FromValueOpt::from_value(v),
-                    "klarna" => b.klarna = FromValueOpt::from_value(v),
-                    "paypal" => b.paypal = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

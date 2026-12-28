@@ -130,53 +130,41 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(ach_credit_transfer),
-                Some(amount),
-                Some(chf_credit_transfer),
-                Some(created),
-                Some(currency),
-                Some(gbp_credit_transfer),
-                Some(id),
-                Some(livemode),
-                Some(paper_check),
-                Some(sepa_credit_transfer),
-                Some(source),
-                Some(status),
-                Some(type_),
-            ) = (
-                self.ach_credit_transfer.take(),
-                self.amount,
-                self.chf_credit_transfer.take(),
-                self.created,
-                self.currency.take(),
-                self.gbp_credit_transfer.take(),
-                self.id.take(),
-                self.livemode,
-                self.paper_check.take(),
-                self.sepa_credit_transfer.take(),
-                self.source.take(),
-                self.status.take(),
-                self.type_.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                ach_credit_transfer,
-                amount,
-                chf_credit_transfer,
-                created,
-                currency,
-                gbp_credit_transfer,
-                id,
-                livemode,
-                paper_check,
-                sepa_credit_transfer,
-                source,
-                status,
-                type_,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    ach_credit_transfer: Some(ach_credit_transfer),
+                    amount: Some(amount),
+                    chf_credit_transfer: Some(chf_credit_transfer),
+                    created: Some(created),
+                    currency: Some(currency),
+                    gbp_credit_transfer: Some(gbp_credit_transfer),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    paper_check: Some(paper_check),
+                    sepa_credit_transfer: Some(sepa_credit_transfer),
+                    source: Some(source),
+                    status: Some(status),
+                    type_: Some(type_),
+                } => Some(Self::Out {
+                    ach_credit_transfer,
+                    amount,
+                    chf_credit_transfer,
+                    created,
+                    currency,
+                    gbp_credit_transfer,
+                    id,
+                    livemode,
+                    paper_check,
+                    sepa_credit_transfer,
+                    source,
+                    status,
+                    type_,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -197,29 +185,7 @@ const _: () = {
 
     impl FromValueOpt for SourceTransaction {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SourceTransactionBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "ach_credit_transfer" => b.ach_credit_transfer = FromValueOpt::from_value(v),
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "chf_credit_transfer" => b.chf_credit_transfer = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "gbp_credit_transfer" => b.gbp_credit_transfer = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "paper_check" => b.paper_check = FromValueOpt::from_value(v),
-                    "sepa_credit_transfer" => b.sepa_credit_transfer = FromValueOpt::from_value(v),
-                    "source" => b.source = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

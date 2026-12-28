@@ -108,41 +108,33 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(account_holder_address),
-                Some(account_holder_name),
-                Some(account_number),
-                Some(account_type),
-                Some(bank_address),
-                Some(bank_code),
-                Some(bank_name),
-                Some(branch_code),
-                Some(branch_name),
-            ) = (
-                self.account_holder_address.take(),
-                self.account_holder_name.take(),
-                self.account_number.take(),
-                self.account_type.take(),
-                self.bank_address.take(),
-                self.bank_code.take(),
-                self.bank_name.take(),
-                self.branch_code.take(),
-                self.branch_name.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                account_holder_address,
-                account_holder_name,
-                account_number,
-                account_type,
-                bank_address,
-                bank_code,
-                bank_name,
-                branch_code,
-                branch_name,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    account_holder_address: Some(account_holder_address),
+                    account_holder_name: Some(account_holder_name),
+                    account_number: Some(account_number),
+                    account_type: Some(account_type),
+                    bank_address: Some(bank_address),
+                    bank_code: Some(bank_code),
+                    bank_name: Some(bank_name),
+                    branch_code: Some(branch_code),
+                    branch_name: Some(branch_name),
+                } => Some(Self::Out {
+                    account_holder_address,
+                    account_holder_name,
+                    account_number,
+                    account_type,
+                    bank_address,
+                    bank_code,
+                    bank_name,
+                    branch_code,
+                    branch_name,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -163,27 +155,7 @@ const _: () = {
 
     impl FromValueOpt for FundingInstructionsBankTransferZenginRecord {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = FundingInstructionsBankTransferZenginRecordBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "account_holder_address" => {
-                        b.account_holder_address = FromValueOpt::from_value(v)
-                    }
-                    "account_holder_name" => b.account_holder_name = FromValueOpt::from_value(v),
-                    "account_number" => b.account_number = FromValueOpt::from_value(v),
-                    "account_type" => b.account_type = FromValueOpt::from_value(v),
-                    "bank_address" => b.bank_address = FromValueOpt::from_value(v),
-                    "bank_code" => b.bank_code = FromValueOpt::from_value(v),
-                    "bank_name" => b.bank_name = FromValueOpt::from_value(v),
-                    "branch_code" => b.branch_code = FromValueOpt::from_value(v),
-                    "branch_name" => b.branch_name = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

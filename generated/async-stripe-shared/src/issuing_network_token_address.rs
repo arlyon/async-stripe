@@ -71,11 +71,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(line1), Some(postal_code)) = (self.line1.take(), self.postal_code.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { line1, postal_code })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { line1: Some(line1), postal_code: Some(postal_code) } => {
+                    Some(Self::Out { line1, postal_code })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -96,18 +100,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingNetworkTokenAddress {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingNetworkTokenAddressBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "line1" => b.line1 = FromValueOpt::from_value(v),
-                    "postal_code" => b.postal_code = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

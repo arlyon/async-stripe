@@ -222,6 +222,19 @@ mod tests {
     }
 
     #[test]
+    fn test_backoff_zero_attempts_stops_immediately() {
+        let strategy = RequestStrategy::ExponentialBackoff(0);
+        assert_eq!(strategy.test(None, None, 0), Outcome::Stop);
+    }
+
+    #[test]
+    fn test_backoff_one_attempt_sends_immediately_without_retrying() {
+        let strategy = RequestStrategy::ExponentialBackoff(1);
+        assert_eq!(strategy.test(None, None, 0), Outcome::Continue(None));
+        assert_eq!(strategy.test(Some(500), Some(true), 1), Outcome::Stop);
+    }
+
+    #[test]
     fn test_backoff_strategy_does_not_delay_initial_attempt() {
         let strategy = RequestStrategy::ExponentialBackoff(3);
         assert_eq!(strategy.test(None, None, 0), Outcome::Continue(None));

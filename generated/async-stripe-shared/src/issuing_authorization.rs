@@ -236,101 +236,73 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount),
-                Some(amount_details),
-                Some(approved),
-                Some(authorization_method),
-                Some(balance_transactions),
-                Some(card),
-                Some(card_presence),
-                Some(cardholder),
-                Some(created),
-                Some(currency),
-                Some(fleet),
-                Some(fraud_challenges),
-                Some(fuel),
-                Some(id),
-                Some(livemode),
-                Some(merchant_amount),
-                Some(merchant_currency),
-                Some(merchant_data),
-                Some(metadata),
-                Some(network_data),
-                Some(pending_request),
-                Some(request_history),
-                Some(status),
-                Some(token),
-                Some(transactions),
-                Some(treasury),
-                Some(verification_data),
-                Some(verified_by_fraud_challenge),
-                Some(wallet),
-            ) = (
-                self.amount,
-                self.amount_details,
-                self.approved,
-                self.authorization_method.take(),
-                self.balance_transactions.take(),
-                self.card.take(),
-                self.card_presence.take(),
-                self.cardholder.take(),
-                self.created,
-                self.currency.take(),
-                self.fleet.take(),
-                self.fraud_challenges.take(),
-                self.fuel.take(),
-                self.id.take(),
-                self.livemode,
-                self.merchant_amount,
-                self.merchant_currency.take(),
-                self.merchant_data.take(),
-                self.metadata.take(),
-                self.network_data.take(),
-                self.pending_request.take(),
-                self.request_history.take(),
-                self.status.take(),
-                self.token.take(),
-                self.transactions.take(),
-                self.treasury.take(),
-                self.verification_data.take(),
-                self.verified_by_fraud_challenge,
-                self.wallet.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount,
-                amount_details,
-                approved,
-                authorization_method,
-                balance_transactions,
-                card,
-                card_presence,
-                cardholder,
-                created,
-                currency,
-                fleet,
-                fraud_challenges,
-                fuel,
-                id,
-                livemode,
-                merchant_amount,
-                merchant_currency,
-                merchant_data,
-                metadata,
-                network_data,
-                pending_request,
-                request_history,
-                status,
-                token,
-                transactions,
-                treasury,
-                verification_data,
-                verified_by_fraud_challenge,
-                wallet,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    amount_details: Some(amount_details),
+                    approved: Some(approved),
+                    authorization_method: Some(authorization_method),
+                    balance_transactions: Some(balance_transactions),
+                    card: Some(card),
+                    card_presence: Some(card_presence),
+                    cardholder: Some(cardholder),
+                    created: Some(created),
+                    currency: Some(currency),
+                    fleet: Some(fleet),
+                    fraud_challenges: Some(fraud_challenges),
+                    fuel: Some(fuel),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    merchant_amount: Some(merchant_amount),
+                    merchant_currency: Some(merchant_currency),
+                    merchant_data: Some(merchant_data),
+                    metadata: Some(metadata),
+                    network_data: Some(network_data),
+                    pending_request: Some(pending_request),
+                    request_history: Some(request_history),
+                    status: Some(status),
+                    token: Some(token),
+                    transactions: Some(transactions),
+                    treasury: Some(treasury),
+                    verification_data: Some(verification_data),
+                    verified_by_fraud_challenge: Some(verified_by_fraud_challenge),
+                    wallet: Some(wallet),
+                } => Some(Self::Out {
+                    amount,
+                    amount_details,
+                    approved,
+                    authorization_method,
+                    balance_transactions,
+                    card,
+                    card_presence,
+                    cardholder,
+                    created,
+                    currency,
+                    fleet,
+                    fraud_challenges,
+                    fuel,
+                    id,
+                    livemode,
+                    merchant_amount,
+                    merchant_currency,
+                    merchant_data,
+                    metadata,
+                    network_data,
+                    pending_request,
+                    request_history,
+                    status,
+                    token,
+                    transactions,
+                    treasury,
+                    verification_data,
+                    verified_by_fraud_challenge,
+                    wallet,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -351,47 +323,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingAuthorization {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingAuthorizationBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "amount_details" => b.amount_details = FromValueOpt::from_value(v),
-                    "approved" => b.approved = FromValueOpt::from_value(v),
-                    "authorization_method" => b.authorization_method = FromValueOpt::from_value(v),
-                    "balance_transactions" => b.balance_transactions = FromValueOpt::from_value(v),
-                    "card" => b.card = FromValueOpt::from_value(v),
-                    "card_presence" => b.card_presence = FromValueOpt::from_value(v),
-                    "cardholder" => b.cardholder = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "fleet" => b.fleet = FromValueOpt::from_value(v),
-                    "fraud_challenges" => b.fraud_challenges = FromValueOpt::from_value(v),
-                    "fuel" => b.fuel = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "merchant_amount" => b.merchant_amount = FromValueOpt::from_value(v),
-                    "merchant_currency" => b.merchant_currency = FromValueOpt::from_value(v),
-                    "merchant_data" => b.merchant_data = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "network_data" => b.network_data = FromValueOpt::from_value(v),
-                    "pending_request" => b.pending_request = FromValueOpt::from_value(v),
-                    "request_history" => b.request_history = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "token" => b.token = FromValueOpt::from_value(v),
-                    "transactions" => b.transactions = FromValueOpt::from_value(v),
-                    "treasury" => b.treasury = FromValueOpt::from_value(v),
-                    "verification_data" => b.verification_data = FromValueOpt::from_value(v),
-                    "verified_by_fraud_challenge" => {
-                        b.verified_by_fraud_challenge = FromValueOpt::from_value(v)
-                    }
-                    "wallet" => b.wallet = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

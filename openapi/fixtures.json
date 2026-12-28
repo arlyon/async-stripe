@@ -300,12 +300,24 @@
           "enabled": false,
           "features": {}
         },
+        "reporting_chart": {
+          "enabled": true,
+          "features": {}
+        },
         "tax_registrations": {
           "enabled": false,
           "features": {}
         },
         "tax_settings": {
           "enabled": false,
+          "features": {}
+        },
+        "terminal_hardware_orders": {
+          "enabled": true,
+          "features": {}
+        },
+        "terminal_hardware_shop": {
+          "enabled": true,
           "features": {}
         }
       },
@@ -779,6 +791,18 @@
           "mode": "at_period_end",
           "proration_behavior": "none"
         },
+        "subscription_pause": {
+          "duration": {
+            "interval_options": [
+              {
+                "interval": "month",
+                "interval_count": 797691627
+              }
+            ],
+            "type": "indefinite"
+          },
+          "enabled": true
+        },
         "subscription_update": {
           "billing_cycle_anchor": null,
           "default_allowed_updates": [],
@@ -829,6 +853,9 @@
             },
             "type": "coupon_offer"
           },
+          "subscription": "subscription"
+        },
+        "subscription_pause": {
           "subscription": "subscription"
         },
         "subscription_update": {
@@ -2213,6 +2240,7 @@
       ],
       "evidence": {
         "access_activity_log": null,
+        "appeal": {},
         "billing_address": null,
         "cancellation_policy": null,
         "cancellation_policy_disclosure": null,
@@ -2246,9 +2274,11 @@
         "enhanced_eligibility": {},
         "has_evidence": false,
         "past_due": false,
-        "submission_count": 0
+        "submission_count": 0,
+        "submission_method": "not_submitted"
       },
       "id": "dp_1Pgc71B7WZ01zgkWMevJiAUx",
+      "intended_submission_method": null,
       "is_charge_refundable": true,
       "livemode": false,
       "metadata": {},
@@ -3130,11 +3160,13 @@
           "customs": {
             "eori_number": null
           },
+          "delivered_at": null,
           "eta": null,
           "name": "name",
           "phone_number": null,
           "require_signature": null,
           "service": "express",
+          "shipped_at": null,
           "status": null,
           "tracking_number": null,
           "tracking_url": null,
@@ -3365,11 +3397,13 @@
         "customs": {
           "eori_number": null
         },
+        "delivered_at": null,
         "eta": null,
         "name": "name",
         "phone_number": null,
         "require_signature": null,
         "service": "express",
+        "shipped_at": null,
         "status": null,
         "tracking_number": null,
         "tracking_url": null,
@@ -3995,6 +4029,10 @@
       "subscription_data": {
         "description": null,
         "invoice_settings": {
+          "account_tax_ids": null,
+          "custom_fields": null,
+          "description": null,
+          "footer": null,
           "issuer": {
             "type": "account"
           }
@@ -4953,6 +4991,7 @@
     },
     "refund": {
       "amount": 100,
+      "application": null,
       "balance_transaction": null,
       "charge": "ch_1PgafuB7WZ01zgkWXYmPNZs8",
       "created": 1234567890,
@@ -5760,6 +5799,40 @@
       "livemode": false,
       "metadata": {},
       "object": "subscription_schedule",
+      "pause_schedules": [
+        {
+          "key": "key",
+          "pause": {
+            "pause_at": 1273691932,
+            "settings": {
+              "bill_for": {
+                "outstanding_usage_through": {
+                  "type": "none"
+                },
+                "unused_time_from": {
+                  "type": "item_current_period_start"
+                }
+              },
+              "invoicing_behavior": "pending_invoice_item",
+              "type": "subscription"
+            },
+            "status": {
+              "type": "error"
+            }
+          },
+          "resume": {
+            "resume_at": 1819075195,
+            "settings": {
+              "billing_cycle_anchor": "resume_at",
+              "payment_behavior": "resume_on_payment_success",
+              "proration_behavior": "create_prorations"
+            },
+            "status": {
+              "type": "error"
+            }
+          }
+        }
+      ],
       "phases": [
         {
           "add_invoice_items": [],
@@ -6547,7 +6620,13 @@
       "currency": "usd",
       "description": "InboundTransfer from my external bank account",
       "failure_details": {
-        "code": "insufficient_funds"
+        "code": "insufficient_funds",
+        "network_details": {
+          "ach": {
+            "return_code": "R01",
+            "return_reason": "Insufficient Funds"
+          }
+        }
       },
       "financial_account": "fa_1Pgc7BB7WZ01zgkWxDkCj857",
       "hosted_regulatory_receipt_url": "https://sangeekp-15t6ai--agrippa-mydev.dev.stripe.me/regulatory-receipt/CBQaFwoVYWNjdF8xUGdhZlRCN1daMDF6Z2tXKJ_ei7UGMgYKg2PTYkI6Nv0SjUVDsJYyegKhOMmAGzmg4wwaTYDnBu71ORJHkusIcWVsk-jhNAZH7A3P6dVmpXZBTZ6_jw",
@@ -6628,6 +6707,12 @@
       "object": "treasury.outbound_payment",
       "returned_details": {
         "code": "account_frozen",
+        "network_details": {
+          "ach": {
+            "return_code": "R16",
+            "return_reason": "Account Frozen"
+          }
+        },
         "transaction": {
           "amount": 1413853096,
           "balance_impact": {
@@ -6704,6 +6789,12 @@
       "object": "treasury.outbound_transfer",
       "returned_details": {
         "code": "account_frozen",
+        "network_details": {
+          "ach": {
+            "return_code": "R16",
+            "return_reason": "Account Frozen"
+          }
+        },
         "transaction": {
           "amount": 1413853096,
           "balance_impact": {
@@ -6890,5 +6981,5 @@
       "url": "https://example.com/my/webhook/endpoint"
     }
   },
-  "version": "v2578"
+  "version": "v2604"
 }

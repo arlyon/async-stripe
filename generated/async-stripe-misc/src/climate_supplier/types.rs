@@ -94,25 +94,20 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(id),
-                Some(info_url),
-                Some(livemode),
-                Some(locations),
-                Some(name),
-                Some(removal_pathway),
-            ) = (
-                self.id.take(),
-                self.info_url.take(),
-                self.livemode,
-                self.locations.take(),
-                self.name.take(),
-                self.removal_pathway.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { id, info_url, livemode, locations, name, removal_pathway })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    id: Some(id),
+                    info_url: Some(info_url),
+                    livemode: Some(livemode),
+                    locations: Some(locations),
+                    name: Some(name),
+                    removal_pathway: Some(removal_pathway),
+                } => Some(Self::Out { id, info_url, livemode, locations, name, removal_pathway }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -133,22 +128,7 @@ const _: () = {
 
     impl FromValueOpt for ClimateSupplier {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ClimateSupplierBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "info_url" => b.info_url = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "locations" => b.locations = FromValueOpt::from_value(v),
-                    "name" => b.name = FromValueOpt::from_value(v),
-                    "removal_pathway" => b.removal_pathway = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

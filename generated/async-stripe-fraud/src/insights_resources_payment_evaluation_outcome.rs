@@ -89,23 +89,25 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(merchant_blocked),
-                Some(payment_intent_id),
-                Some(rejected),
-                Some(succeeded),
-                Some(type_),
-            ) = (
-                self.merchant_blocked.take(),
-                self.payment_intent_id.take(),
-                self.rejected.take(),
-                self.succeeded.take(),
-                self.type_.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { merchant_blocked, payment_intent_id, rejected, succeeded, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    merchant_blocked: Some(merchant_blocked),
+                    payment_intent_id: Some(payment_intent_id),
+                    rejected: Some(rejected),
+                    succeeded: Some(succeeded),
+                    type_: Some(type_),
+                } => Some(Self::Out {
+                    merchant_blocked,
+                    payment_intent_id,
+                    rejected,
+                    succeeded,
+                    type_,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -126,21 +128,7 @@ const _: () = {
 
     impl FromValueOpt for InsightsResourcesPaymentEvaluationOutcome {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = InsightsResourcesPaymentEvaluationOutcomeBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "merchant_blocked" => b.merchant_blocked = FromValueOpt::from_value(v),
-                    "payment_intent_id" => b.payment_intent_id = FromValueOpt::from_value(v),
-                    "rejected" => b.rejected = FromValueOpt::from_value(v),
-                    "succeeded" => b.succeeded = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

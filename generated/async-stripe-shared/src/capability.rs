@@ -101,35 +101,29 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(account),
-                Some(future_requirements),
-                Some(id),
-                Some(requested),
-                Some(requested_at),
-                Some(requirements),
-                Some(status),
-            ) = (
-                self.account.take(),
-                self.future_requirements.take(),
-                self.id.take(),
-                self.requested,
-                self.requested_at,
-                self.requirements.take(),
-                self.status.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                account,
-                future_requirements,
-                id,
-                requested,
-                requested_at,
-                requirements,
-                status,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    account: Some(account),
+                    future_requirements: Some(future_requirements),
+                    id: Some(id),
+                    requested: Some(requested),
+                    requested_at: Some(requested_at),
+                    requirements: Some(requirements),
+                    status: Some(status),
+                } => Some(Self::Out {
+                    account,
+                    future_requirements,
+                    id,
+                    requested,
+                    requested_at,
+                    requirements,
+                    status,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -150,23 +144,7 @@ const _: () = {
 
     impl FromValueOpt for Capability {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = CapabilityBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "account" => b.account = FromValueOpt::from_value(v),
-                    "future_requirements" => b.future_requirements = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "requested" => b.requested = FromValueOpt::from_value(v),
-                    "requested_at" => b.requested_at = FromValueOpt::from_value(v),
-                    "requirements" => b.requirements = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -76,12 +76,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(prepay_id), Some(qr_code_url), Some(statement_descriptor)) =
-                (self.prepay_id.take(), self.qr_code_url.take(), self.statement_descriptor.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { prepay_id, qr_code_url, statement_descriptor })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    prepay_id: Some(prepay_id),
+                    qr_code_url: Some(qr_code_url),
+                    statement_descriptor: Some(statement_descriptor),
+                } => Some(Self::Out { prepay_id, qr_code_url, statement_descriptor }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -102,19 +107,7 @@ const _: () = {
 
     impl FromValueOpt for SourceTypeWechat {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SourceTypeWechatBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "prepay_id" => b.prepay_id = FromValueOpt::from_value(v),
-                    "qr_code_url" => b.qr_code_url = FromValueOpt::from_value(v),
-                    "statement_descriptor" => b.statement_descriptor = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -184,77 +184,57 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(add_invoice_items),
-                Some(application_fee_percent),
-                Some(automatic_tax),
-                Some(billing_cycle_anchor),
-                Some(billing_thresholds),
-                Some(collection_method),
-                Some(currency),
-                Some(default_payment_method),
-                Some(default_tax_rates),
-                Some(description),
-                Some(discounts),
-                Some(end_date),
-                Some(invoice_settings),
-                Some(items),
-                Some(metadata),
-                Some(on_behalf_of),
-                Some(proration_behavior),
-                Some(start_date),
-                Some(transfer_data),
-                Some(trial),
-                Some(trial_end),
-            ) = (
-                self.add_invoice_items.take(),
-                self.application_fee_percent,
-                self.automatic_tax.take(),
-                self.billing_cycle_anchor.take(),
-                self.billing_thresholds,
-                self.collection_method.take(),
-                self.currency.take(),
-                self.default_payment_method.take(),
-                self.default_tax_rates.take(),
-                self.description.take(),
-                self.discounts.take(),
-                self.end_date,
-                self.invoice_settings.take(),
-                self.items.take(),
-                self.metadata.take(),
-                self.on_behalf_of.take(),
-                self.proration_behavior.take(),
-                self.start_date,
-                self.transfer_data.take(),
-                self.trial,
-                self.trial_end,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                add_invoice_items,
-                application_fee_percent,
-                automatic_tax,
-                billing_cycle_anchor,
-                billing_thresholds,
-                collection_method,
-                currency,
-                default_payment_method,
-                default_tax_rates,
-                description,
-                discounts,
-                end_date,
-                invoice_settings,
-                items,
-                metadata,
-                on_behalf_of,
-                proration_behavior,
-                start_date,
-                transfer_data,
-                trial,
-                trial_end,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    add_invoice_items: Some(add_invoice_items),
+                    application_fee_percent: Some(application_fee_percent),
+                    automatic_tax: Some(automatic_tax),
+                    billing_cycle_anchor: Some(billing_cycle_anchor),
+                    billing_thresholds: Some(billing_thresholds),
+                    collection_method: Some(collection_method),
+                    currency: Some(currency),
+                    default_payment_method: Some(default_payment_method),
+                    default_tax_rates: Some(default_tax_rates),
+                    description: Some(description),
+                    discounts: Some(discounts),
+                    end_date: Some(end_date),
+                    invoice_settings: Some(invoice_settings),
+                    items: Some(items),
+                    metadata: Some(metadata),
+                    on_behalf_of: Some(on_behalf_of),
+                    proration_behavior: Some(proration_behavior),
+                    start_date: Some(start_date),
+                    transfer_data: Some(transfer_data),
+                    trial: Some(trial),
+                    trial_end: Some(trial_end),
+                } => Some(Self::Out {
+                    add_invoice_items,
+                    application_fee_percent,
+                    automatic_tax,
+                    billing_cycle_anchor,
+                    billing_thresholds,
+                    collection_method,
+                    currency,
+                    default_payment_method,
+                    default_tax_rates,
+                    description,
+                    discounts,
+                    end_date,
+                    invoice_settings,
+                    items,
+                    metadata,
+                    on_behalf_of,
+                    proration_behavior,
+                    start_date,
+                    transfer_data,
+                    trial,
+                    trial_end,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -275,41 +255,7 @@ const _: () = {
 
     impl FromValueOpt for SubscriptionSchedulePhaseConfiguration {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SubscriptionSchedulePhaseConfigurationBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "add_invoice_items" => b.add_invoice_items = FromValueOpt::from_value(v),
-                    "application_fee_percent" => {
-                        b.application_fee_percent = FromValueOpt::from_value(v)
-                    }
-                    "automatic_tax" => b.automatic_tax = FromValueOpt::from_value(v),
-                    "billing_cycle_anchor" => b.billing_cycle_anchor = FromValueOpt::from_value(v),
-                    "billing_thresholds" => b.billing_thresholds = FromValueOpt::from_value(v),
-                    "collection_method" => b.collection_method = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "default_payment_method" => {
-                        b.default_payment_method = FromValueOpt::from_value(v)
-                    }
-                    "default_tax_rates" => b.default_tax_rates = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "discounts" => b.discounts = FromValueOpt::from_value(v),
-                    "end_date" => b.end_date = FromValueOpt::from_value(v),
-                    "invoice_settings" => b.invoice_settings = FromValueOpt::from_value(v),
-                    "items" => b.items = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "on_behalf_of" => b.on_behalf_of = FromValueOpt::from_value(v),
-                    "proration_behavior" => b.proration_behavior = FromValueOpt::from_value(v),
-                    "start_date" => b.start_date = FromValueOpt::from_value(v),
-                    "transfer_data" => b.transfer_data = FromValueOpt::from_value(v),
-                    "trial" => b.trial = FromValueOpt::from_value(v),
-                    "trial_end" => b.trial_end = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

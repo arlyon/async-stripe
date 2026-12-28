@@ -87,15 +87,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(back), Some(details), Some(details_code), Some(front)) = (
-                self.back.take(),
-                self.details.take(),
-                self.details_code.take(),
-                self.front.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { back, details, details_code, front })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    back: Some(back),
+                    details: Some(details),
+                    details_code: Some(details_code),
+                    front: Some(front),
+                } => Some(Self::Out { back, details, details_code, front }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -116,20 +119,7 @@ const _: () = {
 
     impl FromValueOpt for LegalEntityCompanyVerificationDocument {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = LegalEntityCompanyVerificationDocumentBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "back" => b.back = FromValueOpt::from_value(v),
-                    "details" => b.details = FromValueOpt::from_value(v),
-                    "details_code" => b.details_code = FromValueOpt::from_value(v),
-                    "front" => b.front = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

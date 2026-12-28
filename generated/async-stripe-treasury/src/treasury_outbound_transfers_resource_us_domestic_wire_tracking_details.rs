@@ -76,12 +76,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(chips), Some(imad), Some(omad)) =
-                (self.chips.take(), self.imad.take(), self.omad.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { chips, imad, omad })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { chips: Some(chips), imad: Some(imad), omad: Some(omad) } => {
+                    Some(Self::Out { chips, imad, omad })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -102,19 +105,7 @@ const _: () = {
 
     impl FromValueOpt for TreasuryOutboundTransfersResourceUsDomesticWireTrackingDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TreasuryOutboundTransfersResourceUsDomesticWireTrackingDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "chips" => b.chips = FromValueOpt::from_value(v),
-                    "imad" => b.imad = FromValueOpt::from_value(v),
-                    "omad" => b.omad = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

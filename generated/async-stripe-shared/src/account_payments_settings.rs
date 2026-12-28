@@ -102,29 +102,25 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(statement_descriptor),
-                Some(statement_descriptor_kana),
-                Some(statement_descriptor_kanji),
-                Some(statement_descriptor_prefix_kana),
-                Some(statement_descriptor_prefix_kanji),
-            ) = (
-                self.statement_descriptor.take(),
-                self.statement_descriptor_kana.take(),
-                self.statement_descriptor_kanji.take(),
-                self.statement_descriptor_prefix_kana.take(),
-                self.statement_descriptor_prefix_kanji.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                statement_descriptor,
-                statement_descriptor_kana,
-                statement_descriptor_kanji,
-                statement_descriptor_prefix_kana,
-                statement_descriptor_prefix_kanji,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    statement_descriptor: Some(statement_descriptor),
+                    statement_descriptor_kana: Some(statement_descriptor_kana),
+                    statement_descriptor_kanji: Some(statement_descriptor_kanji),
+                    statement_descriptor_prefix_kana: Some(statement_descriptor_prefix_kana),
+                    statement_descriptor_prefix_kanji: Some(statement_descriptor_prefix_kanji),
+                } => Some(Self::Out {
+                    statement_descriptor,
+                    statement_descriptor_kana,
+                    statement_descriptor_kanji,
+                    statement_descriptor_prefix_kana,
+                    statement_descriptor_prefix_kanji,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -145,29 +141,7 @@ const _: () = {
 
     impl FromValueOpt for AccountPaymentsSettings {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = AccountPaymentsSettingsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "statement_descriptor" => b.statement_descriptor = FromValueOpt::from_value(v),
-                    "statement_descriptor_kana" => {
-                        b.statement_descriptor_kana = FromValueOpt::from_value(v)
-                    }
-                    "statement_descriptor_kanji" => {
-                        b.statement_descriptor_kanji = FromValueOpt::from_value(v)
-                    }
-                    "statement_descriptor_prefix_kana" => {
-                        b.statement_descriptor_prefix_kana = FromValueOpt::from_value(v)
-                    }
-                    "statement_descriptor_prefix_kanji" => {
-                        b.statement_descriptor_prefix_kanji = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

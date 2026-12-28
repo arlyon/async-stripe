@@ -76,12 +76,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(maximum), Some(minimum), Some(preset)) =
-                (self.maximum, self.minimum, self.preset)
-            else {
-                return None;
-            };
-            Some(Self::Out { maximum, minimum, preset })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { maximum: Some(maximum), minimum: Some(minimum), preset: Some(preset) } => {
+                    Some(Self::Out { maximum, minimum, preset })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -102,19 +105,7 @@ const _: () = {
 
     impl FromValueOpt for CustomUnitAmount {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = CustomUnitAmountBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "maximum" => b.maximum = FromValueOpt::from_value(v),
-                    "minimum" => b.minimum = FromValueOpt::from_value(v),
-                    "preset" => b.preset = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -88,15 +88,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(id), Some(last_attempted_at), Some(next_refresh_available_at), Some(status)) = (
-                self.id.take(),
-                self.last_attempted_at,
-                self.next_refresh_available_at,
-                self.status.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { id, last_attempted_at, next_refresh_available_at, status })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    id: Some(id),
+                    last_attempted_at: Some(last_attempted_at),
+                    next_refresh_available_at: Some(next_refresh_available_at),
+                    status: Some(status),
+                } => Some(Self::Out { id, last_attempted_at, next_refresh_available_at, status }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -117,22 +120,7 @@ const _: () = {
 
     impl FromValueOpt for BankConnectionsResourceTransactionRefresh {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = BankConnectionsResourceTransactionRefreshBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "last_attempted_at" => b.last_attempted_at = FromValueOpt::from_value(v),
-                    "next_refresh_available_at" => {
-                        b.next_refresh_available_at = FromValueOpt::from_value(v)
-                    }
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

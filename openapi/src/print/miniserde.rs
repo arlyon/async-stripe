@@ -166,7 +166,7 @@ impl FilePrinter<'_> {
             let _ = writeln!(builder_inner, "{f_name}: Option<{printable}>,");
         }
 
-        let inner = miniserde_struct_inner(ident, &builder_name, fields, self);
+        let inner = miniserde_struct_inner(ident, &builder_name, fields);
         let _ = writedoc! {
             out,
             r#"
@@ -196,14 +196,11 @@ fn miniserde_struct_inner(
     ident: &RustIdent,
     builder_name: &RustIdent,
     fields: &[RustField],
-    printer: &FilePrinter<'_>,
 ) -> String {
     let mut key_inner = String::new();
     let mut builder_new_inner = String::new();
-    let mut from_obj_inner = String::new();
 
-    let mut take_out_left = String::new();
-    let mut take_out_right = String::new();
+    let mut take_out_pattern = String::new();
     for field in fields {
         let f_name = &field.ident;
         let wire_name = &field.wire_name;
@@ -213,19 +210,7 @@ fn miniserde_struct_inner(
             r#"
             "{wire_name}" => Deserialize::begin(&mut self.{f_name}),"#
         );
-        let _ = write!(
-            from_obj_inner,
-            r#"
-            "{wire_name}" => b.{f_name} = FromValueOpt::from_value(v),"#
-        );
-        let is_copy = printer.bindings.analysis.type_traits(&field.typ).copy;
-
-        let _ = writeln!(take_out_left, "Some({f_name}),");
-        // For types which implement `Copy`, we don't need to call `.take()`. Does not affect
-        // behavior, but helps a bit according to `llvm-lines` and binary size, so may as well since
-        // unnecessary `take()` is not optimized out
-        let take = if is_copy { "" } else { ".take()" };
-        let _ = writeln!(take_out_right, "self.{f_name}{take},");
+        let _ = writeln!(take_out_pattern, "{f_name}: Some({f_name}),");
 
         // NB: matches miniserde::Deserialize::default(), but generates smaller artifacts. `None` vs `Some(None)`
         // is how missing required values are detected
@@ -234,6 +219,25 @@ fn miniserde_struct_inner(
     }
 
     let comma_sep_fields = fields.iter().map(|f| f.ident.as_str()).collect::<Vec<_>>().join(",");
+
+    // Restore the whole builder on failure to keep cleanup on the builder rather than on
+    // separate field temporaries. Optional fields still require their initialized outer Some.
+    let take_out_body = if fields.is_empty() {
+        format!(
+            "let Self {{ {take_out_pattern} }} = core::mem::replace(self, Self::deser_default());
+            Some(Self::Out {{ {comma_sep_fields} }})"
+        )
+    } else {
+        format!(
+            "match core::mem::replace(self, Self::deser_default()) {{
+                Self {{ {take_out_pattern} }} => Some(Self::Out {{ {comma_sep_fields} }}),
+                builder => {{
+                    *self = builder;
+                    None
+                }}
+            }}"
+        )
+    };
 
     formatdoc! {r#"
     impl Deserialize for {ident} {{
@@ -269,10 +273,7 @@ fn miniserde_struct_inner(
         }}
 
         fn take_out(&mut self) -> Option<Self::Out> {{
-            let ({take_out_left}) = ({take_out_right}) else {{
-                return None;
-            }};
-            Some(Self::Out {{ {comma_sep_fields} }})
+            {take_out_body}
         }}
     }}
 
@@ -293,16 +294,7 @@ fn miniserde_struct_inner(
 
     impl FromValueOpt for {ident} {{
         fn from_value(v: Value) -> Option<Self> {{
-            let Value::Object(obj) = v else {{
-                return None;
-            }};
-            let mut b = {builder_name}::deser_default();
-            for (k, v) in obj {{
-                match k.as_str() {{{from_obj_inner}
-                    _ => {{}}
-                }}
-            }}
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }}
     }}
     "#

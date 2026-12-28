@@ -73,12 +73,16 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(payment_intent), Some(process_config)) =
-                (self.payment_intent.take(), self.process_config.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { payment_intent, process_config })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    payment_intent: Some(payment_intent),
+                    process_config: Some(process_config),
+                } => Some(Self::Out { payment_intent, process_config }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -99,19 +103,7 @@ const _: () = {
 
     impl FromValueOpt for TerminalReaderReaderResourceProcessPaymentIntentAction {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b =
-                TerminalReaderReaderResourceProcessPaymentIntentActionBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "payment_intent" => b.payment_intent = FromValueOpt::from_value(v),
-                    "process_config" => b.process_config = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -72,12 +72,16 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(is_default), Some(is_platform_default)) =
-                (self.is_default, self.is_platform_default)
-            else {
-                return None;
-            };
-            Some(Self::Out { is_default, is_platform_default })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    is_default: Some(is_default),
+                    is_platform_default: Some(is_platform_default),
+                } => Some(Self::Out { is_default, is_platform_default }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -98,18 +102,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingPersonalizationDesignPreferences {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingPersonalizationDesignPreferencesBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "is_default" => b.is_default = FromValueOpt::from_value(v),
-                    "is_platform_default" => b.is_platform_default = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

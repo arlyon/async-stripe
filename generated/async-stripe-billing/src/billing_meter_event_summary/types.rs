@@ -100,25 +100,22 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(aggregated_value),
-                Some(end_time),
-                Some(id),
-                Some(livemode),
-                Some(meter),
-                Some(start_time),
-            ) = (
-                self.aggregated_value,
-                self.end_time,
-                self.id.take(),
-                self.livemode,
-                self.meter.take(),
-                self.start_time,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { aggregated_value, end_time, id, livemode, meter, start_time })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    aggregated_value: Some(aggregated_value),
+                    end_time: Some(end_time),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    meter: Some(meter),
+                    start_time: Some(start_time),
+                } => {
+                    Some(Self::Out { aggregated_value, end_time, id, livemode, meter, start_time })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -139,22 +136,7 @@ const _: () = {
 
     impl FromValueOpt for BillingMeterEventSummary {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = BillingMeterEventSummaryBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "aggregated_value" => b.aggregated_value = FromValueOpt::from_value(v),
-                    "end_time" => b.end_time = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "meter" => b.meter = FromValueOpt::from_value(v),
-                    "start_time" => b.start_time = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

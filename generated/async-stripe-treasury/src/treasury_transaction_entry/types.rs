@@ -1,3 +1,6 @@
+/// Legacy TransactionEntries are part of the v1 version of Treasury for platforms and do not support many of the features introduced in [Treasury for platforms v2](https://docs.stripe.com/treasury/connect).
+/// Use [Transaction Entries](https://docs.stripe.com/api/v2/money-management/transaction-entries) instead of building a new v1 integration.
+///
 /// TransactionEntries represent individual units of money movements within a single [Transaction](https://docs.stripe.com/api#transactions).
 #[derive(Clone)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
@@ -126,50 +129,39 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(balance_impact),
-                Some(created),
-                Some(currency),
-                Some(effective_at),
-                Some(financial_account),
-                Some(flow),
-                Some(flow_details),
-                Some(flow_type),
-                Some(id),
-                Some(livemode),
-                Some(transaction),
-                Some(type_),
-            ) = (
-                self.balance_impact,
-                self.created,
-                self.currency.take(),
-                self.effective_at,
-                self.financial_account.take(),
-                self.flow.take(),
-                self.flow_details.take(),
-                self.flow_type.take(),
-                self.id.take(),
-                self.livemode,
-                self.transaction.take(),
-                self.type_.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                balance_impact,
-                created,
-                currency,
-                effective_at,
-                financial_account,
-                flow,
-                flow_details,
-                flow_type,
-                id,
-                livemode,
-                transaction,
-                type_,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    balance_impact: Some(balance_impact),
+                    created: Some(created),
+                    currency: Some(currency),
+                    effective_at: Some(effective_at),
+                    financial_account: Some(financial_account),
+                    flow: Some(flow),
+                    flow_details: Some(flow_details),
+                    flow_type: Some(flow_type),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    transaction: Some(transaction),
+                    type_: Some(type_),
+                } => Some(Self::Out {
+                    balance_impact,
+                    created,
+                    currency,
+                    effective_at,
+                    financial_account,
+                    flow,
+                    flow_details,
+                    flow_type,
+                    id,
+                    livemode,
+                    transaction,
+                    type_,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -190,28 +182,7 @@ const _: () = {
 
     impl FromValueOpt for TreasuryTransactionEntry {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TreasuryTransactionEntryBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "balance_impact" => b.balance_impact = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "effective_at" => b.effective_at = FromValueOpt::from_value(v),
-                    "financial_account" => b.financial_account = FromValueOpt::from_value(v),
-                    "flow" => b.flow = FromValueOpt::from_value(v),
-                    "flow_details" => b.flow_details = FromValueOpt::from_value(v),
-                    "flow_type" => b.flow_type = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "transaction" => b.transaction = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

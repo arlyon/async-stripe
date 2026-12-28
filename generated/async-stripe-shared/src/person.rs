@@ -232,107 +232,77 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(account),
-                Some(additional_tos_acceptances),
-                Some(address),
-                Some(address_kana),
-                Some(address_kanji),
-                Some(created),
-                Some(dob),
-                Some(email),
-                Some(first_name),
-                Some(first_name_kana),
-                Some(first_name_kanji),
-                Some(full_name_aliases),
-                Some(future_requirements),
-                Some(gender),
-                Some(id),
-                Some(id_number_provided),
-                Some(id_number_secondary_provided),
-                Some(last_name),
-                Some(last_name_kana),
-                Some(last_name_kanji),
-                Some(maiden_name),
-                Some(metadata),
-                Some(nationality),
-                Some(phone),
-                Some(political_exposure),
-                Some(registered_address),
-                Some(relationship),
-                Some(requirements),
-                Some(ssn_last_4_provided),
-                Some(us_cfpb_data),
-                Some(verification),
-            ) = (
-                self.account.take(),
-                self.additional_tos_acceptances.take(),
-                self.address.take(),
-                self.address_kana.take(),
-                self.address_kanji.take(),
-                self.created,
-                self.dob,
-                self.email.take(),
-                self.first_name.take(),
-                self.first_name_kana.take(),
-                self.first_name_kanji.take(),
-                self.full_name_aliases.take(),
-                self.future_requirements.take(),
-                self.gender.take(),
-                self.id.take(),
-                self.id_number_provided,
-                self.id_number_secondary_provided,
-                self.last_name.take(),
-                self.last_name_kana.take(),
-                self.last_name_kanji.take(),
-                self.maiden_name.take(),
-                self.metadata.take(),
-                self.nationality.take(),
-                self.phone.take(),
-                self.political_exposure.take(),
-                self.registered_address.take(),
-                self.relationship.take(),
-                self.requirements.take(),
-                self.ssn_last_4_provided,
-                self.us_cfpb_data.take(),
-                self.verification.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                account,
-                additional_tos_acceptances,
-                address,
-                address_kana,
-                address_kanji,
-                created,
-                dob,
-                email,
-                first_name,
-                first_name_kana,
-                first_name_kanji,
-                full_name_aliases,
-                future_requirements,
-                gender,
-                id,
-                id_number_provided,
-                id_number_secondary_provided,
-                last_name,
-                last_name_kana,
-                last_name_kanji,
-                maiden_name,
-                metadata,
-                nationality,
-                phone,
-                political_exposure,
-                registered_address,
-                relationship,
-                requirements,
-                ssn_last_4_provided,
-                us_cfpb_data,
-                verification,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    account: Some(account),
+                    additional_tos_acceptances: Some(additional_tos_acceptances),
+                    address: Some(address),
+                    address_kana: Some(address_kana),
+                    address_kanji: Some(address_kanji),
+                    created: Some(created),
+                    dob: Some(dob),
+                    email: Some(email),
+                    first_name: Some(first_name),
+                    first_name_kana: Some(first_name_kana),
+                    first_name_kanji: Some(first_name_kanji),
+                    full_name_aliases: Some(full_name_aliases),
+                    future_requirements: Some(future_requirements),
+                    gender: Some(gender),
+                    id: Some(id),
+                    id_number_provided: Some(id_number_provided),
+                    id_number_secondary_provided: Some(id_number_secondary_provided),
+                    last_name: Some(last_name),
+                    last_name_kana: Some(last_name_kana),
+                    last_name_kanji: Some(last_name_kanji),
+                    maiden_name: Some(maiden_name),
+                    metadata: Some(metadata),
+                    nationality: Some(nationality),
+                    phone: Some(phone),
+                    political_exposure: Some(political_exposure),
+                    registered_address: Some(registered_address),
+                    relationship: Some(relationship),
+                    requirements: Some(requirements),
+                    ssn_last_4_provided: Some(ssn_last_4_provided),
+                    us_cfpb_data: Some(us_cfpb_data),
+                    verification: Some(verification),
+                } => Some(Self::Out {
+                    account,
+                    additional_tos_acceptances,
+                    address,
+                    address_kana,
+                    address_kanji,
+                    created,
+                    dob,
+                    email,
+                    first_name,
+                    first_name_kana,
+                    first_name_kanji,
+                    full_name_aliases,
+                    future_requirements,
+                    gender,
+                    id,
+                    id_number_provided,
+                    id_number_secondary_provided,
+                    last_name,
+                    last_name_kana,
+                    last_name_kanji,
+                    maiden_name,
+                    metadata,
+                    nationality,
+                    phone,
+                    political_exposure,
+                    registered_address,
+                    relationship,
+                    requirements,
+                    ssn_last_4_provided,
+                    us_cfpb_data,
+                    verification,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -353,51 +323,7 @@ const _: () = {
 
     impl FromValueOpt for Person {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PersonBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "account" => b.account = FromValueOpt::from_value(v),
-                    "additional_tos_acceptances" => {
-                        b.additional_tos_acceptances = FromValueOpt::from_value(v)
-                    }
-                    "address" => b.address = FromValueOpt::from_value(v),
-                    "address_kana" => b.address_kana = FromValueOpt::from_value(v),
-                    "address_kanji" => b.address_kanji = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "dob" => b.dob = FromValueOpt::from_value(v),
-                    "email" => b.email = FromValueOpt::from_value(v),
-                    "first_name" => b.first_name = FromValueOpt::from_value(v),
-                    "first_name_kana" => b.first_name_kana = FromValueOpt::from_value(v),
-                    "first_name_kanji" => b.first_name_kanji = FromValueOpt::from_value(v),
-                    "full_name_aliases" => b.full_name_aliases = FromValueOpt::from_value(v),
-                    "future_requirements" => b.future_requirements = FromValueOpt::from_value(v),
-                    "gender" => b.gender = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "id_number_provided" => b.id_number_provided = FromValueOpt::from_value(v),
-                    "id_number_secondary_provided" => {
-                        b.id_number_secondary_provided = FromValueOpt::from_value(v)
-                    }
-                    "last_name" => b.last_name = FromValueOpt::from_value(v),
-                    "last_name_kana" => b.last_name_kana = FromValueOpt::from_value(v),
-                    "last_name_kanji" => b.last_name_kanji = FromValueOpt::from_value(v),
-                    "maiden_name" => b.maiden_name = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "nationality" => b.nationality = FromValueOpt::from_value(v),
-                    "phone" => b.phone = FromValueOpt::from_value(v),
-                    "political_exposure" => b.political_exposure = FromValueOpt::from_value(v),
-                    "registered_address" => b.registered_address = FromValueOpt::from_value(v),
-                    "relationship" => b.relationship = FromValueOpt::from_value(v),
-                    "requirements" => b.requirements = FromValueOpt::from_value(v),
-                    "ssn_last_4_provided" => b.ssn_last_4_provided = FromValueOpt::from_value(v),
-                    "us_cfpb_data" => b.us_cfpb_data = FromValueOpt::from_value(v),
-                    "verification" => b.verification = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -134,50 +134,39 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(action),
-                Some(device_sw_version),
-                Some(device_type),
-                Some(id),
-                Some(ip_address),
-                Some(label),
-                Some(last_seen_at),
-                Some(livemode),
-                Some(location),
-                Some(metadata),
-                Some(serial_number),
-                Some(status),
-            ) = (
-                self.action.take(),
-                self.device_sw_version.take(),
-                self.device_type.take(),
-                self.id.take(),
-                self.ip_address.take(),
-                self.label.take(),
-                self.last_seen_at,
-                self.livemode,
-                self.location.take(),
-                self.metadata.take(),
-                self.serial_number.take(),
-                self.status.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                action,
-                device_sw_version,
-                device_type,
-                id,
-                ip_address,
-                label,
-                last_seen_at,
-                livemode,
-                location,
-                metadata,
-                serial_number,
-                status,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    action: Some(action),
+                    device_sw_version: Some(device_sw_version),
+                    device_type: Some(device_type),
+                    id: Some(id),
+                    ip_address: Some(ip_address),
+                    label: Some(label),
+                    last_seen_at: Some(last_seen_at),
+                    livemode: Some(livemode),
+                    location: Some(location),
+                    metadata: Some(metadata),
+                    serial_number: Some(serial_number),
+                    status: Some(status),
+                } => Some(Self::Out {
+                    action,
+                    device_sw_version,
+                    device_type,
+                    id,
+                    ip_address,
+                    label,
+                    last_seen_at,
+                    livemode,
+                    location,
+                    metadata,
+                    serial_number,
+                    status,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -198,28 +187,7 @@ const _: () = {
 
     impl FromValueOpt for TerminalReader {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TerminalReaderBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "action" => b.action = FromValueOpt::from_value(v),
-                    "device_sw_version" => b.device_sw_version = FromValueOpt::from_value(v),
-                    "device_type" => b.device_type = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "ip_address" => b.ip_address = FromValueOpt::from_value(v),
-                    "label" => b.label = FromValueOpt::from_value(v),
-                    "last_seen_at" => b.last_seen_at = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "location" => b.location = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "serial_number" => b.serial_number = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };
@@ -265,6 +233,7 @@ pub enum TerminalReaderDeviceType {
     MobilePhoneReader,
     SimulatedStripeS700,
     SimulatedStripeS710,
+    SimulatedStripeT600,
     SimulatedVerifoneM425,
     SimulatedVerifoneP630,
     SimulatedVerifoneUx700,
@@ -272,12 +241,18 @@ pub enum TerminalReaderDeviceType {
     SimulatedWiseposE,
     StripeM2,
     StripeS700,
+    StripeS700Devkit,
     StripeS710,
+    StripeS710Devkit,
+    StripeT600,
+    StripeT600Devkit,
     VerifoneP400,
     VerifoneM425,
     VerifoneP630,
     VerifoneUx700,
+    VerifoneUx700Devkit,
     VerifoneV660p,
+    VerifoneV660pDevkit,
     /// An unrecognized value from Stripe. Should not be used as a request parameter.
     Unknown(String),
 }
@@ -291,6 +266,7 @@ impl TerminalReaderDeviceType {
             MobilePhoneReader => "mobile_phone_reader",
             SimulatedStripeS700 => "simulated_stripe_s700",
             SimulatedStripeS710 => "simulated_stripe_s710",
+            SimulatedStripeT600 => "simulated_stripe_t600",
             SimulatedVerifoneM425 => "simulated_verifone_m425",
             SimulatedVerifoneP630 => "simulated_verifone_p630",
             SimulatedVerifoneUx700 => "simulated_verifone_ux700",
@@ -298,12 +274,18 @@ impl TerminalReaderDeviceType {
             SimulatedWiseposE => "simulated_wisepos_e",
             StripeM2 => "stripe_m2",
             StripeS700 => "stripe_s700",
+            StripeS700Devkit => "stripe_s700_devkit",
             StripeS710 => "stripe_s710",
+            StripeS710Devkit => "stripe_s710_devkit",
+            StripeT600 => "stripe_t600",
+            StripeT600Devkit => "stripe_t600_devkit",
             VerifoneP400 => "verifone_P400",
             VerifoneM425 => "verifone_m425",
             VerifoneP630 => "verifone_p630",
             VerifoneUx700 => "verifone_ux700",
+            VerifoneUx700Devkit => "verifone_ux700_devkit",
             VerifoneV660p => "verifone_v660p",
+            VerifoneV660pDevkit => "verifone_v660p_devkit",
             Unknown(v) => v,
         }
     }
@@ -320,6 +302,7 @@ impl std::str::FromStr for TerminalReaderDeviceType {
             "mobile_phone_reader" => Ok(MobilePhoneReader),
             "simulated_stripe_s700" => Ok(SimulatedStripeS700),
             "simulated_stripe_s710" => Ok(SimulatedStripeS710),
+            "simulated_stripe_t600" => Ok(SimulatedStripeT600),
             "simulated_verifone_m425" => Ok(SimulatedVerifoneM425),
             "simulated_verifone_p630" => Ok(SimulatedVerifoneP630),
             "simulated_verifone_ux700" => Ok(SimulatedVerifoneUx700),
@@ -327,12 +310,18 @@ impl std::str::FromStr for TerminalReaderDeviceType {
             "simulated_wisepos_e" => Ok(SimulatedWiseposE),
             "stripe_m2" => Ok(StripeM2),
             "stripe_s700" => Ok(StripeS700),
+            "stripe_s700_devkit" => Ok(StripeS700Devkit),
             "stripe_s710" => Ok(StripeS710),
+            "stripe_s710_devkit" => Ok(StripeS710Devkit),
+            "stripe_t600" => Ok(StripeT600),
+            "stripe_t600_devkit" => Ok(StripeT600Devkit),
             "verifone_P400" => Ok(VerifoneP400),
             "verifone_m425" => Ok(VerifoneM425),
             "verifone_p630" => Ok(VerifoneP630),
             "verifone_ux700" => Ok(VerifoneUx700),
+            "verifone_ux700_devkit" => Ok(VerifoneUx700Devkit),
             "verifone_v660p" => Ok(VerifoneV660p),
+            "verifone_v660p_devkit" => Ok(VerifoneV660pDevkit),
             v => {
                 tracing::warn!("Unknown value '{}' for enum '{}'", v, "TerminalReaderDeviceType");
                 Ok(Unknown(v.to_owned()))

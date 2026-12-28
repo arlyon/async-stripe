@@ -80,16 +80,16 @@ sort_code: Some(None),
     }
 
     fn take_out(&mut self) -> Option<Self::Out> {
-        let (Some(account_number_last4),
-Some(sender_name),
-Some(sort_code),
-) = (self.account_number_last4.take(),
-self.sender_name.take(),
-self.sort_code.take(),
-) else {
-            return None;
-        };
-        Some(Self::Out { account_number_last4,sender_name,sort_code })
+        match core::mem::replace(self, Self::deser_default()) {
+                Self { account_number_last4: Some(account_number_last4),
+sender_name: Some(sender_name),
+sort_code: Some(sort_code),
+ } => Some(Self::Out { account_number_last4,sender_name,sort_code }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
     }
 }
 
@@ -110,19 +110,7 @@ self.sort_code.take(),
 
     impl FromValueOpt for CustomerBalanceResourceCashBalanceTransactionResourceFundedTransactionResourceBankTransferResourceGbBankTransfer {
     fn from_value(v: Value) -> Option<Self> {
-        let Value::Object(obj) = v else {
-            return None;
-        };
-        let mut b = CustomerBalanceResourceCashBalanceTransactionResourceFundedTransactionResourceBankTransferResourceGbBankTransferBuilder::deser_default();
-        for (k, v) in obj {
-            match k.as_str() {
-            "account_number_last4" => b.account_number_last4 = FromValueOpt::from_value(v),
-            "sender_name" => b.sender_name = FromValueOpt::from_value(v),
-            "sort_code" => b.sort_code = FromValueOpt::from_value(v),
-                _ => {}
-            }
-        }
-        b.take_out()
+        stripe_types::miniserde_helpers::from_value_via_deserialize(v)
     }
 }
 };

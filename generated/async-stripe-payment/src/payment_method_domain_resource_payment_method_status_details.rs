@@ -70,10 +70,13 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(error_message),) = (self.error_message.take(),) else {
-                return None;
-            };
-            Some(Self::Out { error_message })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { error_message: Some(error_message) } => Some(Self::Out { error_message }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -94,18 +97,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentMethodDomainResourcePaymentMethodStatusDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b =
-                PaymentMethodDomainResourcePaymentMethodStatusDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "error_message" => b.error_message = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

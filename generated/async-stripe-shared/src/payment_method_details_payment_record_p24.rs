@@ -79,12 +79,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(bank), Some(reference), Some(verified_name)) =
-                (self.bank.take(), self.reference.take(), self.verified_name.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { bank, reference, verified_name })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    bank: Some(bank),
+                    reference: Some(reference),
+                    verified_name: Some(verified_name),
+                } => Some(Self::Out { bank, reference, verified_name }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -105,19 +110,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentMethodDetailsPaymentRecordP24 {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentMethodDetailsPaymentRecordP24Builder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "bank" => b.bank = FromValueOpt::from_value(v),
-                    "reference" => b.reference = FromValueOpt::from_value(v),
-                    "verified_name" => b.verified_name = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

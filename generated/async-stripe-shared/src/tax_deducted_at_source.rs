@@ -87,21 +87,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(id),
-                Some(period_end),
-                Some(period_start),
-                Some(tax_deduction_account_number),
-            ) = (
-                self.id.take(),
-                self.period_end,
-                self.period_start,
-                self.tax_deduction_account_number.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { id, period_end, period_start, tax_deduction_account_number })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    id: Some(id),
+                    period_end: Some(period_end),
+                    period_start: Some(period_start),
+                    tax_deduction_account_number: Some(tax_deduction_account_number),
+                } => Some(Self::Out { id, period_end, period_start, tax_deduction_account_number }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -122,22 +119,7 @@ const _: () = {
 
     impl FromValueOpt for TaxDeductedAtSource {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TaxDeductedAtSourceBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "period_end" => b.period_end = FromValueOpt::from_value(v),
-                    "period_start" => b.period_start = FromValueOpt::from_value(v),
-                    "tax_deduction_account_number" => {
-                        b.tax_deduction_account_number = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

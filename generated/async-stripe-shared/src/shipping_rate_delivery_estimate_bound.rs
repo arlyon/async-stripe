@@ -71,10 +71,13 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(unit), Some(value)) = (self.unit.take(), self.value) else {
-                return None;
-            };
-            Some(Self::Out { unit, value })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { unit: Some(unit), value: Some(value) } => Some(Self::Out { unit, value }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -95,18 +98,7 @@ const _: () = {
 
     impl FromValueOpt for ShippingRateDeliveryEstimateBound {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ShippingRateDeliveryEstimateBoundBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "unit" => b.unit = FromValueOpt::from_value(v),
-                    "value" => b.value = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

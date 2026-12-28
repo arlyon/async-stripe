@@ -12,7 +12,7 @@
 pub struct Balance {
     /// Available funds that you can transfer or pay out automatically by Stripe or explicitly through the [Transfers API](https://docs.stripe.com/api#transfers) or [Payouts API](https://docs.stripe.com/api#payouts).
     /// You can find the available balance for each currency and payment type in the `source_types` property.
-    pub available: Vec<stripe_core::BalanceAmount>,
+    pub available: Vec<stripe_core::BalanceAmountAvailable>,
     /// Funds held due to negative balances on connected accounts where [account.controller.requirement_collection](/api/accounts/object#account_object-controller-requirement_collection) is `application`, which includes Custom accounts.
     /// You can find the connect reserve balance for each currency and payment type in the `source_types` property.
     pub connect_reserved: Option<Vec<stripe_core::BalanceAmount>>,
@@ -35,7 +35,7 @@ impl std::fmt::Debug for Balance {
 }
 #[doc(hidden)]
 pub struct BalanceBuilder {
-    available: Option<Vec<stripe_core::BalanceAmount>>,
+    available: Option<Vec<stripe_core::BalanceAmountAvailable>>,
     connect_reserved: Option<Option<Vec<stripe_core::BalanceAmount>>>,
     instant_available: Option<Option<Vec<stripe_core::BalanceAmountNet>>>,
     issuing: Option<Option<stripe_core::BalanceDetail>>,
@@ -107,35 +107,29 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(available),
-                Some(connect_reserved),
-                Some(instant_available),
-                Some(issuing),
-                Some(livemode),
-                Some(pending),
-                Some(refund_and_dispute_prefunding),
-            ) = (
-                self.available.take(),
-                self.connect_reserved.take(),
-                self.instant_available.take(),
-                self.issuing.take(),
-                self.livemode,
-                self.pending.take(),
-                self.refund_and_dispute_prefunding.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                available,
-                connect_reserved,
-                instant_available,
-                issuing,
-                livemode,
-                pending,
-                refund_and_dispute_prefunding,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    available: Some(available),
+                    connect_reserved: Some(connect_reserved),
+                    instant_available: Some(instant_available),
+                    issuing: Some(issuing),
+                    livemode: Some(livemode),
+                    pending: Some(pending),
+                    refund_and_dispute_prefunding: Some(refund_and_dispute_prefunding),
+                } => Some(Self::Out {
+                    available,
+                    connect_reserved,
+                    instant_available,
+                    issuing,
+                    livemode,
+                    pending,
+                    refund_and_dispute_prefunding,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -156,25 +150,7 @@ const _: () = {
 
     impl FromValueOpt for Balance {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = BalanceBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "available" => b.available = FromValueOpt::from_value(v),
-                    "connect_reserved" => b.connect_reserved = FromValueOpt::from_value(v),
-                    "instant_available" => b.instant_available = FromValueOpt::from_value(v),
-                    "issuing" => b.issuing = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "pending" => b.pending = FromValueOpt::from_value(v),
-                    "refund_and_dispute_prefunding" => {
-                        b.refund_and_dispute_prefunding = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

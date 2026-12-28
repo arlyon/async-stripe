@@ -30,6 +30,8 @@ pub struct TaxProductRegistrationsResourceCountryOptionsUnitedStates {
     /// Type of registration in the US.
     #[cfg_attr(any(feature = "deserialize", feature = "serialize"), serde(rename = "type"))]
     pub type_: TaxProductRegistrationsResourceCountryOptionsUnitedStatesType,
+    pub utility_users_tax:
+        Option<stripe_misc::TaxProductRegistrationsResourceCountryOptionsUsUtilityUsersTax>,
 }
 #[cfg(feature = "redact-generated-debug")]
 impl std::fmt::Debug for TaxProductRegistrationsResourceCountryOptionsUnitedStates {
@@ -72,6 +74,8 @@ pub struct TaxProductRegistrationsResourceCountryOptionsUnitedStatesBuilder {
     tourism_tax:
         Option<Option<stripe_misc::TaxProductRegistrationsResourceCountryOptionsUsTourismTax>>,
     type_: Option<TaxProductRegistrationsResourceCountryOptionsUnitedStatesType>,
+    utility_users_tax:
+        Option<Option<stripe_misc::TaxProductRegistrationsResourceCountryOptionsUsUtilityUsersTax>>,
 }
 
 #[allow(
@@ -133,6 +137,7 @@ const _: () = {
                 "state_sales_tax" => Deserialize::begin(&mut self.state_sales_tax),
                 "tourism_tax" => Deserialize::begin(&mut self.tourism_tax),
                 "type" => Deserialize::begin(&mut self.type_),
+                "utility_users_tax" => Deserialize::begin(&mut self.utility_users_tax),
                 _ => <dyn Visitor>::ignore(),
             })
         }
@@ -154,63 +159,52 @@ const _: () = {
                 state_sales_tax: Some(None),
                 tourism_tax: Some(None),
                 type_: None,
+                utility_users_tax: Some(None),
             }
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(admissions_tax),
-                Some(attendance_tax),
-                Some(entertainment_tax),
-                Some(gross_receipts_tax),
-                Some(hospitality_tax),
-                Some(local_amusement_tax),
-                Some(local_lease_tax),
-                Some(luxury_tax),
-                Some(mass_transit_parking_tax),
-                Some(parking_tax),
-                Some(resort_tax),
-                Some(state),
-                Some(state_sales_tax),
-                Some(tourism_tax),
-                Some(type_),
-            ) = (
-                self.admissions_tax.take(),
-                self.attendance_tax.take(),
-                self.entertainment_tax.take(),
-                self.gross_receipts_tax.take(),
-                self.hospitality_tax.take(),
-                self.local_amusement_tax.take(),
-                self.local_lease_tax.take(),
-                self.luxury_tax.take(),
-                self.mass_transit_parking_tax.take(),
-                self.parking_tax.take(),
-                self.resort_tax.take(),
-                self.state.take(),
-                self.state_sales_tax.take(),
-                self.tourism_tax.take(),
-                self.type_.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                admissions_tax,
-                attendance_tax,
-                entertainment_tax,
-                gross_receipts_tax,
-                hospitality_tax,
-                local_amusement_tax,
-                local_lease_tax,
-                luxury_tax,
-                mass_transit_parking_tax,
-                parking_tax,
-                resort_tax,
-                state,
-                state_sales_tax,
-                tourism_tax,
-                type_,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    admissions_tax: Some(admissions_tax),
+                    attendance_tax: Some(attendance_tax),
+                    entertainment_tax: Some(entertainment_tax),
+                    gross_receipts_tax: Some(gross_receipts_tax),
+                    hospitality_tax: Some(hospitality_tax),
+                    local_amusement_tax: Some(local_amusement_tax),
+                    local_lease_tax: Some(local_lease_tax),
+                    luxury_tax: Some(luxury_tax),
+                    mass_transit_parking_tax: Some(mass_transit_parking_tax),
+                    parking_tax: Some(parking_tax),
+                    resort_tax: Some(resort_tax),
+                    state: Some(state),
+                    state_sales_tax: Some(state_sales_tax),
+                    tourism_tax: Some(tourism_tax),
+                    type_: Some(type_),
+                    utility_users_tax: Some(utility_users_tax),
+                } => Some(Self::Out {
+                    admissions_tax,
+                    attendance_tax,
+                    entertainment_tax,
+                    gross_receipts_tax,
+                    hospitality_tax,
+                    local_amusement_tax,
+                    local_lease_tax,
+                    luxury_tax,
+                    mass_transit_parking_tax,
+                    parking_tax,
+                    resort_tax,
+                    state,
+                    state_sales_tax,
+                    tourism_tax,
+                    type_,
+                    utility_users_tax,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -231,34 +225,7 @@ const _: () = {
 
     impl FromValueOpt for TaxProductRegistrationsResourceCountryOptionsUnitedStates {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b =
-                TaxProductRegistrationsResourceCountryOptionsUnitedStatesBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "admissions_tax" => b.admissions_tax = FromValueOpt::from_value(v),
-                    "attendance_tax" => b.attendance_tax = FromValueOpt::from_value(v),
-                    "entertainment_tax" => b.entertainment_tax = FromValueOpt::from_value(v),
-                    "gross_receipts_tax" => b.gross_receipts_tax = FromValueOpt::from_value(v),
-                    "hospitality_tax" => b.hospitality_tax = FromValueOpt::from_value(v),
-                    "local_amusement_tax" => b.local_amusement_tax = FromValueOpt::from_value(v),
-                    "local_lease_tax" => b.local_lease_tax = FromValueOpt::from_value(v),
-                    "luxury_tax" => b.luxury_tax = FromValueOpt::from_value(v),
-                    "mass_transit_parking_tax" => {
-                        b.mass_transit_parking_tax = FromValueOpt::from_value(v)
-                    }
-                    "parking_tax" => b.parking_tax = FromValueOpt::from_value(v),
-                    "resort_tax" => b.resort_tax = FromValueOpt::from_value(v),
-                    "state" => b.state = FromValueOpt::from_value(v),
-                    "state_sales_tax" => b.state_sales_tax = FromValueOpt::from_value(v),
-                    "tourism_tax" => b.tourism_tax = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };
@@ -268,6 +235,7 @@ const _: () = {
 pub enum TaxProductRegistrationsResourceCountryOptionsUnitedStatesType {
     AdmissionsTax,
     AttendanceTax,
+    DigitalExciseTax,
     EntertainmentTax,
     GrossReceiptsTax,
     HospitalityTax,
@@ -281,6 +249,7 @@ pub enum TaxProductRegistrationsResourceCountryOptionsUnitedStatesType {
     StateRetailDeliveryFee,
     StateSalesTax,
     TourismTax,
+    UtilityUsersTax,
     /// An unrecognized value from Stripe. Should not be used as a request parameter.
     Unknown(String),
 }
@@ -290,6 +259,7 @@ impl TaxProductRegistrationsResourceCountryOptionsUnitedStatesType {
         match self {
             AdmissionsTax => "admissions_tax",
             AttendanceTax => "attendance_tax",
+            DigitalExciseTax => "digital_excise_tax",
             EntertainmentTax => "entertainment_tax",
             GrossReceiptsTax => "gross_receipts_tax",
             HospitalityTax => "hospitality_tax",
@@ -303,6 +273,7 @@ impl TaxProductRegistrationsResourceCountryOptionsUnitedStatesType {
             StateRetailDeliveryFee => "state_retail_delivery_fee",
             StateSalesTax => "state_sales_tax",
             TourismTax => "tourism_tax",
+            UtilityUsersTax => "utility_users_tax",
             Unknown(v) => v,
         }
     }
@@ -315,6 +286,7 @@ impl std::str::FromStr for TaxProductRegistrationsResourceCountryOptionsUnitedSt
         match s {
             "admissions_tax" => Ok(AdmissionsTax),
             "attendance_tax" => Ok(AttendanceTax),
+            "digital_excise_tax" => Ok(DigitalExciseTax),
             "entertainment_tax" => Ok(EntertainmentTax),
             "gross_receipts_tax" => Ok(GrossReceiptsTax),
             "hospitality_tax" => Ok(HospitalityTax),
@@ -328,6 +300,7 @@ impl std::str::FromStr for TaxProductRegistrationsResourceCountryOptionsUnitedSt
             "state_retail_delivery_fee" => Ok(StateRetailDeliveryFee),
             "state_sales_tax" => Ok(StateSalesTax),
             "tourism_tax" => Ok(TourismTax),
+            "utility_users_tax" => Ok(UtilityUsersTax),
             v => {
                 tracing::warn!(
                     "Unknown value '{}' for enum '{}'",

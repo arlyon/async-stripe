@@ -83,15 +83,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(challenge), Some(data_share), Some(frictionless), Some(type_)) = (
-                self.challenge.take(),
-                self.data_share.take(),
-                self.frictionless.take(),
-                self.type_.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { challenge, data_share, frictionless, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    challenge: Some(challenge),
+                    data_share: Some(data_share),
+                    frictionless: Some(frictionless),
+                    type_: Some(type_),
+                } => Some(Self::Out { challenge, data_share, frictionless, type_ }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -112,20 +115,7 @@ const _: () = {
 
     impl FromValueOpt for ThreeDSecureStandaloneResourceFlowPreference {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ThreeDSecureStandaloneResourceFlowPreferenceBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "challenge" => b.challenge = FromValueOpt::from_value(v),
-                    "data_share" => b.data_share = FromValueOpt::from_value(v),
-                    "frictionless" => b.frictionless = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

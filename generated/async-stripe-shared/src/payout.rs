@@ -40,7 +40,6 @@ pub struct Payout {
     pub failure_balance_transaction:
         Option<stripe_types::Expandable<stripe_shared::BalanceTransaction>>,
     /// Error code that provides a reason for a payout failure, if available.
-    /// View our [list of failure codes](https://docs.stripe.com/api#payout_failures).
     pub failure_code: Option<String>,
     /// Message that provides the reason for a payout failure, if available.
     pub failure_message: Option<String>,
@@ -219,92 +218,67 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount),
-                Some(application_fee),
-                Some(application_fee_amount),
-                Some(arrival_date),
-                Some(automatic),
-                Some(balance_transaction),
-                Some(created),
-                Some(currency),
-                Some(description),
-                Some(destination),
-                Some(failure_balance_transaction),
-                Some(failure_code),
-                Some(failure_message),
-                Some(id),
-                Some(livemode),
-                Some(metadata),
-                Some(method),
-                Some(original_payout),
-                Some(payout_method),
-                Some(reconciliation_status),
-                Some(reversed_by),
-                Some(source_type),
-                Some(statement_descriptor),
-                Some(status),
-                Some(trace_id),
-                Some(type_),
-            ) = (
-                self.amount,
-                self.application_fee.take(),
-                self.application_fee_amount,
-                self.arrival_date,
-                self.automatic,
-                self.balance_transaction.take(),
-                self.created,
-                self.currency.take(),
-                self.description.take(),
-                self.destination.take(),
-                self.failure_balance_transaction.take(),
-                self.failure_code.take(),
-                self.failure_message.take(),
-                self.id.take(),
-                self.livemode,
-                self.metadata.take(),
-                self.method.take(),
-                self.original_payout.take(),
-                self.payout_method.take(),
-                self.reconciliation_status.take(),
-                self.reversed_by.take(),
-                self.source_type.take(),
-                self.statement_descriptor.take(),
-                self.status.take(),
-                self.trace_id.take(),
-                self.type_.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount,
-                application_fee,
-                application_fee_amount,
-                arrival_date,
-                automatic,
-                balance_transaction,
-                created,
-                currency,
-                description,
-                destination,
-                failure_balance_transaction,
-                failure_code,
-                failure_message,
-                id,
-                livemode,
-                metadata,
-                method,
-                original_payout,
-                payout_method,
-                reconciliation_status,
-                reversed_by,
-                source_type,
-                statement_descriptor,
-                status,
-                trace_id,
-                type_,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    application_fee: Some(application_fee),
+                    application_fee_amount: Some(application_fee_amount),
+                    arrival_date: Some(arrival_date),
+                    automatic: Some(automatic),
+                    balance_transaction: Some(balance_transaction),
+                    created: Some(created),
+                    currency: Some(currency),
+                    description: Some(description),
+                    destination: Some(destination),
+                    failure_balance_transaction: Some(failure_balance_transaction),
+                    failure_code: Some(failure_code),
+                    failure_message: Some(failure_message),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    method: Some(method),
+                    original_payout: Some(original_payout),
+                    payout_method: Some(payout_method),
+                    reconciliation_status: Some(reconciliation_status),
+                    reversed_by: Some(reversed_by),
+                    source_type: Some(source_type),
+                    statement_descriptor: Some(statement_descriptor),
+                    status: Some(status),
+                    trace_id: Some(trace_id),
+                    type_: Some(type_),
+                } => Some(Self::Out {
+                    amount,
+                    application_fee,
+                    application_fee_amount,
+                    arrival_date,
+                    automatic,
+                    balance_transaction,
+                    created,
+                    currency,
+                    description,
+                    destination,
+                    failure_balance_transaction,
+                    failure_code,
+                    failure_message,
+                    id,
+                    livemode,
+                    metadata,
+                    method,
+                    original_payout,
+                    payout_method,
+                    reconciliation_status,
+                    reversed_by,
+                    source_type,
+                    statement_descriptor,
+                    status,
+                    trace_id,
+                    type_,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -325,48 +299,7 @@ const _: () = {
 
     impl FromValueOpt for Payout {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PayoutBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "application_fee" => b.application_fee = FromValueOpt::from_value(v),
-                    "application_fee_amount" => {
-                        b.application_fee_amount = FromValueOpt::from_value(v)
-                    }
-                    "arrival_date" => b.arrival_date = FromValueOpt::from_value(v),
-                    "automatic" => b.automatic = FromValueOpt::from_value(v),
-                    "balance_transaction" => b.balance_transaction = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "destination" => b.destination = FromValueOpt::from_value(v),
-                    "failure_balance_transaction" => {
-                        b.failure_balance_transaction = FromValueOpt::from_value(v)
-                    }
-                    "failure_code" => b.failure_code = FromValueOpt::from_value(v),
-                    "failure_message" => b.failure_message = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "method" => b.method = FromValueOpt::from_value(v),
-                    "original_payout" => b.original_payout = FromValueOpt::from_value(v),
-                    "payout_method" => b.payout_method = FromValueOpt::from_value(v),
-                    "reconciliation_status" => {
-                        b.reconciliation_status = FromValueOpt::from_value(v)
-                    }
-                    "reversed_by" => b.reversed_by = FromValueOpt::from_value(v),
-                    "source_type" => b.source_type = FromValueOpt::from_value(v),
-                    "statement_descriptor" => b.statement_descriptor = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "trace_id" => b.trace_id = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

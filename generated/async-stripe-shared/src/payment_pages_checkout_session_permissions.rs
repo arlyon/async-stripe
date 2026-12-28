@@ -75,10 +75,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(update_shipping_details),) = (self.update_shipping_details.take(),) else {
-                return None;
-            };
-            Some(Self::Out { update_shipping_details })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { update_shipping_details: Some(update_shipping_details) } => {
+                    Some(Self::Out { update_shipping_details })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -99,19 +104,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentPagesCheckoutSessionPermissions {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentPagesCheckoutSessionPermissionsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "update_shipping_details" => {
-                        b.update_shipping_details = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

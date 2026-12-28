@@ -80,12 +80,19 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(disable_stripe_user_authentication), Some(external_account_collection)) =
-                (self.disable_stripe_user_authentication, self.external_account_collection)
-            else {
-                return None;
-            };
-            Some(Self::Out { disable_stripe_user_authentication, external_account_collection })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    disable_stripe_user_authentication: Some(disable_stripe_user_authentication),
+                    external_account_collection: Some(external_account_collection),
+                } => Some(Self::Out {
+                    disable_stripe_user_authentication,
+                    external_account_collection,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -106,22 +113,7 @@ const _: () = {
 
     impl FromValueOpt for ConnectEmbeddedAccountFeaturesClaim {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ConnectEmbeddedAccountFeaturesClaimBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "disable_stripe_user_authentication" => {
-                        b.disable_stripe_user_authentication = FromValueOpt::from_value(v)
-                    }
-                    "external_account_collection" => {
-                        b.external_account_collection = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

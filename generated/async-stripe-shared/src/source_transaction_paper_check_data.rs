@@ -72,12 +72,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(available_at), Some(invoices)) =
-                (self.available_at.take(), self.invoices.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { available_at, invoices })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { available_at: Some(available_at), invoices: Some(invoices) } => {
+                    Some(Self::Out { available_at, invoices })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -98,18 +101,7 @@ const _: () = {
 
     impl FromValueOpt for SourceTransactionPaperCheckData {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SourceTransactionPaperCheckDataBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "available_at" => b.available_at = FromValueOpt::from_value(v),
-                    "invoices" => b.invoices = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

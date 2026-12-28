@@ -5,6 +5,9 @@
 pub struct TreasuryOutboundTransfersResourceReturnedDetails {
     /// Reason for the return.
     pub code: TreasuryOutboundTransfersResourceReturnedDetailsCode,
+    /// Money movement network-specific details regarding the failure.
+    pub network_details:
+        Option<stripe_treasury::TreasurySharedResourceFailureDetailsNetworkDetails>,
     /// The Transaction associated with this object.
     pub transaction: stripe_types::Expandable<stripe_treasury::TreasuryTransaction>,
 }
@@ -17,6 +20,8 @@ impl std::fmt::Debug for TreasuryOutboundTransfersResourceReturnedDetails {
 #[doc(hidden)]
 pub struct TreasuryOutboundTransfersResourceReturnedDetailsBuilder {
     code: Option<TreasuryOutboundTransfersResourceReturnedDetailsCode>,
+    network_details:
+        Option<Option<stripe_treasury::TreasurySharedResourceFailureDetailsNetworkDetails>>,
     transaction: Option<stripe_types::Expandable<stripe_treasury::TreasuryTransaction>>,
 }
 
@@ -61,21 +66,28 @@ const _: () = {
         fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
             Ok(match k {
                 "code" => Deserialize::begin(&mut self.code),
+                "network_details" => Deserialize::begin(&mut self.network_details),
                 "transaction" => Deserialize::begin(&mut self.transaction),
                 _ => <dyn Visitor>::ignore(),
             })
         }
 
         fn deser_default() -> Self {
-            Self { code: None, transaction: None }
+            Self { code: None, network_details: Some(None), transaction: None }
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(code), Some(transaction)) = (self.code.take(), self.transaction.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { code, transaction })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    code: Some(code),
+                    network_details: Some(network_details),
+                    transaction: Some(transaction),
+                } => Some(Self::Out { code, network_details, transaction }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -96,18 +108,7 @@ const _: () = {
 
     impl FromValueOpt for TreasuryOutboundTransfersResourceReturnedDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TreasuryOutboundTransfersResourceReturnedDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "code" => b.code = FromValueOpt::from_value(v),
-                    "transaction" => b.transaction = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

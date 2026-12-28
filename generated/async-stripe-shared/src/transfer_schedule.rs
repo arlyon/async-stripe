@@ -101,32 +101,27 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(delay_days),
-                Some(interval),
-                Some(monthly_anchor),
-                Some(monthly_payout_days),
-                Some(weekly_anchor),
-                Some(weekly_payout_days),
-            ) = (
-                self.delay_days,
-                self.interval.take(),
-                self.monthly_anchor,
-                self.monthly_payout_days.take(),
-                self.weekly_anchor.take(),
-                self.weekly_payout_days.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                delay_days,
-                interval,
-                monthly_anchor,
-                monthly_payout_days,
-                weekly_anchor,
-                weekly_payout_days,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    delay_days: Some(delay_days),
+                    interval: Some(interval),
+                    monthly_anchor: Some(monthly_anchor),
+                    monthly_payout_days: Some(monthly_payout_days),
+                    weekly_anchor: Some(weekly_anchor),
+                    weekly_payout_days: Some(weekly_payout_days),
+                } => Some(Self::Out {
+                    delay_days,
+                    interval,
+                    monthly_anchor,
+                    monthly_payout_days,
+                    weekly_anchor,
+                    weekly_payout_days,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -147,22 +142,7 @@ const _: () = {
 
     impl FromValueOpt for TransferSchedule {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TransferScheduleBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "delay_days" => b.delay_days = FromValueOpt::from_value(v),
-                    "interval" => b.interval = FromValueOpt::from_value(v),
-                    "monthly_anchor" => b.monthly_anchor = FromValueOpt::from_value(v),
-                    "monthly_payout_days" => b.monthly_payout_days = FromValueOpt::from_value(v),
-                    "weekly_anchor" => b.weekly_anchor = FromValueOpt::from_value(v),
-                    "weekly_payout_days" => b.weekly_payout_days = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

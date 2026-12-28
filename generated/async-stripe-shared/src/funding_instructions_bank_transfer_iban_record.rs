@@ -93,32 +93,27 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(account_holder_address),
-                Some(account_holder_name),
-                Some(bank_address),
-                Some(bic),
-                Some(country),
-                Some(iban),
-            ) = (
-                self.account_holder_address.take(),
-                self.account_holder_name.take(),
-                self.bank_address.take(),
-                self.bic.take(),
-                self.country.take(),
-                self.iban.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                account_holder_address,
-                account_holder_name,
-                bank_address,
-                bic,
-                country,
-                iban,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    account_holder_address: Some(account_holder_address),
+                    account_holder_name: Some(account_holder_name),
+                    bank_address: Some(bank_address),
+                    bic: Some(bic),
+                    country: Some(country),
+                    iban: Some(iban),
+                } => Some(Self::Out {
+                    account_holder_address,
+                    account_holder_name,
+                    bank_address,
+                    bic,
+                    country,
+                    iban,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -139,24 +134,7 @@ const _: () = {
 
     impl FromValueOpt for FundingInstructionsBankTransferIbanRecord {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = FundingInstructionsBankTransferIbanRecordBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "account_holder_address" => {
-                        b.account_holder_address = FromValueOpt::from_value(v)
-                    }
-                    "account_holder_name" => b.account_holder_name = FromValueOpt::from_value(v),
-                    "bank_address" => b.bank_address = FromValueOpt::from_value(v),
-                    "bic" => b.bic = FromValueOpt::from_value(v),
-                    "country" => b.country = FromValueOpt::from_value(v),
-                    "iban" => b.iban = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

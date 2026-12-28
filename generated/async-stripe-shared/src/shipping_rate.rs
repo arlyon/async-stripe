@@ -129,47 +129,37 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(active),
-                Some(created),
-                Some(delivery_estimate),
-                Some(display_name),
-                Some(fixed_amount),
-                Some(id),
-                Some(livemode),
-                Some(metadata),
-                Some(tax_behavior),
-                Some(tax_code),
-                Some(type_),
-            ) = (
-                self.active,
-                self.created,
-                self.delivery_estimate.take(),
-                self.display_name.take(),
-                self.fixed_amount.take(),
-                self.id.take(),
-                self.livemode,
-                self.metadata.take(),
-                self.tax_behavior.take(),
-                self.tax_code.take(),
-                self.type_.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                active,
-                created,
-                delivery_estimate,
-                display_name,
-                fixed_amount,
-                id,
-                livemode,
-                metadata,
-                tax_behavior,
-                tax_code,
-                type_,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    active: Some(active),
+                    created: Some(created),
+                    delivery_estimate: Some(delivery_estimate),
+                    display_name: Some(display_name),
+                    fixed_amount: Some(fixed_amount),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    tax_behavior: Some(tax_behavior),
+                    tax_code: Some(tax_code),
+                    type_: Some(type_),
+                } => Some(Self::Out {
+                    active,
+                    created,
+                    delivery_estimate,
+                    display_name,
+                    fixed_amount,
+                    id,
+                    livemode,
+                    metadata,
+                    tax_behavior,
+                    tax_code,
+                    type_,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -190,27 +180,7 @@ const _: () = {
 
     impl FromValueOpt for ShippingRate {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ShippingRateBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "active" => b.active = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "delivery_estimate" => b.delivery_estimate = FromValueOpt::from_value(v),
-                    "display_name" => b.display_name = FromValueOpt::from_value(v),
-                    "fixed_amount" => b.fixed_amount = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "tax_behavior" => b.tax_behavior = FromValueOpt::from_value(v),
-                    "tax_code" => b.tax_code = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

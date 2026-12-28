@@ -101,27 +101,29 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(app_id),
-                Some(nonce_str),
-                Some(package),
-                Some(partner_id),
-                Some(prepay_id),
-                Some(sign),
-                Some(timestamp),
-            ) = (
-                self.app_id.take(),
-                self.nonce_str.take(),
-                self.package.take(),
-                self.partner_id.take(),
-                self.prepay_id.take(),
-                self.sign.take(),
-                self.timestamp.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { app_id, nonce_str, package, partner_id, prepay_id, sign, timestamp })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    app_id: Some(app_id),
+                    nonce_str: Some(nonce_str),
+                    package: Some(package),
+                    partner_id: Some(partner_id),
+                    prepay_id: Some(prepay_id),
+                    sign: Some(sign),
+                    timestamp: Some(timestamp),
+                } => Some(Self::Out {
+                    app_id,
+                    nonce_str,
+                    package,
+                    partner_id,
+                    prepay_id,
+                    sign,
+                    timestamp,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -142,24 +144,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentIntentNextActionWechatPayRedirectToAndroidApp {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b =
-                PaymentIntentNextActionWechatPayRedirectToAndroidAppBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "app_id" => b.app_id = FromValueOpt::from_value(v),
-                    "nonce_str" => b.nonce_str = FromValueOpt::from_value(v),
-                    "package" => b.package = FromValueOpt::from_value(v),
-                    "partner_id" => b.partner_id = FromValueOpt::from_value(v),
-                    "prepay_id" => b.prepay_id = FromValueOpt::from_value(v),
-                    "sign" => b.sign = FromValueOpt::from_value(v),
-                    "timestamp" => b.timestamp = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

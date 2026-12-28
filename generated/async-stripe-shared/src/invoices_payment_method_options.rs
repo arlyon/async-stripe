@@ -124,50 +124,39 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(acss_debit),
-                Some(bancontact),
-                Some(billie),
-                Some(blik),
-                Some(card),
-                Some(customer_balance),
-                Some(konbini),
-                Some(payto),
-                Some(pix),
-                Some(sepa_debit),
-                Some(upi),
-                Some(us_bank_account),
-            ) = (
-                self.acss_debit.take(),
-                self.bancontact.take(),
-                self.billie.take(),
-                self.blik,
-                self.card.take(),
-                self.customer_balance.take(),
-                self.konbini,
-                self.payto.take(),
-                self.pix.take(),
-                self.sepa_debit,
-                self.upi.take(),
-                self.us_bank_account.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                acss_debit,
-                bancontact,
-                billie,
-                blik,
-                card,
-                customer_balance,
-                konbini,
-                payto,
-                pix,
-                sepa_debit,
-                upi,
-                us_bank_account,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    acss_debit: Some(acss_debit),
+                    bancontact: Some(bancontact),
+                    billie: Some(billie),
+                    blik: Some(blik),
+                    card: Some(card),
+                    customer_balance: Some(customer_balance),
+                    konbini: Some(konbini),
+                    payto: Some(payto),
+                    pix: Some(pix),
+                    sepa_debit: Some(sepa_debit),
+                    upi: Some(upi),
+                    us_bank_account: Some(us_bank_account),
+                } => Some(Self::Out {
+                    acss_debit,
+                    bancontact,
+                    billie,
+                    blik,
+                    card,
+                    customer_balance,
+                    konbini,
+                    payto,
+                    pix,
+                    sepa_debit,
+                    upi,
+                    us_bank_account,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -188,28 +177,7 @@ const _: () = {
 
     impl FromValueOpt for InvoicesPaymentMethodOptions {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = InvoicesPaymentMethodOptionsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "acss_debit" => b.acss_debit = FromValueOpt::from_value(v),
-                    "bancontact" => b.bancontact = FromValueOpt::from_value(v),
-                    "billie" => b.billie = FromValueOpt::from_value(v),
-                    "blik" => b.blik = FromValueOpt::from_value(v),
-                    "card" => b.card = FromValueOpt::from_value(v),
-                    "customer_balance" => b.customer_balance = FromValueOpt::from_value(v),
-                    "konbini" => b.konbini = FromValueOpt::from_value(v),
-                    "payto" => b.payto = FromValueOpt::from_value(v),
-                    "pix" => b.pix = FromValueOpt::from_value(v),
-                    "sepa_debit" => b.sepa_debit = FromValueOpt::from_value(v),
-                    "upi" => b.upi = FromValueOpt::from_value(v),
-                    "us_bank_account" => b.us_bank_account = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

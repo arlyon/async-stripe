@@ -69,10 +69,13 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(reasons),) = (self.reasons.take(),) else {
-                return None;
-            };
-            Some(Self::Out { reasons })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { reasons: Some(reasons) } => Some(Self::Out { reasons }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -93,18 +96,7 @@ const _: () = {
 
     impl FromValueOpt for TreasuryFinancialAccountsResourceClosedStatusDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b =
-                TreasuryFinancialAccountsResourceClosedStatusDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "reasons" => b.reasons = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -91,23 +91,25 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(interval),
-                Some(interval_count),
-                Some(meter),
-                Some(trial_period_days),
-                Some(usage_type),
-            ) = (
-                self.interval.take(),
-                self.interval_count,
-                self.meter.take(),
-                self.trial_period_days,
-                self.usage_type.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { interval, interval_count, meter, trial_period_days, usage_type })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    interval: Some(interval),
+                    interval_count: Some(interval_count),
+                    meter: Some(meter),
+                    trial_period_days: Some(trial_period_days),
+                    usage_type: Some(usage_type),
+                } => Some(Self::Out {
+                    interval,
+                    interval_count,
+                    meter,
+                    trial_period_days,
+                    usage_type,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -128,21 +130,7 @@ const _: () = {
 
     impl FromValueOpt for Recurring {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = RecurringBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "interval" => b.interval = FromValueOpt::from_value(v),
-                    "interval_count" => b.interval_count = FromValueOpt::from_value(v),
-                    "meter" => b.meter = FromValueOpt::from_value(v),
-                    "trial_period_days" => b.trial_period_days = FromValueOpt::from_value(v),
-                    "usage_type" => b.usage_type = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

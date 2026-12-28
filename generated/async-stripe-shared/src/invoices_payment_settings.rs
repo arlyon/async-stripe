@@ -82,14 +82,21 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(default_mandate), Some(payment_method_options), Some(payment_method_types)) = (
-                self.default_mandate.take(),
-                self.payment_method_options.take(),
-                self.payment_method_types.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { default_mandate, payment_method_options, payment_method_types })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    default_mandate: Some(default_mandate),
+                    payment_method_options: Some(payment_method_options),
+                    payment_method_types: Some(payment_method_types),
+                } => Some(Self::Out {
+                    default_mandate,
+                    payment_method_options,
+                    payment_method_types,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -110,21 +117,7 @@ const _: () = {
 
     impl FromValueOpt for InvoicesPaymentSettings {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = InvoicesPaymentSettingsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "default_mandate" => b.default_mandate = FromValueOpt::from_value(v),
-                    "payment_method_options" => {
-                        b.payment_method_options = FromValueOpt::from_value(v)
-                    }
-                    "payment_method_types" => b.payment_method_types = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };
@@ -178,6 +171,7 @@ pub enum InvoicesPaymentSettingsPaymentMethodTypes {
     Satispay,
     SepaCreditTransfer,
     SepaDebit,
+    Sequra,
     Sofort,
     Swish,
     Twint,
@@ -235,6 +229,7 @@ impl InvoicesPaymentSettingsPaymentMethodTypes {
             Satispay => "satispay",
             SepaCreditTransfer => "sepa_credit_transfer",
             SepaDebit => "sepa_debit",
+            Sequra => "sequra",
             Sofort => "sofort",
             Swish => "swish",
             Twint => "twint",
@@ -295,6 +290,7 @@ impl std::str::FromStr for InvoicesPaymentSettingsPaymentMethodTypes {
             "satispay" => Ok(Satispay),
             "sepa_credit_transfer" => Ok(SepaCreditTransfer),
             "sepa_debit" => Ok(SepaDebit),
+            "sequra" => Ok(Sequra),
             "sofort" => Ok(Sofort),
             "swish" => Ok(Swish),
             "twint" => Ok(Twint),

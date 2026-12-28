@@ -118,44 +118,35 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(additional_documentation),
-                Some(canceled_at),
-                Some(cancellation_policy_provided),
-                Some(cancellation_reason),
-                Some(expected_at),
-                Some(explanation),
-                Some(product_description),
-                Some(product_type),
-                Some(return_status),
-                Some(returned_at),
-            ) = (
-                self.additional_documentation.take(),
-                self.canceled_at,
-                self.cancellation_policy_provided,
-                self.cancellation_reason.take(),
-                self.expected_at,
-                self.explanation.take(),
-                self.product_description.take(),
-                self.product_type.take(),
-                self.return_status.take(),
-                self.returned_at,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                additional_documentation,
-                canceled_at,
-                cancellation_policy_provided,
-                cancellation_reason,
-                expected_at,
-                explanation,
-                product_description,
-                product_type,
-                return_status,
-                returned_at,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    additional_documentation: Some(additional_documentation),
+                    canceled_at: Some(canceled_at),
+                    cancellation_policy_provided: Some(cancellation_policy_provided),
+                    cancellation_reason: Some(cancellation_reason),
+                    expected_at: Some(expected_at),
+                    explanation: Some(explanation),
+                    product_description: Some(product_description),
+                    product_type: Some(product_type),
+                    return_status: Some(return_status),
+                    returned_at: Some(returned_at),
+                } => Some(Self::Out {
+                    additional_documentation,
+                    canceled_at,
+                    cancellation_policy_provided,
+                    cancellation_reason,
+                    expected_at,
+                    explanation,
+                    product_description,
+                    product_type,
+                    return_status,
+                    returned_at,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -176,30 +167,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingDisputeCanceledEvidence {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingDisputeCanceledEvidenceBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "additional_documentation" => {
-                        b.additional_documentation = FromValueOpt::from_value(v)
-                    }
-                    "canceled_at" => b.canceled_at = FromValueOpt::from_value(v),
-                    "cancellation_policy_provided" => {
-                        b.cancellation_policy_provided = FromValueOpt::from_value(v)
-                    }
-                    "cancellation_reason" => b.cancellation_reason = FromValueOpt::from_value(v),
-                    "expected_at" => b.expected_at = FromValueOpt::from_value(v),
-                    "explanation" => b.explanation = FromValueOpt::from_value(v),
-                    "product_description" => b.product_description = FromValueOpt::from_value(v),
-                    "product_type" => b.product_type = FromValueOpt::from_value(v),
-                    "return_status" => b.return_status = FromValueOpt::from_value(v),
-                    "returned_at" => b.returned_at = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -85,26 +85,23 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(card_reference_id),
-                Some(token_reference_id),
-                Some(token_requestor_id),
-                Some(token_requestor_name),
-            ) = (
-                self.card_reference_id.take(),
-                self.token_reference_id.take(),
-                self.token_requestor_id.take(),
-                self.token_requestor_name.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                card_reference_id,
-                token_reference_id,
-                token_requestor_id,
-                token_requestor_name,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    card_reference_id: Some(card_reference_id),
+                    token_reference_id: Some(token_reference_id),
+                    token_requestor_id: Some(token_requestor_id),
+                    token_requestor_name: Some(token_requestor_name),
+                } => Some(Self::Out {
+                    card_reference_id,
+                    token_reference_id,
+                    token_requestor_id,
+                    token_requestor_name,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -125,20 +122,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingNetworkTokenMastercard {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingNetworkTokenMastercardBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "card_reference_id" => b.card_reference_id = FromValueOpt::from_value(v),
-                    "token_reference_id" => b.token_reference_id = FromValueOpt::from_value(v),
-                    "token_requestor_id" => b.token_requestor_id = FromValueOpt::from_value(v),
-                    "token_requestor_name" => b.token_requestor_name = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

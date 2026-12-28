@@ -89,29 +89,25 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount_subtotal),
-                Some(amount_total),
-                Some(interval),
-                Some(interval_count),
-                Some(total_details),
-            ) = (
-                self.amount_subtotal,
-                self.amount_total,
-                self.interval.take(),
-                self.interval_count,
-                self.total_details.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount_subtotal,
-                amount_total,
-                interval,
-                interval_count,
-                total_details,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount_subtotal: Some(amount_subtotal),
+                    amount_total: Some(amount_total),
+                    interval: Some(interval),
+                    interval_count: Some(interval_count),
+                    total_details: Some(total_details),
+                } => Some(Self::Out {
+                    amount_subtotal,
+                    amount_total,
+                    interval,
+                    interval_count,
+                    total_details,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -132,21 +128,7 @@ const _: () = {
 
     impl FromValueOpt for QuotesResourceRecurring {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = QuotesResourceRecurringBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount_subtotal" => b.amount_subtotal = FromValueOpt::from_value(v),
-                    "amount_total" => b.amount_total = FromValueOpt::from_value(v),
-                    "interval" => b.interval = FromValueOpt::from_value(v),
-                    "interval_count" => b.interval_count = FromValueOpt::from_value(v),
-                    "total_details" => b.total_details = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

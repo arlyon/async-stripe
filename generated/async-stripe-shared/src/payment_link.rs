@@ -263,122 +263,87 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(active),
-                Some(after_completion),
-                Some(allow_promotion_codes),
-                Some(application),
-                Some(application_fee_amount),
-                Some(application_fee_percent),
-                Some(automatic_tax),
-                Some(billing_address_collection),
-                Some(consent_collection),
-                Some(currency),
-                Some(custom_fields),
-                Some(custom_text),
-                Some(customer_creation),
-                Some(id),
-                Some(inactive_message),
-                Some(invoice_creation),
-                Some(line_items),
-                Some(livemode),
-                Some(managed_payments),
-                Some(metadata),
-                Some(name_collection),
-                Some(on_behalf_of),
-                Some(optional_items),
-                Some(payment_intent_data),
-                Some(payment_method_collection),
-                Some(payment_method_options),
-                Some(payment_method_types),
-                Some(phone_number_collection),
-                Some(restrictions),
-                Some(shipping_address_collection),
-                Some(shipping_options),
-                Some(submit_type),
-                Some(subscription_data),
-                Some(tax_id_collection),
-                Some(transfer_data),
-                Some(url),
-            ) = (
-                self.active,
-                self.after_completion.take(),
-                self.allow_promotion_codes,
-                self.application.take(),
-                self.application_fee_amount,
-                self.application_fee_percent,
-                self.automatic_tax.take(),
-                self.billing_address_collection.take(),
-                self.consent_collection.take(),
-                self.currency.take(),
-                self.custom_fields.take(),
-                self.custom_text.take(),
-                self.customer_creation.take(),
-                self.id.take(),
-                self.inactive_message.take(),
-                self.invoice_creation.take(),
-                self.line_items.take(),
-                self.livemode,
-                self.managed_payments,
-                self.metadata.take(),
-                self.name_collection,
-                self.on_behalf_of.take(),
-                self.optional_items.take(),
-                self.payment_intent_data.take(),
-                self.payment_method_collection.take(),
-                self.payment_method_options.take(),
-                self.payment_method_types.take(),
-                self.phone_number_collection,
-                self.restrictions,
-                self.shipping_address_collection.take(),
-                self.shipping_options.take(),
-                self.submit_type.take(),
-                self.subscription_data.take(),
-                self.tax_id_collection.take(),
-                self.transfer_data.take(),
-                self.url.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                active,
-                after_completion,
-                allow_promotion_codes,
-                application,
-                application_fee_amount,
-                application_fee_percent,
-                automatic_tax,
-                billing_address_collection,
-                consent_collection,
-                currency,
-                custom_fields,
-                custom_text,
-                customer_creation,
-                id,
-                inactive_message,
-                invoice_creation,
-                line_items,
-                livemode,
-                managed_payments,
-                metadata,
-                name_collection,
-                on_behalf_of,
-                optional_items,
-                payment_intent_data,
-                payment_method_collection,
-                payment_method_options,
-                payment_method_types,
-                phone_number_collection,
-                restrictions,
-                shipping_address_collection,
-                shipping_options,
-                submit_type,
-                subscription_data,
-                tax_id_collection,
-                transfer_data,
-                url,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    active: Some(active),
+                    after_completion: Some(after_completion),
+                    allow_promotion_codes: Some(allow_promotion_codes),
+                    application: Some(application),
+                    application_fee_amount: Some(application_fee_amount),
+                    application_fee_percent: Some(application_fee_percent),
+                    automatic_tax: Some(automatic_tax),
+                    billing_address_collection: Some(billing_address_collection),
+                    consent_collection: Some(consent_collection),
+                    currency: Some(currency),
+                    custom_fields: Some(custom_fields),
+                    custom_text: Some(custom_text),
+                    customer_creation: Some(customer_creation),
+                    id: Some(id),
+                    inactive_message: Some(inactive_message),
+                    invoice_creation: Some(invoice_creation),
+                    line_items: Some(line_items),
+                    livemode: Some(livemode),
+                    managed_payments: Some(managed_payments),
+                    metadata: Some(metadata),
+                    name_collection: Some(name_collection),
+                    on_behalf_of: Some(on_behalf_of),
+                    optional_items: Some(optional_items),
+                    payment_intent_data: Some(payment_intent_data),
+                    payment_method_collection: Some(payment_method_collection),
+                    payment_method_options: Some(payment_method_options),
+                    payment_method_types: Some(payment_method_types),
+                    phone_number_collection: Some(phone_number_collection),
+                    restrictions: Some(restrictions),
+                    shipping_address_collection: Some(shipping_address_collection),
+                    shipping_options: Some(shipping_options),
+                    submit_type: Some(submit_type),
+                    subscription_data: Some(subscription_data),
+                    tax_id_collection: Some(tax_id_collection),
+                    transfer_data: Some(transfer_data),
+                    url: Some(url),
+                } => Some(Self::Out {
+                    active,
+                    after_completion,
+                    allow_promotion_codes,
+                    application,
+                    application_fee_amount,
+                    application_fee_percent,
+                    automatic_tax,
+                    billing_address_collection,
+                    consent_collection,
+                    currency,
+                    custom_fields,
+                    custom_text,
+                    customer_creation,
+                    id,
+                    inactive_message,
+                    invoice_creation,
+                    line_items,
+                    livemode,
+                    managed_payments,
+                    metadata,
+                    name_collection,
+                    on_behalf_of,
+                    optional_items,
+                    payment_intent_data,
+                    payment_method_collection,
+                    payment_method_options,
+                    payment_method_types,
+                    phone_number_collection,
+                    restrictions,
+                    shipping_address_collection,
+                    shipping_options,
+                    submit_type,
+                    subscription_data,
+                    tax_id_collection,
+                    transfer_data,
+                    url,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -399,68 +364,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentLink {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentLinkBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "active" => b.active = FromValueOpt::from_value(v),
-                    "after_completion" => b.after_completion = FromValueOpt::from_value(v),
-                    "allow_promotion_codes" => {
-                        b.allow_promotion_codes = FromValueOpt::from_value(v)
-                    }
-                    "application" => b.application = FromValueOpt::from_value(v),
-                    "application_fee_amount" => {
-                        b.application_fee_amount = FromValueOpt::from_value(v)
-                    }
-                    "application_fee_percent" => {
-                        b.application_fee_percent = FromValueOpt::from_value(v)
-                    }
-                    "automatic_tax" => b.automatic_tax = FromValueOpt::from_value(v),
-                    "billing_address_collection" => {
-                        b.billing_address_collection = FromValueOpt::from_value(v)
-                    }
-                    "consent_collection" => b.consent_collection = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "custom_fields" => b.custom_fields = FromValueOpt::from_value(v),
-                    "custom_text" => b.custom_text = FromValueOpt::from_value(v),
-                    "customer_creation" => b.customer_creation = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "inactive_message" => b.inactive_message = FromValueOpt::from_value(v),
-                    "invoice_creation" => b.invoice_creation = FromValueOpt::from_value(v),
-                    "line_items" => b.line_items = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "managed_payments" => b.managed_payments = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "name_collection" => b.name_collection = FromValueOpt::from_value(v),
-                    "on_behalf_of" => b.on_behalf_of = FromValueOpt::from_value(v),
-                    "optional_items" => b.optional_items = FromValueOpt::from_value(v),
-                    "payment_intent_data" => b.payment_intent_data = FromValueOpt::from_value(v),
-                    "payment_method_collection" => {
-                        b.payment_method_collection = FromValueOpt::from_value(v)
-                    }
-                    "payment_method_options" => {
-                        b.payment_method_options = FromValueOpt::from_value(v)
-                    }
-                    "payment_method_types" => b.payment_method_types = FromValueOpt::from_value(v),
-                    "phone_number_collection" => {
-                        b.phone_number_collection = FromValueOpt::from_value(v)
-                    }
-                    "restrictions" => b.restrictions = FromValueOpt::from_value(v),
-                    "shipping_address_collection" => {
-                        b.shipping_address_collection = FromValueOpt::from_value(v)
-                    }
-                    "shipping_options" => b.shipping_options = FromValueOpt::from_value(v),
-                    "submit_type" => b.submit_type = FromValueOpt::from_value(v),
-                    "subscription_data" => b.subscription_data = FromValueOpt::from_value(v),
-                    "tax_id_collection" => b.tax_id_collection = FromValueOpt::from_value(v),
-                    "transfer_data" => b.transfer_data = FromValueOpt::from_value(v),
-                    "url" => b.url = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };
@@ -820,6 +724,7 @@ pub enum PaymentLinkPaymentMethodTypes {
     Pix,
     Promptpay,
     Satispay,
+    Scalapay,
     SepaDebit,
     Sequra,
     Sofort,
@@ -871,6 +776,7 @@ impl PaymentLinkPaymentMethodTypes {
             Pix => "pix",
             Promptpay => "promptpay",
             Satispay => "satispay",
+            Scalapay => "scalapay",
             SepaDebit => "sepa_debit",
             Sequra => "sequra",
             Sofort => "sofort",
@@ -925,6 +831,7 @@ impl std::str::FromStr for PaymentLinkPaymentMethodTypes {
             "pix" => Ok(Pix),
             "promptpay" => Ok(Promptpay),
             "satispay" => Ok(Satispay),
+            "scalapay" => Ok(Scalapay),
             "sepa_debit" => Ok(SepaDebit),
             "sequra" => Ok(Sequra),
             "sofort" => Ok(Sofort),

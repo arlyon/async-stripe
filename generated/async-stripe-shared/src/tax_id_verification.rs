@@ -75,12 +75,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(status), Some(verified_address), Some(verified_name)) =
-                (self.status.take(), self.verified_address.take(), self.verified_name.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { status, verified_address, verified_name })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    status: Some(status),
+                    verified_address: Some(verified_address),
+                    verified_name: Some(verified_name),
+                } => Some(Self::Out { status, verified_address, verified_name }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -101,19 +106,7 @@ const _: () = {
 
     impl FromValueOpt for TaxIdVerification {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TaxIdVerificationBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "verified_address" => b.verified_address = FromValueOpt::from_value(v),
-                    "verified_name" => b.verified_name = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

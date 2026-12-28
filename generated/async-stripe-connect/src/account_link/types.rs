@@ -80,12 +80,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(created), Some(expires_at), Some(url)) =
-                (self.created, self.expires_at, self.url.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { created, expires_at, url })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { created: Some(created), expires_at: Some(expires_at), url: Some(url) } => {
+                    Some(Self::Out { created, expires_at, url })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -106,19 +109,7 @@ const _: () = {
 
     impl FromValueOpt for AccountLink {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = AccountLinkBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "expires_at" => b.expires_at = FromValueOpt::from_value(v),
-                    "url" => b.url = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

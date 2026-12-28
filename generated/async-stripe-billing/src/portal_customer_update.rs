@@ -71,12 +71,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(allowed_updates), Some(enabled)) =
-                (self.allowed_updates.take(), self.enabled)
-            else {
-                return None;
-            };
-            Some(Self::Out { allowed_updates, enabled })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { allowed_updates: Some(allowed_updates), enabled: Some(enabled) } => {
+                    Some(Self::Out { allowed_updates, enabled })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -97,18 +100,7 @@ const _: () = {
 
     impl FromValueOpt for PortalCustomerUpdate {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PortalCustomerUpdateBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "allowed_updates" => b.allowed_updates = FromValueOpt::from_value(v),
-                    "enabled" => b.enabled = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -101,35 +101,29 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(account_tax_ids),
-                Some(custom_fields),
-                Some(description),
-                Some(footer),
-                Some(issuer),
-                Some(metadata),
-                Some(rendering_options),
-            ) = (
-                self.account_tax_ids.take(),
-                self.custom_fields.take(),
-                self.description.take(),
-                self.footer.take(),
-                self.issuer.take(),
-                self.metadata.take(),
-                self.rendering_options.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                account_tax_ids,
-                custom_fields,
-                description,
-                footer,
-                issuer,
-                metadata,
-                rendering_options,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    account_tax_ids: Some(account_tax_ids),
+                    custom_fields: Some(custom_fields),
+                    description: Some(description),
+                    footer: Some(footer),
+                    issuer: Some(issuer),
+                    metadata: Some(metadata),
+                    rendering_options: Some(rendering_options),
+                } => Some(Self::Out {
+                    account_tax_ids,
+                    custom_fields,
+                    description,
+                    footer,
+                    issuer,
+                    metadata,
+                    rendering_options,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -150,23 +144,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentPagesCheckoutSessionInvoiceSettings {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentPagesCheckoutSessionInvoiceSettingsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "account_tax_ids" => b.account_tax_ids = FromValueOpt::from_value(v),
-                    "custom_fields" => b.custom_fields = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "footer" => b.footer = FromValueOpt::from_value(v),
-                    "issuer" => b.issuer = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "rendering_options" => b.rendering_options = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

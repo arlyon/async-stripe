@@ -97,32 +97,27 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(additional_documentation),
-                Some(card_statement),
-                Some(cash_receipt),
-                Some(check_image),
-                Some(explanation),
-                Some(original_transaction),
-            ) = (
-                self.additional_documentation.take(),
-                self.card_statement.take(),
-                self.cash_receipt.take(),
-                self.check_image.take(),
-                self.explanation.take(),
-                self.original_transaction.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                additional_documentation,
-                card_statement,
-                cash_receipt,
-                check_image,
-                explanation,
-                original_transaction,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    additional_documentation: Some(additional_documentation),
+                    card_statement: Some(card_statement),
+                    cash_receipt: Some(cash_receipt),
+                    check_image: Some(check_image),
+                    explanation: Some(explanation),
+                    original_transaction: Some(original_transaction),
+                } => Some(Self::Out {
+                    additional_documentation,
+                    card_statement,
+                    cash_receipt,
+                    check_image,
+                    explanation,
+                    original_transaction,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -143,24 +138,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingDisputeDuplicateEvidence {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingDisputeDuplicateEvidenceBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "additional_documentation" => {
-                        b.additional_documentation = FromValueOpt::from_value(v)
-                    }
-                    "card_statement" => b.card_statement = FromValueOpt::from_value(v),
-                    "cash_receipt" => b.cash_receipt = FromValueOpt::from_value(v),
-                    "check_image" => b.check_image = FromValueOpt::from_value(v),
-                    "explanation" => b.explanation = FromValueOpt::from_value(v),
-                    "original_transaction" => b.original_transaction = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

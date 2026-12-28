@@ -88,32 +88,27 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(discount_amount),
-                Some(product_code),
-                Some(product_description),
-                Some(quantity),
-                Some(tax_amount),
-                Some(unit_cost),
-            ) = (
-                self.discount_amount,
-                self.product_code.take(),
-                self.product_description.take(),
-                self.quantity,
-                self.tax_amount,
-                self.unit_cost,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                discount_amount,
-                product_code,
-                product_description,
-                quantity,
-                tax_amount,
-                unit_cost,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    discount_amount: Some(discount_amount),
+                    product_code: Some(product_code),
+                    product_description: Some(product_description),
+                    quantity: Some(quantity),
+                    tax_amount: Some(tax_amount),
+                    unit_cost: Some(unit_cost),
+                } => Some(Self::Out {
+                    discount_amount,
+                    product_code,
+                    product_description,
+                    quantity,
+                    tax_amount,
+                    unit_cost,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -134,22 +129,7 @@ const _: () = {
 
     impl FromValueOpt for Level3LineItems {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = Level3LineItemsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "discount_amount" => b.discount_amount = FromValueOpt::from_value(v),
-                    "product_code" => b.product_code = FromValueOpt::from_value(v),
-                    "product_description" => b.product_description = FromValueOpt::from_value(v),
-                    "quantity" => b.quantity = FromValueOpt::from_value(v),
-                    "tax_amount" => b.tax_amount = FromValueOpt::from_value(v),
-                    "unit_cost" => b.unit_cost = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

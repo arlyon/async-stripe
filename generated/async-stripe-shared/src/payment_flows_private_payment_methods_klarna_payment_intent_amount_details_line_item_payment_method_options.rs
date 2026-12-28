@@ -81,18 +81,17 @@ subscription_reference: Some(None),
     }
 
     fn take_out(&mut self) -> Option<Self::Out> {
-        let (Some(image_url),
-Some(product_url),
-Some(reference),
-Some(subscription_reference),
-) = (self.image_url.take(),
-self.product_url.take(),
-self.reference.take(),
-self.subscription_reference.take(),
-) else {
-            return None;
-        };
-        Some(Self::Out { image_url,product_url,reference,subscription_reference })
+        match core::mem::replace(self, Self::deser_default()) {
+                Self { image_url: Some(image_url),
+product_url: Some(product_url),
+reference: Some(reference),
+subscription_reference: Some(subscription_reference),
+ } => Some(Self::Out { image_url,product_url,reference,subscription_reference }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
     }
 }
 
@@ -113,20 +112,7 @@ self.subscription_reference.take(),
 
     impl FromValueOpt for PaymentFlowsPrivatePaymentMethodsKlarnaPaymentIntentAmountDetailsLineItemPaymentMethodOptions {
     fn from_value(v: Value) -> Option<Self> {
-        let Value::Object(obj) = v else {
-            return None;
-        };
-        let mut b = PaymentFlowsPrivatePaymentMethodsKlarnaPaymentIntentAmountDetailsLineItemPaymentMethodOptionsBuilder::deser_default();
-        for (k, v) in obj {
-            match k.as_str() {
-            "image_url" => b.image_url = FromValueOpt::from_value(v),
-            "product_url" => b.product_url = FromValueOpt::from_value(v),
-            "reference" => b.reference = FromValueOpt::from_value(v),
-            "subscription_reference" => b.subscription_reference = FromValueOpt::from_value(v),
-                _ => {}
-            }
-        }
-        b.take_out()
+        stripe_types::miniserde_helpers::from_value_via_deserialize(v)
     }
 }
 };

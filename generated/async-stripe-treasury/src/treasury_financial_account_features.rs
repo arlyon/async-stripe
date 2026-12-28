@@ -105,35 +105,29 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(card_issuing),
-                Some(deposit_insurance),
-                Some(financial_addresses),
-                Some(inbound_transfers),
-                Some(intra_stripe_flows),
-                Some(outbound_payments),
-                Some(outbound_transfers),
-            ) = (
-                self.card_issuing.take(),
-                self.deposit_insurance.take(),
-                self.financial_addresses.take(),
-                self.inbound_transfers.take(),
-                self.intra_stripe_flows.take(),
-                self.outbound_payments.take(),
-                self.outbound_transfers.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                card_issuing,
-                deposit_insurance,
-                financial_addresses,
-                inbound_transfers,
-                intra_stripe_flows,
-                outbound_payments,
-                outbound_transfers,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    card_issuing: Some(card_issuing),
+                    deposit_insurance: Some(deposit_insurance),
+                    financial_addresses: Some(financial_addresses),
+                    inbound_transfers: Some(inbound_transfers),
+                    intra_stripe_flows: Some(intra_stripe_flows),
+                    outbound_payments: Some(outbound_payments),
+                    outbound_transfers: Some(outbound_transfers),
+                } => Some(Self::Out {
+                    card_issuing,
+                    deposit_insurance,
+                    financial_addresses,
+                    inbound_transfers,
+                    intra_stripe_flows,
+                    outbound_payments,
+                    outbound_transfers,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -154,23 +148,7 @@ const _: () = {
 
     impl FromValueOpt for TreasuryFinancialAccountFeatures {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TreasuryFinancialAccountFeaturesBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "card_issuing" => b.card_issuing = FromValueOpt::from_value(v),
-                    "deposit_insurance" => b.deposit_insurance = FromValueOpt::from_value(v),
-                    "financial_addresses" => b.financial_addresses = FromValueOpt::from_value(v),
-                    "inbound_transfers" => b.inbound_transfers = FromValueOpt::from_value(v),
-                    "intra_stripe_flows" => b.intra_stripe_flows = FromValueOpt::from_value(v),
-                    "outbound_payments" => b.outbound_payments = FromValueOpt::from_value(v),
-                    "outbound_transfers" => b.outbound_transfers = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

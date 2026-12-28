@@ -79,14 +79,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(headline), Some(privacy_policy_url), Some(terms_of_service_url)) = (
-                self.headline.take(),
-                self.privacy_policy_url.take(),
-                self.terms_of_service_url.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { headline, privacy_policy_url, terms_of_service_url })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    headline: Some(headline),
+                    privacy_policy_url: Some(privacy_policy_url),
+                    terms_of_service_url: Some(terms_of_service_url),
+                } => Some(Self::Out { headline, privacy_policy_url, terms_of_service_url }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -107,19 +110,7 @@ const _: () = {
 
     impl FromValueOpt for PortalBusinessProfile {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PortalBusinessProfileBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "headline" => b.headline = FromValueOpt::from_value(v),
-                    "privacy_policy_url" => b.privacy_policy_url = FromValueOpt::from_value(v),
-                    "terms_of_service_url" => b.terms_of_service_url = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

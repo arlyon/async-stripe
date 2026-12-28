@@ -97,32 +97,27 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(fees),
-                Some(is_controller),
-                Some(losses),
-                Some(requirement_collection),
-                Some(stripe_dashboard),
-                Some(type_),
-            ) = (
-                self.fees.take(),
-                self.is_controller,
-                self.losses.take(),
-                self.requirement_collection.take(),
-                self.stripe_dashboard.take(),
-                self.type_.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                fees,
-                is_controller,
-                losses,
-                requirement_collection,
-                stripe_dashboard,
-                type_,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    fees: Some(fees),
+                    is_controller: Some(is_controller),
+                    losses: Some(losses),
+                    requirement_collection: Some(requirement_collection),
+                    stripe_dashboard: Some(stripe_dashboard),
+                    type_: Some(type_),
+                } => Some(Self::Out {
+                    fees,
+                    is_controller,
+                    losses,
+                    requirement_collection,
+                    stripe_dashboard,
+                    type_,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -143,24 +138,7 @@ const _: () = {
 
     impl FromValueOpt for AccountUnificationAccountController {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = AccountUnificationAccountControllerBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "fees" => b.fees = FromValueOpt::from_value(v),
-                    "is_controller" => b.is_controller = FromValueOpt::from_value(v),
-                    "losses" => b.losses = FromValueOpt::from_value(v),
-                    "requirement_collection" => {
-                        b.requirement_collection = FromValueOpt::from_value(v)
-                    }
-                    "stripe_dashboard" => b.stripe_dashboard = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

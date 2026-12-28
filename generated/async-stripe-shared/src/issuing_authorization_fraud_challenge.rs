@@ -75,12 +75,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(channel), Some(status), Some(undeliverable_reason)) =
-                (self.channel.take(), self.status.take(), self.undeliverable_reason.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { channel, status, undeliverable_reason })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    channel: Some(channel),
+                    status: Some(status),
+                    undeliverable_reason: Some(undeliverable_reason),
+                } => Some(Self::Out { channel, status, undeliverable_reason }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -101,19 +106,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingAuthorizationFraudChallenge {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingAuthorizationFraudChallengeBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "channel" => b.channel = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "undeliverable_reason" => b.undeliverable_reason = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

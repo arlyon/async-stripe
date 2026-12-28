@@ -1,8 +1,12 @@
-#[derive(Copy, Clone, Eq, PartialEq)]
+#[derive(Clone, Eq, PartialEq)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[cfg_attr(feature = "serialize", derive(serde::Serialize))]
 #[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
-pub struct PaymentMethodDetailsPaymentRecordPaypay {}
+pub struct PaymentMethodDetailsPaymentRecordPaypay {
+    /// Uniquely identifies this particular PayPay account.
+    /// You can use this attribute to check whether two PayPay accounts are the same.
+    pub fingerprint: Option<String>,
+}
 #[cfg(feature = "redact-generated-debug")]
 impl std::fmt::Debug for PaymentMethodDetailsPaymentRecordPaypay {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
@@ -10,7 +14,9 @@ impl std::fmt::Debug for PaymentMethodDetailsPaymentRecordPaypay {
     }
 }
 #[doc(hidden)]
-pub struct PaymentMethodDetailsPaymentRecordPaypayBuilder {}
+pub struct PaymentMethodDetailsPaymentRecordPaypayBuilder {
+    fingerprint: Option<Option<String>>,
+}
 
 #[allow(
     unused_variables,
@@ -52,19 +58,23 @@ const _: () = {
         type Out = PaymentMethodDetailsPaymentRecordPaypay;
         fn key(&mut self, k: &str) -> Result<&mut dyn Visitor> {
             Ok(match k {
+                "fingerprint" => Deserialize::begin(&mut self.fingerprint),
                 _ => <dyn Visitor>::ignore(),
             })
         }
 
         fn deser_default() -> Self {
-            Self {}
+            Self { fingerprint: Some(None) }
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let () = () else {
-                return None;
-            };
-            Some(Self::Out {})
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { fingerprint: Some(fingerprint) } => Some(Self::Out { fingerprint }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -85,16 +95,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentMethodDetailsPaymentRecordPaypay {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentMethodDetailsPaymentRecordPaypayBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

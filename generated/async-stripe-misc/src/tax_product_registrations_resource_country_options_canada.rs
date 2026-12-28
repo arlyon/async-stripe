@@ -76,12 +76,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(province_standard), Some(type_)) =
-                (self.province_standard.take(), self.type_.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { province_standard, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { province_standard: Some(province_standard), type_: Some(type_) } => {
+                    Some(Self::Out { province_standard, type_ })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -102,18 +105,7 @@ const _: () = {
 
     impl FromValueOpt for TaxProductRegistrationsResourceCountryOptionsCanada {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TaxProductRegistrationsResourceCountryOptionsCanadaBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "province_standard" => b.province_standard = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

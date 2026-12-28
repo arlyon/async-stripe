@@ -5,9 +5,14 @@
 pub struct PaymentMethodOptionsPix {
     /// Determines if the amount includes the IOF tax.
     pub amount_includes_iof: Option<PaymentMethodOptionsPixAmountIncludesIof>,
-    /// The number of seconds (between 10 and 1209600) after which Pix payment will expire.
+    /// The number of seconds after PaymentIntent confirmation when the Pix expires (between 60 and 1209600, inclusive).
+    /// If neither expiration option is supplied, defaults to 14400 seconds (4 hours).
+    /// Mutually exclusive with `expires_at`.
     pub expires_after_seconds: Option<i64>,
-    /// The timestamp at which the Pix expires.
+    /// The absolute Unix timestamp at which the Pix expires.
+    /// When supplied as an input, it must be between 60 and 1209600 seconds from the current time at validation, inclusive.
+    /// If neither expiration option is supplied, the Pix expires 14400 seconds (4 hours) after PaymentIntent confirmation.
+    /// Mutually exclusive with `expires_after_seconds`.
     pub expires_at: Option<i64>,
     pub mandate_options: Option<stripe_shared::PaymentMethodOptionsMandateOptionsPix>,
     /// Indicates that you intend to make future payments with this PaymentIntent's payment method.
@@ -95,29 +100,25 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount_includes_iof),
-                Some(expires_after_seconds),
-                Some(expires_at),
-                Some(mandate_options),
-                Some(setup_future_usage),
-            ) = (
-                self.amount_includes_iof.take(),
-                self.expires_after_seconds,
-                self.expires_at,
-                self.mandate_options.take(),
-                self.setup_future_usage.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount_includes_iof,
-                expires_after_seconds,
-                expires_at,
-                mandate_options,
-                setup_future_usage,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount_includes_iof: Some(amount_includes_iof),
+                    expires_after_seconds: Some(expires_after_seconds),
+                    expires_at: Some(expires_at),
+                    mandate_options: Some(mandate_options),
+                    setup_future_usage: Some(setup_future_usage),
+                } => Some(Self::Out {
+                    amount_includes_iof,
+                    expires_after_seconds,
+                    expires_at,
+                    mandate_options,
+                    setup_future_usage,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -138,23 +139,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentMethodOptionsPix {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentMethodOptionsPixBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount_includes_iof" => b.amount_includes_iof = FromValueOpt::from_value(v),
-                    "expires_after_seconds" => {
-                        b.expires_after_seconds = FromValueOpt::from_value(v)
-                    }
-                    "expires_at" => b.expires_at = FromValueOpt::from_value(v),
-                    "mandate_options" => b.mandate_options = FromValueOpt::from_value(v),
-                    "setup_future_usage" => b.setup_future_usage = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -86,29 +86,25 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(flat_amount),
-                Some(flat_amount_decimal),
-                Some(unit_amount),
-                Some(unit_amount_decimal),
-                Some(up_to),
-            ) = (
-                self.flat_amount,
-                self.flat_amount_decimal.take(),
-                self.unit_amount,
-                self.unit_amount_decimal.take(),
-                self.up_to,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                flat_amount,
-                flat_amount_decimal,
-                unit_amount,
-                unit_amount_decimal,
-                up_to,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    flat_amount: Some(flat_amount),
+                    flat_amount_decimal: Some(flat_amount_decimal),
+                    unit_amount: Some(unit_amount),
+                    unit_amount_decimal: Some(unit_amount_decimal),
+                    up_to: Some(up_to),
+                } => Some(Self::Out {
+                    flat_amount,
+                    flat_amount_decimal,
+                    unit_amount,
+                    unit_amount_decimal,
+                    up_to,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -129,21 +125,7 @@ const _: () = {
 
     impl FromValueOpt for PriceTier {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PriceTierBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "flat_amount" => b.flat_amount = FromValueOpt::from_value(v),
-                    "flat_amount_decimal" => b.flat_amount_decimal = FromValueOpt::from_value(v),
-                    "unit_amount" => b.unit_amount = FromValueOpt::from_value(v),
-                    "unit_amount_decimal" => b.unit_amount_decimal = FromValueOpt::from_value(v),
-                    "up_to" => b.up_to = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

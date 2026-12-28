@@ -117,41 +117,33 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount),
-                Some(charge),
-                Some(metadata),
-                Some(payment_intent),
-                Some(reason),
-                Some(refund),
-                Some(refund_application_fee),
-                Some(refund_payment_config),
-                Some(reverse_transfer),
-            ) = (
-                self.amount,
-                self.charge.take(),
-                self.metadata.take(),
-                self.payment_intent.take(),
-                self.reason.take(),
-                self.refund.take(),
-                self.refund_application_fee,
-                self.refund_payment_config,
-                self.reverse_transfer,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount,
-                charge,
-                metadata,
-                payment_intent,
-                reason,
-                refund,
-                refund_application_fee,
-                refund_payment_config,
-                reverse_transfer,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    charge: Some(charge),
+                    metadata: Some(metadata),
+                    payment_intent: Some(payment_intent),
+                    reason: Some(reason),
+                    refund: Some(refund),
+                    refund_application_fee: Some(refund_application_fee),
+                    refund_payment_config: Some(refund_payment_config),
+                    reverse_transfer: Some(reverse_transfer),
+                } => Some(Self::Out {
+                    amount,
+                    charge,
+                    metadata,
+                    payment_intent,
+                    reason,
+                    refund,
+                    refund_application_fee,
+                    refund_payment_config,
+                    reverse_transfer,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -172,29 +164,7 @@ const _: () = {
 
     impl FromValueOpt for TerminalReaderReaderResourceRefundPaymentAction {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TerminalReaderReaderResourceRefundPaymentActionBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "charge" => b.charge = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "payment_intent" => b.payment_intent = FromValueOpt::from_value(v),
-                    "reason" => b.reason = FromValueOpt::from_value(v),
-                    "refund" => b.refund = FromValueOpt::from_value(v),
-                    "refund_application_fee" => {
-                        b.refund_application_fee = FromValueOpt::from_value(v)
-                    }
-                    "refund_payment_config" => {
-                        b.refund_payment_config = FromValueOpt::from_value(v)
-                    }
-                    "reverse_transfer" => b.reverse_transfer = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

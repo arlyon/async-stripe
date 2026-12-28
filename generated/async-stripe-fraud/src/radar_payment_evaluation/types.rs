@@ -23,8 +23,7 @@ pub struct RadarPaymentEvaluation {
     /// Indicates the final outcome for the payment evaluation.
     pub outcome: Option<stripe_fraud::InsightsResourcesPaymentEvaluationOutcome>,
     pub payment_details: Option<stripe_fraud::InsightsResourcesPaymentEvaluationPaymentDetails>,
-    /// Recommended action based on the score of the `fraudulent_payment` signal.
-    /// Possible values are `block`, `continue` and `request_three_d_secure`.
+    /// Recommended action for this payment based on its evaluated signals and rules.
     pub recommended_action: RadarPaymentEvaluationRecommendedAction,
     pub signals: stripe_fraud::InsightsResourcesPaymentEvaluationSignals,
 }
@@ -125,47 +124,37 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(client_device_metadata_details),
-                Some(created_at),
-                Some(customer_details),
-                Some(events),
-                Some(id),
-                Some(livemode),
-                Some(metadata),
-                Some(outcome),
-                Some(payment_details),
-                Some(recommended_action),
-                Some(signals),
-            ) = (
-                self.client_device_metadata_details.take(),
-                self.created_at,
-                self.customer_details.take(),
-                self.events.take(),
-                self.id.take(),
-                self.livemode,
-                self.metadata.take(),
-                self.outcome.take(),
-                self.payment_details.take(),
-                self.recommended_action.take(),
-                self.signals.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                client_device_metadata_details,
-                created_at,
-                customer_details,
-                events,
-                id,
-                livemode,
-                metadata,
-                outcome,
-                payment_details,
-                recommended_action,
-                signals,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    client_device_metadata_details: Some(client_device_metadata_details),
+                    created_at: Some(created_at),
+                    customer_details: Some(customer_details),
+                    events: Some(events),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    outcome: Some(outcome),
+                    payment_details: Some(payment_details),
+                    recommended_action: Some(recommended_action),
+                    signals: Some(signals),
+                } => Some(Self::Out {
+                    client_device_metadata_details,
+                    created_at,
+                    customer_details,
+                    events,
+                    id,
+                    livemode,
+                    metadata,
+                    outcome,
+                    payment_details,
+                    recommended_action,
+                    signals,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -186,29 +175,7 @@ const _: () = {
 
     impl FromValueOpt for RadarPaymentEvaluation {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = RadarPaymentEvaluationBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "client_device_metadata_details" => {
-                        b.client_device_metadata_details = FromValueOpt::from_value(v)
-                    }
-                    "created_at" => b.created_at = FromValueOpt::from_value(v),
-                    "customer_details" => b.customer_details = FromValueOpt::from_value(v),
-                    "events" => b.events = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "outcome" => b.outcome = FromValueOpt::from_value(v),
-                    "payment_details" => b.payment_details = FromValueOpt::from_value(v),
-                    "recommended_action" => b.recommended_action = FromValueOpt::from_value(v),
-                    "signals" => b.signals = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };
@@ -233,8 +200,7 @@ impl serde::Serialize for RadarPaymentEvaluation {
         s.end()
     }
 }
-/// Recommended action based on the score of the `fraudulent_payment` signal.
-/// Possible values are `block`, `continue` and `request_three_d_secure`.
+/// Recommended action for this payment based on its evaluated signals and rules.
 #[derive(Clone, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum RadarPaymentEvaluationRecommendedAction {

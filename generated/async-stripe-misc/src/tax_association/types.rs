@@ -88,15 +88,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(calculation), Some(id), Some(payment_intent), Some(tax_transaction_attempts)) = (
-                self.calculation.take(),
-                self.id.take(),
-                self.payment_intent.take(),
-                self.tax_transaction_attempts.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { calculation, id, payment_intent, tax_transaction_attempts })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    calculation: Some(calculation),
+                    id: Some(id),
+                    payment_intent: Some(payment_intent),
+                    tax_transaction_attempts: Some(tax_transaction_attempts),
+                } => Some(Self::Out { calculation, id, payment_intent, tax_transaction_attempts }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -117,22 +120,7 @@ const _: () = {
 
     impl FromValueOpt for TaxAssociation {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TaxAssociationBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "calculation" => b.calculation = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "payment_intent" => b.payment_intent = FromValueOpt::from_value(v),
-                    "tax_transaction_attempts" => {
-                        b.tax_transaction_attempts = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

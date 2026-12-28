@@ -71,12 +71,16 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(reconciliation_mode), Some(using_merchant_default)) =
-                (self.reconciliation_mode.take(), self.using_merchant_default)
-            else {
-                return None;
-            };
-            Some(Self::Out { reconciliation_mode, using_merchant_default })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    reconciliation_mode: Some(reconciliation_mode),
+                    using_merchant_default: Some(using_merchant_default),
+                } => Some(Self::Out { reconciliation_mode, using_merchant_default }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -97,20 +101,7 @@ const _: () = {
 
     impl FromValueOpt for CustomerBalanceCustomerBalanceSettings {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = CustomerBalanceCustomerBalanceSettingsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "reconciliation_mode" => b.reconciliation_mode = FromValueOpt::from_value(v),
-                    "using_merchant_default" => {
-                        b.using_merchant_default = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

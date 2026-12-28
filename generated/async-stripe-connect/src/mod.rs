@@ -78,6 +78,10 @@ pub mod connect_embedded_account_session_create_components;
 #[doc(inline)]
 pub use connect_embedded_account_session_create_components::*;
 #[doc(hidden)]
+pub mod connect_embedded_base_config;
+#[doc(inline)]
+pub use connect_embedded_base_config::*;
+#[doc(hidden)]
 pub mod connect_embedded_base_config_claim;
 #[doc(inline)]
 pub use connect_embedded_base_config_claim::*;
@@ -133,6 +137,14 @@ pub use connect_embedded_issuing_cards_list_config_claim::*;
 pub mod connect_embedded_issuing_cards_list_features;
 #[doc(inline)]
 pub use connect_embedded_issuing_cards_list_features::*;
+#[doc(hidden)]
+pub mod connect_embedded_notification_banner_config;
+#[doc(inline)]
+pub use connect_embedded_notification_banner_config::*;
+#[doc(hidden)]
+pub mod connect_embedded_notification_banner_features;
+#[doc(inline)]
+pub use connect_embedded_notification_banner_features::*;
 #[doc(hidden)]
 pub mod connect_embedded_payment_disputes_config;
 #[doc(inline)]

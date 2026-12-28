@@ -100,35 +100,29 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(background_color),
-                Some(border_style),
-                Some(button_color),
-                Some(display_name),
-                Some(font_family),
-                Some(icon),
-                Some(logo),
-            ) = (
-                self.background_color.take(),
-                self.border_style.take(),
-                self.button_color.take(),
-                self.display_name.take(),
-                self.font_family.take(),
-                self.icon.take(),
-                self.logo.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                background_color,
-                border_style,
-                button_color,
-                display_name,
-                font_family,
-                icon,
-                logo,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    background_color: Some(background_color),
+                    border_style: Some(border_style),
+                    button_color: Some(button_color),
+                    display_name: Some(display_name),
+                    font_family: Some(font_family),
+                    icon: Some(icon),
+                    logo: Some(logo),
+                } => Some(Self::Out {
+                    background_color,
+                    border_style,
+                    button_color,
+                    display_name,
+                    font_family,
+                    icon,
+                    logo,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -149,23 +143,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentPagesCheckoutSessionBrandingSettings {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentPagesCheckoutSessionBrandingSettingsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "background_color" => b.background_color = FromValueOpt::from_value(v),
-                    "border_style" => b.border_style = FromValueOpt::from_value(v),
-                    "button_color" => b.button_color = FromValueOpt::from_value(v),
-                    "display_name" => b.display_name = FromValueOpt::from_value(v),
-                    "font_family" => b.font_family = FromValueOpt::from_value(v),
-                    "icon" => b.icon = FromValueOpt::from_value(v),
-                    "logo" => b.logo = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

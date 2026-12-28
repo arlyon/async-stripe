@@ -19,6 +19,8 @@ pub struct FinancialReportingFinanceReportRunRunParameters {
     pub payout: Option<String>,
     /// Category of balance transactions to be included in the report run.
     pub reporting_category: Option<String>,
+    /// The tax invoice month in YYYY-MM format.
+    pub tax_invoice_month: Option<String>,
     /// Defaults to `Etc/UTC`.
     /// The output timezone for all timestamps in the report.
     /// A list of possible time zone values is maintained at the [IANA Time Zone Database](http://www.iana.org/time-zones).
@@ -40,6 +42,7 @@ pub struct FinancialReportingFinanceReportRunRunParametersBuilder {
     interval_start: Option<Option<stripe_types::Timestamp>>,
     payout: Option<Option<String>>,
     reporting_category: Option<Option<String>>,
+    tax_invoice_month: Option<Option<String>>,
     timezone: Option<Option<String>>,
 }
 
@@ -90,6 +93,7 @@ const _: () = {
                 "interval_start" => Deserialize::begin(&mut self.interval_start),
                 "payout" => Deserialize::begin(&mut self.payout),
                 "reporting_category" => Deserialize::begin(&mut self.reporting_category),
+                "tax_invoice_month" => Deserialize::begin(&mut self.tax_invoice_month),
                 "timezone" => Deserialize::begin(&mut self.timezone),
                 _ => <dyn Visitor>::ignore(),
             })
@@ -104,43 +108,39 @@ const _: () = {
                 interval_start: Some(None),
                 payout: Some(None),
                 reporting_category: Some(None),
+                tax_invoice_month: Some(None),
                 timezone: Some(None),
             }
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(columns),
-                Some(connected_account),
-                Some(currency),
-                Some(interval_end),
-                Some(interval_start),
-                Some(payout),
-                Some(reporting_category),
-                Some(timezone),
-            ) = (
-                self.columns.take(),
-                self.connected_account.take(),
-                self.currency.take(),
-                self.interval_end,
-                self.interval_start,
-                self.payout.take(),
-                self.reporting_category.take(),
-                self.timezone.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                columns,
-                connected_account,
-                currency,
-                interval_end,
-                interval_start,
-                payout,
-                reporting_category,
-                timezone,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    columns: Some(columns),
+                    connected_account: Some(connected_account),
+                    currency: Some(currency),
+                    interval_end: Some(interval_end),
+                    interval_start: Some(interval_start),
+                    payout: Some(payout),
+                    reporting_category: Some(reporting_category),
+                    tax_invoice_month: Some(tax_invoice_month),
+                    timezone: Some(timezone),
+                } => Some(Self::Out {
+                    columns,
+                    connected_account,
+                    currency,
+                    interval_end,
+                    interval_start,
+                    payout,
+                    reporting_category,
+                    tax_invoice_month,
+                    timezone,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -161,24 +161,7 @@ const _: () = {
 
     impl FromValueOpt for FinancialReportingFinanceReportRunRunParameters {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = FinancialReportingFinanceReportRunRunParametersBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "columns" => b.columns = FromValueOpt::from_value(v),
-                    "connected_account" => b.connected_account = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "interval_end" => b.interval_end = FromValueOpt::from_value(v),
-                    "interval_start" => b.interval_start = FromValueOpt::from_value(v),
-                    "payout" => b.payout = FromValueOpt::from_value(v),
-                    "reporting_category" => b.reporting_category = FromValueOpt::from_value(v),
-                    "timezone" => b.timezone = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -91,15 +91,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(invoice_item), Some(proration), Some(proration_details), Some(subscription)) = (
-                self.invoice_item.take(),
-                self.proration,
-                self.proration_details.take(),
-                self.subscription.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { invoice_item, proration, proration_details, subscription })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    invoice_item: Some(invoice_item),
+                    proration: Some(proration),
+                    proration_details: Some(proration_details),
+                    subscription: Some(subscription),
+                } => Some(Self::Out { invoice_item, proration, proration_details, subscription }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -121,20 +124,7 @@ const _: () = {
 
     impl FromValueOpt for BillingBillResourceInvoicingLinesParentsInvoiceLineItemInvoiceItemParent {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = BillingBillResourceInvoicingLinesParentsInvoiceLineItemInvoiceItemParentBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "invoice_item" => b.invoice_item = FromValueOpt::from_value(v),
-                    "proration" => b.proration = FromValueOpt::from_value(v),
-                    "proration_details" => b.proration_details = FromValueOpt::from_value(v),
-                    "subscription" => b.subscription = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

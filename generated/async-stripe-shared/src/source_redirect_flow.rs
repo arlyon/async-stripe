@@ -80,15 +80,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(failure_reason), Some(return_url), Some(status), Some(url)) = (
-                self.failure_reason.take(),
-                self.return_url.take(),
-                self.status.take(),
-                self.url.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { failure_reason, return_url, status, url })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    failure_reason: Some(failure_reason),
+                    return_url: Some(return_url),
+                    status: Some(status),
+                    url: Some(url),
+                } => Some(Self::Out { failure_reason, return_url, status, url }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -109,20 +112,7 @@ const _: () = {
 
     impl FromValueOpt for SourceRedirectFlow {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SourceRedirectFlowBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "failure_reason" => b.failure_reason = FromValueOpt::from_value(v),
-                    "return_url" => b.return_url = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "url" => b.url = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

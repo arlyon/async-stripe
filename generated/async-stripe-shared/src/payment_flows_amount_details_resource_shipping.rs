@@ -78,12 +78,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(amount), Some(from_postal_code), Some(to_postal_code)) =
-                (self.amount, self.from_postal_code.take(), self.to_postal_code.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { amount, from_postal_code, to_postal_code })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    from_postal_code: Some(from_postal_code),
+                    to_postal_code: Some(to_postal_code),
+                } => Some(Self::Out { amount, from_postal_code, to_postal_code }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -104,19 +109,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentFlowsAmountDetailsResourceShipping {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentFlowsAmountDetailsResourceShippingBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "from_postal_code" => b.from_postal_code = FromValueOpt::from_value(v),
-                    "to_postal_code" => b.to_postal_code = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

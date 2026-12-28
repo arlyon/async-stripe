@@ -78,12 +78,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(aba), Some(supported_networks), Some(type_)) =
-                (self.aba.take(), self.supported_networks.take(), self.type_.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { aba, supported_networks, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    aba: Some(aba),
+                    supported_networks: Some(supported_networks),
+                    type_: Some(type_),
+                } => Some(Self::Out { aba, supported_networks, type_ }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -104,19 +109,7 @@ const _: () = {
 
     impl FromValueOpt for TreasuryFinancialAccountsResourceFinancialAddress {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TreasuryFinancialAccountsResourceFinancialAddressBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "aba" => b.aba = FromValueOpt::from_value(v),
-                    "supported_networks" => b.supported_networks = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

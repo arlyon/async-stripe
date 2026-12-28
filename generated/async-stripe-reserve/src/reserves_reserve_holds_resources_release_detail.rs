@@ -72,11 +72,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(amount), Some(reserve_release)) = (self.amount, self.reserve_release.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { amount, reserve_release })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { amount: Some(amount), reserve_release: Some(reserve_release) } => {
+                    Some(Self::Out { amount, reserve_release })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -97,18 +101,7 @@ const _: () = {
 
     impl FromValueOpt for ReservesReserveHoldsResourcesReleaseDetail {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ReservesReserveHoldsResourcesReleaseDetailBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "reserve_release" => b.reserve_release = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -71,12 +71,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(attempts_remaining), Some(status)) =
-                (self.attempts_remaining, self.status.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { attempts_remaining, status })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { attempts_remaining: Some(attempts_remaining), status: Some(status) } => {
+                    Some(Self::Out { attempts_remaining, status })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -97,18 +100,7 @@ const _: () = {
 
     impl FromValueOpt for SourceCodeVerificationFlow {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SourceCodeVerificationFlowBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "attempts_remaining" => b.attempts_remaining = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

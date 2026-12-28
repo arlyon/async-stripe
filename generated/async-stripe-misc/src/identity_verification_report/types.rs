@@ -138,53 +138,41 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(client_reference_id),
-                Some(created),
-                Some(document),
-                Some(email),
-                Some(id),
-                Some(id_number),
-                Some(livemode),
-                Some(options),
-                Some(phone),
-                Some(selfie),
-                Some(type_),
-                Some(verification_flow),
-                Some(verification_session),
-            ) = (
-                self.client_reference_id.take(),
-                self.created,
-                self.document.take(),
-                self.email.take(),
-                self.id.take(),
-                self.id_number.take(),
-                self.livemode,
-                self.options.take(),
-                self.phone.take(),
-                self.selfie.take(),
-                self.type_.take(),
-                self.verification_flow.take(),
-                self.verification_session.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                client_reference_id,
-                created,
-                document,
-                email,
-                id,
-                id_number,
-                livemode,
-                options,
-                phone,
-                selfie,
-                type_,
-                verification_flow,
-                verification_session,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    client_reference_id: Some(client_reference_id),
+                    created: Some(created),
+                    document: Some(document),
+                    email: Some(email),
+                    id: Some(id),
+                    id_number: Some(id_number),
+                    livemode: Some(livemode),
+                    options: Some(options),
+                    phone: Some(phone),
+                    selfie: Some(selfie),
+                    type_: Some(type_),
+                    verification_flow: Some(verification_flow),
+                    verification_session: Some(verification_session),
+                } => Some(Self::Out {
+                    client_reference_id,
+                    created,
+                    document,
+                    email,
+                    id,
+                    id_number,
+                    livemode,
+                    options,
+                    phone,
+                    selfie,
+                    type_,
+                    verification_flow,
+                    verification_session,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -205,29 +193,7 @@ const _: () = {
 
     impl FromValueOpt for IdentityVerificationReport {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IdentityVerificationReportBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "client_reference_id" => b.client_reference_id = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "document" => b.document = FromValueOpt::from_value(v),
-                    "email" => b.email = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "id_number" => b.id_number = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "options" => b.options = FromValueOpt::from_value(v),
-                    "phone" => b.phone = FromValueOpt::from_value(v),
-                    "selfie" => b.selfie = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    "verification_flow" => b.verification_flow = FromValueOpt::from_value(v),
-                    "verification_session" => b.verification_session = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

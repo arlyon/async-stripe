@@ -86,12 +86,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(amount), Some(amount_type), Some(description), Some(end_date)) =
-                (self.amount, self.amount_type.take(), self.description.take(), self.end_date)
-            else {
-                return None;
-            };
-            Some(Self::Out { amount, amount_type, description, end_date })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    amount_type: Some(amount_type),
+                    description: Some(description),
+                    end_date: Some(end_date),
+                } => Some(Self::Out { amount, amount_type, description, end_date }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -112,20 +118,7 @@ const _: () = {
 
     impl FromValueOpt for MandateUpi {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = MandateUpiBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "amount_type" => b.amount_type = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "end_date" => b.end_date = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -211,77 +211,57 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(aed),
-                Some(aud),
-                Some(cad),
-                Some(chf),
-                Some(czk),
-                Some(dkk),
-                Some(eur),
-                Some(gbp),
-                Some(gip),
-                Some(hkd),
-                Some(huf),
-                Some(jpy),
-                Some(mxn),
-                Some(myr),
-                Some(nok),
-                Some(nzd),
-                Some(pln),
-                Some(ron),
-                Some(sek),
-                Some(sgd),
-                Some(usd),
-            ) = (
-                self.aed.take(),
-                self.aud.take(),
-                self.cad.take(),
-                self.chf.take(),
-                self.czk.take(),
-                self.dkk.take(),
-                self.eur.take(),
-                self.gbp.take(),
-                self.gip.take(),
-                self.hkd.take(),
-                self.huf.take(),
-                self.jpy.take(),
-                self.mxn.take(),
-                self.myr.take(),
-                self.nok.take(),
-                self.nzd.take(),
-                self.pln.take(),
-                self.ron.take(),
-                self.sek.take(),
-                self.sgd.take(),
-                self.usd.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                aed,
-                aud,
-                cad,
-                chf,
-                czk,
-                dkk,
-                eur,
-                gbp,
-                gip,
-                hkd,
-                huf,
-                jpy,
-                mxn,
-                myr,
-                nok,
-                nzd,
-                pln,
-                ron,
-                sek,
-                sgd,
-                usd,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    aed: Some(aed),
+                    aud: Some(aud),
+                    cad: Some(cad),
+                    chf: Some(chf),
+                    czk: Some(czk),
+                    dkk: Some(dkk),
+                    eur: Some(eur),
+                    gbp: Some(gbp),
+                    gip: Some(gip),
+                    hkd: Some(hkd),
+                    huf: Some(huf),
+                    jpy: Some(jpy),
+                    mxn: Some(mxn),
+                    myr: Some(myr),
+                    nok: Some(nok),
+                    nzd: Some(nzd),
+                    pln: Some(pln),
+                    ron: Some(ron),
+                    sek: Some(sek),
+                    sgd: Some(sgd),
+                    usd: Some(usd),
+                } => Some(Self::Out {
+                    aed,
+                    aud,
+                    cad,
+                    chf,
+                    czk,
+                    dkk,
+                    eur,
+                    gbp,
+                    gip,
+                    hkd,
+                    huf,
+                    jpy,
+                    mxn,
+                    myr,
+                    nok,
+                    nzd,
+                    pln,
+                    ron,
+                    sek,
+                    sgd,
+                    usd,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -302,37 +282,7 @@ const _: () = {
 
     impl FromValueOpt for TerminalConfigurationConfigurationResourceTipping {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TerminalConfigurationConfigurationResourceTippingBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "aed" => b.aed = FromValueOpt::from_value(v),
-                    "aud" => b.aud = FromValueOpt::from_value(v),
-                    "cad" => b.cad = FromValueOpt::from_value(v),
-                    "chf" => b.chf = FromValueOpt::from_value(v),
-                    "czk" => b.czk = FromValueOpt::from_value(v),
-                    "dkk" => b.dkk = FromValueOpt::from_value(v),
-                    "eur" => b.eur = FromValueOpt::from_value(v),
-                    "gbp" => b.gbp = FromValueOpt::from_value(v),
-                    "gip" => b.gip = FromValueOpt::from_value(v),
-                    "hkd" => b.hkd = FromValueOpt::from_value(v),
-                    "huf" => b.huf = FromValueOpt::from_value(v),
-                    "jpy" => b.jpy = FromValueOpt::from_value(v),
-                    "mxn" => b.mxn = FromValueOpt::from_value(v),
-                    "myr" => b.myr = FromValueOpt::from_value(v),
-                    "nok" => b.nok = FromValueOpt::from_value(v),
-                    "nzd" => b.nzd = FromValueOpt::from_value(v),
-                    "pln" => b.pln = FromValueOpt::from_value(v),
-                    "ron" => b.ron = FromValueOpt::from_value(v),
-                    "sek" => b.sek = FromValueOpt::from_value(v),
-                    "sgd" => b.sgd = FromValueOpt::from_value(v),
-                    "usd" => b.usd = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -98,25 +98,27 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(country),
-                Some(flat_amount),
-                Some(percentage_decimal),
-                Some(rate_type),
-                Some(state),
-                Some(tax_type),
-            ) = (
-                self.country.take(),
-                self.flat_amount.take(),
-                self.percentage_decimal.take(),
-                self.rate_type.take(),
-                self.state.take(),
-                self.tax_type.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { country, flat_amount, percentage_decimal, rate_type, state, tax_type })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    country: Some(country),
+                    flat_amount: Some(flat_amount),
+                    percentage_decimal: Some(percentage_decimal),
+                    rate_type: Some(rate_type),
+                    state: Some(state),
+                    tax_type: Some(tax_type),
+                } => Some(Self::Out {
+                    country,
+                    flat_amount,
+                    percentage_decimal,
+                    rate_type,
+                    state,
+                    tax_type,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -137,22 +139,7 @@ const _: () = {
 
     impl FromValueOpt for TaxProductResourceTaxRateDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TaxProductResourceTaxRateDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "country" => b.country = FromValueOpt::from_value(v),
-                    "flat_amount" => b.flat_amount = FromValueOpt::from_value(v),
-                    "percentage_decimal" => b.percentage_decimal = FromValueOpt::from_value(v),
-                    "rate_type" => b.rate_type = FromValueOpt::from_value(v),
-                    "state" => b.state = FromValueOpt::from_value(v),
-                    "tax_type" => b.tax_type = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };
@@ -256,6 +243,7 @@ pub enum TaxProductResourceTaxRateDetailsTaxType {
     CommunicationsTax,
     DigitalExciseTax,
     EntertainmentTax,
+    GetFund,
     GrossReceiptsTax,
     Gst,
     HospitalityTax,
@@ -265,6 +253,7 @@ pub enum TaxProductResourceTaxRateDetailsTaxType {
     LeaseTax,
     LuxuryTax,
     MassTransitParkingTax,
+    Nhil,
     ParkingTax,
     Pst,
     Qst,
@@ -290,6 +279,7 @@ impl TaxProductResourceTaxRateDetailsTaxType {
             CommunicationsTax => "communications_tax",
             DigitalExciseTax => "digital_excise_tax",
             EntertainmentTax => "entertainment_tax",
+            GetFund => "get_fund",
             GrossReceiptsTax => "gross_receipts_tax",
             Gst => "gst",
             HospitalityTax => "hospitality_tax",
@@ -299,6 +289,7 @@ impl TaxProductResourceTaxRateDetailsTaxType {
             LeaseTax => "lease_tax",
             LuxuryTax => "luxury_tax",
             MassTransitParkingTax => "mass_transit_parking_tax",
+            Nhil => "nhil",
             ParkingTax => "parking_tax",
             Pst => "pst",
             Qst => "qst",
@@ -327,6 +318,7 @@ impl std::str::FromStr for TaxProductResourceTaxRateDetailsTaxType {
             "communications_tax" => Ok(CommunicationsTax),
             "digital_excise_tax" => Ok(DigitalExciseTax),
             "entertainment_tax" => Ok(EntertainmentTax),
+            "get_fund" => Ok(GetFund),
             "gross_receipts_tax" => Ok(GrossReceiptsTax),
             "gst" => Ok(Gst),
             "hospitality_tax" => Ok(HospitalityTax),
@@ -336,6 +328,7 @@ impl std::str::FromStr for TaxProductResourceTaxRateDetailsTaxType {
             "lease_tax" => Ok(LeaseTax),
             "luxury_tax" => Ok(LuxuryTax),
             "mass_transit_parking_tax" => Ok(MassTransitParkingTax),
+            "nhil" => Ok(Nhil),
             "parking_tax" => Ok(ParkingTax),
             "pst" => Ok(Pst),
             "qst" => Ok(Qst),

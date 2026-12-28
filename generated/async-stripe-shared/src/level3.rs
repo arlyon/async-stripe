@@ -85,32 +85,27 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(customer_reference),
-                Some(line_items),
-                Some(merchant_reference),
-                Some(shipping_address_zip),
-                Some(shipping_amount),
-                Some(shipping_from_zip),
-            ) = (
-                self.customer_reference.take(),
-                self.line_items.take(),
-                self.merchant_reference.take(),
-                self.shipping_address_zip.take(),
-                self.shipping_amount,
-                self.shipping_from_zip.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                customer_reference,
-                line_items,
-                merchant_reference,
-                shipping_address_zip,
-                shipping_amount,
-                shipping_from_zip,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    customer_reference: Some(customer_reference),
+                    line_items: Some(line_items),
+                    merchant_reference: Some(merchant_reference),
+                    shipping_address_zip: Some(shipping_address_zip),
+                    shipping_amount: Some(shipping_amount),
+                    shipping_from_zip: Some(shipping_from_zip),
+                } => Some(Self::Out {
+                    customer_reference,
+                    line_items,
+                    merchant_reference,
+                    shipping_address_zip,
+                    shipping_amount,
+                    shipping_from_zip,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -131,22 +126,7 @@ const _: () = {
 
     impl FromValueOpt for Level3 {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = Level3Builder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "customer_reference" => b.customer_reference = FromValueOpt::from_value(v),
-                    "line_items" => b.line_items = FromValueOpt::from_value(v),
-                    "merchant_reference" => b.merchant_reference = FromValueOpt::from_value(v),
-                    "shipping_address_zip" => b.shipping_address_zip = FromValueOpt::from_value(v),
-                    "shipping_amount" => b.shipping_amount = FromValueOpt::from_value(v),
-                    "shipping_from_zip" => b.shipping_from_zip = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

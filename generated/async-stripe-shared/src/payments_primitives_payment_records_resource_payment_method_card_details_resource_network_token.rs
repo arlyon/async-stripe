@@ -80,12 +80,14 @@ const _: () = {
     }
 
     fn take_out(&mut self) -> Option<Self::Out> {
-        let (Some(used),
-) = (self.used,
-) else {
-            return None;
-        };
-        Some(Self::Out { used })
+        match core::mem::replace(self, Self::deser_default()) {
+                Self { used: Some(used),
+ } => Some(Self::Out { used }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
     }
 }
 
@@ -110,17 +112,7 @@ const _: () = {
         for PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceNetworkToken
     {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceNetworkTokenBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "used" => b.used = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

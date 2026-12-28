@@ -78,12 +78,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(accepted_at), Some(offline), Some(online), Some(type_)) =
-                (self.accepted_at, self.offline, self.online.take(), self.type_.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { accepted_at, offline, online, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    accepted_at: Some(accepted_at),
+                    offline: Some(offline),
+                    online: Some(online),
+                    type_: Some(type_),
+                } => Some(Self::Out { accepted_at, offline, online, type_ }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -104,20 +110,7 @@ const _: () = {
 
     impl FromValueOpt for CustomerAcceptance {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = CustomerAcceptanceBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "accepted_at" => b.accepted_at = FromValueOpt::from_value(v),
-                    "offline" => b.offline = FromValueOpt::from_value(v),
-                    "online" => b.online = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

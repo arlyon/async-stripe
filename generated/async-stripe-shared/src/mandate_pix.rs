@@ -94,32 +94,27 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount_includes_iof),
-                Some(amount_type),
-                Some(end_date),
-                Some(payment_schedule),
-                Some(reference),
-                Some(start_date),
-            ) = (
-                self.amount_includes_iof.take(),
-                self.amount_type.take(),
-                self.end_date.take(),
-                self.payment_schedule.take(),
-                self.reference.take(),
-                self.start_date.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount_includes_iof,
-                amount_type,
-                end_date,
-                payment_schedule,
-                reference,
-                start_date,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount_includes_iof: Some(amount_includes_iof),
+                    amount_type: Some(amount_type),
+                    end_date: Some(end_date),
+                    payment_schedule: Some(payment_schedule),
+                    reference: Some(reference),
+                    start_date: Some(start_date),
+                } => Some(Self::Out {
+                    amount_includes_iof,
+                    amount_type,
+                    end_date,
+                    payment_schedule,
+                    reference,
+                    start_date,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -140,22 +135,7 @@ const _: () = {
 
     impl FromValueOpt for MandatePix {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = MandatePixBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount_includes_iof" => b.amount_includes_iof = FromValueOpt::from_value(v),
-                    "amount_type" => b.amount_type = FromValueOpt::from_value(v),
-                    "end_date" => b.end_date = FromValueOpt::from_value(v),
-                    "payment_schedule" => b.payment_schedule = FromValueOpt::from_value(v),
-                    "reference" => b.reference = FromValueOpt::from_value(v),
-                    "start_date" => b.start_date = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -145,59 +145,45 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount),
-                Some(description),
-                Some(discount_amount),
-                Some(discount_amounts),
-                Some(id),
-                Some(invoice_line_item),
-                Some(livemode),
-                Some(metadata),
-                Some(pretax_credit_amounts),
-                Some(quantity),
-                Some(tax_rates),
-                Some(taxes),
-                Some(type_),
-                Some(unit_amount),
-                Some(unit_amount_decimal),
-            ) = (
-                self.amount,
-                self.description.take(),
-                self.discount_amount,
-                self.discount_amounts.take(),
-                self.id.take(),
-                self.invoice_line_item.take(),
-                self.livemode,
-                self.metadata.take(),
-                self.pretax_credit_amounts.take(),
-                self.quantity,
-                self.tax_rates.take(),
-                self.taxes.take(),
-                self.type_.take(),
-                self.unit_amount,
-                self.unit_amount_decimal.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount,
-                description,
-                discount_amount,
-                discount_amounts,
-                id,
-                invoice_line_item,
-                livemode,
-                metadata,
-                pretax_credit_amounts,
-                quantity,
-                tax_rates,
-                taxes,
-                type_,
-                unit_amount,
-                unit_amount_decimal,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    description: Some(description),
+                    discount_amount: Some(discount_amount),
+                    discount_amounts: Some(discount_amounts),
+                    id: Some(id),
+                    invoice_line_item: Some(invoice_line_item),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    pretax_credit_amounts: Some(pretax_credit_amounts),
+                    quantity: Some(quantity),
+                    tax_rates: Some(tax_rates),
+                    taxes: Some(taxes),
+                    type_: Some(type_),
+                    unit_amount: Some(unit_amount),
+                    unit_amount_decimal: Some(unit_amount_decimal),
+                } => Some(Self::Out {
+                    amount,
+                    description,
+                    discount_amount,
+                    discount_amounts,
+                    id,
+                    invoice_line_item,
+                    livemode,
+                    metadata,
+                    pretax_credit_amounts,
+                    quantity,
+                    tax_rates,
+                    taxes,
+                    type_,
+                    unit_amount,
+                    unit_amount_decimal,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -218,33 +204,7 @@ const _: () = {
 
     impl FromValueOpt for CreditNoteLineItem {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = CreditNoteLineItemBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "discount_amount" => b.discount_amount = FromValueOpt::from_value(v),
-                    "discount_amounts" => b.discount_amounts = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "invoice_line_item" => b.invoice_line_item = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "pretax_credit_amounts" => {
-                        b.pretax_credit_amounts = FromValueOpt::from_value(v)
-                    }
-                    "quantity" => b.quantity = FromValueOpt::from_value(v),
-                    "tax_rates" => b.tax_rates = FromValueOpt::from_value(v),
-                    "taxes" => b.taxes = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    "unit_amount" => b.unit_amount = FromValueOpt::from_value(v),
-                    "unit_amount_decimal" => b.unit_amount_decimal = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

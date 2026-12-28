@@ -174,71 +174,53 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(active),
-                Some(created),
-                Some(default_price),
-                Some(description),
-                Some(id),
-                Some(images),
-                Some(livemode),
-                Some(marketing_features),
-                Some(metadata),
-                Some(name),
-                Some(package_dimensions),
-                Some(shippable),
-                Some(statement_descriptor),
-                Some(tax_code),
-                Some(tax_details),
-                Some(type_),
-                Some(unit_label),
-                Some(updated),
-                Some(url),
-            ) = (
-                self.active,
-                self.created,
-                self.default_price.take(),
-                self.description.take(),
-                self.id.take(),
-                self.images.take(),
-                self.livemode,
-                self.marketing_features.take(),
-                self.metadata.take(),
-                self.name.take(),
-                self.package_dimensions,
-                self.shippable,
-                self.statement_descriptor.take(),
-                self.tax_code.take(),
-                self.tax_details.take(),
-                self.type_.take(),
-                self.unit_label.take(),
-                self.updated,
-                self.url.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                active,
-                created,
-                default_price,
-                description,
-                id,
-                images,
-                livemode,
-                marketing_features,
-                metadata,
-                name,
-                package_dimensions,
-                shippable,
-                statement_descriptor,
-                tax_code,
-                tax_details,
-                type_,
-                unit_label,
-                updated,
-                url,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    active: Some(active),
+                    created: Some(created),
+                    default_price: Some(default_price),
+                    description: Some(description),
+                    id: Some(id),
+                    images: Some(images),
+                    livemode: Some(livemode),
+                    marketing_features: Some(marketing_features),
+                    metadata: Some(metadata),
+                    name: Some(name),
+                    package_dimensions: Some(package_dimensions),
+                    shippable: Some(shippable),
+                    statement_descriptor: Some(statement_descriptor),
+                    tax_code: Some(tax_code),
+                    tax_details: Some(tax_details),
+                    type_: Some(type_),
+                    unit_label: Some(unit_label),
+                    updated: Some(updated),
+                    url: Some(url),
+                } => Some(Self::Out {
+                    active,
+                    created,
+                    default_price,
+                    description,
+                    id,
+                    images,
+                    livemode,
+                    marketing_features,
+                    metadata,
+                    name,
+                    package_dimensions,
+                    shippable,
+                    statement_descriptor,
+                    tax_code,
+                    tax_details,
+                    type_,
+                    unit_label,
+                    updated,
+                    url,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -259,35 +241,7 @@ const _: () = {
 
     impl FromValueOpt for Product {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ProductBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "active" => b.active = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "default_price" => b.default_price = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "images" => b.images = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "marketing_features" => b.marketing_features = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "name" => b.name = FromValueOpt::from_value(v),
-                    "package_dimensions" => b.package_dimensions = FromValueOpt::from_value(v),
-                    "shippable" => b.shippable = FromValueOpt::from_value(v),
-                    "statement_descriptor" => b.statement_descriptor = FromValueOpt::from_value(v),
-                    "tax_code" => b.tax_code = FromValueOpt::from_value(v),
-                    "tax_details" => b.tax_details = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    "unit_label" => b.unit_label = FromValueOpt::from_value(v),
-                    "updated" => b.updated = FromValueOpt::from_value(v),
-                    "url" => b.url = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

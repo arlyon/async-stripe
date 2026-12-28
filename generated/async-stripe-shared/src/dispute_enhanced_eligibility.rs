@@ -82,19 +82,21 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(mastercard_compliance),
-                Some(visa_compelling_evidence_3),
-                Some(visa_compliance),
-            ) = (
-                self.mastercard_compliance.take(),
-                self.visa_compelling_evidence_3.take(),
-                self.visa_compliance.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { mastercard_compliance, visa_compelling_evidence_3, visa_compliance })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    mastercard_compliance: Some(mastercard_compliance),
+                    visa_compelling_evidence_3: Some(visa_compelling_evidence_3),
+                    visa_compliance: Some(visa_compliance),
+                } => Some(Self::Out {
+                    mastercard_compliance,
+                    visa_compelling_evidence_3,
+                    visa_compliance,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -115,23 +117,7 @@ const _: () = {
 
     impl FromValueOpt for DisputeEnhancedEligibility {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = DisputeEnhancedEligibilityBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "mastercard_compliance" => {
-                        b.mastercard_compliance = FromValueOpt::from_value(v)
-                    }
-                    "visa_compelling_evidence_3" => {
-                        b.visa_compelling_evidence_3 = FromValueOpt::from_value(v)
-                    }
-                    "visa_compliance" => b.visa_compliance = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

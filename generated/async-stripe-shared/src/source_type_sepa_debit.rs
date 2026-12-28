@@ -92,35 +92,29 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(bank_code),
-                Some(branch_code),
-                Some(country),
-                Some(fingerprint),
-                Some(last4),
-                Some(mandate_reference),
-                Some(mandate_url),
-            ) = (
-                self.bank_code.take(),
-                self.branch_code.take(),
-                self.country.take(),
-                self.fingerprint.take(),
-                self.last4.take(),
-                self.mandate_reference.take(),
-                self.mandate_url.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                bank_code,
-                branch_code,
-                country,
-                fingerprint,
-                last4,
-                mandate_reference,
-                mandate_url,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    bank_code: Some(bank_code),
+                    branch_code: Some(branch_code),
+                    country: Some(country),
+                    fingerprint: Some(fingerprint),
+                    last4: Some(last4),
+                    mandate_reference: Some(mandate_reference),
+                    mandate_url: Some(mandate_url),
+                } => Some(Self::Out {
+                    bank_code,
+                    branch_code,
+                    country,
+                    fingerprint,
+                    last4,
+                    mandate_reference,
+                    mandate_url,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -141,23 +135,7 @@ const _: () = {
 
     impl FromValueOpt for SourceTypeSepaDebit {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SourceTypeSepaDebitBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "bank_code" => b.bank_code = FromValueOpt::from_value(v),
-                    "branch_code" => b.branch_code = FromValueOpt::from_value(v),
-                    "country" => b.country = FromValueOpt::from_value(v),
-                    "fingerprint" => b.fingerprint = FromValueOpt::from_value(v),
-                    "last4" => b.last4 = FromValueOpt::from_value(v),
-                    "mandate_reference" => b.mandate_reference = FromValueOpt::from_value(v),
-                    "mandate_url" => b.mandate_url = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

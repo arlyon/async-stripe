@@ -85,15 +85,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(reference), Some(reference_status), Some(reference_type), Some(type_)) = (
-                self.reference.take(),
-                self.reference_status.take(),
-                self.reference_type.take(),
-                self.type_.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { reference, reference_status, reference_type, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    reference: Some(reference),
+                    reference_status: Some(reference_status),
+                    reference_type: Some(reference_type),
+                    type_: Some(type_),
+                } => Some(Self::Out { reference, reference_status, reference_type, type_ }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -114,20 +117,7 @@ const _: () = {
 
     impl FromValueOpt for RefundDestinationDetailsCard {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = RefundDestinationDetailsCardBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "reference" => b.reference = FromValueOpt::from_value(v),
-                    "reference_status" => b.reference_status = FromValueOpt::from_value(v),
-                    "reference_type" => b.reference_type = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

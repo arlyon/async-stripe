@@ -71,12 +71,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(card_logo), Some(carrier_text)) =
-                (self.card_logo.take(), self.carrier_text.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { card_logo, carrier_text })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { card_logo: Some(card_logo), carrier_text: Some(carrier_text) } => {
+                    Some(Self::Out { card_logo, carrier_text })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -97,18 +100,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingPersonalizationDesignRejectionReasons {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingPersonalizationDesignRejectionReasonsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "card_logo" => b.card_logo = FromValueOpt::from_value(v),
-                    "carrier_text" => b.carrier_text = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

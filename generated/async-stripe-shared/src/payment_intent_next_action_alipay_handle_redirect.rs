@@ -84,15 +84,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(native_data), Some(native_url), Some(return_url), Some(url)) = (
-                self.native_data.take(),
-                self.native_url.take(),
-                self.return_url.take(),
-                self.url.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { native_data, native_url, return_url, url })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    native_data: Some(native_data),
+                    native_url: Some(native_url),
+                    return_url: Some(return_url),
+                    url: Some(url),
+                } => Some(Self::Out { native_data, native_url, return_url, url }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -113,20 +116,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentIntentNextActionAlipayHandleRedirect {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentIntentNextActionAlipayHandleRedirectBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "native_data" => b.native_data = FromValueOpt::from_value(v),
-                    "native_url" => b.native_url = FromValueOpt::from_value(v),
-                    "return_url" => b.return_url = FromValueOpt::from_value(v),
-                    "url" => b.url = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

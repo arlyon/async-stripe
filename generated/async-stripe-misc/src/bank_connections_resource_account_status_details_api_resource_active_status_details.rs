@@ -82,12 +82,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(action), Some(cause), Some(expected_deactivation_date)) =
-                (self.action.take(), self.cause.take(), self.expected_deactivation_date)
-            else {
-                return None;
-            };
-            Some(Self::Out { action, cause, expected_deactivation_date })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    action: Some(action),
+                    cause: Some(cause),
+                    expected_deactivation_date: Some(expected_deactivation_date),
+                } => Some(Self::Out { action, cause, expected_deactivation_date }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -109,21 +114,7 @@ const _: () = {
 
     impl FromValueOpt for BankConnectionsResourceAccountStatusDetailsApiResourceActiveStatusDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = BankConnectionsResourceAccountStatusDetailsApiResourceActiveStatusDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "action" => b.action = FromValueOpt::from_value(v),
-                    "cause" => b.cause = FromValueOpt::from_value(v),
-                    "expected_deactivation_date" => {
-                        b.expected_deactivation_date = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

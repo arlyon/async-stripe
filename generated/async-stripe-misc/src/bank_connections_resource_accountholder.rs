@@ -86,15 +86,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(account), Some(customer), Some(customer_account), Some(type_)) = (
-                self.account.take(),
-                self.customer.take(),
-                self.customer_account.take(),
-                self.type_.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { account, customer, customer_account, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    account: Some(account),
+                    customer: Some(customer),
+                    customer_account: Some(customer_account),
+                    type_: Some(type_),
+                } => Some(Self::Out { account, customer, customer_account, type_ }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -115,20 +118,7 @@ const _: () = {
 
     impl FromValueOpt for BankConnectionsResourceAccountholder {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = BankConnectionsResourceAccountholderBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "account" => b.account = FromValueOpt::from_value(v),
-                    "customer" => b.customer = FromValueOpt::from_value(v),
-                    "customer_account" => b.customer_account = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

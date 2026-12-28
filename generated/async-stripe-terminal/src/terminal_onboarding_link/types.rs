@@ -83,15 +83,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(link_options), Some(link_type), Some(on_behalf_of), Some(redirect_url)) = (
-                self.link_options.take(),
-                self.link_type.take(),
-                self.on_behalf_of.take(),
-                self.redirect_url.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { link_options, link_type, on_behalf_of, redirect_url })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    link_options: Some(link_options),
+                    link_type: Some(link_type),
+                    on_behalf_of: Some(on_behalf_of),
+                    redirect_url: Some(redirect_url),
+                } => Some(Self::Out { link_options, link_type, on_behalf_of, redirect_url }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -112,20 +115,7 @@ const _: () = {
 
     impl FromValueOpt for TerminalOnboardingLink {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TerminalOnboardingLinkBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "link_options" => b.link_options = FromValueOpt::from_value(v),
-                    "link_type" => b.link_type = FromValueOpt::from_value(v),
-                    "on_behalf_of" => b.on_behalf_of = FromValueOpt::from_value(v),
-                    "redirect_url" => b.redirect_url = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

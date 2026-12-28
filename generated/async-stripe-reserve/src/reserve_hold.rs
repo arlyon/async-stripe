@@ -1,4 +1,5 @@
-/// ReserveHolds are used to place a temporary ReserveHold on a merchant's funds.
+/// A ReserveHold holds a portion of an account's funds until it's released.
+/// Stripe or the account's platform can create a ReserveHold directly, and a ReservePlan creates ReserveHolds automatically from incoming Charges.
 #[derive(Clone)]
 #[cfg_attr(not(feature = "redact-generated-debug"), derive(Debug))]
 #[cfg_attr(feature = "deserialize", derive(serde::Deserialize))]
@@ -150,62 +151,47 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount),
-                Some(amount_releasable),
-                Some(created),
-                Some(created_by),
-                Some(currency),
-                Some(destination),
-                Some(id),
-                Some(is_releasable),
-                Some(livemode),
-                Some(metadata),
-                Some(reason),
-                Some(release_details),
-                Some(release_schedule),
-                Some(reserve_plan),
-                Some(source_charge),
-                Some(source_type),
-            ) = (
-                self.amount,
-                self.amount_releasable,
-                self.created,
-                self.created_by.take(),
-                self.currency.take(),
-                self.destination.take(),
-                self.id.take(),
-                self.is_releasable,
-                self.livemode,
-                self.metadata.take(),
-                self.reason.take(),
-                self.release_details.take(),
-                self.release_schedule,
-                self.reserve_plan.take(),
-                self.source_charge.take(),
-                self.source_type.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount,
-                amount_releasable,
-                created,
-                created_by,
-                currency,
-                destination,
-                id,
-                is_releasable,
-                livemode,
-                metadata,
-                reason,
-                release_details,
-                release_schedule,
-                reserve_plan,
-                source_charge,
-                source_type,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    amount_releasable: Some(amount_releasable),
+                    created: Some(created),
+                    created_by: Some(created_by),
+                    currency: Some(currency),
+                    destination: Some(destination),
+                    id: Some(id),
+                    is_releasable: Some(is_releasable),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    reason: Some(reason),
+                    release_details: Some(release_details),
+                    release_schedule: Some(release_schedule),
+                    reserve_plan: Some(reserve_plan),
+                    source_charge: Some(source_charge),
+                    source_type: Some(source_type),
+                } => Some(Self::Out {
+                    amount,
+                    amount_releasable,
+                    created,
+                    created_by,
+                    currency,
+                    destination,
+                    id,
+                    is_releasable,
+                    livemode,
+                    metadata,
+                    reason,
+                    release_details,
+                    release_schedule,
+                    reserve_plan,
+                    source_charge,
+                    source_type,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -226,32 +212,7 @@ const _: () = {
 
     impl FromValueOpt for ReserveHold {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ReserveHoldBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "amount_releasable" => b.amount_releasable = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "created_by" => b.created_by = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "destination" => b.destination = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "is_releasable" => b.is_releasable = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "reason" => b.reason = FromValueOpt::from_value(v),
-                    "release_details" => b.release_details = FromValueOpt::from_value(v),
-                    "release_schedule" => b.release_schedule = FromValueOpt::from_value(v),
-                    "reserve_plan" => b.reserve_plan = FromValueOpt::from_value(v),
-                    "source_charge" => b.source_charge = FromValueOpt::from_value(v),
-                    "source_type" => b.source_type = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

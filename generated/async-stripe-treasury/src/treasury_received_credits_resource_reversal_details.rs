@@ -72,12 +72,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(deadline), Some(restricted_reason)) =
-                (self.deadline, self.restricted_reason.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { deadline, restricted_reason })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { deadline: Some(deadline), restricted_reason: Some(restricted_reason) } => {
+                    Some(Self::Out { deadline, restricted_reason })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -98,18 +101,7 @@ const _: () = {
 
     impl FromValueOpt for TreasuryReceivedCreditsResourceReversalDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TreasuryReceivedCreditsResourceReversalDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "deadline" => b.deadline = FromValueOpt::from_value(v),
-                    "restricted_reason" => b.restricted_reason = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

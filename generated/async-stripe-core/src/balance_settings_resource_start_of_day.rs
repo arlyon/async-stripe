@@ -78,12 +78,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(hour), Some(minutes), Some(timezone)) =
-                (self.hour, self.minutes, self.timezone.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { hour, minutes, timezone })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { hour: Some(hour), minutes: Some(minutes), timezone: Some(timezone) } => {
+                    Some(Self::Out { hour, minutes, timezone })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -104,19 +107,7 @@ const _: () = {
 
     impl FromValueOpt for BalanceSettingsResourceStartOfDay {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = BalanceSettingsResourceStartOfDayBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "hour" => b.hour = FromValueOpt::from_value(v),
-                    "minutes" => b.minutes = FromValueOpt::from_value(v),
-                    "timezone" => b.timezone = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

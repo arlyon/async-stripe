@@ -105,32 +105,27 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(address),
-                Some(amount_charged),
-                Some(amount_received),
-                Some(amount_returned),
-                Some(refund_attributes_method),
-                Some(refund_attributes_status),
-            ) = (
-                self.address.take(),
-                self.amount_charged,
-                self.amount_received,
-                self.amount_returned,
-                self.refund_attributes_method.take(),
-                self.refund_attributes_status.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                address,
-                amount_charged,
-                amount_received,
-                amount_returned,
-                refund_attributes_method,
-                refund_attributes_status,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    address: Some(address),
+                    amount_charged: Some(amount_charged),
+                    amount_received: Some(amount_received),
+                    amount_returned: Some(amount_returned),
+                    refund_attributes_method: Some(refund_attributes_method),
+                    refund_attributes_status: Some(refund_attributes_status),
+                } => Some(Self::Out {
+                    address,
+                    amount_charged,
+                    amount_received,
+                    amount_returned,
+                    refund_attributes_method,
+                    refund_attributes_status,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -151,26 +146,7 @@ const _: () = {
 
     impl FromValueOpt for SourceReceiverFlow {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SourceReceiverFlowBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "address" => b.address = FromValueOpt::from_value(v),
-                    "amount_charged" => b.amount_charged = FromValueOpt::from_value(v),
-                    "amount_received" => b.amount_received = FromValueOpt::from_value(v),
-                    "amount_returned" => b.amount_returned = FromValueOpt::from_value(v),
-                    "refund_attributes_method" => {
-                        b.refund_attributes_method = FromValueOpt::from_value(v)
-                    }
-                    "refund_attributes_status" => {
-                        b.refund_attributes_status = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

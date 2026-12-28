@@ -71,12 +71,16 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(alternative_fields_due), Some(original_fields_due)) =
-                (self.alternative_fields_due.take(), self.original_fields_due.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { alternative_fields_due, original_fields_due })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    alternative_fields_due: Some(alternative_fields_due),
+                    original_fields_due: Some(original_fields_due),
+                } => Some(Self::Out { alternative_fields_due, original_fields_due }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -97,20 +101,7 @@ const _: () = {
 
     impl FromValueOpt for AccountRequirementsAlternative {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = AccountRequirementsAlternativeBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "alternative_fields_due" => {
-                        b.alternative_fields_due = FromValueOpt::from_value(v)
-                    }
-                    "original_fields_due" => b.original_fields_due = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

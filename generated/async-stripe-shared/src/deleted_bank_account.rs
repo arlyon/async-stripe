@@ -74,12 +74,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(currency), Some(deleted), Some(id)) =
-                (self.currency.take(), self.deleted, self.id.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { currency, deleted, id })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { currency: Some(currency), deleted: Some(deleted), id: Some(id) } => {
+                    Some(Self::Out { currency, deleted, id })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -100,19 +103,7 @@ const _: () = {
 
     impl FromValueOpt for DeletedBankAccount {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = DeletedBankAccountBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "deleted" => b.deleted = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

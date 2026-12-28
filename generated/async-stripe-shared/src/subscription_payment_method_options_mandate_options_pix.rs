@@ -87,15 +87,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(amount), Some(amount_includes_iof), Some(end_date), Some(payment_schedule)) = (
-                self.amount,
-                self.amount_includes_iof.take(),
-                self.end_date.take(),
-                self.payment_schedule.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { amount, amount_includes_iof, end_date, payment_schedule })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    amount_includes_iof: Some(amount_includes_iof),
+                    end_date: Some(end_date),
+                    payment_schedule: Some(payment_schedule),
+                } => Some(Self::Out { amount, amount_includes_iof, end_date, payment_schedule }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -116,20 +119,7 @@ const _: () = {
 
     impl FromValueOpt for SubscriptionPaymentMethodOptionsMandateOptionsPix {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SubscriptionPaymentMethodOptionsMandateOptionsPixBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "amount_includes_iof" => b.amount_includes_iof = FromValueOpt::from_value(v),
-                    "end_date" => b.end_date = FromValueOpt::from_value(v),
-                    "payment_schedule" => b.payment_schedule = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

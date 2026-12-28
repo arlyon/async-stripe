@@ -69,10 +69,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(business), Some(individual)) = (self.business, self.individual) else {
-                return None;
-            };
-            Some(Self::Out { business, individual })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { business: Some(business), individual: Some(individual) } => {
+                    Some(Self::Out { business, individual })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -93,18 +98,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentPagesCheckoutSessionNameCollection {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentPagesCheckoutSessionNameCollectionBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "business" => b.business = FromValueOpt::from_value(v),
-                    "individual" => b.individual = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

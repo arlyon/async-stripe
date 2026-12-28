@@ -88,17 +88,20 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(features), Some(id), Some(livemode), Some(name), Some(status), Some(type_)) = (
-                self.features.take(),
-                self.id.take(),
-                self.livemode,
-                self.name.take(),
-                self.status.take(),
-                self.type_.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { features, id, livemode, name, status, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    features: Some(features),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    name: Some(name),
+                    status: Some(status),
+                    type_: Some(type_),
+                } => Some(Self::Out { features, id, livemode, name, status, type_ }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -119,22 +122,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingPhysicalBundle {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingPhysicalBundleBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "features" => b.features = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "name" => b.name = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

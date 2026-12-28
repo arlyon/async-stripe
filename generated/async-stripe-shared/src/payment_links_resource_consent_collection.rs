@@ -84,14 +84,19 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(payment_method_reuse_agreement), Some(promotions), Some(terms_of_service)) = (
-                self.payment_method_reuse_agreement.take(),
-                self.promotions.take(),
-                self.terms_of_service.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { payment_method_reuse_agreement, promotions, terms_of_service })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    payment_method_reuse_agreement: Some(payment_method_reuse_agreement),
+                    promotions: Some(promotions),
+                    terms_of_service: Some(terms_of_service),
+                } => {
+                    Some(Self::Out { payment_method_reuse_agreement, promotions, terms_of_service })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -112,21 +117,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentLinksResourceConsentCollection {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentLinksResourceConsentCollectionBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "payment_method_reuse_agreement" => {
-                        b.payment_method_reuse_agreement = FromValueOpt::from_value(v)
-                    }
-                    "promotions" => b.promotions = FromValueOpt::from_value(v),
-                    "terms_of_service" => b.terms_of_service = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

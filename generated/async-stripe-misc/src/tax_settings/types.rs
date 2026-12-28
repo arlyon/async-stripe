@@ -93,23 +93,19 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(defaults),
-                Some(head_office),
-                Some(livemode),
-                Some(status),
-                Some(status_details),
-            ) = (
-                self.defaults.take(),
-                self.head_office.take(),
-                self.livemode,
-                self.status.take(),
-                self.status_details.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { defaults, head_office, livemode, status, status_details })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    defaults: Some(defaults),
+                    head_office: Some(head_office),
+                    livemode: Some(livemode),
+                    status: Some(status),
+                    status_details: Some(status_details),
+                } => Some(Self::Out { defaults, head_office, livemode, status, status_details }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -130,21 +126,7 @@ const _: () = {
 
     impl FromValueOpt for TaxSettings {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TaxSettingsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "defaults" => b.defaults = FromValueOpt::from_value(v),
-                    "head_office" => b.head_office = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "status_details" => b.status_details = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -69,10 +69,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(customer_acceptance),) = (self.customer_acceptance.take(),) else {
-                return None;
-            };
-            Some(Self::Out { customer_acceptance })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { customer_acceptance: Some(customer_acceptance) } => {
+                    Some(Self::Out { customer_acceptance })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -93,17 +98,7 @@ const _: () = {
 
     impl FromValueOpt for ConfirmationTokensResourceMandateData {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ConfirmationTokensResourceMandateDataBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "customer_acceptance" => b.customer_acceptance = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

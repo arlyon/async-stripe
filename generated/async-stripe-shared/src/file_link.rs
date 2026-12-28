@@ -107,29 +107,31 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(created),
-                Some(expired),
-                Some(expires_at),
-                Some(file),
-                Some(id),
-                Some(livemode),
-                Some(metadata),
-                Some(url),
-            ) = (
-                self.created,
-                self.expired,
-                self.expires_at,
-                self.file.take(),
-                self.id.take(),
-                self.livemode,
-                self.metadata.take(),
-                self.url.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { created, expired, expires_at, file, id, livemode, metadata, url })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    created: Some(created),
+                    expired: Some(expired),
+                    expires_at: Some(expires_at),
+                    file: Some(file),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    url: Some(url),
+                } => Some(Self::Out {
+                    created,
+                    expired,
+                    expires_at,
+                    file,
+                    id,
+                    livemode,
+                    metadata,
+                    url,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -150,24 +152,7 @@ const _: () = {
 
     impl FromValueOpt for FileLink {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = FileLinkBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "expired" => b.expired = FromValueOpt::from_value(v),
-                    "expires_at" => b.expires_at = FromValueOpt::from_value(v),
-                    "file" => b.file = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "url" => b.url = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -80,14 +80,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(address_line1_check), Some(address_postal_code_check), Some(cvc_check)) = (
-                self.address_line1_check.take(),
-                self.address_postal_code_check.take(),
-                self.cvc_check.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { address_line1_check, address_postal_code_check, cvc_check })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    address_line1_check: Some(address_line1_check),
+                    address_postal_code_check: Some(address_postal_code_check),
+                    cvc_check: Some(cvc_check),
+                } => Some(Self::Out { address_line1_check, address_postal_code_check, cvc_check }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -108,21 +111,7 @@ const _: () = {
 
     impl FromValueOpt for InsightsResourcesPaymentEvaluationSucceededCard {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = InsightsResourcesPaymentEvaluationSucceededCardBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "address_line1_check" => b.address_line1_check = FromValueOpt::from_value(v),
-                    "address_postal_code_check" => {
-                        b.address_postal_code_check = FromValueOpt::from_value(v)
-                    }
-                    "cvc_check" => b.cvc_check = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

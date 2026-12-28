@@ -73,12 +73,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(display_name), Some(timezone)) =
-                (self.display_name.take(), self.timezone.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { display_name, timezone })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { display_name: Some(display_name), timezone: Some(timezone) } => {
+                    Some(Self::Out { display_name, timezone })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -99,18 +102,7 @@ const _: () = {
 
     impl FromValueOpt for AccountDashboardSettings {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = AccountDashboardSettingsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "display_name" => b.display_name = FromValueOpt::from_value(v),
-                    "timezone" => b.timezone = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

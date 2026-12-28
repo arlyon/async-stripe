@@ -82,15 +82,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(accessible), Some(in_development), Some(restricted), Some(type_)) = (
-                self.accessible,
-                self.in_development.take(),
-                self.restricted.take(),
-                self.type_.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { accessible, in_development, restricted, type_ })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    accessible: Some(accessible),
+                    in_development: Some(in_development),
+                    restricted: Some(restricted),
+                    type_: Some(type_),
+                } => Some(Self::Out { accessible, in_development, restricted, type_ }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -111,20 +114,7 @@ const _: () = {
 
     impl FromValueOpt for AccountPaypaySiteSettings {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = AccountPaypaySiteSettingsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "accessible" => b.accessible = FromValueOpt::from_value(v),
-                    "in_development" => b.in_development = FromValueOpt::from_value(v),
-                    "restricted" => b.restricted = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

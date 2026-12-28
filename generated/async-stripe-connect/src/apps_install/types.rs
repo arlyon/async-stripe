@@ -156,62 +156,47 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(account),
-                Some(app),
-                Some(approval_required),
-                Some(auth_code),
-                Some(channel),
-                Some(content_security_policy_granted),
-                Some(content_security_policy_pending),
-                Some(created),
-                Some(created_by),
-                Some(endpoints_granted),
-                Some(endpoints_pending),
-                Some(id),
-                Some(livemode),
-                Some(permissions_granted),
-                Some(permissions_pending),
-                Some(status),
-            ) = (
-                self.account.take(),
-                self.app.take(),
-                self.approval_required,
-                self.auth_code.take(),
-                self.channel.take(),
-                self.content_security_policy_granted.take(),
-                self.content_security_policy_pending.take(),
-                self.created,
-                self.created_by.take(),
-                self.endpoints_granted.take(),
-                self.endpoints_pending.take(),
-                self.id.take(),
-                self.livemode,
-                self.permissions_granted.take(),
-                self.permissions_pending.take(),
-                self.status.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                account,
-                app,
-                approval_required,
-                auth_code,
-                channel,
-                content_security_policy_granted,
-                content_security_policy_pending,
-                created,
-                created_by,
-                endpoints_granted,
-                endpoints_pending,
-                id,
-                livemode,
-                permissions_granted,
-                permissions_pending,
-                status,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    account: Some(account),
+                    app: Some(app),
+                    approval_required: Some(approval_required),
+                    auth_code: Some(auth_code),
+                    channel: Some(channel),
+                    content_security_policy_granted: Some(content_security_policy_granted),
+                    content_security_policy_pending: Some(content_security_policy_pending),
+                    created: Some(created),
+                    created_by: Some(created_by),
+                    endpoints_granted: Some(endpoints_granted),
+                    endpoints_pending: Some(endpoints_pending),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    permissions_granted: Some(permissions_granted),
+                    permissions_pending: Some(permissions_pending),
+                    status: Some(status),
+                } => Some(Self::Out {
+                    account,
+                    app,
+                    approval_required,
+                    auth_code,
+                    channel,
+                    content_security_policy_granted,
+                    content_security_policy_pending,
+                    created,
+                    created_by,
+                    endpoints_granted,
+                    endpoints_pending,
+                    id,
+                    livemode,
+                    permissions_granted,
+                    permissions_pending,
+                    status,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -232,36 +217,7 @@ const _: () = {
 
     impl FromValueOpt for AppsInstall {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = AppsInstallBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "account" => b.account = FromValueOpt::from_value(v),
-                    "app" => b.app = FromValueOpt::from_value(v),
-                    "approval_required" => b.approval_required = FromValueOpt::from_value(v),
-                    "auth_code" => b.auth_code = FromValueOpt::from_value(v),
-                    "channel" => b.channel = FromValueOpt::from_value(v),
-                    "content_security_policy_granted" => {
-                        b.content_security_policy_granted = FromValueOpt::from_value(v)
-                    }
-                    "content_security_policy_pending" => {
-                        b.content_security_policy_pending = FromValueOpt::from_value(v)
-                    }
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "created_by" => b.created_by = FromValueOpt::from_value(v),
-                    "endpoints_granted" => b.endpoints_granted = FromValueOpt::from_value(v),
-                    "endpoints_pending" => b.endpoints_pending = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "permissions_granted" => b.permissions_granted = FromValueOpt::from_value(v),
-                    "permissions_pending" => b.permissions_pending = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

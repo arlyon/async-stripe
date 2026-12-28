@@ -74,12 +74,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(adjustable_quantity), Some(price), Some(quantity)) =
-                (self.adjustable_quantity, self.price.take(), self.quantity)
-            else {
-                return None;
-            };
-            Some(Self::Out { adjustable_quantity, price, quantity })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    adjustable_quantity: Some(adjustable_quantity),
+                    price: Some(price),
+                    quantity: Some(quantity),
+                } => Some(Self::Out { adjustable_quantity, price, quantity }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -100,19 +105,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentPagesCheckoutSessionOptionalItem {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentPagesCheckoutSessionOptionalItemBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "adjustable_quantity" => b.adjustable_quantity = FromValueOpt::from_value(v),
-                    "price" => b.price = FromValueOpt::from_value(v),
-                    "quantity" => b.quantity = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

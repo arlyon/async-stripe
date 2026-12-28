@@ -71,11 +71,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(case_id), Some(reason_code)) = (self.case_id.take(), self.reason_code.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { case_id, reason_code })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { case_id: Some(case_id), reason_code: Some(reason_code) } => {
+                    Some(Self::Out { case_id, reason_code })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -96,18 +100,7 @@ const _: () = {
 
     impl FromValueOpt for DisputePaymentMethodDetailsPaypal {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = DisputePaymentMethodDetailsPaypalBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "case_id" => b.case_id = FromValueOpt::from_value(v),
-                    "reason_code" => b.reason_code = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

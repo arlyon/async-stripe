@@ -102,29 +102,31 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(aba),
-                Some(iban),
-                Some(sort_code),
-                Some(spei),
-                Some(supported_networks),
-                Some(swift),
-                Some(type_),
-                Some(zengin),
-            ) = (
-                self.aba.take(),
-                self.iban.take(),
-                self.sort_code.take(),
-                self.spei.take(),
-                self.supported_networks.take(),
-                self.swift.take(),
-                self.type_.take(),
-                self.zengin.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { aba, iban, sort_code, spei, supported_networks, swift, type_, zengin })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    aba: Some(aba),
+                    iban: Some(iban),
+                    sort_code: Some(sort_code),
+                    spei: Some(spei),
+                    supported_networks: Some(supported_networks),
+                    swift: Some(swift),
+                    type_: Some(type_),
+                    zengin: Some(zengin),
+                } => Some(Self::Out {
+                    aba,
+                    iban,
+                    sort_code,
+                    spei,
+                    supported_networks,
+                    swift,
+                    type_,
+                    zengin,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -145,24 +147,7 @@ const _: () = {
 
     impl FromValueOpt for FundingInstructionsBankTransferFinancialAddress {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = FundingInstructionsBankTransferFinancialAddressBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "aba" => b.aba = FromValueOpt::from_value(v),
-                    "iban" => b.iban = FromValueOpt::from_value(v),
-                    "sort_code" => b.sort_code = FromValueOpt::from_value(v),
-                    "spei" => b.spei = FromValueOpt::from_value(v),
-                    "supported_networks" => b.supported_networks = FromValueOpt::from_value(v),
-                    "swift" => b.swift = FromValueOpt::from_value(v),
-                    "type" => b.type_ = FromValueOpt::from_value(v),
-                    "zengin" => b.zengin = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

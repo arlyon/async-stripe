@@ -111,38 +111,31 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(customer_account_id),
-                Some(customer_device_fingerprint),
-                Some(customer_device_id),
-                Some(customer_email_address),
-                Some(customer_purchase_ip),
-                Some(merchandise_or_services),
-                Some(product_description),
-                Some(shipping_address),
-            ) = (
-                self.customer_account_id.take(),
-                self.customer_device_fingerprint.take(),
-                self.customer_device_id.take(),
-                self.customer_email_address.take(),
-                self.customer_purchase_ip.take(),
-                self.merchandise_or_services.take(),
-                self.product_description.take(),
-                self.shipping_address.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                customer_account_id,
-                customer_device_fingerprint,
-                customer_device_id,
-                customer_email_address,
-                customer_purchase_ip,
-                merchandise_or_services,
-                product_description,
-                shipping_address,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    customer_account_id: Some(customer_account_id),
+                    customer_device_fingerprint: Some(customer_device_fingerprint),
+                    customer_device_id: Some(customer_device_id),
+                    customer_email_address: Some(customer_email_address),
+                    customer_purchase_ip: Some(customer_purchase_ip),
+                    merchandise_or_services: Some(merchandise_or_services),
+                    product_description: Some(product_description),
+                    shipping_address: Some(shipping_address),
+                } => Some(Self::Out {
+                    customer_account_id,
+                    customer_device_fingerprint,
+                    customer_device_id,
+                    customer_email_address,
+                    customer_purchase_ip,
+                    merchandise_or_services,
+                    product_description,
+                    shipping_address,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -163,30 +156,7 @@ const _: () = {
 
     impl FromValueOpt for DisputeVisaCompellingEvidence3DisputedTransaction {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = DisputeVisaCompellingEvidence3DisputedTransactionBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "customer_account_id" => b.customer_account_id = FromValueOpt::from_value(v),
-                    "customer_device_fingerprint" => {
-                        b.customer_device_fingerprint = FromValueOpt::from_value(v)
-                    }
-                    "customer_device_id" => b.customer_device_id = FromValueOpt::from_value(v),
-                    "customer_email_address" => {
-                        b.customer_email_address = FromValueOpt::from_value(v)
-                    }
-                    "customer_purchase_ip" => b.customer_purchase_ip = FromValueOpt::from_value(v),
-                    "merchandise_or_services" => {
-                        b.merchandise_or_services = FromValueOpt::from_value(v)
-                    }
-                    "product_description" => b.product_description = FromValueOpt::from_value(v),
-                    "shipping_address" => b.shipping_address = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

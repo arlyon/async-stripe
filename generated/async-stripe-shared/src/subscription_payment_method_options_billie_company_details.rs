@@ -98,29 +98,25 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(registered_address),
-                Some(registered_name),
-                Some(registration_number),
-                Some(registration_type),
-                Some(vat),
-            ) = (
-                self.registered_address.take(),
-                self.registered_name.take(),
-                self.registration_number.take(),
-                self.registration_type.take(),
-                self.vat.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                registered_address,
-                registered_name,
-                registration_number,
-                registration_type,
-                vat,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    registered_address: Some(registered_address),
+                    registered_name: Some(registered_name),
+                    registration_number: Some(registration_number),
+                    registration_type: Some(registration_type),
+                    vat: Some(vat),
+                } => Some(Self::Out {
+                    registered_address,
+                    registered_name,
+                    registration_number,
+                    registration_type,
+                    vat,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -141,22 +137,7 @@ const _: () = {
 
     impl FromValueOpt for SubscriptionPaymentMethodOptionsBillieCompanyDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b =
-                SubscriptionPaymentMethodOptionsBillieCompanyDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "registered_address" => b.registered_address = FromValueOpt::from_value(v),
-                    "registered_name" => b.registered_name = FromValueOpt::from_value(v),
-                    "registration_number" => b.registration_number = FromValueOpt::from_value(v),
-                    "registration_type" => b.registration_type = FromValueOpt::from_value(v),
-                    "vat" => b.vat = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

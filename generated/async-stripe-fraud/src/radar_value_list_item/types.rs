@@ -99,25 +99,20 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(created),
-                Some(created_by),
-                Some(id),
-                Some(livemode),
-                Some(value),
-                Some(value_list),
-            ) = (
-                self.created,
-                self.created_by.take(),
-                self.id.take(),
-                self.livemode,
-                self.value.take(),
-                self.value_list.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out { created, created_by, id, livemode, value, value_list })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    created: Some(created),
+                    created_by: Some(created_by),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    value: Some(value),
+                    value_list: Some(value_list),
+                } => Some(Self::Out { created, created_by, id, livemode, value, value_list }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -138,22 +133,7 @@ const _: () = {
 
     impl FromValueOpt for RadarValueListItem {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = RadarValueListItemBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "created_by" => b.created_by = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "value" => b.value = FromValueOpt::from_value(v),
-                    "value_list" => b.value_list = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

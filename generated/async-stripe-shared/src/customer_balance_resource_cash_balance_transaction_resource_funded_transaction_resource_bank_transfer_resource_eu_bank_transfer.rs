@@ -80,16 +80,16 @@ sender_name: Some(None),
     }
 
     fn take_out(&mut self) -> Option<Self::Out> {
-        let (Some(bic),
-Some(iban_last4),
-Some(sender_name),
-) = (self.bic.take(),
-self.iban_last4.take(),
-self.sender_name.take(),
-) else {
-            return None;
-        };
-        Some(Self::Out { bic,iban_last4,sender_name })
+        match core::mem::replace(self, Self::deser_default()) {
+                Self { bic: Some(bic),
+iban_last4: Some(iban_last4),
+sender_name: Some(sender_name),
+ } => Some(Self::Out { bic,iban_last4,sender_name }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
     }
 }
 
@@ -110,19 +110,7 @@ self.sender_name.take(),
 
     impl FromValueOpt for CustomerBalanceResourceCashBalanceTransactionResourceFundedTransactionResourceBankTransferResourceEuBankTransfer {
     fn from_value(v: Value) -> Option<Self> {
-        let Value::Object(obj) = v else {
-            return None;
-        };
-        let mut b = CustomerBalanceResourceCashBalanceTransactionResourceFundedTransactionResourceBankTransferResourceEuBankTransferBuilder::deser_default();
-        for (k, v) in obj {
-            match k.as_str() {
-            "bic" => b.bic = FromValueOpt::from_value(v),
-            "iban_last4" => b.iban_last4 = FromValueOpt::from_value(v),
-            "sender_name" => b.sender_name = FromValueOpt::from_value(v),
-                _ => {}
-            }
-        }
-        b.take_out()
+        stripe_types::miniserde_helpers::from_value_via_deserialize(v)
     }
 }
 };

@@ -91,29 +91,25 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(custom_mandate_url),
-                Some(default_for),
-                Some(interval_description),
-                Some(payment_schedule),
-                Some(transaction_type),
-            ) = (
-                self.custom_mandate_url.take(),
-                self.default_for.take(),
-                self.interval_description.take(),
-                self.payment_schedule.take(),
-                self.transaction_type.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                custom_mandate_url,
-                default_for,
-                interval_description,
-                payment_schedule,
-                transaction_type,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    custom_mandate_url: Some(custom_mandate_url),
+                    default_for: Some(default_for),
+                    interval_description: Some(interval_description),
+                    payment_schedule: Some(payment_schedule),
+                    transaction_type: Some(transaction_type),
+                } => Some(Self::Out {
+                    custom_mandate_url,
+                    default_for,
+                    interval_description,
+                    payment_schedule,
+                    transaction_type,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -134,21 +130,7 @@ const _: () = {
 
     impl FromValueOpt for CheckoutAcssDebitMandateOptions {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = CheckoutAcssDebitMandateOptionsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "custom_mandate_url" => b.custom_mandate_url = FromValueOpt::from_value(v),
-                    "default_for" => b.default_for = FromValueOpt::from_value(v),
-                    "interval_description" => b.interval_description = FromValueOpt::from_value(v),
-                    "payment_schedule" => b.payment_schedule = FromValueOpt::from_value(v),
-                    "transaction_type" => b.transaction_type = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

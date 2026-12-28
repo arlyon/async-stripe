@@ -86,26 +86,23 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(allowed_types),
-                Some(require_id_number),
-                Some(require_live_capture),
-                Some(require_matching_selfie),
-            ) = (
-                self.allowed_types.take(),
-                self.require_id_number,
-                self.require_live_capture,
-                self.require_matching_selfie,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                allowed_types,
-                require_id_number,
-                require_live_capture,
-                require_matching_selfie,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    allowed_types: Some(allowed_types),
+                    require_id_number: Some(require_id_number),
+                    require_live_capture: Some(require_live_capture),
+                    require_matching_selfie: Some(require_matching_selfie),
+                } => Some(Self::Out {
+                    allowed_types,
+                    require_id_number,
+                    require_live_capture,
+                    require_matching_selfie,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -126,22 +123,7 @@ const _: () = {
 
     impl FromValueOpt for GelatoSessionDocumentOptions {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = GelatoSessionDocumentOptionsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "allowed_types" => b.allowed_types = FromValueOpt::from_value(v),
-                    "require_id_number" => b.require_id_number = FromValueOpt::from_value(v),
-                    "require_live_capture" => b.require_live_capture = FromValueOpt::from_value(v),
-                    "require_matching_selfie" => {
-                        b.require_matching_selfie = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

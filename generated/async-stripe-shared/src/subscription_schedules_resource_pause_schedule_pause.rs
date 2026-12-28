@@ -75,12 +75,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(pause_at), Some(settings), Some(status)) =
-                (self.pause_at, self.settings.take(), self.status.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { pause_at, settings, status })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    pause_at: Some(pause_at),
+                    settings: Some(settings),
+                    status: Some(status),
+                } => Some(Self::Out { pause_at, settings, status }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -101,19 +106,7 @@ const _: () = {
 
     impl FromValueOpt for SubscriptionSchedulesResourcePauseSchedulePause {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SubscriptionSchedulesResourcePauseSchedulePauseBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "pause_at" => b.pause_at = FromValueOpt::from_value(v),
-                    "settings" => b.settings = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

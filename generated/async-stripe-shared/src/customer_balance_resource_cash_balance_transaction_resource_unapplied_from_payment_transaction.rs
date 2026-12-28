@@ -80,12 +80,14 @@ const _: () = {
     }
 
     fn take_out(&mut self) -> Option<Self::Out> {
-        let (Some(payment_intent),
-) = (self.payment_intent.take(),
-) else {
-            return None;
-        };
-        Some(Self::Out { payment_intent })
+        match core::mem::replace(self, Self::deser_default()) {
+                Self { payment_intent: Some(payment_intent),
+ } => Some(Self::Out { payment_intent }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
     }
 }
 
@@ -110,17 +112,7 @@ const _: () = {
         for CustomerBalanceResourceCashBalanceTransactionResourceUnappliedFromPaymentTransaction
     {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = CustomerBalanceResourceCashBalanceTransactionResourceUnappliedFromPaymentTransactionBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "payment_intent" => b.payment_intent = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -1,3 +1,6 @@
+/// Legacy ReceivedCredits are part of the v1 version of Treasury for platforms and do not support many of the features introduced in [Treasury for platforms v2](https://docs.stripe.com/treasury/connect).
+/// Use [Received Credits](https://docs.stripe.com/api/v2/money-management/received-credits?api-version=preview) instead of building a new v1 integration.
+///
 /// ReceivedCredits represent funds sent to a [FinancialAccount](https://docs.stripe.com/api#financial_accounts) (for example, via ACH or wire).
 /// These money movements are not initiated from the FinancialAccount.
 #[derive(Clone)]
@@ -149,59 +152,45 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount),
-                Some(created),
-                Some(currency),
-                Some(description),
-                Some(failure_code),
-                Some(financial_account),
-                Some(hosted_regulatory_receipt_url),
-                Some(id),
-                Some(initiating_payment_method_details),
-                Some(linked_flows),
-                Some(livemode),
-                Some(network),
-                Some(reversal_details),
-                Some(status),
-                Some(transaction),
-            ) = (
-                self.amount,
-                self.created,
-                self.currency.take(),
-                self.description.take(),
-                self.failure_code.take(),
-                self.financial_account.take(),
-                self.hosted_regulatory_receipt_url.take(),
-                self.id.take(),
-                self.initiating_payment_method_details.take(),
-                self.linked_flows.take(),
-                self.livemode,
-                self.network.take(),
-                self.reversal_details.take(),
-                self.status.take(),
-                self.transaction.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount,
-                created,
-                currency,
-                description,
-                failure_code,
-                financial_account,
-                hosted_regulatory_receipt_url,
-                id,
-                initiating_payment_method_details,
-                linked_flows,
-                livemode,
-                network,
-                reversal_details,
-                status,
-                transaction,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    created: Some(created),
+                    currency: Some(currency),
+                    description: Some(description),
+                    failure_code: Some(failure_code),
+                    financial_account: Some(financial_account),
+                    hosted_regulatory_receipt_url: Some(hosted_regulatory_receipt_url),
+                    id: Some(id),
+                    initiating_payment_method_details: Some(initiating_payment_method_details),
+                    linked_flows: Some(linked_flows),
+                    livemode: Some(livemode),
+                    network: Some(network),
+                    reversal_details: Some(reversal_details),
+                    status: Some(status),
+                    transaction: Some(transaction),
+                } => Some(Self::Out {
+                    amount,
+                    created,
+                    currency,
+                    description,
+                    failure_code,
+                    financial_account,
+                    hosted_regulatory_receipt_url,
+                    id,
+                    initiating_payment_method_details,
+                    linked_flows,
+                    livemode,
+                    network,
+                    reversal_details,
+                    status,
+                    transaction,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -222,35 +211,7 @@ const _: () = {
 
     impl FromValueOpt for TreasuryReceivedCredit {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = TreasuryReceivedCreditBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "failure_code" => b.failure_code = FromValueOpt::from_value(v),
-                    "financial_account" => b.financial_account = FromValueOpt::from_value(v),
-                    "hosted_regulatory_receipt_url" => {
-                        b.hosted_regulatory_receipt_url = FromValueOpt::from_value(v)
-                    }
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "initiating_payment_method_details" => {
-                        b.initiating_payment_method_details = FromValueOpt::from_value(v)
-                    }
-                    "linked_flows" => b.linked_flows = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "network" => b.network = FromValueOpt::from_value(v),
-                    "reversal_details" => b.reversal_details = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "transaction" => b.transaction = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

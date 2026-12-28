@@ -116,41 +116,33 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount),
-                Some(amount_type),
-                Some(description),
-                Some(end_date),
-                Some(interval),
-                Some(interval_count),
-                Some(reference),
-                Some(start_date),
-                Some(supported_types),
-            ) = (
-                self.amount,
-                self.amount_type.take(),
-                self.description.take(),
-                self.end_date,
-                self.interval.take(),
-                self.interval_count,
-                self.reference.take(),
-                self.start_date,
-                self.supported_types.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount,
-                amount_type,
-                description,
-                end_date,
-                interval,
-                interval_count,
-                reference,
-                start_date,
-                supported_types,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    amount_type: Some(amount_type),
+                    description: Some(description),
+                    end_date: Some(end_date),
+                    interval: Some(interval),
+                    interval_count: Some(interval_count),
+                    reference: Some(reference),
+                    start_date: Some(start_date),
+                    supported_types: Some(supported_types),
+                } => Some(Self::Out {
+                    amount,
+                    amount_type,
+                    description,
+                    end_date,
+                    interval,
+                    interval_count,
+                    reference,
+                    start_date,
+                    supported_types,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -171,25 +163,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentMethodOptionsCardMandateOptions {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentMethodOptionsCardMandateOptionsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "amount_type" => b.amount_type = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "end_date" => b.end_date = FromValueOpt::from_value(v),
-                    "interval" => b.interval = FromValueOpt::from_value(v),
-                    "interval_count" => b.interval_count = FromValueOpt::from_value(v),
-                    "reference" => b.reference = FromValueOpt::from_value(v),
-                    "start_date" => b.start_date = FromValueOpt::from_value(v),
-                    "supported_types" => b.supported_types = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

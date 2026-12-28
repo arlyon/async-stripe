@@ -117,41 +117,33 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(billing_cycle_anchor),
-                Some(cancel_at_period_end),
-                Some(discount),
-                Some(discounts),
-                Some(expires_at),
-                Some(metadata),
-                Some(subscription_items),
-                Some(trial_end),
-                Some(trial_from_plan),
-            ) = (
-                self.billing_cycle_anchor,
-                self.cancel_at_period_end,
-                self.discount.take(),
-                self.discounts.take(),
-                self.expires_at,
-                self.metadata.take(),
-                self.subscription_items.take(),
-                self.trial_end,
-                self.trial_from_plan,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                billing_cycle_anchor,
-                cancel_at_period_end,
-                discount,
-                discounts,
-                expires_at,
-                metadata,
-                subscription_items,
-                trial_end,
-                trial_from_plan,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    billing_cycle_anchor: Some(billing_cycle_anchor),
+                    cancel_at_period_end: Some(cancel_at_period_end),
+                    discount: Some(discount),
+                    discounts: Some(discounts),
+                    expires_at: Some(expires_at),
+                    metadata: Some(metadata),
+                    subscription_items: Some(subscription_items),
+                    trial_end: Some(trial_end),
+                    trial_from_plan: Some(trial_from_plan),
+                } => Some(Self::Out {
+                    billing_cycle_anchor,
+                    cancel_at_period_end,
+                    discount,
+                    discounts,
+                    expires_at,
+                    metadata,
+                    subscription_items,
+                    trial_end,
+                    trial_from_plan,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -172,25 +164,7 @@ const _: () = {
 
     impl FromValueOpt for SubscriptionsResourcePendingUpdate {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SubscriptionsResourcePendingUpdateBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "billing_cycle_anchor" => b.billing_cycle_anchor = FromValueOpt::from_value(v),
-                    "cancel_at_period_end" => b.cancel_at_period_end = FromValueOpt::from_value(v),
-                    "discount" => b.discount = FromValueOpt::from_value(v),
-                    "discounts" => b.discounts = FromValueOpt::from_value(v),
-                    "expires_at" => b.expires_at = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "subscription_items" => b.subscription_items = FromValueOpt::from_value(v),
-                    "trial_end" => b.trial_end = FromValueOpt::from_value(v),
-                    "trial_from_plan" => b.trial_from_plan = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

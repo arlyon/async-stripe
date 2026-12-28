@@ -41,6 +41,7 @@ pub struct LegalEntityCompany {
     pub ownership_exemption_reason: Option<LegalEntityCompanyOwnershipExemptionReason>,
     /// The company's phone number (used for verification).
     pub phone: Option<String>,
+    pub physical_address: Option<stripe_shared::Address>,
     pub principal_place_of_business: Option<stripe_shared::Address>,
     pub registration_date: Option<stripe_shared::LegalEntityRegistrationDate>,
     /// This hash is used to attest that the representative is authorized to act as the representative of their legal entity.
@@ -82,6 +83,7 @@ pub struct LegalEntityCompanyBuilder {
     ownership_declaration: Option<Option<stripe_shared::LegalEntityUboDeclaration>>,
     ownership_exemption_reason: Option<Option<LegalEntityCompanyOwnershipExemptionReason>>,
     phone: Option<Option<String>>,
+    physical_address: Option<Option<stripe_shared::Address>>,
     principal_place_of_business: Option<Option<stripe_shared::Address>>,
     registration_date: Option<Option<stripe_shared::LegalEntityRegistrationDate>>,
     representative_declaration: Option<Option<stripe_shared::LegalEntityRepresentativeDeclaration>>,
@@ -152,6 +154,7 @@ const _: () = {
                     Deserialize::begin(&mut self.ownership_exemption_reason)
                 }
                 "phone" => Deserialize::begin(&mut self.phone),
+                "physical_address" => Deserialize::begin(&mut self.physical_address),
                 "principal_place_of_business" => {
                     Deserialize::begin(&mut self.principal_place_of_business)
                 }
@@ -186,6 +189,7 @@ const _: () = {
                 ownership_declaration: Some(None),
                 ownership_exemption_reason: Some(None),
                 phone: Some(None),
+                physical_address: Some(None),
                 principal_place_of_business: Some(None),
                 registration_date: Some(None),
                 representative_declaration: Some(None),
@@ -198,86 +202,65 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(address),
-                Some(address_kana),
-                Some(address_kanji),
-                Some(administrative_address),
-                Some(directors_provided),
-                Some(directorship_declaration),
-                Some(executives_provided),
-                Some(export_license_id),
-                Some(export_purpose_code),
-                Some(name),
-                Some(name_kana),
-                Some(name_kanji),
-                Some(owners_provided),
-                Some(ownership_declaration),
-                Some(ownership_exemption_reason),
-                Some(phone),
-                Some(principal_place_of_business),
-                Some(registration_date),
-                Some(representative_declaration),
-                Some(structure),
-                Some(tax_id_provided),
-                Some(tax_id_registrar),
-                Some(vat_id_provided),
-                Some(verification),
-            ) = (
-                self.address.take(),
-                self.address_kana.take(),
-                self.address_kanji.take(),
-                self.administrative_address.take(),
-                self.directors_provided,
-                self.directorship_declaration.take(),
-                self.executives_provided,
-                self.export_license_id.take(),
-                self.export_purpose_code.take(),
-                self.name.take(),
-                self.name_kana.take(),
-                self.name_kanji.take(),
-                self.owners_provided,
-                self.ownership_declaration.take(),
-                self.ownership_exemption_reason.take(),
-                self.phone.take(),
-                self.principal_place_of_business.take(),
-                self.registration_date,
-                self.representative_declaration.take(),
-                self.structure.take(),
-                self.tax_id_provided,
-                self.tax_id_registrar.take(),
-                self.vat_id_provided,
-                self.verification.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                address,
-                address_kana,
-                address_kanji,
-                administrative_address,
-                directors_provided,
-                directorship_declaration,
-                executives_provided,
-                export_license_id,
-                export_purpose_code,
-                name,
-                name_kana,
-                name_kanji,
-                owners_provided,
-                ownership_declaration,
-                ownership_exemption_reason,
-                phone,
-                principal_place_of_business,
-                registration_date,
-                representative_declaration,
-                structure,
-                tax_id_provided,
-                tax_id_registrar,
-                vat_id_provided,
-                verification,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    address: Some(address),
+                    address_kana: Some(address_kana),
+                    address_kanji: Some(address_kanji),
+                    administrative_address: Some(administrative_address),
+                    directors_provided: Some(directors_provided),
+                    directorship_declaration: Some(directorship_declaration),
+                    executives_provided: Some(executives_provided),
+                    export_license_id: Some(export_license_id),
+                    export_purpose_code: Some(export_purpose_code),
+                    name: Some(name),
+                    name_kana: Some(name_kana),
+                    name_kanji: Some(name_kanji),
+                    owners_provided: Some(owners_provided),
+                    ownership_declaration: Some(ownership_declaration),
+                    ownership_exemption_reason: Some(ownership_exemption_reason),
+                    phone: Some(phone),
+                    physical_address: Some(physical_address),
+                    principal_place_of_business: Some(principal_place_of_business),
+                    registration_date: Some(registration_date),
+                    representative_declaration: Some(representative_declaration),
+                    structure: Some(structure),
+                    tax_id_provided: Some(tax_id_provided),
+                    tax_id_registrar: Some(tax_id_registrar),
+                    vat_id_provided: Some(vat_id_provided),
+                    verification: Some(verification),
+                } => Some(Self::Out {
+                    address,
+                    address_kana,
+                    address_kanji,
+                    administrative_address,
+                    directors_provided,
+                    directorship_declaration,
+                    executives_provided,
+                    export_license_id,
+                    export_purpose_code,
+                    name,
+                    name_kana,
+                    name_kanji,
+                    owners_provided,
+                    ownership_declaration,
+                    ownership_exemption_reason,
+                    phone,
+                    physical_address,
+                    principal_place_of_business,
+                    registration_date,
+                    representative_declaration,
+                    structure,
+                    tax_id_provided,
+                    tax_id_registrar,
+                    vat_id_provided,
+                    verification,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -298,52 +281,7 @@ const _: () = {
 
     impl FromValueOpt for LegalEntityCompany {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = LegalEntityCompanyBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "address" => b.address = FromValueOpt::from_value(v),
-                    "address_kana" => b.address_kana = FromValueOpt::from_value(v),
-                    "address_kanji" => b.address_kanji = FromValueOpt::from_value(v),
-                    "administrative_address" => {
-                        b.administrative_address = FromValueOpt::from_value(v)
-                    }
-                    "directors_provided" => b.directors_provided = FromValueOpt::from_value(v),
-                    "directorship_declaration" => {
-                        b.directorship_declaration = FromValueOpt::from_value(v)
-                    }
-                    "executives_provided" => b.executives_provided = FromValueOpt::from_value(v),
-                    "export_license_id" => b.export_license_id = FromValueOpt::from_value(v),
-                    "export_purpose_code" => b.export_purpose_code = FromValueOpt::from_value(v),
-                    "name" => b.name = FromValueOpt::from_value(v),
-                    "name_kana" => b.name_kana = FromValueOpt::from_value(v),
-                    "name_kanji" => b.name_kanji = FromValueOpt::from_value(v),
-                    "owners_provided" => b.owners_provided = FromValueOpt::from_value(v),
-                    "ownership_declaration" => {
-                        b.ownership_declaration = FromValueOpt::from_value(v)
-                    }
-                    "ownership_exemption_reason" => {
-                        b.ownership_exemption_reason = FromValueOpt::from_value(v)
-                    }
-                    "phone" => b.phone = FromValueOpt::from_value(v),
-                    "principal_place_of_business" => {
-                        b.principal_place_of_business = FromValueOpt::from_value(v)
-                    }
-                    "registration_date" => b.registration_date = FromValueOpt::from_value(v),
-                    "representative_declaration" => {
-                        b.representative_declaration = FromValueOpt::from_value(v)
-                    }
-                    "structure" => b.structure = FromValueOpt::from_value(v),
-                    "tax_id_provided" => b.tax_id_provided = FromValueOpt::from_value(v),
-                    "tax_id_registrar" => b.tax_id_registrar = FromValueOpt::from_value(v),
-                    "vat_id_provided" => b.vat_id_provided = FromValueOpt::from_value(v),
-                    "verification" => b.verification = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

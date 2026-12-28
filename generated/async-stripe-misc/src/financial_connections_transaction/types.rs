@@ -122,47 +122,37 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(account),
-                Some(amount),
-                Some(currency),
-                Some(description),
-                Some(id),
-                Some(livemode),
-                Some(status),
-                Some(status_transitions),
-                Some(transacted_at),
-                Some(transaction_refresh),
-                Some(updated),
-            ) = (
-                self.account.take(),
-                self.amount,
-                self.currency.take(),
-                self.description.take(),
-                self.id.take(),
-                self.livemode,
-                self.status.take(),
-                self.status_transitions,
-                self.transacted_at,
-                self.transaction_refresh.take(),
-                self.updated,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                account,
-                amount,
-                currency,
-                description,
-                id,
-                livemode,
-                status,
-                status_transitions,
-                transacted_at,
-                transaction_refresh,
-                updated,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    account: Some(account),
+                    amount: Some(amount),
+                    currency: Some(currency),
+                    description: Some(description),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    status: Some(status),
+                    status_transitions: Some(status_transitions),
+                    transacted_at: Some(transacted_at),
+                    transaction_refresh: Some(transaction_refresh),
+                    updated: Some(updated),
+                } => Some(Self::Out {
+                    account,
+                    amount,
+                    currency,
+                    description,
+                    id,
+                    livemode,
+                    status,
+                    status_transitions,
+                    transacted_at,
+                    transaction_refresh,
+                    updated,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -183,27 +173,7 @@ const _: () = {
 
     impl FromValueOpt for FinancialConnectionsTransaction {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = FinancialConnectionsTransactionBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "account" => b.account = FromValueOpt::from_value(v),
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "description" => b.description = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    "status_transitions" => b.status_transitions = FromValueOpt::from_value(v),
-                    "transacted_at" => b.transacted_at = FromValueOpt::from_value(v),
-                    "transaction_refresh" => b.transaction_refresh = FromValueOpt::from_value(v),
-                    "updated" => b.updated = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -135,50 +135,39 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount),
-                Some(amount_details),
-                Some(approved),
-                Some(authorization_code),
-                Some(created),
-                Some(currency),
-                Some(merchant_amount),
-                Some(merchant_currency),
-                Some(network_risk_score),
-                Some(reason),
-                Some(reason_message),
-                Some(requested_at),
-            ) = (
-                self.amount,
-                self.amount_details,
-                self.approved,
-                self.authorization_code.take(),
-                self.created,
-                self.currency.take(),
-                self.merchant_amount,
-                self.merchant_currency.take(),
-                self.network_risk_score,
-                self.reason.take(),
-                self.reason_message.take(),
-                self.requested_at,
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount,
-                amount_details,
-                approved,
-                authorization_code,
-                created,
-                currency,
-                merchant_amount,
-                merchant_currency,
-                network_risk_score,
-                reason,
-                reason_message,
-                requested_at,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    amount_details: Some(amount_details),
+                    approved: Some(approved),
+                    authorization_code: Some(authorization_code),
+                    created: Some(created),
+                    currency: Some(currency),
+                    merchant_amount: Some(merchant_amount),
+                    merchant_currency: Some(merchant_currency),
+                    network_risk_score: Some(network_risk_score),
+                    reason: Some(reason),
+                    reason_message: Some(reason_message),
+                    requested_at: Some(requested_at),
+                } => Some(Self::Out {
+                    amount,
+                    amount_details,
+                    approved,
+                    authorization_code,
+                    created,
+                    currency,
+                    merchant_amount,
+                    merchant_currency,
+                    network_risk_score,
+                    reason,
+                    reason_message,
+                    requested_at,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -199,28 +188,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingAuthorizationRequest {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingAuthorizationRequestBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "amount_details" => b.amount_details = FromValueOpt::from_value(v),
-                    "approved" => b.approved = FromValueOpt::from_value(v),
-                    "authorization_code" => b.authorization_code = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "merchant_amount" => b.merchant_amount = FromValueOpt::from_value(v),
-                    "merchant_currency" => b.merchant_currency = FromValueOpt::from_value(v),
-                    "network_risk_score" => b.network_risk_score = FromValueOpt::from_value(v),
-                    "reason" => b.reason = FromValueOpt::from_value(v),
-                    "reason_message" => b.reason_message = FromValueOpt::from_value(v),
-                    "requested_at" => b.requested_at = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

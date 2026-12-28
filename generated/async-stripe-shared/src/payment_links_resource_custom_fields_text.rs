@@ -79,12 +79,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(default_value), Some(maximum_length), Some(minimum_length)) =
-                (self.default_value.take(), self.maximum_length, self.minimum_length)
-            else {
-                return None;
-            };
-            Some(Self::Out { default_value, maximum_length, minimum_length })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    default_value: Some(default_value),
+                    maximum_length: Some(maximum_length),
+                    minimum_length: Some(minimum_length),
+                } => Some(Self::Out { default_value, maximum_length, minimum_length }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -105,19 +110,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentLinksResourceCustomFieldsText {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentLinksResourceCustomFieldsTextBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "default_value" => b.default_value = FromValueOpt::from_value(v),
-                    "maximum_length" => b.maximum_length = FromValueOpt::from_value(v),
-                    "minimum_length" => b.minimum_length = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

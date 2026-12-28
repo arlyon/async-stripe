@@ -97,32 +97,27 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(acquirer_bin),
-                Some(acquirer_country),
-                Some(acquirer_merchant_id),
-                Some(mcc),
-                Some(merchant_name),
-                Some(requestor_id),
-            ) = (
-                self.acquirer_bin.take(),
-                self.acquirer_country.take(),
-                self.acquirer_merchant_id.take(),
-                self.mcc.take(),
-                self.merchant_name.take(),
-                self.requestor_id.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                acquirer_bin,
-                acquirer_country,
-                acquirer_merchant_id,
-                mcc,
-                merchant_name,
-                requestor_id,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    acquirer_bin: Some(acquirer_bin),
+                    acquirer_country: Some(acquirer_country),
+                    acquirer_merchant_id: Some(acquirer_merchant_id),
+                    mcc: Some(mcc),
+                    merchant_name: Some(merchant_name),
+                    requestor_id: Some(requestor_id),
+                } => Some(Self::Out {
+                    acquirer_bin,
+                    acquirer_country,
+                    acquirer_merchant_id,
+                    mcc,
+                    merchant_name,
+                    requestor_id,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -143,22 +138,7 @@ const _: () = {
 
     impl FromValueOpt for ThreeDSecureStandaloneResourceAcquirerDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ThreeDSecureStandaloneResourceAcquirerDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "acquirer_bin" => b.acquirer_bin = FromValueOpt::from_value(v),
-                    "acquirer_country" => b.acquirer_country = FromValueOpt::from_value(v),
-                    "acquirer_merchant_id" => b.acquirer_merchant_id = FromValueOpt::from_value(v),
-                    "mcc" => b.mcc = FromValueOpt::from_value(v),
-                    "merchant_name" => b.merchant_name = FromValueOpt::from_value(v),
-                    "requestor_id" => b.requestor_id = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

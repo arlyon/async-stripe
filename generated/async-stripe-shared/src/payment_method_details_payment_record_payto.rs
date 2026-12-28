@@ -84,15 +84,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(bsb_number), Some(last4), Some(mandate), Some(pay_id)) = (
-                self.bsb_number.take(),
-                self.last4.take(),
-                self.mandate.take(),
-                self.pay_id.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { bsb_number, last4, mandate, pay_id })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    bsb_number: Some(bsb_number),
+                    last4: Some(last4),
+                    mandate: Some(mandate),
+                    pay_id: Some(pay_id),
+                } => Some(Self::Out { bsb_number, last4, mandate, pay_id }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -113,20 +116,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentMethodDetailsPaymentRecordPayto {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentMethodDetailsPaymentRecordPaytoBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "bsb_number" => b.bsb_number = FromValueOpt::from_value(v),
-                    "last4" => b.last4 = FromValueOpt::from_value(v),
-                    "mandate" => b.mandate = FromValueOpt::from_value(v),
-                    "pay_id" => b.pay_id = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

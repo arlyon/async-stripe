@@ -116,41 +116,33 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(alias),
-                Some(created),
-                Some(created_by),
-                Some(id),
-                Some(item_type),
-                Some(list_items),
-                Some(livemode),
-                Some(metadata),
-                Some(name),
-            ) = (
-                self.alias.take(),
-                self.created,
-                self.created_by.take(),
-                self.id.take(),
-                self.item_type.take(),
-                self.list_items.take(),
-                self.livemode,
-                self.metadata.take(),
-                self.name.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                alias,
-                created,
-                created_by,
-                id,
-                item_type,
-                list_items,
-                livemode,
-                metadata,
-                name,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    alias: Some(alias),
+                    created: Some(created),
+                    created_by: Some(created_by),
+                    id: Some(id),
+                    item_type: Some(item_type),
+                    list_items: Some(list_items),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    name: Some(name),
+                } => Some(Self::Out {
+                    alias,
+                    created,
+                    created_by,
+                    id,
+                    item_type,
+                    list_items,
+                    livemode,
+                    metadata,
+                    name,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -171,25 +163,7 @@ const _: () = {
 
     impl FromValueOpt for RadarValueList {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = RadarValueListBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "alias" => b.alias = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "created_by" => b.created_by = FromValueOpt::from_value(v),
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "item_type" => b.item_type = FromValueOpt::from_value(v),
-                    "list_items" => b.list_items = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "name" => b.name = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

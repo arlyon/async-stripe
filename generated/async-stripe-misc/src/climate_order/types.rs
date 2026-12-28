@@ -174,77 +174,57 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(amount_fees),
-                Some(amount_subtotal),
-                Some(amount_total),
-                Some(beneficiary),
-                Some(canceled_at),
-                Some(cancellation_reason),
-                Some(certificate),
-                Some(confirmed_at),
-                Some(created),
-                Some(currency),
-                Some(delayed_at),
-                Some(delivered_at),
-                Some(delivery_details),
-                Some(expected_delivery_year),
-                Some(id),
-                Some(livemode),
-                Some(metadata),
-                Some(metric_tons),
-                Some(product),
-                Some(product_substituted_at),
-                Some(status),
-            ) = (
-                self.amount_fees,
-                self.amount_subtotal,
-                self.amount_total,
-                self.beneficiary.take(),
-                self.canceled_at,
-                self.cancellation_reason.take(),
-                self.certificate.take(),
-                self.confirmed_at,
-                self.created,
-                self.currency.take(),
-                self.delayed_at,
-                self.delivered_at,
-                self.delivery_details.take(),
-                self.expected_delivery_year,
-                self.id.take(),
-                self.livemode,
-                self.metadata.take(),
-                self.metric_tons.take(),
-                self.product.take(),
-                self.product_substituted_at,
-                self.status.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                amount_fees,
-                amount_subtotal,
-                amount_total,
-                beneficiary,
-                canceled_at,
-                cancellation_reason,
-                certificate,
-                confirmed_at,
-                created,
-                currency,
-                delayed_at,
-                delivered_at,
-                delivery_details,
-                expected_delivery_year,
-                id,
-                livemode,
-                metadata,
-                metric_tons,
-                product,
-                product_substituted_at,
-                status,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount_fees: Some(amount_fees),
+                    amount_subtotal: Some(amount_subtotal),
+                    amount_total: Some(amount_total),
+                    beneficiary: Some(beneficiary),
+                    canceled_at: Some(canceled_at),
+                    cancellation_reason: Some(cancellation_reason),
+                    certificate: Some(certificate),
+                    confirmed_at: Some(confirmed_at),
+                    created: Some(created),
+                    currency: Some(currency),
+                    delayed_at: Some(delayed_at),
+                    delivered_at: Some(delivered_at),
+                    delivery_details: Some(delivery_details),
+                    expected_delivery_year: Some(expected_delivery_year),
+                    id: Some(id),
+                    livemode: Some(livemode),
+                    metadata: Some(metadata),
+                    metric_tons: Some(metric_tons),
+                    product: Some(product),
+                    product_substituted_at: Some(product_substituted_at),
+                    status: Some(status),
+                } => Some(Self::Out {
+                    amount_fees,
+                    amount_subtotal,
+                    amount_total,
+                    beneficiary,
+                    canceled_at,
+                    cancellation_reason,
+                    certificate,
+                    confirmed_at,
+                    created,
+                    currency,
+                    delayed_at,
+                    delivered_at,
+                    delivery_details,
+                    expected_delivery_year,
+                    id,
+                    livemode,
+                    metadata,
+                    metric_tons,
+                    product,
+                    product_substituted_at,
+                    status,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -265,41 +245,7 @@ const _: () = {
 
     impl FromValueOpt for ClimateOrder {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = ClimateOrderBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount_fees" => b.amount_fees = FromValueOpt::from_value(v),
-                    "amount_subtotal" => b.amount_subtotal = FromValueOpt::from_value(v),
-                    "amount_total" => b.amount_total = FromValueOpt::from_value(v),
-                    "beneficiary" => b.beneficiary = FromValueOpt::from_value(v),
-                    "canceled_at" => b.canceled_at = FromValueOpt::from_value(v),
-                    "cancellation_reason" => b.cancellation_reason = FromValueOpt::from_value(v),
-                    "certificate" => b.certificate = FromValueOpt::from_value(v),
-                    "confirmed_at" => b.confirmed_at = FromValueOpt::from_value(v),
-                    "created" => b.created = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "delayed_at" => b.delayed_at = FromValueOpt::from_value(v),
-                    "delivered_at" => b.delivered_at = FromValueOpt::from_value(v),
-                    "delivery_details" => b.delivery_details = FromValueOpt::from_value(v),
-                    "expected_delivery_year" => {
-                        b.expected_delivery_year = FromValueOpt::from_value(v)
-                    }
-                    "id" => b.id = FromValueOpt::from_value(v),
-                    "livemode" => b.livemode = FromValueOpt::from_value(v),
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "metric_tons" => b.metric_tons = FromValueOpt::from_value(v),
-                    "product" => b.product = FromValueOpt::from_value(v),
-                    "product_substituted_at" => {
-                        b.product_substituted_at = FromValueOpt::from_value(v)
-                    }
-                    "status" => b.status = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

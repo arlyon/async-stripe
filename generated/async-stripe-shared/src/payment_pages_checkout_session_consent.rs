@@ -72,12 +72,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(promotions), Some(terms_of_service)) =
-                (self.promotions.take(), self.terms_of_service.take())
-            else {
-                return None;
-            };
-            Some(Self::Out { promotions, terms_of_service })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { promotions: Some(promotions), terms_of_service: Some(terms_of_service) } => {
+                    Some(Self::Out { promotions, terms_of_service })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -98,18 +101,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentPagesCheckoutSessionConsent {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentPagesCheckoutSessionConsentBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "promotions" => b.promotions = FromValueOpt::from_value(v),
-                    "terms_of_service" => b.terms_of_service = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

@@ -67,10 +67,15 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(tax_id_provided),) = (self.tax_id_provided,) else {
-                return None;
-            };
-            Some(Self::Out { tax_id_provided })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self { tax_id_provided: Some(tax_id_provided) } => {
+                    Some(Self::Out { tax_id_provided })
+                }
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -91,17 +96,7 @@ const _: () = {
 
     impl FromValueOpt for IssuingCardholderCompany {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = IssuingCardholderCompanyBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "tax_id_provided" => b.tax_id_provided = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

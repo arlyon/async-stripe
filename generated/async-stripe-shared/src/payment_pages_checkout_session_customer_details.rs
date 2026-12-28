@@ -107,38 +107,31 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(address),
-                Some(business_name),
-                Some(email),
-                Some(individual_name),
-                Some(name),
-                Some(phone),
-                Some(tax_exempt),
-                Some(tax_ids),
-            ) = (
-                self.address.take(),
-                self.business_name.take(),
-                self.email.take(),
-                self.individual_name.take(),
-                self.name.take(),
-                self.phone.take(),
-                self.tax_exempt.take(),
-                self.tax_ids.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                address,
-                business_name,
-                email,
-                individual_name,
-                name,
-                phone,
-                tax_exempt,
-                tax_ids,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    address: Some(address),
+                    business_name: Some(business_name),
+                    email: Some(email),
+                    individual_name: Some(individual_name),
+                    name: Some(name),
+                    phone: Some(phone),
+                    tax_exempt: Some(tax_exempt),
+                    tax_ids: Some(tax_ids),
+                } => Some(Self::Out {
+                    address,
+                    business_name,
+                    email,
+                    individual_name,
+                    name,
+                    phone,
+                    tax_exempt,
+                    tax_ids,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -159,24 +152,7 @@ const _: () = {
 
     impl FromValueOpt for PaymentPagesCheckoutSessionCustomerDetails {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = PaymentPagesCheckoutSessionCustomerDetailsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "address" => b.address = FromValueOpt::from_value(v),
-                    "business_name" => b.business_name = FromValueOpt::from_value(v),
-                    "email" => b.email = FromValueOpt::from_value(v),
-                    "individual_name" => b.individual_name = FromValueOpt::from_value(v),
-                    "name" => b.name = FromValueOpt::from_value(v),
-                    "phone" => b.phone = FromValueOpt::from_value(v),
-                    "tax_exempt" => b.tax_exempt = FromValueOpt::from_value(v),
-                    "tax_ids" => b.tax_ids = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

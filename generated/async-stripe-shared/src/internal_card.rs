@@ -89,16 +89,19 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(brand), Some(country), Some(exp_month), Some(exp_year), Some(last4)) = (
-                self.brand.take(),
-                self.country.take(),
-                self.exp_month,
-                self.exp_year,
-                self.last4.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { brand, country, exp_month, exp_year, last4 })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    brand: Some(brand),
+                    country: Some(country),
+                    exp_month: Some(exp_month),
+                    exp_year: Some(exp_year),
+                    last4: Some(last4),
+                } => Some(Self::Out { brand, country, exp_month, exp_year, last4 }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -119,21 +122,7 @@ const _: () = {
 
     impl FromValueOpt for InternalCard {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = InternalCardBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "brand" => b.brand = FromValueOpt::from_value(v),
-                    "country" => b.country = FromValueOpt::from_value(v),
-                    "exp_month" => b.exp_month = FromValueOpt::from_value(v),
-                    "exp_year" => b.exp_year = FromValueOpt::from_value(v),
-                    "last4" => b.last4 = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

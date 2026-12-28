@@ -84,12 +84,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(metadata), Some(subscription), Some(subscription_proration_date)) =
-                (self.metadata.take(), self.subscription.take(), self.subscription_proration_date)
-            else {
-                return None;
-            };
-            Some(Self::Out { metadata, subscription, subscription_proration_date })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    metadata: Some(metadata),
+                    subscription: Some(subscription),
+                    subscription_proration_date: Some(subscription_proration_date),
+                } => Some(Self::Out { metadata, subscription, subscription_proration_date }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -110,23 +115,7 @@ const _: () = {
 
     impl FromValueOpt for BillingBillResourceInvoicingParentsInvoiceSubscriptionParent {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b =
-                BillingBillResourceInvoicingParentsInvoiceSubscriptionParentBuilder::deser_default(
-                );
-            for (k, v) in obj {
-                match k.as_str() {
-                    "metadata" => b.metadata = FromValueOpt::from_value(v),
-                    "subscription" => b.subscription = FromValueOpt::from_value(v),
-                    "subscription_proration_date" => {
-                        b.subscription_proration_date = FromValueOpt::from_value(v)
-                    }
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

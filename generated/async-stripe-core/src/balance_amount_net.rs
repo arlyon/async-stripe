@@ -84,12 +84,18 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(amount), Some(currency), Some(net_available), Some(source_types)) =
-                (self.amount, self.currency.take(), self.net_available.take(), self.source_types)
-            else {
-                return None;
-            };
-            Some(Self::Out { amount, currency, net_available, source_types })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    amount: Some(amount),
+                    currency: Some(currency),
+                    net_available: Some(net_available),
+                    source_types: Some(source_types),
+                } => Some(Self::Out { amount, currency, net_available, source_types }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -110,20 +116,7 @@ const _: () = {
 
     impl FromValueOpt for BalanceAmountNet {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = BalanceAmountNetBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "amount" => b.amount = FromValueOpt::from_value(v),
-                    "currency" => b.currency = FromValueOpt::from_value(v),
-                    "net_available" => b.net_available = FromValueOpt::from_value(v),
-                    "source_types" => b.source_types = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

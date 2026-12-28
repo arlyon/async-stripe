@@ -88,14 +88,17 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(bank_transfer), Some(funding_type), Some(setup_future_usage)) = (
-                self.bank_transfer.take(),
-                self.funding_type.take(),
-                self.setup_future_usage.take(),
-            ) else {
-                return None;
-            };
-            Some(Self::Out { bank_transfer, funding_type, setup_future_usage })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    bank_transfer: Some(bank_transfer),
+                    funding_type: Some(funding_type),
+                    setup_future_usage: Some(setup_future_usage),
+                } => Some(Self::Out { bank_transfer, funding_type, setup_future_usage }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -116,19 +119,7 @@ const _: () = {
 
     impl FromValueOpt for CheckoutCustomerBalancePaymentMethodOptions {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = CheckoutCustomerBalancePaymentMethodOptionsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "bank_transfer" => b.bank_transfer = FromValueOpt::from_value(v),
-                    "funding_type" => b.funding_type = FromValueOpt::from_value(v),
-                    "setup_future_usage" => b.setup_future_usage = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

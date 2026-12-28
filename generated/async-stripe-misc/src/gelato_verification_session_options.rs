@@ -84,16 +84,19 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (Some(document), Some(email), Some(id_number), Some(matching), Some(phone)) = (
-                self.document.take(),
-                self.email,
-                self.id_number,
-                self.matching.take(),
-                self.phone,
-            ) else {
-                return None;
-            };
-            Some(Self::Out { document, email, id_number, matching, phone })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    document: Some(document),
+                    email: Some(email),
+                    id_number: Some(id_number),
+                    matching: Some(matching),
+                    phone: Some(phone),
+                } => Some(Self::Out { document, email, id_number, matching, phone }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -114,21 +117,7 @@ const _: () = {
 
     impl FromValueOpt for GelatoVerificationSessionOptions {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = GelatoVerificationSessionOptionsBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "document" => b.document = FromValueOpt::from_value(v),
-                    "email" => b.email = FromValueOpt::from_value(v),
-                    "id_number" => b.id_number = FromValueOpt::from_value(v),
-                    "matching" => b.matching = FromValueOpt::from_value(v),
-                    "phone" => b.phone = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };

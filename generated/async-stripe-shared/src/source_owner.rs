@@ -112,38 +112,31 @@ const _: () = {
         }
 
         fn take_out(&mut self) -> Option<Self::Out> {
-            let (
-                Some(address),
-                Some(email),
-                Some(name),
-                Some(phone),
-                Some(verified_address),
-                Some(verified_email),
-                Some(verified_name),
-                Some(verified_phone),
-            ) = (
-                self.address.take(),
-                self.email.take(),
-                self.name.take(),
-                self.phone.take(),
-                self.verified_address.take(),
-                self.verified_email.take(),
-                self.verified_name.take(),
-                self.verified_phone.take(),
-            )
-            else {
-                return None;
-            };
-            Some(Self::Out {
-                address,
-                email,
-                name,
-                phone,
-                verified_address,
-                verified_email,
-                verified_name,
-                verified_phone,
-            })
+            match core::mem::replace(self, Self::deser_default()) {
+                Self {
+                    address: Some(address),
+                    email: Some(email),
+                    name: Some(name),
+                    phone: Some(phone),
+                    verified_address: Some(verified_address),
+                    verified_email: Some(verified_email),
+                    verified_name: Some(verified_name),
+                    verified_phone: Some(verified_phone),
+                } => Some(Self::Out {
+                    address,
+                    email,
+                    name,
+                    phone,
+                    verified_address,
+                    verified_email,
+                    verified_name,
+                    verified_phone,
+                }),
+                builder => {
+                    *self = builder;
+                    None
+                }
+            }
         }
     }
 
@@ -164,24 +157,7 @@ const _: () = {
 
     impl FromValueOpt for SourceOwner {
         fn from_value(v: Value) -> Option<Self> {
-            let Value::Object(obj) = v else {
-                return None;
-            };
-            let mut b = SourceOwnerBuilder::deser_default();
-            for (k, v) in obj {
-                match k.as_str() {
-                    "address" => b.address = FromValueOpt::from_value(v),
-                    "email" => b.email = FromValueOpt::from_value(v),
-                    "name" => b.name = FromValueOpt::from_value(v),
-                    "phone" => b.phone = FromValueOpt::from_value(v),
-                    "verified_address" => b.verified_address = FromValueOpt::from_value(v),
-                    "verified_email" => b.verified_email = FromValueOpt::from_value(v),
-                    "verified_name" => b.verified_name = FromValueOpt::from_value(v),
-                    "verified_phone" => b.verified_phone = FromValueOpt::from_value(v),
-                    _ => {}
-                }
-            }
-            b.take_out()
+            stripe_types::miniserde_helpers::from_value_via_deserialize(v)
         }
     }
 };
