@@ -63,16 +63,18 @@ The generator has two descriptions of the code, and one step between them:
 - `Api` (`src/api.rs`) is what Stripe declares, without saying how it looks in Rust.
 - `RustApi` (`src/rust_api.rs`) is the Rust that will be generated: every struct, enum, field and type.
 
-In both, every declaration is an item with an `ItemId`, and types refer to each other only by ID. The stages up to Name
-work on the `Api`, Lower builds the `RustApi`, and the stages after it read Rust types only from there:
+In both, every declaration is an item with an `ItemId`, and types refer to each other only by ID. An item keeps its ID
+when it is lowered. The `Api` never changes once it is read. Lower builds the `RustApi`, Merge and Box change it, and the
+stages after them only read it:
 
 | Stage | Code | Decides |
 |---|---|---|
 | Read | `read/` | What the spec declares, including details it leaves to be guessed, like currencies and ID types. Components that no request or event leads to are then dropped. |
-| Unify | `unify/` | Which items are the same. Applies overrides, then merges duplicates within each component. This is the only stage that changes items. |
-| Name | `names.rs` | What everything is called. Items are named after where they were found unless Unify chose something better. |
-| Lower | `lower.rs` | The Rust declaration of every item that is used, including which fields hold a `Box` and how the options of an enum are told apart. |
+| Lower | `lower/` | The Rust declaration of every item that is used, including how the options of an enum are told apart. Applies overrides. |
+| Merge | `merge.rs` | Which declarations within a component are the same and become one. |
+| Box | `boxing.rs` | Which fields hold a `Box`, so that no type contains itself. |
 | Analyze | `analyze.rs` | Which items are sent or received, and which can be `Copy` or `Eq`. |
+| Name | `names.rs` | What everything is called. Items are named after where they were found in the spec unless Merge or an override chose something better. |
 | Place | `place/` | The crate of every component, the file and visibility of every item, and the resulting crate dependencies. |
 | Print | `print/` | Nothing. Writes the result as Rust source. |
 
@@ -81,12 +83,12 @@ writes the files to the staging directory, formats them, and installs them unles
 
 ### Where changes belong
 
-- **How something looks in Rust**, like an expandable that only holds an ID: `lower.rs`. Boxing, traits, crate
+- **How something looks in Rust**, like an expandable that only holds an ID: `lower/`. Boxing, traits, crate
   dependencies and printing all follow from the `RustType` chosen there. ID types are currently written beside their
   models, so a reference to an ID still leads to the crate of the model. For ID-only expandables to need fewer shared
   types, `place_items` also has to put ID types in the shared crate, and `component_reference_graph` has to stop
   counting them.
-- **Merging more types**: `unify/duplicates.rs`. `Shape` is what has to match and `merged_name` decides whether matching
+- **Merging more types**: `merge.rs`. `Shape` is what has to match and `merged_name` decides whether matching
   items mean the same thing.
 - **Different crates or files**: the Place stage. Names are chosen first, so moving a type does not rename it.
 
@@ -95,7 +97,7 @@ writes the files to the staging directory, formats them, and installs them unles
 Two pieces are not part of the design and exist only so that the output does not change. Searching `src` for `legacy`
 finds both, and either can be deleted without affecting anything else. Doing so changes the public API:
 
-- `LegacyLabels` in `unify/duplicates.rs` stops identical types from being merged when the names or docs of their nested
+- `LegacyLabels` in `merge.rs` stops identical types from being merged when the names or docs of their nested
   types differ. Without it, about 20% of all types are merged with another.
 - `type_traits` in `analyze.rs` treats a `HashMap` as never being `Eq`, so types containing one do not derive it.
 
@@ -141,5 +143,5 @@ resolved once against the full component catalog. Duplicate crate names, package
 `shared`, and unknown component names are errors; unknown names include nearby candidates. This file should state only
 intentional seed assignments—the remaining placement is derived from the reference graph.
 
-Rare exceptions live in `src/unify/overrides.rs`. Each override selects one request parameter and gives its type a public
+Rare exceptions live in `src/lower/overrides.rs`. Each override selects one request parameter and gives its type a public
 name and module in the shared crate. Generation fails if the parameter no longer exists.

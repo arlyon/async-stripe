@@ -2,34 +2,36 @@ use anyhow::{bail, ensure};
 
 use crate::analyze::Analysis;
 use crate::api::Api;
+use crate::boxing::box_cycles;
 use crate::lower::lower;
+use crate::merge::merge;
 use crate::names::{Names, Origins};
 use crate::read::read_api;
 use crate::rust_api::{ComponentEnum, RustApi, RustItemKind};
 use crate::spec::Spec;
-use crate::unify::unify;
 use crate::url_finder::UrlFinder;
 
 /// Everything decided about the generated types except for where they are
 /// written. Each stage only reads the results of those before it.
 pub struct Bindings {
     pub api: Api,
-    pub names: Names,
     pub rust: RustApi,
     pub analysis: Analysis,
+    pub names: Names,
 }
 
 impl Bindings {
     pub fn build(spec: &Spec, url_finder: &UrlFinder) -> anyhow::Result<Self> {
-        let mut api = read_api(spec, url_finder)?;
+        let api = read_api(spec, url_finder)?;
 
+        let mut rust = lower(&api)?;
         let origins = Origins::trace(&api);
-        let better_names = unify(&mut api, &origins)?;
-        let names = Names::assign(&api, origins, better_names);
+        merge(&mut rust, &api, &origins);
+        box_cycles(&mut rust);
 
-        let rust = lower(&api, &names);
         let analysis = Analysis::new(&rust);
-        let bindings = Self { api, names, rust, analysis };
+        let names = Names::assign(&api, &rust, &origins);
+        let bindings = Self { api, rust, analysis, names };
         bindings.check_usage()?;
         bindings.check_object_impls()?;
         bindings.check_members()?;

@@ -7,7 +7,7 @@ use tracing::debug;
 
 use super::Reader;
 use super::schema::{SchemaContext, SchemaResult};
-use crate::api::{HttpMethod, Item, ItemKind, PathParam, Request, Role, Scalar, Type};
+use crate::api::{HttpMethod, Item, ItemKind, PathParam, Request, Scalar, Type};
 use crate::component_catalog::ComponentId;
 use crate::names::field_ident;
 use crate::spec::{get_ok_response_schema, get_request_form_parameters};
@@ -130,8 +130,8 @@ impl Reader<'_> {
             .iter()
             .map(|param| self.read_path_param(param, &path, params.as_ref(), id_types))
             .collect::<anyhow::Result<_>>()?;
-        let params = params
-            .map(|kind| self.push(Item { kind, role: Role::Nested, title: None, docs: None }));
+        let params =
+            params.map(|kind| self.push(Item { kind, component: None, title: None, docs: None }));
         Ok(Request {
             method: details.operation.method,
             path,

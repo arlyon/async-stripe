@@ -39,8 +39,8 @@ Run `cargo run -- --help` or a subcommand's `--help` for its options.
 The generator runs in stages, each making one kind of decision:
 
 1. **Read**: Parses schemas and operations into items that refer to each other by ID, and drops components that no request or event leads to.
-2. **Unify**: Applies overrides and merges duplicate types within each component.
-3. **Name, Lower & Analyze**: Chooses Rust names, builds the Rust declaration of every type, and works out which types are sent or received and which traits they can derive.
+2. **Lower & Merge**: Builds the Rust declaration of every type, merges duplicates within each component, and boxes recursive fields.
+3. **Analyze & Name**: Works out which types are sent or received and which traits they can derive, and chooses Rust names.
 4. **Place**: Uses `gen_crates.toml` to seed crate placement, and moves types into `async-stripe-shared` when several crates need them.
 5. **Print & Install**: Writes bindings into staging, formats them with nightly rustfmt, and installs them unless `--no-install` was requested.
 

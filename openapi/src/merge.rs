@@ -1,23 +1,28 @@
-use std::collections::{BTreeMap, HashMap};
+//! Replaces generated types that would be the same with one of them.
+
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use indexmap::IndexMap;
 use tracing::debug;
 
-use crate::api::{Api, ItemId, ItemKind, Role, Type};
+use crate::api::{Api, ItemId};
 use crate::component_catalog::ComponentId;
 use crate::names::{Origin, Origins};
+use crate::rust_api::{MergedItem, Role, RustApi, RustItemKind, RustType};
 use crate::types::RustIdent;
 
-/// Merge duplicate items within each component.
-pub(super) fn merge(api: &mut Api, origins: &Origins, names: &mut HashMap<ItemId, RustIdent>) {
-    for component in api.components.keys().copied().collect::<Vec<_>>() {
-        let occurrences = Occurrences::find(api, component);
-        let merges = find_merges(api, origins, &occurrences);
+/// Merge duplicate items within each component. What the spec says about an
+/// item, like its title, helps to decide whether duplicates mean the same thing.
+pub(crate) fn merge(rust: &mut RustApi, api: &Api, origins: &Origins) {
+    for component in rust.components.keys().copied().collect::<Vec<_>>() {
+        let occurrences = Occurrences::find(rust, component);
+        let merges = find_merges(rust, api, origins, &occurrences);
         if !merges.is_empty() {
             debug!("Merging {} types in {}", merges.len(), api.component_name(component));
         }
-        apply_merges(api, component, &occurrences, merges, names);
+        apply_merges(rust, component, &occurrences, merges);
     }
+    remove_unused(rust);
 }
 
 #[derive(Debug, Copy, Clone, Eq, PartialEq)]
@@ -45,30 +50,30 @@ struct Occurrences {
 }
 
 impl Occurrences {
-    fn find(api: &Api, id: ComponentId) -> Self {
-        let component = api.component(id);
+    fn find(rust: &RustApi, id: ComponentId) -> Self {
+        let component = rust.component(id);
         let mut found = Self { by_depth: BTreeMap::new(), roots: vec![component.model] };
-        for nested in api.nested(component.model) {
-            found.visit(api, Occurrence { item: nested, found_in: FoundIn::Model });
+        for nested in rust.nested(component.model) {
+            found.visit(rust, Occurrence { item: nested, found_in: FoundIn::Model });
         }
         for request in &component.requests {
-            if let Some(item) = api.nested_in_type(&request.returned) {
-                found.visit(api, Occurrence { item, found_in: FoundIn::Returned });
+            if let Some(item) = rust.nested_in_type(&request.returned) {
+                found.visit(rust, Occurrence { item, found_in: FoundIn::Returned });
             }
             if let Some(params) = request.params {
                 found.roots.push(params);
-                for item in api.nested(params) {
-                    found.visit(api, Occurrence { item, found_in: FoundIn::Params });
+                for item in rust.nested(params) {
+                    found.visit(rust, Occurrence { item, found_in: FoundIn::Params });
                 }
             }
         }
         found
     }
 
-    fn visit(&mut self, api: &Api, occurrence: Occurrence) -> usize {
-        let depth = api
+    fn visit(&mut self, rust: &RustApi, occurrence: Occurrence) -> usize {
+        let depth = rust
             .nested(occurrence.item)
-            .map(|item| self.visit(api, Occurrence { item, ..occurrence }) + 1)
+            .map(|item| self.visit(rust, Occurrence { item, ..occurrence }) + 1)
             .max()
             .unwrap_or(0);
         self.by_depth.entry(depth).or_default().push(occurrence);
@@ -93,7 +98,7 @@ struct Merge {
 #[derive(Debug, Eq, PartialEq, Hash)]
 struct Shape<'a> {
     /// References to nested items use the first item with the same shape.
-    kind: ItemKind,
+    kind: RustItemKind,
     legacy: LegacyLabels<'a>,
 }
 
@@ -111,7 +116,13 @@ struct LegacyLabel<'a> {
 }
 
 impl<'a> LegacyLabels<'a> {
-    fn new(api: &'a Api, origins: &'a Origins, item: ItemId, merges: &[Merge]) -> Self {
+    fn new(
+        rust: &RustApi,
+        api: &'a Api,
+        origins: &'a Origins,
+        item: ItemId,
+        merges: &[Merge],
+    ) -> Self {
         let label = |nested| {
             if merges.iter().any(|merge| merge.items.contains(&nested)) {
                 return None;
@@ -123,24 +134,28 @@ impl<'a> LegacyLabels<'a> {
                 docs: item.docs.as_deref(),
             })
         };
-        Self(api.nested(item).map(label).collect())
+        Self(rust.nested(item).map(label).collect())
     }
 }
 
-fn find_merges(api: &Api, origins: &Origins, occurrences: &Occurrences) -> Vec<Merge> {
+fn find_merges(
+    rust: &RustApi,
+    api: &Api,
+    origins: &Origins,
+    occurrences: &Occurrences,
+) -> Vec<Merge> {
     let mut merges: Vec<Merge> = Vec::new();
     let mut first_with_shape: HashMap<ItemId, ItemId> = HashMap::new();
     for same_depth in occurrences.by_depth.values() {
         let mut groups: IndexMap<Shape<'_>, Vec<Occurrence>> = IndexMap::new();
         for &occurrence in same_depth {
-            let mut kind = api.item(occurrence.item).kind.clone();
-            ignore_redundant_null(&mut kind);
-            for item in kind.types_mut().filter_map(Type::item_mut) {
+            let mut kind = rust.item(occurrence.item).kind.clone();
+            for item in kind.types_mut().into_iter().filter_map(RustType::item_mut) {
                 if let Some(first) = first_with_shape.get(item) {
                     *item = *first;
                 }
             }
-            let legacy = LegacyLabels::new(api, origins, occurrence.item, &merges);
+            let legacy = LegacyLabels::new(rust, api, origins, occurrence.item, &merges);
             groups.entry(Shape { kind, legacy }).or_default().push(occurrence);
         }
         for (shape, group) in groups {
@@ -156,28 +171,19 @@ fn find_merges(api: &Api, origins: &Origins, occurrences: &Occurrences) -> Vec<M
     merges
 }
 
-/// A field that can be left out is already an `Option`, whether or not it can
-/// also be null.
-fn ignore_redundant_null(kind: &mut ItemKind) {
-    let ItemKind::Struct { fields, .. } = kind else { return };
-    for field in fields.iter_mut().filter(|field| !field.required) {
-        field.typ = field.typ.non_null().clone();
-    }
-}
-
 /// Decide whether identical items mean the same thing, and what to call them.
 /// Items can look the same by coincidence, so something in the spec has to
 /// suggest the same name for all of them.
 fn merged_name(
     api: &Api,
     origins: &Origins,
-    kind: &ItemKind,
+    kind: &RustItemKind,
     group: &[Occurrence],
 ) -> Option<RustIdent> {
     let [first, _, ..] = group else { return None };
     // Values of the same field on a model and in its requests. These can be
     // shared between requests and responses, since enums do not depend on use.
-    if matches!(kind, ItemKind::StringEnum(_))
+    if matches!(kind, RustItemKind::StringEnum { .. })
         && let Some(model) = group.iter().find(|item| item.found_in == FoundIn::Model)
     {
         let origin = origins.get(model.item);
@@ -221,24 +227,22 @@ fn name_in_docs(docs: &str) -> Option<&str> {
 
 /// Keep the first item of each merge, and make everything refer to that one.
 fn apply_merges(
-    api: &mut Api,
+    rust: &mut RustApi,
     component: ComponentId,
     occurrences: &Occurrences,
     merges: Vec<Merge>,
-    names: &mut HashMap<ItemId, RustIdent>,
 ) {
     let mut kept = HashMap::new();
     for Merge { name, items } in merges {
         let first = items[0];
         kept.extend(items.into_iter().map(|item| (item, first)));
-        let item = api.item_mut(first);
+        let item = rust.item_mut(first);
         item.role = Role::Merged;
         // The docs describe only one of the places it is used.
         item.docs = None;
-        names.insert(first, name);
-        api.components[&component].merged.push(first);
+        rust.components[&component].merged.push(MergedItem { item: first, name });
     }
-    let redirect = |typ: &mut Type| {
+    let redirect = |typ: &mut RustType| {
         if let Some(item) = typ.item_mut()
             && let Some(first) = kept.get(item)
         {
@@ -246,11 +250,23 @@ fn apply_merges(
         }
     };
     for item in occurrences.items() {
-        api.item_mut(item).kind.types_mut().for_each(redirect);
+        rust.item_mut(item).kind.types_mut().into_iter().for_each(redirect);
     }
-    for request in &mut api.components[&component].requests {
+    for request in &mut rust.components[&component].requests {
         redirect(&mut request.returned);
     }
+}
+
+/// Remove the items that were replaced, along with anything nested in them.
+fn remove_unused(rust: &mut RustApi) {
+    let mut used = HashSet::new();
+    let mut pending = rust.roots();
+    while let Some(item) = pending.pop() {
+        if used.insert(item) {
+            pending.extend(rust.item(item).kind.types().into_iter().filter_map(RustType::item));
+        }
+    }
+    rust.items.retain(|item, _| used.contains(item));
 }
 
 #[cfg(test)]
@@ -302,7 +318,7 @@ mod tests {
             )
             .bindings();
         let filter = |request| {
-            item_at(&bindings.api, params_of(&bindings.api, "charge", request), &["filter"])
+            rust_item_at(&bindings.rust, params_of(&bindings.api, "charge", request), &["filter"])
         };
         let (list, search) = (filter("list"), filter("search"));
         (bindings, list, search)
@@ -317,10 +333,13 @@ mod tests {
         let status = || string_enum(&["open", "closed"]);
         let bindings = charge(("status", status()), ("status", status()));
         let api = &bindings.api;
-        let merged = item_at(api, model_of(api, "charge"), &["status"]);
-        assert_eq!(item_at(api, params_of(api, "charge", "create"), &["status"]), merged);
+        let merged = rust_item_at(&bindings.rust, model_of(api, "charge"), &["status"]);
+        assert_eq!(
+            rust_item_at(&bindings.rust, params_of(api, "charge", "create"), &["status"]),
+            merged
+        );
         assert_eq!(bindings.names.item(merged).as_ref(), "ChargeStatus");
-        assert_eq!(api.component(component(api, "charge")).merged, [merged]);
+        assert_eq!(bindings.rust.component(component(api, "charge")).merged[0].item, merged);
         assert_eq!(bindings.analysis.usage(merged), Usage { sent: true, received: true });
     }
 
@@ -330,8 +349,8 @@ mod tests {
         let bindings = charge(("status", status()), ("state", status()));
         let api = &bindings.api;
         assert_ne!(
-            item_at(api, model_of(api, "charge"), &["status"]),
-            item_at(api, params_of(api, "charge", "create"), &["state"])
+            rust_item_at(&bindings.rust, model_of(api, "charge"), &["status"]),
+            rust_item_at(&bindings.rust, params_of(api, "charge", "create"), &["state"])
         );
 
         let (_, list, search) = filters(status(), status());
@@ -344,8 +363,8 @@ mod tests {
         let bindings = charge(("address", address()), ("address", address()));
         let api = &bindings.api;
         assert_ne!(
-            item_at(api, model_of(api, "charge"), &["address"]),
-            item_at(api, params_of(api, "charge", "create"), &["address"])
+            rust_item_at(&bindings.rust, model_of(api, "charge"), &["address"]),
+            rust_item_at(&bindings.rust, params_of(api, "charge", "create"), &["address"])
         );
     }
 
@@ -369,7 +388,7 @@ mod tests {
         };
         let (bindings, list, search) = filters(filter(), filter());
         assert_eq!(list, search);
-        let mode = item_at(&bindings.api, list, &["mode"]);
+        let mode = rust_item_at(&bindings.rust, list, &["mode"]);
         assert_eq!(bindings.names.item(mode).as_ref(), "FilterMode");
     }
 

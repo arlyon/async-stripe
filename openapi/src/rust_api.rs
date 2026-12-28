@@ -1,7 +1,7 @@
 //! The Rust declarations that are generated for the [`Api`](crate::api::Api).
 //!
-//! `lower` builds this, and everything after it reads Rust types from here
-//! rather than working out how a type of the API would be written.
+//! `lower` builds this, then `merge` and `boxing` change it. Everything after
+//! those only reads it, rather than working out how a type of the API would be written.
 //!
 //! Most types here stand for a piece of generated code, like a [`RustItem`] or
 //! a [`RustField`]. [`RustApi`] and [`ComponentDeclarations`] only group those,
@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 
 use indexmap::IndexMap;
 
-use crate::api::{HttpMethod, ItemId, Override, Role};
+use crate::api::{HttpMethod, ItemId};
 use crate::component_catalog::ComponentId;
 use crate::types::RustIdent;
 
@@ -29,13 +29,26 @@ pub struct ComponentDeclarations {
     pub model: ItemId,
     /// The type of the component's ID, if anything uses it.
     pub id_type: Option<ItemId>,
-    /// The merged items used within this component.
-    pub merged: Vec<ItemId>,
+    /// Items used in several places within this component.
+    pub merged: Vec<MergedItem>,
     pub requests: Vec<RustRequest>,
 }
 
+/// An item that replaced others which were the same.
+pub struct MergedItem {
+    pub item: ItemId,
+    pub name: RustIdent,
+}
+
+/// An item given its own name and module in the shared crate.
+pub struct Override {
+    pub item: ItemId,
+    pub name: RustIdent,
+    pub module: &'static str,
+}
+
 /// A type as it is written, apart from the names and paths of items.
-#[derive(Debug, Clone, Eq, PartialEq)]
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
 pub enum RustType {
     Scalar(RustScalar),
     Item(ItemId),
@@ -51,7 +64,7 @@ pub enum RustType {
     SearchList(Box<RustType>),
 }
 
-#[derive(Debug, Copy, Clone, Eq, PartialEq)]
+#[derive(Debug, Copy, Clone, Eq, PartialEq, Hash)]
 pub enum RustScalar {
     Bool,
     F64,
@@ -73,6 +86,21 @@ pub struct RustItem {
     pub kind: RustItemKind,
 }
 
+/// What an item is for. This decides how it is named and where it is written.
+#[derive(Debug, Copy, Clone, Eq, PartialEq)]
+pub enum Role {
+    /// The model or ID type of a component.
+    Component(ComponentId),
+    /// Used in several places within a component, which `merge` found to be the
+    /// same.
+    Merged,
+    /// Named explicitly by an override.
+    Override,
+    /// Belongs to the only item, request or event that uses it.
+    Nested,
+}
+
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
 pub enum RustItemKind {
     Struct {
         fields: Vec<RustField>,
@@ -96,7 +124,7 @@ pub enum RustItemKind {
     Id,
 }
 
-#[derive(Clone)]
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
 pub struct RustField {
     pub ident: String,
     pub wire_name: String,
@@ -106,16 +134,19 @@ pub struct RustField {
     pub required: bool,
 }
 
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
 pub struct StringVariant {
     pub ident: RustIdent,
     pub value: String,
 }
 
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
 pub struct PayloadVariant {
     pub ident: RustIdent,
     pub typ: RustType,
 }
 
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
 pub enum ComponentEnum {
     /// Told apart by the `object` field, whose value comes with each variant.
     Tagged(Vec<(String, PayloadVariant)>),
@@ -195,6 +226,20 @@ impl RustType {
             | Self::SearchList(inner) => inner.item(),
         }
     }
+
+    pub fn item_mut(&mut self) -> Option<&mut ItemId> {
+        match self {
+            Self::Scalar(_) => None,
+            Self::Item(item) => Some(item),
+            Self::Box(inner)
+            | Self::Option(inner)
+            | Self::Vec(inner)
+            | Self::HashMap(_, inner)
+            | Self::Expandable(inner)
+            | Self::List(inner)
+            | Self::SearchList(inner) => inner.item_mut(),
+        }
+    }
 }
 
 impl ComponentEnum {
@@ -249,9 +294,31 @@ impl RustItemKind {
 }
 
 impl RustApi {
+    /// The items used by something other than an item. Every other item is
+    /// reached through these.
+    pub fn roots(&self) -> Vec<ItemId> {
+        let mut roots = Vec::new();
+        for component in self.components.values() {
+            roots.push(component.model);
+            for request in &component.requests {
+                roots.extend(request.params);
+                roots.extend(request.returned.item());
+                roots.extend(request.path_params.iter().filter_map(|param| param.typ.item()));
+            }
+        }
+        roots.extend(self.events.iter().filter_map(|event| event.payload.item()));
+        roots.extend(self.overrides.iter().map(|overridden| overridden.item));
+        roots
+    }
+
     #[track_caller]
     pub fn item(&self, item: ItemId) -> &RustItem {
         &self.items[&item]
+    }
+
+    #[track_caller]
+    pub fn item_mut(&mut self, item: ItemId) -> &mut RustItem {
+        self.items.get_mut(&item).expect("item is not generated")
     }
 
     #[track_caller]

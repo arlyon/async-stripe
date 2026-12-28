@@ -1,11 +1,11 @@
 use std::collections::{BTreeMap, HashSet};
 
-use crate::api::{ItemId, Role};
+use crate::api::ItemId;
 use crate::bindings::Bindings;
 use crate::component_catalog::ComponentId;
 use crate::crates::{Crate, CrateConfig};
 use crate::place::component_layout::{ComponentLayout, ComponentPlacement};
-use crate::rust_api::{RustApi, RustType};
+use crate::rust_api::{MergedItem, Role, RustApi, RustType};
 
 /// A generated source file that contains items.
 ///
@@ -132,7 +132,7 @@ fn place_items(rust: &RustApi) -> BTreeMap<ItemId, ItemPlacement> {
         // Merged items used only by requests stay private to them.
         let mut used_by_model = HashSet::new();
         find_merged(rust, component.model, &mut used_by_model);
-        for &item in &component.merged {
+        for &MergedItem { item, .. } in &component.merged {
             let in_types = used_by_model.contains(&item);
             place(item, if in_types { types } else { requests }, in_types);
         }
@@ -204,20 +204,32 @@ mod tests {
 
         let model = model_of(api, "charge");
         assert_eq!(placement(model), (types, true));
-        assert_eq!(placement(item_at(api, model, &["id"])), (types, true));
-        assert_eq!(placement(item_at(api, model, &["outcome"])), (types, false));
+        assert_eq!(placement(rust_item_at(&codegen.bindings.rust, model, &["id"])), (types, true));
+        assert_eq!(
+            placement(rust_item_at(&codegen.bindings.rust, model, &["outcome"])),
+            (types, false)
+        );
         // Shared with requests, which are in another file.
-        assert_eq!(placement(item_at(api, model, &["status"])), (types, true));
+        assert_eq!(
+            placement(rust_item_at(&codegen.bindings.rust, model, &["status"])),
+            (types, true)
+        );
 
         let create = params_of(api, "charge", "create");
         assert_eq!(placement(create), (requests, false));
-        assert_eq!(placement(item_at(api, create, &["own"])), (requests, false));
+        assert_eq!(
+            placement(rust_item_at(&codegen.bindings.rust, create, &["own"])),
+            (requests, false)
+        );
         // Shared only between requests.
-        let mode = item_at(api, create, &["mode"]);
-        assert_eq!(mode, item_at(api, params_of(api, "charge", "capture"), &["mode"]));
+        let mode = rust_item_at(&codegen.bindings.rust, create, &["mode"]);
+        assert_eq!(
+            mode,
+            rust_item_at(&codegen.bindings.rust, params_of(api, "charge", "capture"), &["mode"])
+        );
         assert_eq!(placement(mode), (requests, false));
 
-        let version = api.overrides[0].item;
+        let version = codegen.bindings.rust.overrides[0].item;
         assert_eq!(placement(version), (SourceFile::SharedOverride(version), true));
         let payload = api.events[0].payload.item().unwrap();
         assert_eq!(placement(payload), (SourceFile::Webhooks, false));

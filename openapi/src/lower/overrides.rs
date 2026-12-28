@@ -1,8 +1,7 @@
-use std::collections::HashMap;
-
 use anyhow::{Context, bail, ensure};
 
-use crate::api::{Api, HttpMethod, ItemId, ItemKind, Override, Role};
+use crate::api::{Api, HttpMethod, ItemId, ItemKind};
+use crate::rust_api::{Override, Role, RustApi};
 use crate::types::RustIdent;
 
 /// Gives the type of one request parameter its own public name and module in
@@ -27,14 +26,14 @@ const OVERRIDES: &[OverrideSpec] = &[
     },
 ];
 
-pub(super) fn apply(api: &mut Api, names: &mut HashMap<ItemId, RustIdent>) -> anyhow::Result<()> {
+pub(super) fn apply(api: &Api, rust: &mut RustApi) -> anyhow::Result<()> {
     for spec in OVERRIDES {
         let id = find_item(api, spec).with_context(|| format!("invalid override {spec:?}"))?;
-        let item = api.item_mut(id);
+        let item = rust.items.get_mut(&id).context("overridden type is unused")?;
         item.role = Role::Override;
         item.docs = None;
-        api.overrides.push(Override { item: id, module: spec.module });
-        names.insert(id, RustIdent::unchanged(spec.ident));
+        let name = RustIdent::unchanged(spec.ident);
+        rust.overrides.push(Override { item: id, name, module: spec.module });
     }
     Ok(())
 }

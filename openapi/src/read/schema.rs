@@ -8,9 +8,7 @@ use openapiv3::{
 };
 
 use super::Reader;
-use crate::api::{
-    Field, IntegerKind, Item, ItemKind, MapKey, PageKind, Role, Scalar, Type, Variant,
-};
+use crate::api::{Field, IntegerKind, Item, ItemKind, MapKey, PageKind, Scalar, Type, Variant};
 use crate::component_catalog::ComponentId;
 use crate::spec::{
     ExpansionResources, as_data_array_item, as_object_enum_name, is_enum_with_just_empty_string,
@@ -78,7 +76,7 @@ impl Reader<'_> {
             SchemaResult::Type(typ) => typ,
             SchemaResult::NewItem(kind) => Type::Item(self.push(Item {
                 kind,
-                role: Role::Nested,
+                component: None,
                 title: schema.schema_data.title.clone(),
                 docs: context.description.map(str::to_owned),
             })),

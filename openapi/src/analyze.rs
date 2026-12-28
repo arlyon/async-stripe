@@ -175,18 +175,21 @@ mod tests {
             .bindings();
         let api = &bindings.api;
         let charge = model_of(api, "charge");
-        let traits = |fields: &[&str]| bindings.analysis.item_traits(item_at(api, charge, fields));
+        let traits = |fields: &[&str]| {
+            bindings.analysis.item_traits(rust_item_at(&bindings.rust, charge, fields))
+        };
         assert_eq!(traits(&["flags"]), Traits { copy: true, eq: true });
         assert_eq!(traits(&["rate"]), Traits { copy: true, eq: false });
         assert_eq!(traits(&["names"]), Traits { copy: false, eq: true });
         assert_eq!(bindings.analysis.item_traits(charge), Traits { copy: false, eq: false });
 
-        let received = item_at(api, charge, &["flags", "inner"]);
+        let received = rust_item_at(&bindings.rust, charge, &["flags", "inner"]);
         assert_eq!(bindings.analysis.usage(received), Usage { sent: false, received: true });
-        let sent = item_at(api, params_of(api, "charge", "create"), &["flags", "deep"]);
+        let sent =
+            rust_item_at(&bindings.rust, params_of(api, "charge", "create"), &["flags", "deep"]);
         assert_eq!(bindings.analysis.usage(sent), Usage { sent: true, received: false });
         // Users can do anything with a type from an override.
-        let version = api.overrides[0].item;
+        let version = bindings.rust.overrides[0].item;
         assert_eq!(bindings.analysis.usage(version), Usage { sent: true, received: true });
     }
 }

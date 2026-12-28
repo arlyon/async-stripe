@@ -6,10 +6,11 @@ use heck::ToSnakeCase;
 
 use crate::api::{Api, ItemId, ItemKind, Request, Variant};
 use crate::component_catalog::ComponentId;
+use crate::rust_api::{Role, RustApi, RustItemKind};
 use crate::types::RustIdent;
 
-/// Where an item was found, before deciding which items are the same. Unless
-/// something better is known, an item is named after its position.
+/// Where an item was found in the spec. Unless something better is known, an
+/// item is named after its position.
 #[derive(Debug, Clone, Eq, PartialEq, Hash)]
 pub struct Origin {
     pub name: RustIdent,
@@ -102,26 +103,36 @@ impl Tracer<'_> {
     }
 }
 
-/// The final name of every item.
+/// The final name of every item. Merging only needs an item's origin, so
+/// nothing that decides what is generated depends on these.
 pub struct Names {
     items: HashMap<ItemId, RustIdent>,
     components: HashMap<ComponentId, RustIdent>,
 }
 
 impl Names {
-    /// Use the names in `chosen`, and name everything else by position.
-    pub fn assign(api: &Api, origins: Origins, chosen: HashMap<ItemId, RustIdent>) -> Self {
-        let mut items: HashMap<_, _> =
-            origins.0.into_iter().map(|(item, origin)| (item, origin.name)).collect();
-        items.extend(chosen);
-        let mut components = HashMap::new();
-        for (&id, component) in &api.components {
-            let ident = component_ident(api, id);
-            if let Some(id_type) = component.id_type {
-                items.insert(id_type, RustIdent::create(format!("{ident}Id")));
-            }
-            components.insert(id, ident);
+    pub fn assign(api: &Api, rust: &RustApi, origins: &Origins) -> Self {
+        let components = api
+            .components
+            .keys()
+            .map(|&id| (id, component_ident(api, id)))
+            .collect::<HashMap<_, _>>();
+        let mut items = HashMap::new();
+        for (&id, item) in &rust.items {
+            let name = match (item.role, &item.kind) {
+                (Role::Component(component), RustItemKind::Id) => {
+                    RustIdent::create(format!("{}Id", component_ident(api, component)))
+                }
+                (Role::Component(component), _) => component_ident(api, component),
+                (Role::Nested, _) => origins.get(id).name.clone(),
+                // Named below
+                (Role::Merged | Role::Override, _) => continue,
+            };
+            items.insert(id, name);
         }
+        let merged = rust.components.values().flat_map(|component| &component.merged);
+        items.extend(merged.map(|merged| (merged.item, merged.name.clone())));
+        items.extend(rust.overrides.iter().map(|o| (o.item, o.name.clone())));
         Self { items, components }
     }
 
@@ -140,17 +151,13 @@ impl Names {
     pub fn module(&self, component: ComponentId) -> String {
         self.component(component).to_snake_case()
     }
-
-    pub fn request(&self, component: ComponentId, request: &Request) -> RustIdent {
-        request_ident(request, self.component(component))
-    }
 }
 
-fn request_ident(request: &Request, component: &RustIdent) -> RustIdent {
+pub fn request_ident(request: &Request, component: &RustIdent) -> RustIdent {
     RustIdent::joined(&request.name, component)
 }
 
-fn component_ident(api: &Api, component: ComponentId) -> RustIdent {
+pub fn component_ident(api: &Api, component: ComponentId) -> RustIdent {
     RustIdent::create(match api.component_name(component).as_ref() {
         "invoiceitem" => "invoice_item",
         "item" => "checkout_session_item",
@@ -225,12 +232,15 @@ mod tests {
 
         let charge = model_of(api, "charge");
         assert_eq!(name(charge), "Charge");
-        assert_eq!(name(item_at(api, charge, &["id"])), "ChargeId");
-        assert_eq!(name(item_at(api, charge, &["outcome", "rule"])), "ChargeOutcomeRule");
+        assert_eq!(name(rust_item_at(&bindings.rust, charge, &["id"])), "ChargeId");
+        assert_eq!(
+            name(rust_item_at(&bindings.rust, charge, &["outcome", "rule"])),
+            "ChargeOutcomeRule"
+        );
 
         let params = params_of(api, "charge", "create");
         assert_eq!(name(params), "CreateChargeBuilder");
-        let source = item_at(api, params, &["source"]);
+        let source = rust_item_at(&bindings.rust, params, &["source"]);
         assert_eq!(name(source), "CreateChargeSource");
         // Named as a sibling of the union, not after it.
         assert_eq!(name(api.nested(source).next().unwrap()), "CreateChargeCard");

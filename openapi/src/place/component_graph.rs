@@ -1,10 +1,10 @@
 use indexmap::IndexSet;
 use petgraph::prelude::DiGraphMap;
 
-use crate::api::{ItemId, Role};
+use crate::api::ItemId;
 use crate::bindings::Bindings;
 use crate::component_catalog::ComponentId;
-use crate::rust_api::RustType;
+use crate::rust_api::{Role, RustType};
 
 pub type ComponentReferenceGraph = DiGraphMap<ComponentId, ()>;
 

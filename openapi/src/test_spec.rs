@@ -8,6 +8,7 @@ use crate::bindings::Bindings;
 use crate::codegen::CodeGen;
 use crate::component_catalog::ComponentId;
 use crate::crates::{CrateConfig, CrateGen, CrateInfo};
+use crate::rust_api::RustApi;
 use crate::spec::Spec;
 use crate::url_finder::UrlFinder;
 
@@ -186,4 +187,12 @@ pub fn field_type<'a>(api: &'a Api, item: ItemId, field: &str) -> &'a Type {
 /// The item found by following these fields from `item`.
 pub fn item_at(api: &Api, item: ItemId, fields: &[&str]) -> ItemId {
     fields.iter().fold(item, |item, field| field_type(api, item, field).item().unwrap())
+}
+
+/// The generated item found by following these fields from `item`.
+pub fn rust_item_at(rust: &RustApi, item: ItemId, fields: &[&str]) -> ItemId {
+    fields.iter().fold(item, |item, name| {
+        let mut fields = rust.fields(item).iter();
+        fields.find(|field| field.wire_name == *name).unwrap().typ.item().unwrap()
+    })
 }

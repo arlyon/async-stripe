@@ -1,8 +1,8 @@
 //! What Stripe's API contains, independent of how it will look in Rust.
 //!
 //! Every declaration is an [`Item`] with an [`ItemId`], and types refer to each
-//! other only by ID. Items change only in `unify`, which decides which are the same.
-//! `lower` then turns them into the Rust declarations in `rust_api`.
+//! other only by ID. Nothing changes this after it is read: `lower` builds the Rust
+//! declarations in `rust_api` from it, using the same IDs.
 
 use indexmap::IndexMap;
 
@@ -89,43 +89,20 @@ impl Type {
             | Self::Nullable(inner) => inner.item(),
         }
     }
-
-    pub fn item_mut(&mut self) -> Option<&mut ItemId> {
-        match self {
-            Self::Scalar(_) => None,
-            Self::Item(item) | Self::Expandable(item) => Some(item),
-            Self::List(inner)
-            | Self::Page(_, inner)
-            | Self::Map(_, inner)
-            | Self::Nullable(inner) => inner.item_mut(),
-        }
-    }
 }
 
 #[derive(Debug, Clone)]
 pub struct Item {
     pub kind: ItemKind,
-    pub role: Role,
+    /// The component whose model or ID type this is. Any other item is nested,
+    /// and belongs to the only item, request or event that uses it.
+    pub component: Option<ComponentId>,
     /// The schema's title, a hint for naming.
     pub title: Option<String>,
     pub docs: Option<String>,
 }
 
-/// What an item is for. This decides how it is named and where it is written.
-#[derive(Debug, Copy, Clone, Eq, PartialEq)]
-pub enum Role {
-    /// The model or ID type of a component.
-    Component(ComponentId),
-    /// Used in several places within a component, which `unify` found to be the
-    /// same.
-    Merged,
-    /// Named explicitly by an override.
-    Override,
-    /// Belongs to the only item, request or event that uses it.
-    Nested,
-}
-
-#[derive(Debug, Clone, Eq, PartialEq, Hash)]
+#[derive(Debug, Clone, Eq, PartialEq)]
 pub enum ItemKind {
     Struct {
         fields: Vec<Field>,
@@ -140,7 +117,7 @@ pub enum ItemKind {
     Id,
 }
 
-#[derive(Debug, Clone, Eq, PartialEq, Hash)]
+#[derive(Debug, Clone, Eq, PartialEq)]
 pub struct Field {
     pub wire_name: String,
     pub docs: Option<String>,
@@ -148,7 +125,7 @@ pub struct Field {
     pub required: bool,
 }
 
-#[derive(Debug, Clone, Eq, PartialEq, Hash)]
+#[derive(Debug, Clone, Eq, PartialEq)]
 pub enum Variant {
     /// A constant string.
     Literal(String),
@@ -173,20 +150,6 @@ impl ItemKind {
             }
         }))
     }
-
-    pub fn types_mut(&mut self) -> impl Iterator<Item = &mut Type> {
-        let (fields, variants) = match self {
-            Self::Struct { fields, .. } => (fields.as_mut_slice(), [].as_mut_slice()),
-            Self::Union(variants) => ([].as_mut_slice(), variants.as_mut_slice()),
-            Self::StringEnum(_) | Self::Id => ([].as_mut_slice(), [].as_mut_slice()),
-        };
-        fields.iter_mut().map(|field| &mut field.typ).chain(variants.iter_mut().filter_map(
-            |variant| match variant {
-                Variant::Literal(_) => None,
-                Variant::Payload { typ, .. } => Some(typ),
-            },
-        ))
-    }
 }
 
 #[derive(Debug, Clone)]
@@ -195,8 +158,6 @@ pub struct Component {
     /// The type of the component's ID, if anything uses it.
     pub id_type: Option<ItemId>,
     pub requests: Vec<Request>,
-    /// The merged items used within this component.
-    pub merged: Vec<ItemId>,
     /// The spec's `in_package` label.
     pub package: Option<String>,
     pub doc_url: Option<String>,
@@ -238,30 +199,17 @@ pub struct Event {
     pub payload: Type,
 }
 
-/// An item given its own module in the shared crate.
-#[derive(Debug, Clone)]
-pub struct Override {
-    pub item: ItemId,
-    pub module: &'static str,
-}
-
 pub struct Api {
     pub catalog: ComponentCatalog,
     pub items: Vec<Item>,
     pub components: IndexMap<ComponentId, Component>,
     pub events: Vec<Event>,
-    pub overrides: Vec<Override>,
 }
 
 impl Api {
     #[track_caller]
     pub fn item(&self, item: ItemId) -> &Item {
         &self.items[item.index()]
-    }
-
-    #[track_caller]
-    pub fn item_mut(&mut self, item: ItemId) -> &mut Item {
-        &mut self.items[item.index()]
     }
 
     #[track_caller]
@@ -280,16 +228,13 @@ impl Api {
 
     /// The component whose model is `item`.
     pub fn component_of_model(&self, item: ItemId) -> Option<ComponentId> {
-        match (&self.item(item).kind, self.item(item).role) {
-            (ItemKind::Id, _) => None,
-            (_, Role::Component(component)) => Some(component),
-            _ => None,
-        }
+        let Item { kind, component, .. } = self.item(item);
+        component.filter(|_| *kind != ItemKind::Id)
     }
 
     /// The nested item that `typ` refers to, if it is one.
     pub fn nested_in_type(&self, typ: &Type) -> Option<ItemId> {
-        typ.item().filter(|&item| self.item(item).role == Role::Nested)
+        typ.item().filter(|&item| self.item(item).component.is_none())
     }
 
     /// The nested items used directly by `item`, in order.

@@ -11,7 +11,7 @@ use indexmap::IndexMap;
 use openapiv3::Schema;
 use schema::{SchemaContext, SchemaResult};
 
-use crate::api::{Api, Component, Event, Item, ItemId, ItemKind, Role, Type};
+use crate::api::{Api, Component, Event, Item, ItemId, ItemKind, Type};
 use crate::component_catalog::{ComponentCatalog, ComponentId};
 use crate::spec::{Spec, as_object_type};
 use crate::types::ComponentName;
@@ -57,7 +57,7 @@ pub(crate) fn read_api(spec: &Spec, url_finder: &UrlFinder) -> anyhow::Result<Ap
         }
         let model = reader.component_items[component.index()].model;
         reader.items[model.index()] =
-            Some(Item { kind, role: Role::Component(component), title: None, docs: Some(docs) });
+            Some(Item { kind, component: Some(component), title: None, docs: Some(docs) });
     }
 
     let mut components = IndexMap::new();
@@ -70,7 +70,6 @@ pub(crate) fn read_api(spec: &Spec, url_finder: &UrlFinder) -> anyhow::Result<Ap
                 // Set below, since requests of other components can refer to it.
                 id_type: None,
                 requests: reader.read_requests(schema, &id_types)?,
-                merged: Vec::new(),
                 package: package(schema),
                 doc_url: url_finder.url_for_object(name),
             },
@@ -90,7 +89,7 @@ pub(crate) fn read_api(spec: &Spec, url_finder: &UrlFinder) -> anyhow::Result<Ap
     }
 
     let items = reader.items.into_iter().collect::<Option<_>>().context("model was not read")?;
-    let mut api = Api { catalog, items, components, events, overrides: Vec::new() };
+    let mut api = Api { catalog, items, components, events };
     remove_unused_components(&mut api);
     Ok(api)
 }
@@ -120,8 +119,12 @@ impl<'a> Reader<'a> {
         if let Some(id) = self.component_items[component.index()].id_type {
             return Type::Item(id);
         }
-        let role = Role::Component(component);
-        let id = self.push(Item { kind: ItemKind::Id, role, title: None, docs: None });
+        let id = self.push(Item {
+            kind: ItemKind::Id,
+            component: Some(component),
+            title: None,
+            docs: None,
+        });
         self.component_items[component.index()].id_type = Some(id);
         Type::Item(id)
     }
@@ -161,9 +164,7 @@ impl<'a> Reader<'a> {
         let ItemKind::Struct { fields, object_tag: Some(tag) } = kind else { return None };
         let id = fields.iter().find(|field| field.wire_name == "id")?.typ.item()?;
         match self.items[id.index()].as_ref()? {
-            Item { kind: ItemKind::Id, role: Role::Component(component), .. } => {
-                Some((tag, *component))
-            }
+            Item { kind: ItemKind::Id, component: Some(component), .. } => Some((tag, *component)),
             _ => None,
         }
     }
@@ -203,7 +204,7 @@ fn remove_unused_components(api: &mut Api) {
         let item = api.item(id);
         pending.extend(item.kind.types().filter_map(Type::item));
         // Using only the ID of a component still needs the rest of it.
-        if let Role::Component(id) = item.role
+        if let Some(id) = item.component
             && used.insert(id)
         {
             let component = api.component(id);

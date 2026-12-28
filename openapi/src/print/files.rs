@@ -26,8 +26,8 @@ pub(crate) fn write_items(
         }
         writer.write_requests(id)?;
         writer.write_reexport(id)?;
-        for &item in &component.merged {
-            writer.write_item(item)?;
+        for merged in &component.merged {
+            writer.write_item(merged.item)?;
         }
     }
     for overridden in &rust.overrides {
