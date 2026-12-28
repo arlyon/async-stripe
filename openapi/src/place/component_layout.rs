@@ -28,14 +28,14 @@ pub struct ComponentLayout {
     placements: HashMap<ComponentId, ComponentPlacement>,
 }
 
-/// The crate that owns each component's requests, decided before any policy
+/// The crate of each component's requests, decided before any policy
 /// chooses whether the component's types live somewhere else.
-pub(crate) type RequestOwners = HashMap<ComponentId, Crate>;
+pub(crate) type RequestCrates = HashMap<ComponentId, Crate>;
 
 impl ComponentLayout {
-    /// Start with every component's types in the crate that owns its requests.
-    pub(crate) fn from_request_owners(owners: RequestOwners) -> Self {
-        let placements = owners
+    /// Start with every component's types in the crate of its requests.
+    pub(crate) fn from_request_crates(crates: RequestCrates) -> Self {
+        let placements = crates
             .into_iter()
             .map(|(component, krate)| {
                 (component, ComponentPlacement { request_crate: krate, types_crate: krate })

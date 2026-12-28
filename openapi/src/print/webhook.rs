@@ -6,8 +6,8 @@ use indoc::writedoc;
 use super::{FilePrinter, Printer, write_derives, write_redacted_debug_impl};
 use crate::analyze::Traits;
 use crate::crates::Crate;
-use crate::item_layout::SourceFile;
 use crate::output::GeneratedWorkspace;
+use crate::place::item_layout::SourceFile;
 use crate::print::utils::write_doc_comment;
 use crate::rust_api::RustEvent;
 
@@ -20,7 +20,7 @@ pub(crate) fn write_webhooks(
     let mut enum_body = String::new();
     let mut match_inner = String::new();
     let mut match_inner_serde = String::new();
-    for RustEvent { ident, event_type, docs, payload } in &printer.model.rust.events {
+    for RustEvent { ident, event_type, docs, payload } in &printer.bindings.rust.events {
         // The webhook crate does not always depend on the crates containing payloads.
         let gate = payload
             .item()

@@ -3,14 +3,14 @@ use std::fmt::Write;
 use indoc::{formatdoc, writedoc};
 
 use super::FilePrinter;
-use crate::rust_api::{ObjectEnum, PayloadVariant, RustField};
+use crate::rust_api::{ComponentEnum, PayloadVariant, RustField};
 use crate::types::RustIdent;
 
-pub(super) fn object_enum_deserialize(ident: &RustIdent, options: &ObjectEnum) -> String {
+pub(super) fn component_enum_deserialize(ident: &RustIdent, options: &ComponentEnum) -> String {
     let builder_name = RustIdent::joined(ident, "Builder");
     let inner_builder_type = match options {
-        ObjectEnum::MaybeDeleted { .. } => "MaybeDeletedBuilderInner",
-        ObjectEnum::Tagged(_) => "ObjectBuilderInner",
+        ComponentEnum::MaybeDeleted { .. } => "MaybeDeletedBuilderInner",
+        ComponentEnum::Tagged(_) => "ObjectBuilderInner",
     };
     let inner = build_inner(ident, &builder_name, options);
     formatdoc! {
@@ -36,9 +36,9 @@ pub(super) fn object_enum_deserialize(ident: &RustIdent, options: &ObjectEnum) -
     }
 }
 
-fn take_out_inner(ident: &RustIdent, options: &ObjectEnum) -> String {
+fn take_out_inner(ident: &RustIdent, options: &ComponentEnum) -> String {
     match options {
-        ObjectEnum::MaybeDeleted { base, deleted } => {
+        ComponentEnum::MaybeDeleted { base, deleted } => {
             let deleted_name = &deleted.ident;
             let base_name = &base.ident;
             formatdoc! {r#"
@@ -50,7 +50,7 @@ fn take_out_inner(ident: &RustIdent, options: &ObjectEnum) -> String {
             }})
             "#}
         }
-        ObjectEnum::Tagged(_) => {
+        ComponentEnum::Tagged(_) => {
             formatdoc! {r#"
             let (k, o) = self.inner.finish_inner()?;
             {ident}::construct(&k, o)
@@ -61,7 +61,7 @@ fn take_out_inner(ident: &RustIdent, options: &ObjectEnum) -> String {
     }
 }
 
-fn build_inner(ident: &RustIdent, builder_name: &RustIdent, options: &ObjectEnum) -> String {
+fn build_inner(ident: &RustIdent, builder_name: &RustIdent, options: &ComponentEnum) -> String {
     let take_out_func_inner = take_out_inner(ident, options);
     let mut out = formatdoc! {r#"
     struct Builder<'a> {{
@@ -116,7 +116,7 @@ fn build_inner(ident: &RustIdent, builder_name: &RustIdent, options: &ObjectEnum
     }}
     "#
     };
-    if let ObjectEnum::Tagged(variants) = options {
+    if let ComponentEnum::Tagged(variants) = options {
         let mut cons_inner = String::new();
         for (obj_discr, PayloadVariant { ident: name, .. }) in variants {
             let _ = writeln!(
@@ -218,7 +218,7 @@ fn miniserde_struct_inner(
             r#"
             "{wire_name}" => b.{f_name} = FromValueOpt::from_value(v),"#
         );
-        let is_copy = printer.model.analysis.type_traits(&field.typ).copy;
+        let is_copy = printer.bindings.analysis.type_traits(&field.typ).copy;
 
         let _ = writeln!(take_out_left, "Some({f_name}),");
         // For types which implement `Copy`, we don't need to call `.take()`. Does not affect

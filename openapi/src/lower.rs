@@ -12,7 +12,7 @@ use crate::api::{
 };
 use crate::names::{Names, field_ident, literal_ident};
 use crate::rust_api::{
-    ObjectEnum, PayloadVariant, RustApi, RustComponent, RustEvent, RustField, RustItem,
+    ComponentEnum, PayloadVariant, RustApi, RustComponent, RustEvent, RustField, RustItem,
     RustItemKind, RustRequest, RustScalar, RustType, StringVariant,
 };
 use crate::types::RustIdent;
@@ -20,18 +20,18 @@ use crate::types::RustIdent;
 /// Lower everything that requests, events and overrides lead to.
 pub fn lower(api: &Api, names: &Names) -> RustApi {
     let mut components = IndexMap::new();
-    for (&component, source) in &api.components {
-        let requests = source.requests.iter().map(|request| {
-            let name = names.request(component, request);
+    for (&id, component) in &api.components {
+        let requests = component.requests.iter().map(|request| {
+            let name = names.request(id, request);
             lower_request(request, name)
         });
         let lowered = RustComponent {
-            model: source.model,
-            id: source.id,
-            shared: source.shared.clone(),
+            model: component.model,
+            id_type: component.id_type,
+            merged: component.merged.clone(),
             requests: requests.collect(),
         };
-        components.insert(component, lowered);
+        components.insert(id, lowered);
     }
     let events = api.events.iter().map(lower_event).collect::<Vec<_>>();
     let overrides = api.overrides.clone();
@@ -48,24 +48,24 @@ pub fn lower(api: &Api, names: &Names) -> RustApi {
         }
     }
     pending.extend(events.iter().filter_map(|event| event.payload.item()));
-    pending.extend(overrides.iter().map(|source| source.item));
+    pending.extend(overrides.iter().map(|overridden| overridden.item));
 
     let mut items = BTreeMap::new();
-    while let Some(item) = pending.pop() {
-        if items.contains_key(&item) {
+    while let Some(id) = pending.pop() {
+        if items.contains_key(&id) {
             continue;
         }
-        let source = api.item(item);
-        let kind = lower_item(api, names, &source.kind, !private.contains(&item));
+        let item = api.item(id);
+        let kind = lower_item(api, names, &item.kind, !private.contains(&id));
         pending.extend(kind.types().into_iter().filter_map(RustType::item));
-        items.insert(item, RustItem { docs: source.docs.clone(), home: source.home, kind });
+        items.insert(id, RustItem { docs: item.docs.clone(), role: item.role, kind });
     }
     box_cycles(&mut items);
 
     // Types may not need everything the API declares.
     for component in components.values_mut() {
-        component.id = component.id.filter(|item| items.contains_key(item));
-        component.shared.retain(|item| items.contains_key(item));
+        component.id_type = component.id_type.filter(|item| items.contains_key(item));
+        component.merged.retain(|item| items.contains_key(item));
     }
     RustApi { items, components, events, overrides }
 }
@@ -129,8 +129,8 @@ fn lower_item(api: &Api, names: &Names, kind: &ItemKind, public: bool) -> RustIt
             let unknown = if taken { "_Unknown" } else { "Unknown" };
             RustItemKind::StringEnum { variants, unknown }
         }
-        ItemKind::Union(variants) => match object_enum(api, names, variants) {
-            Some(options) => RustItemKind::ObjectEnum(options),
+        ItemKind::Union(variants) => match component_enum(api, names, variants) {
+            Some(options) => RustItemKind::ComponentEnum(options),
             None => param_enum(variants),
         },
         ItemKind::Id => RustItemKind::Id,
@@ -162,7 +162,7 @@ fn param_enum(variants: &[Variant]) -> RustItemKind {
 }
 
 /// The enum for a union of components, if there is a way to tell them apart.
-fn object_enum(api: &Api, names: &Names, variants: &[Variant]) -> Option<ObjectEnum> {
+fn component_enum(api: &Api, names: &Names, variants: &[Variant]) -> Option<ComponentEnum> {
     let members = variants
         .iter()
         .map(|variant| match variant {
@@ -181,7 +181,7 @@ fn object_enum(api: &Api, names: &Names, variants: &[Variant]) -> Option<ObjectE
     {
         let variants = tags.into_iter().zip(&members);
         let variants = variants.map(|(tag, &member)| (tag.to_owned(), payload(member)));
-        return Some(ObjectEnum::Tagged(variants.collect()));
+        return Some(ComponentEnum::Tagged(variants.collect()));
     }
     let is_deleted = |component| api.component_name(component).is_deleted_obj();
     let (base, deleted) = match *members.as_slice() {
@@ -189,7 +189,7 @@ fn object_enum(api: &Api, names: &Names, variants: &[Variant]) -> Option<ObjectE
         [deleted, base] if !is_deleted(base) && is_deleted(deleted) => (base, deleted),
         _ => return None,
     };
-    Some(ObjectEnum::MaybeDeleted { base: payload(base), deleted: payload(deleted) })
+    Some(ComponentEnum::MaybeDeleted { base: payload(base), deleted: payload(deleted) })
 }
 
 fn lower_request(request: &Request, name: RustIdent) -> RustRequest {
@@ -224,9 +224,9 @@ fn lower_event(event: &Event) -> RustEvent {
 /// it an infinite size.
 fn box_cycles(items: &mut BTreeMap<ItemId, RustItem>) {
     let mut graph = DiGraphMap::new();
-    for (&item, source) in &*items {
-        for contained in source.kind.types().into_iter().filter_map(contained_item) {
-            graph.add_edge(item, contained, ());
+    for (&id, item) in &*items {
+        for contained in item.kind.types().into_iter().filter_map(contained_item) {
+            graph.add_edge(id, contained, ());
         }
     }
     let boxed = break_cycles(graph);
@@ -295,48 +295,49 @@ mod tests {
     use serde_json::{Value, json};
 
     use crate::api::ItemId;
-    use crate::model::Model;
+    use crate::bindings::Bindings;
     use crate::rust_api::RustType;
     use crate::test_spec::*;
 
-    fn model(error: Value, intent: Value) -> Model {
+    fn bindings(error: Value, intent: Value) -> Bindings {
         TestSpec::new()
             .component("intent", "core", intent)
             .component("problem", "core", error)
             .request("intent", "get", "list", "/v1/intents", json!({}), reference("intent"))
-            .model()
+            .bindings()
     }
 
-    fn boxed(model: &Model, item: ItemId, field: &str) -> bool {
-        let field = model.rust.fields(item).iter().find(|other| other.wire_name == field).unwrap();
+    fn boxed(bindings: &Bindings, item: ItemId, field: &str) -> bool {
+        let field =
+            bindings.rust.fields(item).iter().find(|other| other.wire_name == field).unwrap();
         matches!(field.typ.non_option(), RustType::Box(_))
     }
 
     #[test]
     fn a_cycle_is_broken_by_boxing_one_item() {
         let nested = with(object(json!({ "inner": reference("intent") })), "nullable", json!(true));
-        let model = model(
+        let bindings = bindings(
             json!({ "intent": nested }),
             json!({ "last": reference("problem"), "previous": reference("problem") }),
         );
-        let api = &model.api;
+        let api = &bindings.api;
         let [intent, problem] = ["intent", "problem"].map(|name| model_of(api, name));
         let nested = item_at(api, problem, &["intent"]);
         let cycle = [(intent, "last"), (problem, "intent"), (nested, "inner")];
-        let count = cycle.iter().filter(|(item, field)| boxed(&model, *item, field)).count();
+        let count = cycle.iter().filter(|(item, field)| boxed(&bindings, *item, field)).count();
         assert_eq!(count, 1);
         // An item is boxed wherever it is used.
-        assert_eq!(boxed(&model, intent, "last"), boxed(&model, intent, "previous"));
+        assert_eq!(boxed(&bindings, intent, "last"), boxed(&bindings, intent, "previous"));
     }
 
     #[test]
     fn items_behind_a_pointer_need_no_box() {
-        let model = model(
+        let bindings = bindings(
             json!({ "intents": { "type": "array", "items": reference("intent") } }),
             json!({ "last": reference("problem") }),
         );
-        assert!(!boxed(&model, model_of(&model.api, "problem"), "intents"));
-        assert!(!boxed(&model, model_of(&model.api, "intent"), "last"));
+        assert!(!boxed(&bindings, model_of(&bindings.api, "problem"), "intents"));
+        assert!(!boxed(&bindings, model_of(&bindings.api, "intent"), "last"));
     }
 
     #[test]

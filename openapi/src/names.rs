@@ -23,10 +23,10 @@ pub struct Origins(HashMap<ItemId, Origin>);
 impl Origins {
     pub fn trace(api: &Api) -> Self {
         let mut tracer = Tracer { api, origins: HashMap::new() };
-        for (&component, source) in &api.components {
-            let ident = component_ident(api, component);
-            tracer.visit(source.model, &ident, None, None);
-            for request in &source.requests {
+        for (&id, component) in &api.components {
+            let ident = component_ident(api, id);
+            tracer.visit(component.model, &ident, None, None);
+            for request in &component.requests {
                 let name = request_ident(request, &ident);
                 if let Some(item) = api.nested_in_type(&request.returned) {
                     tracer.visit(item, &RustIdent::joined(&name, "returned"), None, None);
@@ -115,12 +115,12 @@ impl Names {
             origins.0.into_iter().map(|(item, origin)| (item, origin.name)).collect();
         items.extend(chosen);
         let mut components = HashMap::new();
-        for (&component, source) in &api.components {
-            let ident = component_ident(api, component);
-            if let Some(id) = source.id {
-                items.insert(id, RustIdent::create(format!("{ident}Id")));
+        for (&id, component) in &api.components {
+            let ident = component_ident(api, id);
+            if let Some(id_type) = component.id_type {
+                items.insert(id_type, RustIdent::create(format!("{ident}Id")));
             }
-            components.insert(component, ident);
+            components.insert(id, ident);
         }
         Self { items, components }
     }
@@ -200,7 +200,7 @@ mod tests {
 
     #[test]
     fn items_are_named_after_where_they_were_found() {
-        let model = TestSpec::new()
+        let bindings = TestSpec::new()
             .component(
                 "charge",
                 "core",
@@ -219,9 +219,9 @@ mod tests {
                 }),
                 object(json!({ "ok": { "type": "boolean" } })),
             )
-            .model();
-        let api = &model.api;
-        let name = |item| model.names.item(item).to_string();
+            .bindings();
+        let api = &bindings.api;
+        let name = |item| bindings.names.item(item).to_string();
 
         let charge = model_of(api, "charge");
         assert_eq!(name(charge), "Charge");

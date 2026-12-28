@@ -4,9 +4,9 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, bail};
 use clap::{Args, Parser, Subcommand};
 use stripe_openapi_codegen::codegen::CodeGen;
-use stripe_openapi_codegen::crate_inference::CrateInferenceWarning;
 use stripe_openapi_codegen::crates::CrateConfig;
 use stripe_openapi_codegen::output::{GeneratedWorkspace, install_to_repository};
+use stripe_openapi_codegen::place::crate_inference::CrateInferenceWarning;
 use stripe_openapi_codegen::spec::Spec;
 use stripe_openapi_codegen::spec_fetch;
 use stripe_openapi_codegen::url_finder::{UrlFinder, update_api_doc_data};
@@ -69,7 +69,7 @@ fn main() -> Result<()> {
         Command::Graph(args) => {
             let spec = Spec::new(spec_fetch::load_pinned_spec()?);
             let codegen = build_codegen(args.version, spec)?;
-            codegen.legacy_graphs()?.materialize(Path::new("out"))
+            codegen.render_graphs()?.materialize(Path::new("out"))
         }
         Command::UpdateApiDocs(args) => run_update_api_docs(args),
     }
@@ -102,12 +102,7 @@ fn run_update_api_docs(args: UpdateApiDocsArgs) -> Result<()> {
 fn build_codegen(version: Option<String>, spec: Spec) -> Result<CodeGen> {
     let url_finder = UrlFinder::new().context("could not initialize URL finder")?;
     let version = version.map_or_else(parse_workspace_version, Ok)?;
-    CodeGen::with_config(
-        spec,
-        url_finder,
-        version,
-        CrateConfig::load(Path::new("gen_crates.toml"))?,
-    )
+    CodeGen::new(spec, url_finder, version, CrateConfig::load(Path::new("gen_crates.toml"))?)
 }
 
 fn materialize_and_format(

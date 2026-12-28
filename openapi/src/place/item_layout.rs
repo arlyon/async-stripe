@@ -1,10 +1,10 @@
 use std::collections::{BTreeMap, HashSet};
 
-use crate::api::{Home, ItemId};
+use crate::api::{ItemId, Role};
+use crate::bindings::Bindings;
 use crate::component_catalog::ComponentId;
-use crate::component_layout::{ComponentLayout, ComponentPlacement};
 use crate::crates::{Crate, CrateConfig};
-use crate::model::Model;
+use crate::place::component_layout::{ComponentLayout, ComponentPlacement};
 use crate::rust_api::{RustApi, RustType};
 
 /// A generated source file that contains items.
@@ -38,12 +38,12 @@ pub struct ItemLayout {
 
 impl ItemLayout {
     pub fn new(
-        model: &Model,
+        bindings: &Bindings,
         components: ComponentLayout,
         config: &CrateConfig,
     ) -> anyhow::Result<Self> {
-        let layout = Self { components, items: place_items(&model.rust) };
-        layout.validate_names(model, config)?;
+        let layout = Self { components, items: place_items(&bindings.rust) };
+        layout.validate_names(bindings, config)?;
         Ok(layout)
     }
 
@@ -76,11 +76,11 @@ impl ItemLayout {
     }
 
     /// Names come from the spec, so a new spec can introduce clashes.
-    fn validate_names(&self, model: &Model, config: &CrateConfig) -> anyhow::Result<()> {
+    fn validate_names(&self, bindings: &Bindings, config: &CrateConfig) -> anyhow::Result<()> {
         let mut in_file = HashSet::new();
         let mut in_crate = HashSet::new();
         for (item, ItemPlacement { file, exported }) in self.iter() {
-            let name = model.names.item(item);
+            let name = bindings.names.item(item);
             anyhow::ensure!(in_file.insert((file, name)), "duplicate item in {file:?}: {name}");
             if exported && let Some(krate) = self.file_crate(file) {
                 anyhow::ensure!(
@@ -93,7 +93,7 @@ impl ItemLayout {
         // Everything in a types file can be named through its crate root, so
         // an item there could make the name of an exported one ambiguous.
         for (item, ItemPlacement { file, exported }) in self.iter() {
-            let name = model.names.item(item);
+            let name = bindings.names.item(item);
             if let SourceFile::ComponentTypes(_) = file
                 && !exported
                 && let Some(krate) = self.file_crate(file)
@@ -117,28 +117,28 @@ fn place_items(rust: &RustApi) -> BTreeMap<ItemId, ItemPlacement> {
         place_with_nested(rust, &mut placements, item, ItemPlacement { file, exported });
     };
 
-    for (&component, source) in &rust.components {
-        let types = SourceFile::ComponentTypes(component);
-        let requests = SourceFile::ComponentRequests(component);
-        place(source.model, types, true);
-        if let Some(id) = source.id {
-            place(id, types, true);
+    for (&id, component) in &rust.components {
+        let types = SourceFile::ComponentTypes(id);
+        let requests = SourceFile::ComponentRequests(id);
+        place(component.model, types, true);
+        if let Some(id_type) = component.id_type {
+            place(id_type, types, true);
         }
-        for request in &source.requests {
+        for request in &component.requests {
             for item in request.params.into_iter().chain(rust.nested_in_type(&request.returned)) {
                 place(item, requests, false);
             }
         }
-        // Items only shared between requests stay private to them.
+        // Merged items used only by requests stay private to them.
         let mut used_by_model = HashSet::new();
-        find_shared(rust, source.model, &mut used_by_model);
-        for &item in &source.shared {
+        find_merged(rust, component.model, &mut used_by_model);
+        for &item in &component.merged {
             let in_types = used_by_model.contains(&item);
             place(item, if in_types { types } else { requests }, in_types);
         }
     }
-    for source in &rust.overrides {
-        place(source.item, SourceFile::SharedOverride(source.item), true);
+    for overridden in &rust.overrides {
+        place(overridden.item, SourceFile::SharedOverride(overridden.item), true);
     }
     for item in rust.events.iter().filter_map(|event| rust.nested_in_type(&event.payload)) {
         place(item, SourceFile::Webhooks, false);
@@ -159,14 +159,14 @@ fn place_with_nested(
     }
 }
 
-/// Collect the shared items used by `item`, including through other items of
+/// Collect the merged items used by `item`, including through other items of
 /// the same component.
-fn find_shared(rust: &RustApi, item: ItemId, found: &mut HashSet<ItemId>) {
+fn find_merged(rust: &RustApi, item: ItemId, found: &mut HashSet<ItemId>) {
     for used in rust.item(item).kind.types().into_iter().filter_map(RustType::item) {
-        match rust.item(used).home {
-            Home::Shared if found.insert(used) => find_shared(rust, used, found),
-            Home::Nested => find_shared(rust, used, found),
-            Home::Shared | Home::Component(_) | Home::Override => {}
+        match rust.item(used).role {
+            Role::Merged if found.insert(used) => find_merged(rust, used, found),
+            Role::Nested => find_merged(rust, used, found),
+            Role::Merged | Role::Component(_) | Role::Override => {}
         }
     }
 }

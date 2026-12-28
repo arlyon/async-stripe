@@ -3,7 +3,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use indexmap::IndexMap;
 use tracing::debug;
 
-use crate::api::{Api, Home, ItemId, ItemKind, Type};
+use crate::api::{Api, ItemId, ItemKind, Role, Type};
 use crate::component_catalog::ComponentId;
 use crate::names::{Origin, Origins};
 use crate::types::RustIdent;
@@ -11,12 +11,12 @@ use crate::types::RustIdent;
 /// Merge duplicate items within each component.
 pub(super) fn merge(api: &mut Api, origins: &Origins, names: &mut HashMap<ItemId, RustIdent>) {
     for component in api.components.keys().copied().collect::<Vec<_>>() {
-        let found = Occurrences::find(api, component);
-        let shared = find_shared(api, origins, &found);
-        if !shared.is_empty() {
-            debug!("Merging {} types in {}", shared.len(), api.component_name(component));
+        let occurrences = Occurrences::find(api, component);
+        let merges = find_merges(api, origins, &occurrences);
+        if !merges.is_empty() {
+            debug!("Merging {} types in {}", merges.len(), api.component_name(component));
         }
-        apply(api, component, &found, shared, names);
+        apply_merges(api, component, &occurrences, merges, names);
     }
 }
 
@@ -45,13 +45,13 @@ struct Occurrences {
 }
 
 impl Occurrences {
-    fn find(api: &Api, component: ComponentId) -> Self {
-        let source = api.component(component);
-        let mut found = Self { by_depth: BTreeMap::new(), roots: vec![source.model] };
-        for nested in api.nested(source.model) {
+    fn find(api: &Api, id: ComponentId) -> Self {
+        let component = api.component(id);
+        let mut found = Self { by_depth: BTreeMap::new(), roots: vec![component.model] };
+        for nested in api.nested(component.model) {
             found.visit(api, Occurrence { item: nested, found_in: FoundIn::Model });
         }
-        for request in &source.requests {
+        for request in &component.requests {
             if let Some(item) = api.nested_in_type(&request.returned) {
                 found.visit(api, Occurrence { item, found_in: FoundIn::Returned });
             }
@@ -84,7 +84,7 @@ impl Occurrences {
 }
 
 /// Identical items that will become one item with this name.
-struct Shared {
+struct Merge {
     name: RustIdent,
     items: Vec<ItemId>,
 }
@@ -102,13 +102,13 @@ struct Shape<'a> {
 /// merges about 20% of all types, and changes the public API.
 type LegacyLabel<'a> = (&'a Origin, Option<&'a str>, Option<&'a str>);
 
-fn find_shared(api: &Api, origins: &Origins, found: &Occurrences) -> Vec<Shared> {
-    let mut shared: Vec<Shared> = Vec::new();
+fn find_merges(api: &Api, origins: &Origins, occurrences: &Occurrences) -> Vec<Merge> {
+    let mut merges: Vec<Merge> = Vec::new();
     let mut first_with_shape: HashMap<ItemId, ItemId> = HashMap::new();
     let mut merged: HashSet<ItemId> = HashSet::new();
-    for occurrences in found.by_depth.values() {
+    for same_depth in occurrences.by_depth.values() {
         let mut groups: IndexMap<Shape<'_>, Vec<Occurrence>> = IndexMap::new();
-        for &occurrence in occurrences {
+        for &occurrence in same_depth {
             let mut kind = api.item(occurrence.item).kind.clone();
             ignore_redundant_null(&mut kind);
             for item in kind.types_mut().filter_map(Type::item_mut) {
@@ -129,15 +129,15 @@ fn find_shared(api: &Api, origins: &Origins, found: &Occurrences) -> Vec<Shared>
         for (shape, group) in groups {
             let items = group.iter().map(|occurrence| occurrence.item).collect::<Vec<_>>();
             first_with_shape.extend(items.iter().map(|&item| (item, items[0])));
-            if let Some(name) = shared_name(api, origins, &shape.kind, &group)
-                && shared.iter().all(|other| other.name != name)
+            if let Some(name) = merged_name(api, origins, &shape.kind, &group)
+                && merges.iter().all(|other| other.name != name)
             {
                 merged.extend(&items);
-                shared.push(Shared { name, items });
+                merges.push(Merge { name, items });
             }
         }
     }
-    shared
+    merges
 }
 
 /// A field that can be left out is already an `Option`, whether or not it can
@@ -152,7 +152,7 @@ fn ignore_redundant_null(kind: &mut ItemKind) {
 /// Decide whether identical items mean the same thing, and what to call them.
 /// Items can look the same by coincidence, so something in the spec has to
 /// suggest the same name for all of them.
-fn shared_name(
+fn merged_name(
     api: &Api,
     origins: &Origins,
     kind: &ItemKind,
@@ -203,23 +203,24 @@ fn name_in_docs(docs: &str) -> Option<&str> {
     }
 }
 
-fn apply(
+/// Keep the first item of each merge, and make everything refer to that one.
+fn apply_merges(
     api: &mut Api,
     component: ComponentId,
-    found: &Occurrences,
-    shared: Vec<Shared>,
+    occurrences: &Occurrences,
+    merges: Vec<Merge>,
     names: &mut HashMap<ItemId, RustIdent>,
 ) {
     let mut kept = HashMap::new();
-    for Shared { name, items } in shared {
+    for Merge { name, items } in merges {
         let first = items[0];
         kept.extend(items.into_iter().map(|item| (item, first)));
         let item = api.item_mut(first);
-        item.home = Home::Shared;
+        item.role = Role::Merged;
         // The docs describe only one of the places it is used.
         item.docs = None;
         names.insert(first, name);
-        api.components[&component].shared.push(first);
+        api.components[&component].merged.push(first);
     }
     let redirect = |typ: &mut Type| {
         if let Some(item) = typ.item_mut()
@@ -228,7 +229,7 @@ fn apply(
             *item = *first;
         }
     };
-    for item in found.items() {
+    for item in occurrences.items() {
         api.item_mut(item).kind.types_mut().for_each(redirect);
     }
     for request in &mut api.components[&component].requests {
@@ -242,11 +243,11 @@ mod tests {
 
     use crate::analyze::Usage;
     use crate::api::ItemId;
-    use crate::model::Model;
+    use crate::bindings::Bindings;
     use crate::test_spec::*;
 
     /// A charge with one property and one request with one parameter.
-    fn charge(property: (&str, Value), param: (&str, Value)) -> Model {
+    fn charge(property: (&str, Value), param: (&str, Value)) -> Bindings {
         let mut properties = json!({ "id": id() });
         properties[property.0] = property.1;
         TestSpec::new()
@@ -259,13 +260,13 @@ mod tests {
                 json!({ param.0: param.1 }),
                 reference("charge"),
             )
-            .model()
+            .bindings()
     }
 
     /// The items that a charge's requests called `list` and `search` use for
     /// their `filter` parameter.
-    fn filters(list: Value, search: Value) -> (Model, ItemId, ItemId) {
-        let model = TestSpec::new()
+    fn filters(list: Value, search: Value) -> (Bindings, ItemId, ItemId) {
+        let bindings = TestSpec::new()
             .component("charge", "core", json!({ "id": id() }))
             .request(
                 "charge",
@@ -283,11 +284,12 @@ mod tests {
                 json!({ "filter": search }),
                 reference("charge"),
             )
-            .model();
-        let filter =
-            |request| item_at(&model.api, params_of(&model.api, "charge", request), &["filter"]);
+            .bindings();
+        let filter = |request| {
+            item_at(&bindings.api, params_of(&bindings.api, "charge", request), &["filter"])
+        };
         let (list, search) = (filter("list"), filter("search"));
-        (model, list, search)
+        (bindings, list, search)
     }
 
     fn titled(schema: Value, title: &str) -> Value {
@@ -297,20 +299,20 @@ mod tests {
     #[test]
     fn a_model_and_its_requests_share_the_enum_of_a_field() {
         let status = || string_enum(&["open", "closed"]);
-        let model = charge(("status", status()), ("status", status()));
-        let api = &model.api;
-        let shared = item_at(api, model_of(api, "charge"), &["status"]);
-        assert_eq!(item_at(api, params_of(api, "charge", "create"), &["status"]), shared);
-        assert_eq!(model.names.item(shared).as_ref(), "ChargeStatus");
-        assert_eq!(api.component(component(api, "charge")).shared, [shared]);
-        assert_eq!(model.analysis.usage(shared), Usage { sent: true, received: true });
+        let bindings = charge(("status", status()), ("status", status()));
+        let api = &bindings.api;
+        let merged = item_at(api, model_of(api, "charge"), &["status"]);
+        assert_eq!(item_at(api, params_of(api, "charge", "create"), &["status"]), merged);
+        assert_eq!(bindings.names.item(merged).as_ref(), "ChargeStatus");
+        assert_eq!(api.component(component(api, "charge")).merged, [merged]);
+        assert_eq!(bindings.analysis.usage(merged), Usage { sent: true, received: true });
     }
 
     #[test]
     fn equal_items_stay_separate_without_an_agreed_name() {
         let status = || string_enum(&["open", "closed"]);
-        let model = charge(("status", status()), ("state", status()));
-        let api = &model.api;
+        let bindings = charge(("status", status()), ("state", status()));
+        let api = &bindings.api;
         assert_ne!(
             item_at(api, model_of(api, "charge"), &["status"]),
             item_at(api, params_of(api, "charge", "create"), &["state"])
@@ -323,8 +325,8 @@ mod tests {
     #[test]
     fn structs_are_not_shared_between_models_and_requests() {
         let address = || titled(object(json!({ "city": string() })), "address");
-        let model = charge(("address", address()), ("address", address()));
-        let api = &model.api;
+        let bindings = charge(("address", address()), ("address", address()));
+        let api = &bindings.api;
         assert_ne!(
             item_at(api, model_of(api, "charge"), &["address"]),
             item_at(api, params_of(api, "charge", "create"), &["address"])
@@ -334,9 +336,9 @@ mod tests {
     #[test]
     fn a_common_title_names_shared_items() {
         let filter = || titled(object(json!({ "city": string() })), "city_filter");
-        let (model, list, search) = filters(filter(), filter());
+        let (bindings, list, search) = filters(filter(), filter());
         assert_eq!(list, search);
-        assert_eq!(model.names.item(list).as_ref(), "CityFilter");
+        assert_eq!(bindings.names.item(list).as_ref(), "CityFilter");
 
         let (_, list, search) =
             filters(filter(), titled(object(json!({ "town": string() })), "city_filter"));
@@ -349,10 +351,10 @@ mod tests {
             let mode = titled(string_enum(&["a", "b"]), "filter_mode");
             titled(object(json!({ "mode": mode })), "charge_filter")
         };
-        let (model, list, search) = filters(filter(), filter());
+        let (bindings, list, search) = filters(filter(), filter());
         assert_eq!(list, search);
-        let mode = item_at(&model.api, list, &["mode"]);
-        assert_eq!(model.names.item(mode).as_ref(), "FilterMode");
+        let mode = item_at(&bindings.api, list, &["mode"]);
+        assert_eq!(bindings.names.item(mode).as_ref(), "FilterMode");
     }
 
     /// Change this along with `LegacyLabel`.

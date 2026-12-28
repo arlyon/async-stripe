@@ -6,8 +6,8 @@ use openapiv3::{Parameter, ParameterData, ParameterSchemaOrContent, ReferenceOr,
 use tracing::debug;
 
 use super::Reader;
-use super::schema::{Read, SchemaContext};
-use crate::api::{Home, HttpMethod, Item, ItemKind, PathParam, Request, Scalar, Type};
+use super::schema::{SchemaContext, SchemaResult};
+use crate::api::{HttpMethod, Item, ItemKind, PathParam, Request, Role, Scalar, Type};
 use crate::component_catalog::ComponentId;
 use crate::names::field_ident;
 use crate::spec::{get_ok_response_schema, get_request_form_parameters};
@@ -37,7 +37,7 @@ impl Operation {
 }
 
 /// An operation along with the parts of its specification that we use.
-struct Details<'a> {
+struct RequestSpec<'a> {
     operation: &'a Operation,
     docs: Option<&'a str>,
     returned: &'a ReferenceOr<Schema>,
@@ -62,7 +62,7 @@ impl Reader<'_> {
                 debug!("Skipping request {} at {}", operation.method_name, operation.path);
                 continue;
             }
-            details.push(self.request_details(operation).with_context(|| {
+            details.push(self.find_request_spec(operation).with_context(|| {
                 format!("invalid request {:?} {}", operation.method, operation.path)
             })?);
         }
@@ -79,7 +79,7 @@ impl Reader<'_> {
             .collect()
     }
 
-    fn request_details<'d>(&self, operation: &'d Operation) -> anyhow::Result<Details<'d>>
+    fn find_request_spec<'d>(&self, operation: &'d Operation) -> anyhow::Result<RequestSpec<'d>>
     where
         Self: 'd,
     {
@@ -106,7 +106,7 @@ impl Reader<'_> {
                 ensure!(query_params.is_empty(), "unexpected query parameters");
             }
         }
-        Ok(Details {
+        Ok(RequestSpec {
             operation,
             docs: endpoint.description.as_deref(),
             returned: get_ok_response_schema(endpoint).context("request has no response schema")?,
@@ -118,7 +118,7 @@ impl Reader<'_> {
 
     fn read_request(
         &mut self,
-        details: &Details<'_>,
+        details: &RequestSpec<'_>,
         name: String,
         id_types: &HashMap<String, ComponentId>,
     ) -> anyhow::Result<Request> {
@@ -131,7 +131,7 @@ impl Reader<'_> {
             .map(|param| self.read_path_param(param, &path, params.as_ref(), id_types))
             .collect::<anyhow::Result<_>>()?;
         let params = params
-            .map(|kind| self.push(Item { kind, home: Home::Nested, title: None, docs: None }));
+            .map(|kind| self.push(Item { kind, role: Role::Nested, title: None, docs: None }));
         Ok(Request {
             method: details.operation.method,
             path,
@@ -172,11 +172,11 @@ impl Reader<'_> {
         Ok(PathParam { name, typ })
     }
 
-    fn read_params(&mut self, details: &Details<'_>) -> anyhow::Result<Option<ItemKind>> {
+    fn read_params(&mut self, details: &RequestSpec<'_>) -> anyhow::Result<Option<ItemKind>> {
         if let Some(form) = details.form {
             let form = form.as_item().context("expected form parameters to be inline")?;
             return match self.read_schema(SchemaContext::default(), form)? {
-                Read::New(kind @ ItemKind::Struct { .. }) => Ok(Some(kind)),
+                SchemaResult::NewItem(kind @ ItemKind::Struct { .. }) => Ok(Some(kind)),
                 _ => bail!("expected form parameters to be a struct"),
             };
         }
@@ -215,7 +215,7 @@ fn param_schema(param: &ParameterData) -> anyhow::Result<&ReferenceOr<Schema>> {
 }
 
 /// A name for each request that is unique within the component.
-fn request_names(requests: &[Details<'_>]) -> anyhow::Result<Vec<String>> {
+fn request_names(requests: &[RequestSpec<'_>]) -> anyhow::Result<Vec<String>> {
     let base = requests.iter().map(base_request_name).collect::<Vec<_>>();
     let names = requests
         .iter()
@@ -236,7 +236,7 @@ fn request_names(requests: &[Details<'_>]) -> anyhow::Result<Vec<String>> {
     Ok(names)
 }
 
-fn base_request_name(request: &Details<'_>) -> String {
+fn base_request_name(request: &RequestSpec<'_>) -> String {
     let param = request.path_params.first();
     match (request.operation.method_name.as_str(), param) {
         ("retrieve", None) => "retrieve_for_my_account".to_owned(),

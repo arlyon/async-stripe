@@ -2,11 +2,11 @@ use std::fmt::Write as _;
 
 use indoc::writedoc;
 
-use super::miniserde::object_enum_deserialize;
+use super::miniserde::component_enum_deserialize;
 use super::{FilePrinter, write_derives, write_redacted_debug_impl};
 use crate::api::ItemId;
 use crate::print::utils::{SerdeDeriveState, ShouldDerive};
-use crate::rust_api::{ObjectEnum, PayloadVariant, StringVariant};
+use crate::rust_api::{ComponentEnum, PayloadVariant, StringVariant};
 
 impl FilePrinter<'_> {
     pub(super) fn write_param_enum(
@@ -32,7 +32,7 @@ impl FilePrinter<'_> {
         for PayloadVariant { ident, typ } in payloads {
             let _ = writeln!(enum_body, "#[serde(untagged)]\n{ident}({}),", self.typ(typ));
         }
-        write_derives(self.model.analysis.item_traits(item), true, out);
+        write_derives(self.bindings.analysis.item_traits(item), true, out);
         serde_derive.write_derives(out);
         let _ = writedoc!(
             out,
@@ -46,7 +46,12 @@ impl FilePrinter<'_> {
         write_redacted_debug_impl(out, enum_name);
     }
 
-    pub(super) fn write_object_enum(&self, item: ItemId, options: &ObjectEnum, out: &mut String) {
+    pub(super) fn write_component_enum(
+        &self,
+        item: ItemId,
+        options: &ComponentEnum,
+        out: &mut String,
+    ) {
         let mut serde_derive = SerdeDeriveState::default();
         serde_derive.serialize(ShouldDerive::Gated).deserialize(ShouldDerive::Gated);
 
@@ -61,22 +66,22 @@ impl FilePrinter<'_> {
             let _ = writeln!(enum_body, "{}({}),", variant.ident, self.typ(&variant.typ));
         };
         match options {
-            ObjectEnum::MaybeDeleted { base, deleted } => {
+            ComponentEnum::MaybeDeleted { base, deleted } => {
                 write_variant(base, None);
                 write_variant(deleted, None);
             }
-            ObjectEnum::Tagged(variants) => {
+            ComponentEnum::Tagged(variants) => {
                 variants.iter().for_each(|(tag, variant)| write_variant(variant, Some(tag)));
             }
         }
-        write_derives(self.model.analysis.item_traits(item), true, out);
+        write_derives(self.bindings.analysis.item_traits(item), true, out);
         serde_derive.write_derives(out);
         match options {
-            ObjectEnum::MaybeDeleted { .. } => serde_derive.maybe_write_tag(out, "untagged"),
-            ObjectEnum::Tagged(_) => serde_derive.maybe_write_tag(out, r#"tag = "object""#),
+            ComponentEnum::MaybeDeleted { .. } => serde_derive.maybe_write_tag(out, "untagged"),
+            ComponentEnum::Tagged(_) => serde_derive.maybe_write_tag(out, r#"tag = "object""#),
         }
 
-        let miniserde_impl = object_enum_deserialize(enum_name, options);
+        let miniserde_impl = component_enum_deserialize(enum_name, options);
         let _ = writedoc!(
             out,
             r#"
@@ -98,7 +103,7 @@ impl FilePrinter<'_> {
         out: &mut String,
     ) {
         let enum_name = self.item_name(item);
-        let usage = self.model.analysis.usage(item);
+        let usage = self.bindings.analysis.usage(item);
         let mut enum_def_body = String::with_capacity(128);
         let mut as_str_body = String::with_capacity(32);
         let mut from_str_body = String::with_capacity(32);
@@ -128,7 +133,7 @@ impl FilePrinter<'_> {
         // the (potentially many) strings in `as_str` and `from_str` used with the default derive.
         // These derived implementations often show up running `llvm-lines`, so easy
         // binary size + compile time win by doing this.
-        write_derives(self.model.analysis.item_traits(item), false, out);
+        write_derives(self.bindings.analysis.item_traits(item), false, out);
         let _ = out.write_str("#[non_exhaustive]");
         let _ = writedoc!(
             out,

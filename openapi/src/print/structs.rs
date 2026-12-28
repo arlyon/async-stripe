@@ -30,11 +30,11 @@ impl FilePrinter<'_> {
         public: bool,
         out: &mut String,
     ) {
-        let usage = self.model.analysis.usage(item);
+        let usage = self.bindings.analysis.usage(item);
         let style = StructStyle {
             name: self.item_name(item),
             usage,
-            traits: self.model.analysis.item_traits(item),
+            traits: self.bindings.analysis.item_traits(item),
             public,
             public_fields: public,
             object_tag,

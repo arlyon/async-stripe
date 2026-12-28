@@ -23,9 +23,9 @@ impl FilePrinter<'_> {
         };
         let paginate = constructor
             .filter(|_| request.params.is_some())
-            .map(|constructor| write_paginate(request, constructor, &output))
+            .map(|constructor| paginate_method(request, constructor, &output))
             .unwrap_or_default();
-        let build = write_build(request);
+        let build = build_method(request);
         let _ = writedoc!(
             out,
             r#"
@@ -78,7 +78,7 @@ impl FilePrinter<'_> {
         };
         self.write_struct(&fields, style, out);
 
-        let params = request.params.iter().flat_map(|&params| self.model.rust.fields(params));
+        let params = request.params.iter().flat_map(|&params| self.bindings.rust.fields(params));
         let (required, optional): (Vec<_>, Vec<_>) = params.partition(|field| field.required);
 
         let mut args = Vec::new();
@@ -160,7 +160,7 @@ fn path_param_assignments(request: &RustRequest) -> String {
     out
 }
 
-fn write_build(request: &RustRequest) -> String {
+fn build_method(request: &RustRequest) -> String {
     let method = match request.method {
         HttpMethod::Get => "Get",
         HttpMethod::Post => "Post",
@@ -182,7 +182,7 @@ fn write_build(request: &RustRequest) -> String {
     )
 }
 
-fn write_paginate(request: &RustRequest, constructor: &str, output: &str) -> String {
+fn paginate_method(request: &RustRequest, constructor: &str, output: &str) -> String {
     let assignments = path_param_assignments(request);
     let path = path_expression(request);
     formatdoc!(

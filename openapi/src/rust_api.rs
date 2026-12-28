@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 
 use indexmap::IndexMap;
 
-use crate::api::{Home, HttpMethod, ItemId, Override};
+use crate::api::{HttpMethod, ItemId, Override, Role};
 use crate::component_catalog::ComponentId;
 use crate::types::RustIdent;
 
@@ -23,9 +23,10 @@ pub struct RustApi {
 /// through whatever they are nested in.
 pub struct RustComponent {
     pub model: ItemId,
-    pub id: Option<ItemId>,
-    /// Items used in several places within this component.
-    pub shared: Vec<ItemId>,
+    /// The type of the component\'s ID, if anything uses it.
+    pub id_type: Option<ItemId>,
+    /// The merged items used within this component.
+    pub merged: Vec<ItemId>,
     pub requests: Vec<RustRequest>,
 }
 
@@ -64,7 +65,7 @@ pub enum RustScalar {
 
 pub struct RustItem {
     pub docs: Option<String>,
-    pub home: Home,
+    pub role: Role,
     pub kind: RustItemKind,
 }
 
@@ -86,7 +87,7 @@ pub enum RustItemKind {
     /// nothing tells the options apart.
     ParamEnum { literals: Vec<StringVariant>, payloads: Vec<PayloadVariant> },
     /// An enum of components.
-    ObjectEnum(ObjectEnum),
+    ComponentEnum(ComponentEnum),
     /// A string newtype for the ID of a component.
     Id,
 }
@@ -111,7 +112,7 @@ pub struct PayloadVariant {
     pub typ: RustType,
 }
 
-pub enum ObjectEnum {
+pub enum ComponentEnum {
     /// Told apart by the `object` field, whose value comes with each variant.
     Tagged(Vec<(String, PayloadVariant)>),
     /// Told apart by the `deleted` field.
@@ -192,7 +193,7 @@ impl RustType {
     }
 }
 
-impl ObjectEnum {
+impl ComponentEnum {
     pub fn variants(&self) -> Vec<&PayloadVariant> {
         match self {
             Self::Tagged(variants) => variants.iter().map(|(_, variant)| variant).collect(),
@@ -207,7 +208,7 @@ impl RustItemKind {
         match self {
             Self::Struct { fields, .. } => fields.iter().map(|field| &field.typ).collect(),
             Self::ParamEnum { payloads, .. } => payloads.iter().map(|v| &v.typ).collect(),
-            Self::ObjectEnum(options) => options.variants().iter().map(|v| &v.typ).collect(),
+            Self::ComponentEnum(options) => options.variants().iter().map(|v| &v.typ).collect(),
             Self::StringEnum { .. } | Self::Id => Vec::new(),
         }
     }
@@ -216,10 +217,10 @@ impl RustItemKind {
         match self {
             Self::Struct { fields, .. } => fields.iter_mut().map(|field| &mut field.typ).collect(),
             Self::ParamEnum { payloads, .. } => payloads.iter_mut().map(|v| &mut v.typ).collect(),
-            Self::ObjectEnum(ObjectEnum::Tagged(variants)) => {
+            Self::ComponentEnum(ComponentEnum::Tagged(variants)) => {
                 variants.iter_mut().map(|(_, variant)| &mut variant.typ).collect()
             }
-            Self::ObjectEnum(ObjectEnum::MaybeDeleted { base, deleted }) => {
+            Self::ComponentEnum(ComponentEnum::MaybeDeleted { base, deleted }) => {
                 vec![&mut base.typ, &mut deleted.typ]
             }
             Self::StringEnum { .. } | Self::Id => Vec::new(),
@@ -237,7 +238,7 @@ impl RustItemKind {
                 let literals = literals.iter().map(|v| &*v.ident);
                 literals.chain(payloads.iter().map(|v| &*v.ident)).collect()
             }
-            Self::ObjectEnum(options) => options.variants().iter().map(|v| &*v.ident).collect(),
+            Self::ComponentEnum(options) => options.variants().iter().map(|v| &*v.ident).collect(),
             Self::Id => Vec::new(),
         }
     }
@@ -273,7 +274,7 @@ impl RustApi {
 
     /// The nested item that `typ` names, if it is one.
     pub fn nested_in_type(&self, typ: &RustType) -> Option<ItemId> {
-        typ.item().filter(|&item| self.item(item).home == Home::Nested)
+        typ.item().filter(|&item| self.item(item).role == Role::Nested)
     }
 
     /// The nested items used directly by `item`, in order.

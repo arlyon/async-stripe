@@ -7,13 +7,13 @@ use petgraph::prelude::DiGraphMap;
 use tracing::info;
 
 use crate::api::Api;
-use crate::crate_dependencies::{crate_dependencies, validate_crate_dependencies};
-use crate::crate_inference::CrateInferenceWarning;
+use crate::bindings::Bindings;
 use crate::crate_table::generate_crate_table;
 use crate::crates::{Crate, CrateConfig};
-use crate::item_layout::ItemLayout;
-use crate::model::Model;
 use crate::output::GeneratedWorkspace;
+use crate::place::crate_dependencies::{crate_dependencies, validate_crate_dependencies};
+use crate::place::crate_inference::CrateInferenceWarning;
+use crate::place::item_layout::ItemLayout;
 use crate::print::cargo_toml::gen_crate_toml;
 use crate::print::utils::write_top_level_doc_comment;
 use crate::print::{Printer, write_items, write_webhooks};
@@ -22,7 +22,7 @@ use crate::url_finder::UrlFinder;
 
 pub struct CodeGen {
     pub(crate) config: CrateConfig,
-    pub(crate) model: Model,
+    pub(crate) bindings: Bindings,
     pub(crate) layout: ItemLayout,
     pub(crate) crate_dependencies: DiGraphMap<Crate, ()>,
     api_version: String,
@@ -31,30 +31,30 @@ pub struct CodeGen {
 }
 
 impl CodeGen {
-    pub fn with_config(
+    pub fn new(
         spec: Spec,
         url_finder: UrlFinder,
         version: String,
         config: CrateConfig,
     ) -> anyhow::Result<Self> {
-        let model = Model::build(&spec, &url_finder)?;
-        info!("Finished building the model");
+        let bindings = Bindings::build(&spec, &url_finder)?;
+        info!("Finished deciding on types");
 
         // A component with no inferable crate is auto-assigned with a warning
         // rather than an error, so the scheduled spec-update job still produces
         // a reviewable change; it reports these through `--emit-warnings`.
-        let reference_graph = model.component_reference_graph();
-        let (request_owners, crate_inference_warnings) =
-            model.infer_request_owners(&reference_graph, &config)?;
-        let component_layout = model.component_layout(request_owners, &reference_graph);
-        let layout = ItemLayout::new(&model, component_layout, &config)?;
+        let reference_graph = bindings.component_reference_graph();
+        let (request_crates, crate_inference_warnings) =
+            bindings.infer_request_crates(&reference_graph, &config)?;
+        let component_layout = bindings.place_components(request_crates, &reference_graph);
+        let layout = ItemLayout::new(&bindings, component_layout, &config)?;
 
-        let crate_dependencies = crate_dependencies(&model, &layout, &config)?;
+        let crate_dependencies = crate_dependencies(&bindings, &layout, &config)?;
         validate_crate_dependencies(&crate_dependencies, &config)?;
 
         Ok(Self {
             config,
-            model,
+            bindings,
             layout,
             crate_dependencies,
             api_version: spec.version().to_owned(),
@@ -68,7 +68,7 @@ impl CodeGen {
     }
 
     pub fn api(&self) -> &Api {
-        &self.model.api
+        &self.bindings.api
     }
 
     pub fn crate_inference_warnings(&self) -> &[CrateInferenceWarning] {
@@ -76,7 +76,7 @@ impl CodeGen {
     }
 
     pub(crate) fn printer(&self) -> Printer<'_> {
-        Printer { model: &self.model, layout: &self.layout, config: &self.config }
+        Printer { bindings: &self.bindings, layout: &self.layout, config: &self.config }
     }
 
     fn write_api_version_file(&self, output: &mut GeneratedWorkspace) -> anyhow::Result<()> {
@@ -115,16 +115,16 @@ impl CodeGen {
             dependencies.sort_by_key(|c| c.base_name(config));
             let base_path = PathBuf::from(krate.generated_out_path(config));
             let request_features = self
-                .model
+                .bindings
                 .api
                 .components
                 .keys()
                 .copied()
                 .filter(|&component| {
-                    self.model.api.has_requests(component)
+                    self.bindings.api.has_requests(component)
                         && self.layout.component(component).request_crate() == krate
                 })
-                .map(|component| self.model.names.module(component))
+                .map(|component| self.bindings.names.module(component))
                 .collect();
 
             let toml = gen_crate_toml(krate, dependencies, request_features, &self.version, config);
@@ -165,15 +165,15 @@ impl CodeGen {
     /// Write tests that every tagged component can be deserialized.
     fn write_object_checks(&self, output: &mut GeneratedWorkspace) -> anyhow::Result<()> {
         let mut checks = String::new();
-        for &component in self.model.api.components.keys() {
-            if self.model.api.object_tag(component).is_none() {
+        for &component in self.bindings.api.components.keys() {
+            if self.bindings.api.object_tag(component).is_none() {
                 continue;
             }
-            let name = self.model.api.component_name(component);
+            let name = self.bindings.api.component_name(component);
             // The crate with the component's requests always exports its model,
             // even when the types are written to the shared crate.
             let krate = self.layout.component(component).request_crate();
-            let ident = self.model.names.component(component);
+            let ident = self.bindings.names.component(component);
             let import_path = format!("{}::{ident}", krate.lib_name(&self.config));
             let _ = writeln!(checks, r#"check_object::<{import_path}>(resources, "{name}");"#);
         }

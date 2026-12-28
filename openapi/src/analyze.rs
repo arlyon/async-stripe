@@ -72,8 +72,8 @@ fn find_usage(rust: &RustApi) -> HashMap<ItemId, Usage> {
     }
     pending.extend(rust.events.iter().filter_map(|event| Some((event.payload.item()?, received))));
     // Overrides are public types that users can do anything with.
-    for source in &rust.overrides {
-        pending.extend([(source.item, sent), (source.item, received)]);
+    for overridden in &rust.overrides {
+        pending.extend([(overridden.item, sent), (overridden.item, received)]);
     }
     let mut usage = HashMap::<_, Usage>::new();
     while let Some((item, new)) = pending.pop() {
@@ -97,16 +97,16 @@ fn find_traits(rust: &RustApi) -> HashMap<ItemId, Traits> {
         let next = rust
             .items
             .iter()
-            .map(|(&item, source)| {
-                let own = match source.kind {
+            .map(|(&id, item)| {
+                let own = match item.kind {
                     // Both hold strings
                     RustItemKind::StringEnum { .. } | RustItemKind::Id => {
                         Traits { copy: false, eq: true }
                     }
                     _ => Traits::ALL,
                 };
-                let contents = source.kind.types().into_iter().map(|typ| type_traits(&traits, typ));
-                (item, contents.fold(own, Traits::and))
+                let contents = item.kind.types().into_iter().map(|typ| type_traits(&traits, typ));
+                (id, contents.fold(own, Traits::and))
             })
             .collect::<HashMap<_, _>>();
         if next == traits {
@@ -153,7 +153,7 @@ mod tests {
 
     #[test]
     fn usage_and_traits_follow_references() {
-        let model = TestSpec::new()
+        let bindings = TestSpec::new()
             .component(
                 "charge",
                 "core",
@@ -172,21 +172,21 @@ mod tests {
                 json!({ "flags": object(json!({ "deep": object(json!({ "a": string() })) })) }),
                 reference("charge"),
             )
-            .model();
-        let api = &model.api;
+            .bindings();
+        let api = &bindings.api;
         let charge = model_of(api, "charge");
-        let traits = |fields: &[&str]| model.analysis.item_traits(item_at(api, charge, fields));
+        let traits = |fields: &[&str]| bindings.analysis.item_traits(item_at(api, charge, fields));
         assert_eq!(traits(&["flags"]), Traits { copy: true, eq: true });
         assert_eq!(traits(&["rate"]), Traits { copy: true, eq: false });
         assert_eq!(traits(&["names"]), Traits { copy: false, eq: true });
-        assert_eq!(model.analysis.item_traits(charge), Traits { copy: false, eq: false });
+        assert_eq!(bindings.analysis.item_traits(charge), Traits { copy: false, eq: false });
 
         let received = item_at(api, charge, &["flags", "inner"]);
-        assert_eq!(model.analysis.usage(received), Usage { sent: false, received: true });
+        assert_eq!(bindings.analysis.usage(received), Usage { sent: false, received: true });
         let sent = item_at(api, params_of(api, "charge", "create"), &["flags", "deep"]);
-        assert_eq!(model.analysis.usage(sent), Usage { sent: true, received: false });
+        assert_eq!(bindings.analysis.usage(sent), Usage { sent: true, received: false });
         // Users can do anything with a type from an override.
         let version = api.overrides[0].item;
-        assert_eq!(model.analysis.usage(version), Usage { sent: true, received: true });
+        assert_eq!(bindings.analysis.usage(version), Usage { sent: true, received: true });
     }
 }

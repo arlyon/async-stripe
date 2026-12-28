@@ -1,14 +1,14 @@
 use indexmap::IndexSet;
 use petgraph::prelude::DiGraphMap;
 
-use crate::api::{Home, ItemId};
+use crate::api::{ItemId, Role};
+use crate::bindings::Bindings;
 use crate::component_catalog::ComponentId;
-use crate::model::Model;
 use crate::rust_api::RustType;
 
 pub type ComponentReferenceGraph = DiGraphMap<ComponentId, ()>;
 
-impl Model {
+impl Bindings {
     /// Build the reference graph: an edge from A to B means A refers to
     /// B's model or ID
     pub fn component_reference_graph(&self) -> ComponentReferenceGraph {
@@ -32,11 +32,11 @@ impl Model {
 
     /// The components whose models or IDs are used by this component's model and
     /// requests, in the order they are first used.
-    fn referenced_components(&self, component: ComponentId) -> IndexSet<ComponentId> {
+    fn referenced_components(&self, id: ComponentId) -> IndexSet<ComponentId> {
         let mut found = IndexSet::new();
-        let source = self.rust.component(component);
-        self.add_components_in(source.model, &mut found);
-        for request in &source.requests {
+        let component = self.rust.component(id);
+        self.add_components_in(component.model, &mut found);
+        for request in &component.requests {
             let path_params = request.path_params.iter().map(|param| &param.typ);
             for typ in path_params.chain([&request.returned]) {
                 self.add_component_of(typ, &mut found);
@@ -58,18 +58,18 @@ impl Model {
     /// Add the component that `typ` belongs to, or those used by its contents.
     fn add_component_of(&self, typ: &RustType, found: &mut IndexSet<ComponentId>) {
         let Some(item) = typ.item() else { return };
-        match self.rust.item(item).home {
-            Home::Component(component) => {
+        match self.rust.item(item).role {
+            Role::Component(component) => {
                 found.insert(component);
             }
-            Home::Shared | Home::Override | Home::Nested => self.add_components_in(item, found),
+            Role::Merged | Role::Override | Role::Nested => self.add_components_in(item, found),
         }
     }
 }
 
 impl crate::codegen::CodeGen {
     /// The component and crate graphs in DOT format.
-    pub fn legacy_graphs(&self) -> anyhow::Result<crate::output::GeneratedWorkspace> {
+    pub fn render_graphs(&self) -> anyhow::Result<crate::output::GeneratedWorkspace> {
         use petgraph::dot::{Config, Dot};
 
         #[derive(Copy, Clone, Eq, PartialEq, Hash, Ord, PartialOrd)]
@@ -80,15 +80,15 @@ impl crate::codegen::CodeGen {
             }
         }
 
-        let source = self.model.component_reference_graph();
+        let source = self.bindings.component_reference_graph();
         let mut components = DiGraphMap::<_, ()>::new();
         for node in source.nodes() {
-            components.add_node(self.model.api.component_name(node));
+            components.add_node(self.bindings.api.component_name(node));
         }
         for (from, to, _) in source.all_edges() {
             components.add_edge(
-                self.model.api.component_name(from),
-                self.model.api.component_name(to),
+                self.bindings.api.component_name(from),
+                self.bindings.api.component_name(to),
                 (),
             );
         }

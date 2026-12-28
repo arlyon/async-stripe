@@ -105,19 +105,20 @@ impl Type {
 #[derive(Debug, Clone)]
 pub struct Item {
     pub kind: ItemKind,
-    pub home: Home,
+    pub role: Role,
     /// The schema's title, a hint for naming.
     pub title: Option<String>,
     pub docs: Option<String>,
 }
 
-/// What an item belongs to.
+/// What an item is for. This decides how it is named and where it is written.
 #[derive(Debug, Copy, Clone, Eq, PartialEq)]
-pub enum Home {
+pub enum Role {
     /// The model or ID type of a component.
     Component(ComponentId),
-    /// Used in several places within a component.
-    Shared,
+    /// Used in several places within a component, which `unify` found to be the
+    /// same.
+    Merged,
     /// Named explicitly by an override.
     Override,
     /// Belongs to the only item, request or event that uses it.
@@ -192,10 +193,10 @@ impl ItemKind {
 pub struct Component {
     pub model: ItemId,
     /// The type of the component's ID, if anything uses it.
-    pub id: Option<ItemId>,
+    pub id_type: Option<ItemId>,
     pub requests: Vec<Request>,
-    /// Items used in several places within this component.
-    pub shared: Vec<ItemId>,
+    /// The merged items used within this component.
+    pub merged: Vec<ItemId>,
     /// The spec's `in_package` label.
     pub package: Option<String>,
     pub doc_url: Option<String>,
@@ -279,16 +280,16 @@ impl Api {
 
     /// The component whose model is `item`.
     pub fn component_of_model(&self, item: ItemId) -> Option<ComponentId> {
-        match (&self.item(item).kind, self.item(item).home) {
+        match (&self.item(item).kind, self.item(item).role) {
             (ItemKind::Id, _) => None,
-            (_, Home::Component(component)) => Some(component),
+            (_, Role::Component(component)) => Some(component),
             _ => None,
         }
     }
 
     /// The nested item that `typ` refers to, if it is one.
     pub fn nested_in_type(&self, typ: &Type) -> Option<ItemId> {
-        typ.item().filter(|&item| self.item(item).home == Home::Nested)
+        typ.item().filter(|&item| self.item(item).role == Role::Nested)
     }
 
     /// The nested items used directly by `item`, in order.

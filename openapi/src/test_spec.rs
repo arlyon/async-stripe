@@ -4,10 +4,10 @@
 use serde_json::{Value, json};
 
 use crate::api::{Api, ItemId, ItemKind, Type};
+use crate::bindings::Bindings;
 use crate::codegen::CodeGen;
 use crate::component_catalog::ComponentId;
 use crate::crates::{CrateConfig, CrateGen, CrateInfo};
-use crate::model::Model;
 use crate::spec::Spec;
 use crate::url_finder::UrlFinder;
 
@@ -110,12 +110,12 @@ impl TestSpec {
         Spec::new(serde_json::from_value(self.0.clone()).unwrap())
     }
 
-    pub fn try_model(&self) -> anyhow::Result<Model> {
-        Model::build(&self.spec(), &UrlFinder::default())
+    pub fn try_bindings(&self) -> anyhow::Result<Bindings> {
+        Bindings::build(&self.spec(), &UrlFinder::default())
     }
 
-    pub fn model(&self) -> Model {
-        self.try_model().unwrap()
+    pub fn bindings(&self) -> Bindings {
+        self.try_bindings().unwrap()
     }
 
     /// Generate with one crate for each of the packages `core` and `billing`.
@@ -129,7 +129,7 @@ impl TestSpec {
         let crates =
             vec![krate("shared", &[]), krate("core", &["core"]), krate("billing", &["billing"])];
         let config = CrateConfig::new(CrateInfo { crates })?;
-        CodeGen::with_config(self.spec(), UrlFinder::default(), "1.0.0".to_owned(), config)
+        CodeGen::new(self.spec(), UrlFinder::default(), "1.0.0".to_owned(), config)
     }
 
     pub fn codegen(&self) -> CodeGen {

@@ -9,9 +9,9 @@ use anyhow::{Context, bail, ensure};
 use heck::ToSnakeCase;
 use indexmap::IndexMap;
 use openapiv3::Schema;
-use schema::{Read, SchemaContext};
+use schema::{SchemaContext, SchemaResult};
 
-use crate::api::{Api, Component, Event, Home, Item, ItemId, ItemKind, Type};
+use crate::api::{Api, Component, Event, Item, ItemId, ItemKind, Role, Type};
 use crate::component_catalog::{ComponentCatalog, ComponentId};
 use crate::spec::{Spec, as_object_type};
 use crate::types::ComponentName;
@@ -22,7 +22,7 @@ use crate::url_finder::UrlFinder;
 struct ComponentItems {
     model: ItemId,
     /// Declared the first time something refers to it.
-    id: Option<ItemId>,
+    id_type: Option<ItemId>,
 }
 
 struct Reader<'a> {
@@ -57,7 +57,7 @@ pub(crate) fn read_api(spec: &Spec, url_finder: &UrlFinder) -> anyhow::Result<Ap
         }
         let model = reader.component_items[component.index()].model;
         reader.items[model.index()] =
-            Some(Item { kind, home: Home::Component(component), title: None, docs: Some(docs) });
+            Some(Item { kind, role: Role::Component(component), title: None, docs: Some(docs) });
     }
 
     let mut components = IndexMap::new();
@@ -68,9 +68,9 @@ pub(crate) fn read_api(spec: &Spec, url_finder: &UrlFinder) -> anyhow::Result<Ap
             Component {
                 model: reader.component_items[component.index()].model,
                 // Set below, since requests of other components can refer to it.
-                id: None,
+                id_type: None,
                 requests: reader.read_requests(schema, &id_types)?,
-                shared: Vec::new(),
+                merged: Vec::new(),
                 package: package(schema),
                 doc_url: url_finder.url_for_object(name),
             },
@@ -85,8 +85,8 @@ pub(crate) fn read_api(spec: &Spec, url_finder: &UrlFinder) -> anyhow::Result<Ap
         })
         .collect::<anyhow::Result<_>>()?;
 
-    for (component, source) in &mut components {
-        source.id = reader.component_items[component.index()].id;
+    for (id, component) in &mut components {
+        component.id_type = reader.component_items[id.index()].id_type;
     }
 
     let items = reader.items.into_iter().collect::<Option<_>>().context("model was not read")?;
@@ -101,7 +101,7 @@ impl<'a> Reader<'a> {
         for _ in catalog.iter() {
             let model = ItemId::from_index(reader.items.len());
             reader.items.push(None);
-            reader.component_items.push(ComponentItems { model, id: None });
+            reader.component_items.push(ComponentItems { model, id_type: None });
         }
         reader
     }
@@ -117,12 +117,12 @@ impl<'a> Reader<'a> {
     }
 
     fn id_type(&mut self, component: ComponentId) -> Type {
-        if let Some(id) = self.component_items[component.index()].id {
+        if let Some(id) = self.component_items[component.index()].id_type {
             return Type::Item(id);
         }
-        let home = Home::Component(component);
-        let id = self.push(Item { kind: ItemKind::Id, home, title: None, docs: None });
-        self.component_items[component.index()].id = Some(id);
+        let role = Role::Component(component);
+        let id = self.push(Item { kind: ItemKind::Id, role, title: None, docs: None });
+        self.component_items[component.index()].id_type = Some(id);
         Type::Item(id)
     }
 
@@ -131,12 +131,12 @@ impl<'a> Reader<'a> {
         let id_component = self.catalog.id(&name.as_not_deleted());
         let context = SchemaContext { id_component, ..Default::default() };
         match self.read_schema(context, self.spec.get_component_schema(name))? {
-            Read::New(ItemKind::Struct { mut fields, .. }) => {
+            SchemaResult::NewItem(ItemKind::Struct { mut fields, .. }) => {
                 let object_tag = self.take_object_tag(&mut fields);
                 Ok(ItemKind::Struct { fields, object_tag })
             }
-            Read::New(kind @ ItemKind::Union(_)) => Ok(kind),
-            Read::New(_) | Read::Existing(_) => bail!("expected a struct or union"),
+            SchemaResult::NewItem(kind @ ItemKind::Union(_)) => Ok(kind),
+            SchemaResult::NewItem(_) | SchemaResult::Type(_) => bail!("expected a struct or union"),
         }
     }
 
@@ -161,7 +161,7 @@ impl<'a> Reader<'a> {
         let ItemKind::Struct { fields, object_tag: Some(tag) } = kind else { return None };
         let id = fields.iter().find(|field| field.wire_name == "id")?.typ.item()?;
         match self.items[id.index()].as_ref()? {
-            Item { kind: ItemKind::Id, home: Home::Component(component), .. } => {
+            Item { kind: ItemKind::Id, role: Role::Component(component), .. } => {
                 Some((tag, *component))
             }
             _ => None,
@@ -196,19 +196,19 @@ fn remove_unused_components(api: &mut Api) {
     }
     let mut visited = HashSet::new();
     let mut used = HashSet::new();
-    while let Some(item) = pending.pop() {
-        if !visited.insert(item) {
+    while let Some(id) = pending.pop() {
+        if !visited.insert(id) {
             continue;
         }
-        let source = api.item(item);
-        pending.extend(source.kind.types().filter_map(Type::item));
+        let item = api.item(id);
+        pending.extend(item.kind.types().filter_map(Type::item));
         // Using only the ID of a component still needs the rest of it.
-        if let Home::Component(component) = source.home
-            && used.insert(component)
+        if let Role::Component(id) = item.role
+            && used.insert(id)
         {
-            let source = api.component(component);
-            pending.push(source.model);
-            for request in &source.requests {
+            let component = api.component(id);
+            pending.push(component.model);
+            for request in &component.requests {
                 pending.extend(request.params);
                 pending.extend(request.returned.item());
                 pending.extend(request.path_params.iter().filter_map(|param| param.typ.item()));
@@ -273,12 +273,12 @@ mod tests {
             )
             .component("customer", "core", json!({ "id": id() }))
             .request("charge", "get", "list", "/v1/charges", json!({}), reference("charge"))
-            .model()
+            .bindings()
             .api;
         let charge = model_of(&api, "charge");
         let typ = |field| field_type(&api, charge, field).clone();
 
-        assert_eq!(api.component(component(&api, "charge")).id, typ("id").item());
+        assert_eq!(api.component(component(&api, "charge")).id_type, typ("id").item());
         assert_eq!(typ("default_currency"), Type::Scalar(Scalar::Currency));
         assert_eq!(typ("trial_days"), Type::Scalar(Scalar::Integer(IntegerKind::Days)));
         assert_eq!(typ("created"), Type::Scalar(Scalar::Timestamp));
@@ -305,18 +305,18 @@ mod tests {
                 reference("deleted_customer"),
             )
             .request("customer", "get", "list", "/v1/customers", json!({}), reference("customer"))
-            .model()
+            .bindings()
             .api;
         let id_of = |name| item_at(&api, model_of(&api, name), &["id"]);
         assert_eq!(id_of("deleted_customer"), id_of("customer"));
-        assert_eq!(api.component(component(&api, "deleted_customer")).id, None);
+        assert_eq!(api.component(component(&api, "deleted_customer")).id_type, None);
     }
 
     #[test]
     fn errors_say_where_the_problem_is() {
         let error = TestSpec::new()
             .component("charge", "core", json!({ "source": { "anyOf": [] } }))
-            .try_model()
+            .try_bindings()
             .err()
             .unwrap();
         assert_eq!(format!("{error:#}"), "invalid charge: in field `source`: union has no options");
@@ -332,7 +332,7 @@ mod tests {
             .codegen();
         let api = codegen.api();
         let id = item_at(api, model_of(api, "deleted_coupon"), &["id"]);
-        assert_eq!(api.component(component(api, "coupon")).id, Some(id));
+        assert_eq!(api.component(component(api, "coupon")).id_type, Some(id));
         codegen.render_workspace().unwrap();
     }
 
@@ -343,7 +343,7 @@ mod tests {
             .component("charge", "core", json!({ "id": id() }))
             .request("charge", "get", "retrieve", path, json!({}), reference("charge"))
             .path_param(path, "get", "type")
-            .try_model()
+            .try_bindings()
             .err()
             .unwrap();
         assert!(format!("{error:#}").contains("unsupported name for path parameter `type`"));
@@ -361,7 +361,7 @@ mod tests {
         let api = spec
             .component("charge", "core", json!({ "id": id() }))
             .request("charge", "get", "list", "/v1/charges", json!({}), reference("used"))
-            .model()
+            .bindings()
             .api;
         let kept = names.map(|name| api.components.contains_key(&component(&api, name)));
         assert_eq!(kept, [true, true, true, false]);

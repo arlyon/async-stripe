@@ -9,7 +9,7 @@ use openapiv3::{
 
 use super::Reader;
 use crate::api::{
-    Field, Home, IntegerKind, Item, ItemKind, MapKey, PageKind, Scalar, Type, Variant,
+    Field, IntegerKind, Item, ItemKind, MapKey, PageKind, Role, Scalar, Type, Variant,
 };
 use crate::component_catalog::ComponentId;
 use crate::spec::{
@@ -48,15 +48,16 @@ impl<'a> SchemaContext<'a> {
 }
 
 /// The result of reading a schema.
-pub(super) enum Read {
+pub(super) enum SchemaResult {
     /// The schema declares something new, not yet stored as an item.
-    New(ItemKind),
-    Existing(Type),
+    NewItem(ItemKind),
+    /// The schema can be described with types that already exist.
+    Type(Type),
 }
 
-impl From<Scalar> for Read {
+impl From<Scalar> for SchemaResult {
     fn from(scalar: Scalar) -> Self {
-        Self::Existing(Type::Scalar(scalar))
+        Self::Type(Type::Scalar(scalar))
     }
 }
 
@@ -74,10 +75,10 @@ impl Reader<'_> {
             ReferenceOr::Item(schema) => schema.borrow(),
         };
         let typ = match self.read_schema(context, schema)? {
-            Read::Existing(typ) => typ,
-            Read::New(kind) => Type::Item(self.push(Item {
+            SchemaResult::Type(typ) => typ,
+            SchemaResult::NewItem(kind) => Type::Item(self.push(Item {
                 kind,
-                home: Home::Nested,
+                role: Role::Nested,
                 title: schema.schema_data.title.clone(),
                 docs: context.description.map(str::to_owned),
             })),
@@ -89,7 +90,7 @@ impl Reader<'_> {
         &mut self,
         context: SchemaContext<'_>,
         schema: &Schema,
-    ) -> anyhow::Result<Read> {
+    ) -> anyhow::Result<SchemaResult> {
         match &schema.schema_kind {
             SchemaKind::Type(SchemaType::Boolean(_)) => {
                 // NB: stripe actually includes an `enum` field with only `true` as a more reliable
@@ -105,7 +106,7 @@ impl Reader<'_> {
             SchemaKind::Type(SchemaType::Array(typ)) => {
                 let element = typ.items.as_ref().context("array has no items")?;
                 let element = self.read_type(context, element)?;
-                Ok(Read::Existing(Type::List(Box::new(element))))
+                Ok(SchemaResult::Type(Type::List(Box::new(element))))
             }
             SchemaKind::Type(SchemaType::Object(typ)) => self.read_object(context, typ, schema),
             SchemaKind::AnyOf { any_of: options } | SchemaKind::OneOf { one_of: options } => {
@@ -115,7 +116,7 @@ impl Reader<'_> {
         }
     }
 
-    fn read_string(&mut self, context: SchemaContext<'_>, typ: &StringType) -> Read {
+    fn read_string(&mut self, context: SchemaContext<'_>, typ: &StringType) -> SchemaResult {
         let values = typ
             .enumeration
             .iter()
@@ -124,14 +125,16 @@ impl Reader<'_> {
             .cloned()
             .collect::<Vec<_>>();
         if !values.is_empty() {
-            return Read::New(ItemKind::StringEnum(values));
+            return SchemaResult::NewItem(ItemKind::StringEnum(values));
         }
         if context.field_name.is_some_and(|name| name == "currency" || name.ends_with("_currency"))
         {
             return Scalar::Currency.into();
         }
         match context.id_component {
-            Some(component) if context.describes_id() => Read::Existing(self.id_type(component)),
+            Some(component) if context.describes_id() => {
+                SchemaResult::Type(self.id_type(component))
+            }
             _ => Scalar::String.into(),
         }
     }
@@ -141,7 +144,7 @@ impl Reader<'_> {
         context: SchemaContext<'_>,
         typ: &ObjectType,
         schema: &Schema,
-    ) -> anyhow::Result<Read> {
+    ) -> anyhow::Result<SchemaResult> {
         let page = match as_object_enum_name(schema).as_deref() {
             Some("list") => Some(PageKind::List),
             Some("search_result") => Some(PageKind::Search),
@@ -150,7 +153,7 @@ impl Reader<'_> {
         if let Some(page) = page {
             let element = as_data_array_item(typ).context("list object has no data array")?;
             let element = self.read_type(context, element)?;
-            return Ok(Read::Existing(Type::Page(page, Box::new(element))));
+            return Ok(SchemaResult::Type(Type::Page(page, Box::new(element))));
         }
 
         if let Some(AdditionalProperties::Schema(value)) = &typ.additional_properties {
@@ -159,7 +162,7 @@ impl Reader<'_> {
                 context.describes("Each key must be a three-letter [ISO currency code]");
             let key = if by_currency { MapKey::Currency } else { MapKey::String };
             let value = self.read_type(context, value)?;
-            return Ok(Read::Existing(Type::Map(key, Box::new(value))));
+            return Ok(SchemaResult::Type(Type::Map(key, Box::new(value))));
         }
 
         // The spec does not distinguish an empty object from one that is too
@@ -177,7 +180,7 @@ impl Reader<'_> {
             };
             fields.push(self.read_field(field, name, property, typ.required.contains(name))?);
         }
-        Ok(Read::New(ItemKind::Struct { fields, object_tag: None }))
+        Ok(SchemaResult::NewItem(ItemKind::Struct { fields, object_tag: None }))
     }
 
     pub(super) fn read_field<T: Borrow<Schema>>(
@@ -200,17 +203,17 @@ impl Reader<'_> {
         context: SchemaContext<'_>,
         options: &[ReferenceOr<Schema>],
         schema: &Schema,
-    ) -> anyhow::Result<Read> {
+    ) -> anyhow::Result<SchemaResult> {
         let options = options
             .iter()
             .filter(|option| !is_enum_with_just_empty_string(option))
             .collect::<Vec<_>>();
         if let [option] = options.as_slice() {
-            return Ok(Read::Existing(self.read_type(context, option)?));
+            return Ok(SchemaResult::Type(self.read_type(context, option)?));
         }
         if let Some(resources) = schema.schema_data.extensions.get("x-expansionResources") {
             let component = self.read_expansion(resources)?;
-            return Ok(Read::Existing(Type::Expandable(
+            return Ok(SchemaResult::Type(Type::Expandable(
                 self.component_items[component.index()].model,
             )));
         }
@@ -225,7 +228,7 @@ impl Reader<'_> {
         for option in options {
             self.read_variants(context, option, &mut variants)?;
         }
-        Ok(Read::New(ItemKind::Union(variants)))
+        Ok(SchemaResult::NewItem(ItemKind::Union(variants)))
     }
 
     /// Read one option of a union. A set of strings becomes several variants.
@@ -243,7 +246,8 @@ impl Reader<'_> {
                 let label = option_label(schema);
                 context.field_name = label.or(context.field_name);
                 if let SchemaKind::Type(SchemaType::String(typ)) = &schema.schema_kind
-                    && let Read::New(ItemKind::StringEnum(values)) = self.read_string(context, typ)
+                    && let SchemaResult::NewItem(ItemKind::StringEnum(values)) =
+                        self.read_string(context, typ)
                 {
                     variants.extend(values.into_iter().map(Variant::Literal));
                     return Ok(());

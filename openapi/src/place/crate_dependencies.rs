@@ -2,15 +2,15 @@ use anyhow::Context as _;
 use petgraph::algo::tarjan_scc;
 use petgraph::prelude::DiGraphMap;
 
+use crate::bindings::Bindings;
 use crate::crates::{Crate, CrateConfig};
-use crate::item_layout::{ItemLayout, SourceFile};
-use crate::model::Model;
+use crate::place::item_layout::{ItemLayout, SourceFile};
 use crate::rust_api::RustType;
 
 /// Dependencies needed by items, requests and reexports. Fails if a file refers
 /// to an item that is only visible in another file.
 pub(crate) fn crate_dependencies(
-    model: &Model,
+    bindings: &Bindings,
     layout: &ItemLayout,
     config: &CrateConfig,
 ) -> anyhow::Result<DiGraphMap<Crate, ()>> {
@@ -25,20 +25,20 @@ pub(crate) fn crate_dependencies(
     }
 
     for (item, placement) in layout.iter() {
-        for typ in model.rust.item(item).kind.types() {
-            add_dependency(&mut graph, placement.file, typ, model, layout)
-                .with_context(|| format!("invalid reference in {}", model.names.item(item)))?;
+        for typ in bindings.rust.item(item).kind.types() {
+            add_dependency(&mut graph, placement.file, typ, bindings, layout)
+                .with_context(|| format!("invalid reference in {}", bindings.names.item(item)))?;
         }
     }
-    for (&component, source) in &model.rust.components {
+    for (&id, component) in &bindings.rust.components {
         // A component whose types live elsewhere is reexported beside its requests.
-        let placement = layout.component(component);
+        let placement = layout.component(id);
         if placement.types_split_from_requests() {
             graph.add_edge(placement.request_crate(), placement.types_crate(), ());
         }
-        for request in &source.requests {
+        for request in &component.requests {
             // Setters name the type of each parameter.
-            let params = request.params.iter().flat_map(|&item| model.rust.fields(item));
+            let params = request.params.iter().flat_map(|&item| bindings.rust.fields(item));
             let types = request
                 .path_params
                 .iter()
@@ -46,8 +46,8 @@ pub(crate) fn crate_dependencies(
                 .map(|field| &field.typ)
                 .chain([&request.returned]);
             for typ in types {
-                let file = SourceFile::ComponentRequests(component);
-                add_dependency(&mut graph, file, typ, model, layout)
+                let file = SourceFile::ComponentRequests(id);
+                add_dependency(&mut graph, file, typ, bindings, layout)
                     .with_context(|| format!("invalid reference in {}", request.name))?;
             }
         }
@@ -60,7 +60,7 @@ fn add_dependency(
     graph: &mut DiGraphMap<Crate, ()>,
     source: SourceFile,
     typ: &RustType,
-    model: &Model,
+    bindings: &Bindings,
     layout: &ItemLayout,
 ) -> anyhow::Result<()> {
     let Some(item) = typ.item() else { return Ok(()) };
@@ -68,7 +68,7 @@ fn add_dependency(
     anyhow::ensure!(
         target.file == source || target.exported,
         "{} is not visible from {source:?}; written in {:?}",
-        model.names.item(item),
+        bindings.names.item(item),
         target.file
     );
     match (layout.file_crate(source), layout.file_crate(target.file)) {
@@ -79,7 +79,7 @@ fn add_dependency(
         (None, Some(target)) => anyhow::ensure!(
             target == Crate::SHARED,
             "{} would need a feature gate in {source:?}",
-            model.names.item(item)
+            bindings.names.item(item)
         ),
         _ => {}
     }

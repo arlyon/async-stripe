@@ -16,15 +16,15 @@ pub fn generate_crate_table(printer: Printer<'_>) -> String {
     }
 
     let mut comps = vec![];
-    for (&component, source) in &printer.model.api.components {
-        if source.requests.is_empty() {
+    for (&id, component) in &printer.bindings.api.components {
+        if component.requests.is_empty() {
             continue;
         }
-        let ident = printer.model.names.component(component);
+        let ident = printer.bindings.names.component(id);
         comps.push(CrateDisplay {
-            krate: printer.layout.component(component).request_crate().crate_name(printer.config),
-            feature_gate: printer.model.names.module(component),
-            name_cell: match &source.doc_url {
+            krate: printer.layout.component(id).request_crate().crate_name(printer.config),
+            feature_gate: printer.bindings.names.module(id),
+            name_cell: match &component.doc_url {
                 Some(url) => format!("[{ident}]({url})"),
                 None => ident.to_string(),
             },

@@ -73,10 +73,10 @@ work on the `Api`, Lower builds the `RustApi`, and the stages after it read Rust
 | Name | `names.rs` | What everything is called. Items are named after where they were found unless Unify chose something better. |
 | Lower | `lower.rs` | The Rust declaration of every item that is used, including which fields hold a `Box` and how the options of an enum are told apart. |
 | Analyze | `analyze.rs` | Which items are sent or received, and which can be `Copy` or `Eq`. |
-| Place | `crate_inference.rs`, `item_layout.rs`, `crate_dependencies.rs` | The crate of every component, the file and visibility of every item, and the resulting crate dependencies. |
+| Place | `place/` | The crate of every component, the file and visibility of every item, and the resulting crate dependencies. |
 | Print | `print/` | Nothing. Writes the result as Rust source. |
 
-`Model::build` in `src/model.rs` runs everything before Place and `CodeGen::with_config` runs the rest. The CLI then
+`Bindings::build` in `src/bindings.rs` runs everything before Place and `CodeGen::new` runs the rest. The CLI then
 writes the files to the staging directory, formats them, and installs them unless `--no-install` was given.
 
 ### Where changes belong
@@ -86,7 +86,7 @@ writes the files to the staging directory, formats them, and installs them unles
   models, so a reference to an ID still leads to the crate of the model. For ID-only expandables to need fewer shared
   types, `place_items` also has to put ID types in the shared crate, and `component_reference_graph` has to stop
   counting them.
-- **Merging more types**: `unify/duplicates.rs`. `Shape` is what has to match and `shared_name` decides whether matching
+- **Merging more types**: `unify/duplicates.rs`. `Shape` is what has to match and `merged_name` decides whether matching
   items mean the same thing. `LegacyLabel` keeps existing output by also requiring nested names and docs to match;
   removing it merges about 20% of all types and changes the public API.
 - **Different crates or files**: the Place stage. Names are chosen first, so moving a type does not rename it.
