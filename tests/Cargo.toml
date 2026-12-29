@@ -14,7 +14,7 @@ httpmock = { version = "0.9.0", default-features = false }
 wiremock = "0.6.5"
 futures-util = { version = "0.3.21" }
 bytes = "1.6.0"
-tokio = { version = "1.24.1", features = ["rt", "macros"] }
+tokio = { version = "1.24.1", features = ["rt", "macros", "test-util", "io-util", "net", "time"] }
 async-stripe-types = { path = "../async-stripe-types", features = ["serialize"] }
 async-stripe-client-core = { path = "../async-stripe-client-core" }
 async-stripe-connect = { path = "../generated/async-stripe-connect", features = ["account", "transfer_reversal", "serialize", "deserialize"] }
@@ -30,7 +30,7 @@ async-stripe-issuing = { path = "../generated/async-stripe-issuing", features = 
 async-stripe-misc = { path = "../generated/async-stripe-misc", features = ["serialize"] }
 async-stripe-reserve = { path = "../generated/async-stripe-reserve", features = ["serialize"] }
 
-async-stripe = { path = "../async-stripe", default-features = false, features = ["blocking", "async-std-surf"] }
+async-stripe = { path = "../async-stripe", default-features = false, features = ["blocking", "async-std-surf", "uuid"] }
 
 # Copied from async-stripe/Cargo.toml features so that we can run with all those features too
 [features]

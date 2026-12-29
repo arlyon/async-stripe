@@ -1,10 +1,19 @@
 use std::time::Duration;
 
-// Fall back to Stripe's documented transient status codes when
+// Retain the SDK's historical fallback status list when
 // `Stripe-Should-Retry` is absent.
 // See: https://docs.stripe.com/error-low-level#status-codes
 fn retryable_status(status: u16) -> bool {
     matches!(status, 409 | 424 | 429 | 500..=504)
+}
+
+fn eligible(status: Option<u16>, hint: Option<bool>) -> bool {
+    match (status, hint) {
+        (_, Some(false)) => false,
+        (None, _) => true,
+        (Some(code), Some(true)) => !crate::retry::is_success(code),
+        (Some(code), None) => retryable_status(code),
+    }
 }
 
 /// Possible strategies for sending Stripe API requests, including retry behavior
@@ -16,16 +25,32 @@ pub enum RequestStrategy {
     /// Run it once with a given idempotency key.
     Idempotent(IdempotencyKey),
     /// This strategy will try the request up to the specified
-    /// number of total attempts using the same, random,
-    /// idempotency key.
+    /// number of total attempts. With `uuid`, one random idempotency key
+    /// is reused. Without it, replaying a POST can duplicate side effects.
     Retry(u32),
     /// This strategy will try the request up to the specified
-    /// number of total attempts using the same, random,
-    /// idempotency key with exponential backoff.
+    /// number of total attempts with exponential backoff. Automatic idempotency
+    /// keys require `uuid`, as for [`Self::Retry`]. Retries stop if the next
+    /// delay cannot be represented as a `Duration`.
     ExponentialBackoff(u32),
 }
 
+// Keep the policy deterministic. Randomness is supplied only when materializing a fresh key.
+enum Identity<'a> {
+    Omit,
+    Reuse(&'a IdempotencyKey),
+    Fresh,
+}
+
 impl RequestStrategy {
+    fn identity(&self) -> Identity<'_> {
+        match self {
+            Self::Once => Identity::Omit,
+            Self::Idempotent(key) => Identity::Reuse(key),
+            Self::Retry(_) | Self::ExponentialBackoff(_) => Identity::Fresh,
+        }
+    }
+
     /// Decide if we should retry this request, or stop.
     pub fn test(
         &self,
@@ -38,18 +63,7 @@ impl RequestStrategy {
     ) -> Outcome {
         use RequestStrategy::*;
 
-        match stripe_should_retry {
-            // If Stripe explicitly says not to retry, never retry
-            Some(false) => return Outcome::Stop,
-            // If Stripe explicitly says to retry, continue with retry logic
-            Some(true) => {}
-            // If header is absent, fall back to retryable status codes below.
-            None => {}
-        }
-
-        if let Some(s) = status
-            && !retryable_status(s)
-        {
+        if !eligible(status, stripe_should_retry) {
             return Outcome::Stop;
         }
 
@@ -61,9 +75,10 @@ impl RequestStrategy {
             // the appropriate delay if the number of retries is less than the max
             (Retry(n), x) if x < *n => Outcome::Continue(None),
             (ExponentialBackoff(n), 0) if *n > 0 => Outcome::Continue(None),
-            (ExponentialBackoff(n), x) if x < *n => {
-                Outcome::Continue(Some(calculate_backoff(x - 1)))
-            }
+            (ExponentialBackoff(n), x) if x < *n => match 2_u64.checked_pow(x - 1) {
+                Some(seconds) => Outcome::Continue(Some(Duration::from_secs(seconds))),
+                None => Outcome::Stop,
+            },
 
             // unknown cases should be stopped to prevent infinite loops
             _ => Outcome::Stop,
@@ -78,15 +93,13 @@ impl RequestStrategy {
 
     /// Extract the current idempotency key to use for the next request, if any.
     pub fn get_key(&self) -> Option<IdempotencyKey> {
-        match self {
-            RequestStrategy::Once => None,
-            RequestStrategy::Idempotent(key) => Some(key.clone()),
+        match self.identity() {
+            Identity::Omit => None,
+            Identity::Reuse(key) => Some(key.clone()),
             #[cfg(feature = "uuid")]
-            RequestStrategy::Retry(_) | RequestStrategy::ExponentialBackoff(_) => {
-                Some(IdempotencyKey::new_uuid_v4())
-            }
+            Identity::Fresh => Some(IdempotencyKey::new_uuid_v4()),
             #[cfg(not(feature = "uuid"))]
-            RequestStrategy::Retry(_) | RequestStrategy::ExponentialBackoff(_) => None,
+            Identity::Fresh => None,
         }
     }
 }
@@ -158,10 +171,6 @@ impl From<uuid::Uuid> for IdempotencyKey {
     fn from(value: uuid::Uuid) -> Self {
         Self(value.to_string())
     }
-}
-
-fn calculate_backoff(retry_count: u32) -> Duration {
-    Duration::from_secs(2_u64.pow(retry_count))
 }
 
 /// Representation of whether to retry the API request, including a potential waiting period.
@@ -259,9 +268,10 @@ mod tests {
         assert_eq!(strategy.test(Some(409), Some(true), 0), Outcome::Continue(None));
         assert_eq!(strategy.test(Some(424), Some(true), 0), Outcome::Continue(None));
         assert_eq!(strategy.test(Some(429), Some(true), 0), Outcome::Continue(None));
-        // Except for non-retryable client errors (4xx)
-        assert_eq!(strategy.test(Some(400), Some(true), 0), Outcome::Stop);
-        assert_eq!(strategy.test(Some(404), Some(true), 0), Outcome::Stop);
+        assert_eq!(strategy.test(Some(400), Some(true), 1), Outcome::Continue(None));
+        assert_eq!(strategy.test(Some(404), Some(true), 1), Outcome::Continue(None));
+        assert_eq!(strategy.test(Some(200), Some(true), 1), Outcome::Stop);
+        assert_eq!(strategy.test(Some(400), Some(true), 3), Outcome::Stop);
     }
 
     #[test]
