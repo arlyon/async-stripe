@@ -2,6 +2,20 @@ import Refinement
 
 open Aeneas Aeneas.Std Result stripe_client_core.request_strategy stripe_client_core.retry
 open RequestStrategy Outcome
+abbrev core.time.Duration.ticks (d : core.time.Duration) := ns d
+
+-- Project the checked sum for the state machine. addResult excludes every
+-- failure/divergence branch, and addExact specifies the result in Nat ticks.
+def core.time.Duration.sum? (x y : core.time.Duration) : Option core.time.Duration :=
+  Result.cases (motive := fun _ => Option core.time.Duration)
+    (core.time.Duration.checked_add x y) id (fun _ _ => none) none
+
+theorem addResult (x y : core.time.Duration) : core.time.Duration.checked_add x y = ok (x.sum? y) := by
+  have h := addExact x y
+  unfold core.time.Duration.sum? core.time.Duration.checked_add
+  cases e : probe.core.time.Duration.checked_add x y <;> simp_all [WP.spec_vis, WP.spec_div]
+  rfl
+
 namespace Protocol
 variable {R T E : Type}
 
@@ -12,8 +26,22 @@ def budget : RequestStrategy → Nat
 
 def waitFor (a : RequestStrategy) (k : Nat) : Option core.time.Duration :=
   match a, k with
-  | .ExponentialBackoff _, i+1 => some ⟨2^i, 0⟩
+  | .ExponentialBackoff _, i+1 => some (whole (2^i))
   | _, _ => none
+
+-- The mathematical delay fits whenever the policy permits a positive retry.
+theorem backoffTicks (n : U32) (k : Nat) (pos : 0 < k) (allowed : k < budget (.ExponentialBackoff n)) :
+    ∃ d, waitFor (.ExponentialBackoff n) k = some d ∧ d.ticks = 2^(k-1) * 1000000000 := by
+  cases k with
+  | zero => omega
+  | succ i =>
+    have fits : 2^i < (2:Nat)^64 := by
+      rw [Nat.pow_lt_pow_iff_right (by decide : 1 < 2)]
+      simp only [budget] at allowed
+      omega
+    refine ⟨whole (2^i), rfl, ?_⟩
+    simp [core.time.Duration.ticks, ns, whole]
+    exact fits
 
 theorem successRange (s : U16) : is_success s = ok (decide (200 ≤ s.val ∧ s.val < 300)) := by
   apply resultEqOk
@@ -71,14 +99,10 @@ abbrev Time := core.time.Duration
 
 def valid (t : Time) := t.ticks < 2^64 * 1000000000
 
--- Both resume and the POST cutoff read the same modeled clock.
-@[step] theorem ticksSpec (t : Time) (h : valid t) : t.as_nanos ⦃ x => x.val = t.ticks ⦄ := by
-  have bound : t.ticks < 2^128 := by unfold valid at h; omega
-  unfold core.time.Duration.as_nanos
-  rw [dite_eq_left bound]
-  simp
+-- The runtime supplies clock readings; their conversion is extracted.
+@[step] theorem ticksSpec (t : Time) : core.time.Duration.as_nanos t ⦃ x => x.val = t.ticks ⦄ := toNanos t
 
-theorem resumeCorrect (w : Delay R) (now : Time) (hn : valid now) (hd : valid w.deadline) :
+theorem resumeCorrect (w : Delay R) (now : Time) (_hn : valid now) (_hd : valid w.deadline) :
     w.resume now = ok (if now.ticks < w.deadline.ticks then .Err w else .Ok w.attempt) := by
   apply resultEqOk
   unfold Delay.resume
@@ -120,7 +144,7 @@ private theorem commute (q : Attempt R) (err : E) (delay : Option Time) (add : T
 theorem transition (p : Attempt R) (e : Event T E) (now : Time) : p.finish e now = ok (step p now e) := by
   cases e <;> simp only [Attempt.finish, step, scheduled, bind_ok, afterFailure]
   all_goals
-    split <;> rename_i h <;> simp only [h, dispatch, core.time.Duration.checked_add, bind_ok]
+    split <;> rename_i h <;> simp only [h, dispatch, addResult, bind_ok]
   all_goals exact commute _ _ _ (core.time.Duration.sum? now)
 
 -- A later send either requires no delay or was released by a valid clock reading.
@@ -129,11 +153,24 @@ def releases (q : Attempt R) (wake : Time) : Next R T E → Prop
   | .Send p _ => p = q
   | .Wait w _ => valid wake ∧ w.resume wake = ok (.Ok q)
 
+theorem sumSpec (now d : Time) :
+    match now.sum? d with
+    | none => 2^64 * 1000000000 ≤ now.ticks + d.ticks
+    | some deadline => valid deadline ∧ deadline.ticks = now.ticks + d.ticks := by
+  have h := addExact now d
+  rw [show probe.core.time.Duration.checked_add now d = ok (now.sum? d) from addResult now d] at h
+  cases e : now.sum? d <;> rw [e] at h <;>
+    simpa [WP.spec_ok, valid, core.time.Duration.ticks, and_comm] using h
+
 theorem sumCorrect {now d deadline : Time} (hd : now.sum? d = some deadline) :
     valid deadline ∧ deadline.ticks = now.ticks + d.ticks := by
-  simp only [core.time.Duration.sum?, decide_eq_true_eq] at hd
-  split_ifs at hd <;> simp at hd
-  all_goals subst deadline; simp only [valid, core.time.Duration.ticks]; constructor <;> omega
+  have h := sumSpec now d
+  rw [hd] at h
+  exact h
+
+theorem overflow (now d : Time) : now.sum? d = none ↔ 2^64 * 1000000000 ≤ now.ticks + d.ticks := by
+  have h := sumSpec now d
+  cases e : now.sum? d <;> simp [e, valid] at h ⊢ <;> omega
 
 theorem dispatchSafe (p q : Attempt R) (now wake : Time) (err : E)
     (h : releases q wake (dispatch p now err : Next R T E)) :

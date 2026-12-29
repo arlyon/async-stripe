@@ -16,6 +16,12 @@ fn eligible(status: Option<u16>, hint: Option<bool>) -> bool {
     }
 }
 
+// Retry k waits 2^(k-1) seconds. The initial send has no delay, and a
+// retry beyond the width of u64 cannot be represented in whole seconds.
+fn backoff_seconds(k: u32) -> Option<u64> {
+    if k == 0 || k > u64::BITS { None } else { Some(1_u64 << (k - 1)) }
+}
+
 /// Possible strategies for sending Stripe API requests, including retry behavior
 /// and use of idempotency keys.
 #[derive(Clone, Debug)]
@@ -75,7 +81,7 @@ impl RequestStrategy {
             // the appropriate delay if the number of retries is less than the max
             (Retry(n), x) if x < *n => Outcome::Continue(None),
             (ExponentialBackoff(n), 0) if *n > 0 => Outcome::Continue(None),
-            (ExponentialBackoff(n), x) if x < *n => match 2_u64.checked_pow(x - 1) {
+            (ExponentialBackoff(n), x) if x < *n => match backoff_seconds(x) {
                 Some(seconds) => Outcome::Continue(Some(Duration::from_secs(seconds))),
                 None => Outcome::Stop,
             },

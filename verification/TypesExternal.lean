@@ -1,8 +1,5 @@
 module
-public import Aeneas
+public import Probe.Types
 @[expose] public section
 
--- Only whole seconds can be constructed by this call graph.
-structure core.time.Duration where
-  seconds : Nat
-  nanos : Nat
+abbrev core.time.Duration := probe.core.time.Duration

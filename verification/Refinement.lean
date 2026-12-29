@@ -1,4 +1,5 @@
-import StripeClientCore.Funs
+import Backoff
+import Duration
 import Retry
 
 open Aeneas Aeneas.Std Result stripe_client_core.request_strategy
@@ -14,7 +15,7 @@ namespace Refinement
 def encode : Retry.Decision → Outcome
   | .stop => Stop
   | .send 0 => Continue none
-  | .send (t+1) => Continue (some ⟨t+1, 0⟩)
+  | .send (t+1) => Continue (some (whole (t+1)))
 
 theorem statusCorrect (s : Std.U16) :
     retryable_status s = ok (Retry.eligible (some s.val) none) := by
@@ -48,17 +49,19 @@ theorem sendCorrect (n k : Std.U32) :
   · split <;> simp_all [Retry.delay, encode]
   · rename_i _ hn
     by_cases lt : k.val < n.val
-    · have bound := k.hBounds
-      have hs : (k - 1#u32 : Result Std.U32) = ok (U32.ofNatCore (k.val-1) (by omega)) := by
-        apply resultEqOk
-        step*
-      simp [lt, hs, core.num.U64.checked_pow, core.time.Duration.from_secs]
-      have hd : Retry.delay k.val = 2 ^ (k.val - 1) := by
+    · have hd : Retry.delay k.val = 2 ^ (k.val - 1) := by
         cases h : k.val <;> simp_all [Retry.delay]
-      rw [hd]
       have pos : 0 < 2 ^ (k.val - 1) := by positivity
-      split <;> simp_all [encode]
-      split <;> simp_all
+      simp only [lt, ↓reduceIte, hd, core.time.Duration.from_secs]
+      have h := delaySpec k
+      cases he : backoff_seconds k <;> simp_all [WP.spec_vis, WP.spec_div, WP.spec_ok]
+      rename_i r
+      cases r <;> simp_all [fromWhole, encode]
+      · rw [ite_eq_right (Nat.not_lt.mpr h)]
+      · have fits := h.2.2
+        rw [h.2.1] at fits
+        rw [ite_eq_left fits]
+        split <;> simp_all
     · simp [lt, encode]
 
 -- Equality to `ok` excludes arithmetic failure and divergence in the extracted decision.

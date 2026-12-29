@@ -4,7 +4,7 @@ Run `mise run verify` from the workspace root, or `bash verification/verify.sh` 
 
 ## Tools
 
-Use Rust 1.89 for the SDK, the 2026-09-17 nightly for Charon and cargo-fuzz, Lean 4.36.0, jq, cargo-mutants 27.1.0 and cargo-fuzz 0.13.2. `verification/bootstrap.sh` is a separate **networked installation** for a fresh Linux CI runner with Rustup, Lean, OPAM 2.6.1, a C/C++ toolchain, pkg-config and GMP headers. It builds the pinned Aeneas and Charon archives, using OCaml 5.3.0 and the upstream Lake manifest. OPAM transitive versions are resolved at install time. See `.github/workflows/protocol.yml` for the commands and environment. Do not run the bootstrap for every check.
+Use Rust 1.89 for the SDK, the installed 2026-09-17 nightly with `rust-src` and `rustc-dev` for Charon and cargo-fuzz, Python 3 for the dependency inventory, Lean 4.36.0, jq, cargo-mutants 27.1.0 and cargo-fuzz 0.13.2. `verification/bootstrap.sh` is a separate **networked installation** for a fresh Linux CI runner with Rustup, Lean, OPAM 2.6.1, a C/C++ toolchain, pkg-config and GMP headers. It builds the pinned Aeneas and Charon archives, using OCaml 5.3.0 and the upstream Lake manifest. OPAM transitive versions are resolved at install time. See `.github/workflows/protocol.yml` for the commands and environment. Do not run the bootstrap for every check.
 
 For an existing build set `AENEAS_ROOT` to the directory containing `bin/aeneas` and `backends/lean`, `CHARON` to the Charon executable, `LEAN_BIN` to the Lean bin directory and `AENEAS_TOOLS` to a writable tool workspace. The default local layout uses a sibling `aeneas-tools` with versioned Mise links. If using a separate Mise data directory for the Cargo tools, set `VERIFY_MISE_DATA` to that directory. Otherwise put both Cargo plugins on PATH. Pre-fetch the main and fuzz locks before going offline.
 
@@ -15,9 +15,17 @@ For an existing build set `AENEAS_ROOT` to the directory containing `bin/aeneas`
 - `bash verification/mutations.sh` runs a selected set of cargo-mutants operators on disposable copies. A surviving, timed out or unbuildable selected mutant is a failure. See the run's `selected.txt` and `mutants.out/`. This is not a whole-repository mutation score.
 - `cargo +nightly-2026-09-17 fuzz run exchange --dev --sanitizer none -- -runs=50000 -max_len=1024 -seed=943` exercises header/body parsing and retry scheduling with libFuzzer coverage feedback. This bounded check does not run a memory sanitizer. Preserve reproducers as deterministic tests before fixing a failure.
 
+## Arithmetic and dependency boundary
+
+`time/extract.sh` builds metadata-only `core` and `compiler_builtins` from the pinned nightly sources in the extraction directory. `-Zalways-encode-mir -Zmir-opt-level=0` preserves inspectable dependency bodies. This does not patch the installed sysroot or change SDK compiler flags. `time/probe.rs` supplies entry points, not a replacement implementation. `TypesExternal.lean` and `FunsExternal.lean` link the SDK extraction to these extracted definitions.
+
+`Duration.lean` checks whole seconds, nanosecond conversion, normalized construction and checked addition (including carry and overflow) against natural-number nanoseconds. Only the bounded `Nanoseconds` representation, zero, projection and unchecked construction are modeled locally for this extraction. `Backoff.lean` compares the Rust shift with mathematical exponentiation. Retry indices 1–64 have delays 1 through 2^63 seconds; 64 is not a cap in seconds. The initial send is immediate. Only archived controls use the checked-overflow `pow` model.
+
+`inventory.py` compares each extraction's external templates against an exact name inventory and rejects partial output. Review the source, generated bodies and models before accepting any changes. The inventory cannot detect changes in built-in model semantics, establish model fidelity, or prove equivalence between the verification build and optimized machine code.
+
 ## Proof automation
 
-`resultEqOk` in `Refinement.lean` lets Aeneas prove an exact result by showing total correctness with an equality postcondition. After `apply resultEqOk`, unfold the extracted function and try `step*` (`step*?` for a suggested script). Aeneas uses registered contracts for checked arithmetic and `Protocol.ticksSpec` for valid clock reads. This proves the latter against the external duration model, not Rust's standard library. Keep explicit proof steps where they make the invariant clearer or avoid expensive search.
+`resultEqOk` in `Refinement.lean` lets Aeneas prove an exact result by showing total correctness with an equality postcondition. After `apply resultEqOk`, unfold the extracted function and try `step*` (`step*?` for a suggested script). Aeneas uses registered contracts for checked arithmetic and `Protocol.ticksSpec` for valid clock reads. Keep explicit proof steps where they make the invariant clearer or avoid expensive search.
 
 ## Retry capabilities
 
@@ -33,7 +41,7 @@ For an existing build set `AENEAS_ROOT` to the directory containing `bin/aeneas`
 
 ## Assumptions and limits
 
-The specification and proofs are maintained by hand. Lean checks the extracted functions against them; it cannot decide whether a policy matches Stripe. The trusted boundary includes Rust/Charon/Aeneas translation, standard-library contracts in `TypesExternal.lean` and `FunsExternal.lean`, monotonic clock readings from one origin, runtime polling, native request cloning, JSON and URL codecs, and actual network delivery. The pagination proof models FIFO storage and finite page sequences. Set membership, data decoding and transport equivalence are covered by tests, not a proof of the asynchronous drivers. An endless server issuing fresh tokens need not terminate.
+The specification and proofs are maintained by hand. Lean checks the extracted functions against them; it cannot decide whether a policy matches Stripe. The trusted boundary includes Rust/Charon/Aeneas translation, Aeneas built-ins and the primitive models in `time/`, monotonic clock readings from one origin, runtime polling, native request cloning, JSON and URL codecs, and actual network delivery. The pagination proof models FIFO storage and finite page sequences. Set membership, data decoding and transport equivalence are covered by tests, not a proof of the asynchronous drivers. An endless server issuing fresh tokens need not terminate.
 
 Policy audit against Stripe v1:
 
