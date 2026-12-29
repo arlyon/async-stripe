@@ -62,7 +62,7 @@ impl<'a> FilePrinter<'a> {
     fn item_path(&self, item: ItemId) -> String {
         let name = self.item_name(item);
         let placement = self.layout.item(item);
-        match self.layout.file_crate(placement.file) {
+        match self.layout.file(placement.file).krate {
             Some(krate) if placement.exported => format!("{}::{name}", krate.lib_name(self.config)),
             _ => {
                 assert_eq!(placement.file, self.file, "{name} is not visible from this file");

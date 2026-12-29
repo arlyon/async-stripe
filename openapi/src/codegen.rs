@@ -155,9 +155,6 @@ impl CodeGen {
 
             let mod_path = base_path.join("src/mod.rs");
             output.write(&mod_path, mod_rs)?;
-
-            // NB: a hack to avoid the insanely long lines generated because of _very_ long
-            // type names causing `rustfmt` errors (https://github.com/rust-lang/rustfmt/issues/5315)
         }
         Ok(())
     }

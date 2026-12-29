@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::HashSet;
 use std::path::PathBuf;
 
 use anyhow::ensure;
@@ -7,7 +7,6 @@ use indoc::formatdoc;
 use super::{FilePrinter, Printer};
 use crate::api::ItemId;
 use crate::component_catalog::ComponentId;
-use crate::crates::Crate;
 use crate::output::GeneratedWorkspace;
 use crate::place::item_layout::SourceFile;
 
@@ -45,15 +44,12 @@ struct FileWriter<'a> {
     printer: Printer<'a>,
     output: &'a mut GeneratedWorkspace,
     items_written: usize,
-    files: HashMap<PathBuf, SourceFile>,
-    /// Components own modules through their types file, since types and
-    /// requests can share a module.
-    modules: HashMap<(Crate, String), SourceFile>,
+    opened: HashSet<SourceFile>,
 }
 
 impl<'a> FileWriter<'a> {
     fn new(printer: Printer<'a>, output: &'a mut GeneratedWorkspace) -> Self {
-        Self { printer, output, items_written: 0, files: HashMap::new(), modules: HashMap::new() }
+        Self { printer, output, items_written: 0, opened: HashSet::new() }
     }
 
     fn write_item(&mut self, item: ItemId) -> anyhow::Result<()> {
@@ -120,45 +116,18 @@ impl<'a> FileWriter<'a> {
     /// modules and writes its header.
     fn open_file(&mut self, file: SourceFile) -> anyhow::Result<PathBuf> {
         let Printer { bindings, layout, config } = self.printer;
-        let Some(krate) = layout.file_crate(file) else {
-            return Ok(PathBuf::from("async-stripe-webhook/mod.rs"));
+        let location = layout.file(file);
+        let path = location.path(config);
+        let (Some(krate), Some(module)) = (location.krate, location.module.first()) else {
+            return Ok(path);
         };
-        let (module, owner) = match file {
-            SourceFile::ComponentTypes(component) | SourceFile::ComponentRequests(component) => {
-                (bindings.names.module(component), SourceFile::ComponentTypes(component))
-            }
-            SourceFile::SharedOverride(item) => {
-                let overridden = bindings.rust.overrides.iter().find(|other| other.item == item);
-                (overridden.expect("item has no override").module.to_owned(), file)
-            }
-            SourceFile::Webhooks => unreachable!("webhooks have no generated crate"),
-        };
-        let crate_dir = krate.get_path(config);
-        let single_file = crate_dir.join(format!("{module}.rs"));
-        let folder = crate_dir.join(&module);
-        let path = match file {
-            SourceFile::ComponentRequests(_) => folder.join("requests.rs"),
-            SourceFile::ComponentTypes(component) if self.types_beside_requests(component) => {
-                folder.join("types.rs")
-            }
-            _ => single_file,
-        };
-        if let Some(previous) = self.files.insert(path.clone(), file) {
-            ensure!(previous == file, "{previous:?} and {file:?} both use {}", path.display());
+        if !self.opened.insert(file) {
             return Ok(path);
         }
-        if let Some(previous) = self.modules.insert((krate, module.clone()), owner) {
-            ensure!(
-                previous == owner,
-                "{previous:?} and {owner:?} both use module {}::{module}",
-                krate.lib_name(config)
-            );
-        }
-
         let crate_mod = krate.get_path_to_mod(config);
-        let folder_mod = folder.join("mod.rs");
+        let folder_mod = krate.get_path(config).join(module).join("mod.rs");
         match file {
-            SourceFile::ComponentTypes(component) if self.types_beside_requests(component) => {
+            SourceFile::ComponentTypes(_) if location.module.len() > 1 => {
                 self.output.append(folder_mod, "pub(crate) mod types;")?;
                 self.output.append(crate_mod, format!("pub use {module}::types::*;"))?;
             }
@@ -193,11 +162,5 @@ impl<'a> FileWriter<'a> {
             SourceFile::Webhooks => {}
         }
         Ok(path)
-    }
-
-    /// Whether a component's types share a folder with its requests.
-    fn types_beside_requests(&self, component: ComponentId) -> bool {
-        !self.printer.bindings.rust.component(component).requests.is_empty()
-            && !self.printer.layout.component(component).types_split_from_requests()
     }
 }

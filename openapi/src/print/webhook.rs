@@ -24,7 +24,7 @@ pub(crate) fn write_webhooks(
         // The webhook crate does not always depend on the crates containing payloads.
         let gate = payload
             .item()
-            .and_then(|item| printer.layout.file_crate(printer.layout.item(item).file))
+            .and_then(|item| printer.layout.file(printer.layout.item(item).file).krate)
             .filter(|krate| *krate != Crate::SHARED)
             .map(|krate| format!("#[cfg(feature = \"{}\")]\n", krate.crate_name(printer.config)))
             .unwrap_or_default();

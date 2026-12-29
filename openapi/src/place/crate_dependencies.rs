@@ -71,7 +71,7 @@ fn add_dependency(
         bindings.names.item(item),
         target.file
     );
-    match (layout.file_crate(source), layout.file_crate(target.file)) {
+    match (layout.file(source).krate, layout.file(target.file).krate) {
         (Some(source), Some(target)) if source != target => {
             graph.add_edge(source, target, ());
         }

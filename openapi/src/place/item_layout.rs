@@ -1,4 +1,5 @@
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
+use std::path::PathBuf;
 
 use crate::api::ItemId;
 use crate::bindings::Bindings;
@@ -27,12 +28,35 @@ pub struct ItemPlacement {
     pub exported: bool,
 }
 
-/// Where every item is written.
-///
-/// Items are placed by file; the crate of each file comes from the component
-/// placements held here, so there is one record of which crate owns what.
+/// Where a source file goes.
+#[derive(Debug, Clone, Eq, PartialEq)]
+pub struct FileLocation {
+    /// `None` for webhooks, which belong to a handwritten crate.
+    pub krate: Option<Crate>,
+    /// The path of its module in the crate, or nothing for the root.
+    pub module: Vec<String>,
+}
+
+impl FileLocation {
+    pub fn path(&self, config: &CrateConfig) -> PathBuf {
+        let root = match self.krate {
+            Some(krate) => krate.get_path(config),
+            None => PathBuf::from("async-stripe-webhook"),
+        };
+        match self.module.split_last() {
+            Some((name, parents)) => {
+                root.join(parents.iter().collect::<PathBuf>()).join(format!("{name}.rs"))
+            }
+            None => root.join("mod.rs"),
+        }
+    }
+}
+
+/// Where every item is written: the file of each item, and the location of each
+/// file.
 pub struct ItemLayout {
     components: ComponentLayout,
+    files: HashMap<SourceFile, FileLocation>,
     items: BTreeMap<ItemId, ItemPlacement>,
 }
 
@@ -42,8 +66,10 @@ impl ItemLayout {
         components: ComponentLayout,
         config: &CrateConfig,
     ) -> anyhow::Result<Self> {
-        let layout = Self { components, items: place_items(&bindings.rust) };
+        let files = locate_files(bindings, &components);
+        let layout = Self { components, files, items: place_items(&bindings.rust) };
         layout.validate_names(bindings, config)?;
+        layout.validate_files(config)?;
         Ok(layout)
     }
 
@@ -62,17 +88,30 @@ impl ItemLayout {
         self.items.iter().map(|(&item, &placement)| (item, placement))
     }
 
-    /// The generated crate containing `file`. Webhooks belong to a handwritten
-    /// crate with its own manifest.
-    pub fn file_crate(&self, file: SourceFile) -> Option<Crate> {
-        match file {
-            SourceFile::ComponentTypes(component) => Some(self.component(component).types_crate()),
-            SourceFile::ComponentRequests(component) => {
-                Some(self.component(component).request_crate())
+    #[track_caller]
+    pub fn file(&self, file: SourceFile) -> &FileLocation {
+        &self.files[&file]
+    }
+
+    /// Modules are named after components, so a new spec can introduce clashes.
+    fn validate_files(&self, config: &CrateConfig) -> anyhow::Result<()> {
+        let mut paths = HashMap::new();
+        for (file, FileLocation { krate, module }) in &self.files {
+            if let Some(other) = paths.insert((krate, module.as_slice()), file) {
+                let path = self.files[file].path(config);
+                anyhow::bail!("{other:?} and {file:?} both use {}", path.display());
             }
-            SourceFile::SharedOverride(_) => Some(Crate::SHARED),
-            SourceFile::Webhooks => None,
         }
+        // A module is either a file or a folder.
+        for (file, FileLocation { krate, module }) in &self.files {
+            for parents in 1..module.len() {
+                if let Some(other) = paths.get(&(krate, &module[..parents])) {
+                    let path = self.files[file].path(config);
+                    anyhow::bail!("{other:?} is also the parent module of {}", path.display());
+                }
+            }
+        }
+        Ok(())
     }
 
     /// Names come from the spec, so a new spec can introduce clashes.
@@ -82,7 +121,7 @@ impl ItemLayout {
         for (item, ItemPlacement { file, exported }) in self.iter() {
             let name = bindings.names.item(item);
             anyhow::ensure!(in_file.insert((file, name)), "duplicate item in {file:?}: {name}");
-            if exported && let Some(krate) = self.file_crate(file) {
+            if exported && let Some(krate) = self.file(file).krate {
                 anyhow::ensure!(
                     in_crate.insert((krate, name)),
                     "duplicate public item in {}: {name}",
@@ -96,7 +135,7 @@ impl ItemLayout {
             let name = bindings.names.item(item);
             if let SourceFile::ComponentTypes(_) = file
                 && !exported
-                && let Some(krate) = self.file_crate(file)
+                && let Some(krate) = self.file(file).krate
             {
                 anyhow::ensure!(
                     !in_crate.contains(&(krate, name)),
@@ -107,6 +146,36 @@ impl ItemLayout {
         }
         Ok(())
     }
+}
+
+fn locate_files(
+    bindings: &Bindings,
+    components: &ComponentLayout,
+) -> HashMap<SourceFile, FileLocation> {
+    let mut files = HashMap::new();
+    let mut locate = |file, krate, module: &[&str]| {
+        let module = module.iter().map(|&name| name.to_owned()).collect();
+        files.insert(file, FileLocation { krate, module });
+    };
+    for (&id, component) in &bindings.rust.components {
+        let module = bindings.names.module(id);
+        let placement = components.placement(id);
+        let (types, requests) = (placement.types_crate(), placement.request_crate());
+        let has_requests = !component.requests.is_empty();
+        if has_requests {
+            let file = SourceFile::ComponentRequests(id);
+            locate(file, Some(requests), &[&module, "requests"]);
+        }
+        let types_module: &[&str] =
+            if has_requests && types == requests { &[&module, "types"] } else { &[&module] };
+        locate(SourceFile::ComponentTypes(id), Some(types), types_module);
+    }
+    for overridden in &bindings.rust.overrides {
+        let file = SourceFile::SharedOverride(overridden.item);
+        locate(file, Some(Crate::SHARED), &[overridden.module]);
+    }
+    locate(SourceFile::Webhooks, None, &[]);
+    files
 }
 
 /// Decides the file of every item. ID types go with their models, and nested
