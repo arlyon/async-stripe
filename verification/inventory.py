@@ -8,7 +8,12 @@ NANOS = "core.num.niche_types.Nanoseconds"
 SECONDS = {DURATION, DURATION + ".from_secs"}
 EXPECTED = {
     "Probe": {NANOS, NANOS + ".ZERO", NANOS + ".as_inner", NANOS + ".new_unchecked"},
-    "Protocol": SECONDS | {DURATION + ".as_nanos", DURATION + ".checked_add"},
+    "Protocol": SECONDS | {
+        DURATION + ".as_nanos", DURATION + ".checked_add",
+        "alloc.string.String.as_str", "alloc.string.String.push_str", "alloc.string.String.push",
+        "alloc.string.String.Insts.CoreCloneClone.clone",
+        "alloc.string.String.Insts.CoreOpsDerefDerefStr.deref", "prepare.relative_path",
+    },
     "Pages": {DURATION},
     "Refinement": SECONDS,
     "Pre943": SECONDS | {"core.num.U64.pow"},

@@ -99,13 +99,24 @@ impl RequestStrategy {
 
     /// Extract the current idempotency key to use for the next request, if any.
     pub fn get_key(&self) -> Option<IdempotencyKey> {
+        self.select_key(Self::fresh_key)
+    }
+
+    pub(crate) fn fresh_key() -> Option<IdempotencyKey> {
+        #[cfg(feature = "uuid")]
+        return Some(IdempotencyKey::new_uuid_v4());
+        #[cfg(not(feature = "uuid"))]
+        None
+    }
+
+    pub(crate) fn select_key(
+        &self,
+        fresh: impl FnOnce() -> Option<IdempotencyKey>,
+    ) -> Option<IdempotencyKey> {
         match self.identity() {
             Identity::Omit => None,
             Identity::Reuse(key) => Some(key.clone()),
-            #[cfg(feature = "uuid")]
-            Identity::Fresh => Some(IdempotencyKey::new_uuid_v4()),
-            #[cfg(not(feature = "uuid"))]
-            Identity::Fresh => None,
+            Identity::Fresh => fresh(),
         }
     }
 }

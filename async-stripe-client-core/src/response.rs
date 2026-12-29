@@ -80,24 +80,72 @@ pub enum Exchange<E> {
     BodyTimeout(ResponseHead),
 }
 
+// Only names are folded. Values are exact byte strings, even for non-UTF8 input.
+fn field_matches(bytes: &[u8], expected: &[u8], fold: bool) -> bool {
+    if bytes.len() != expected.len() {
+        return false;
+    }
+    let mut i = 0;
+    while i < bytes.len() {
+        let byte = if fold { bytes[i].to_ascii_lowercase() } else { bytes[i] };
+        if byte != expected[i] {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}
+
+#[test]
+fn raw_header_bytes_agree_with_standard_ascii_comparison() {
+    let name = b"stripe-should-retry";
+    let head = ResponseHead { status: 503, hint: None };
+    for replacement in 0..=u8::MAX {
+        for i in 0..name.len() {
+            let mut altered = *name;
+            altered[i] = replacement;
+            let actual = head.observe(&altered, b"false");
+            assert_eq!(actual.status, 503);
+            assert_eq!(actual.hint, altered.eq_ignore_ascii_case(name).then_some(false));
+        }
+        for value in [&b"true"[..], b"false"] {
+            for i in 0..value.len() {
+                let mut altered = value.to_vec();
+                altered[i] = replacement;
+                let expected = (altered == value).then_some(value == b"true");
+                assert_eq!(head.observe(name, &altered).hint, expected);
+            }
+        }
+    }
+    for unrelated in ["", "stripe-should-retr", "stripe-should-retry-", "ſtripe-should-retry"] {
+        let fields = [(unrelated, &b"false"[..]), ("Stripe-Should-Retry", b"true")];
+        assert_eq!(ResponseHead::new(400, fields).hint, Some(true));
+    }
+}
+
 impl ResponseHead {
+    fn observe(self, name: &[u8], value: &[u8]) -> Self {
+        if matches!(self.hint, Some(false)) || !field_matches(name, b"stripe-should-retry", true) {
+            return self;
+        }
+        let hint = if field_matches(value, b"false", false) {
+            Some(false)
+        } else if field_matches(value, b"true", false) {
+            Some(true)
+        } else {
+            self.hint
+        };
+        Self { status: self.status, hint }
+    }
+
     /// Supply all header fields, including repeated values. A veto always wins;
     /// malformed or absent guidance supplies no hint.
     pub fn new<'a>(status: u16, headers: impl IntoIterator<Item = (&'a str, &'a [u8])>) -> Self {
-        let mut hint = None;
+        let mut head = Self { status, hint: None };
         for (name, value) in headers {
-            if name.eq_ignore_ascii_case("stripe-should-retry") {
-                match value {
-                    b"false" => {
-                        hint = Some(false);
-                        break;
-                    }
-                    b"true" => hint = Some(true),
-                    _ => {}
-                }
-            }
+            head = head.observe(name.as_bytes(), value);
         }
-        Self { status, hint }
+        head
     }
 
     /// Attach a fully read body without parsing headers again.
@@ -147,6 +195,14 @@ fn classify(status: u16, hint: Option<bool>, invalid_utf8: bool) -> ResponseKind
     }
 }
 
+fn completed<T, E>(head: ResponseHead, invalid_utf8: bool, body: T, error: E) -> Event<T, E> {
+    match classify(head.status, head.hint, invalid_utf8) {
+        ResponseKind::Deliver => Event::Success(body),
+        ResponseKind::Malformed => Event::Fatal(error),
+        ResponseKind::Reject(status, hint) => Event::Rejected(status, hint, error),
+    }
+}
+
 impl<E> Exchange<E> {
     /// Classify before resource decoding. Never retry a malformed 2xx resource.
     pub fn into_event(self) -> Event<Bytes, Failure<E>> {
@@ -157,23 +213,16 @@ impl<E> Exchange<E> {
             Self::BodyError(head, error) => return interrupted(head, Failure::Transport(error)),
             Self::BodyTimeout(head) => return interrupted(head, Failure::Timeout),
         };
-        let RawResponse { head: ResponseHead { status, hint }, body } = response;
-        let text = if is_success(status) { None } else { std::str::from_utf8(&body).ok() };
-        match classify(status, hint, text.is_none()) {
-            ResponseKind::Deliver => Event::Success(body),
-            ResponseKind::Malformed => {
-                Event::Fatal(Failure::Decode("Response was not valid UTF-8"))
-            }
-            ResponseKind::Reject(status, hint) => {
-                let error = match text {
-                    None => Failure::Decode("Response was not valid UTF-8"),
-                    Some(s) => match miniserde::json::from_str::<stripe_shared::Error>(s) {
-                        Ok(e) => Failure::Api(e.error, status),
-                        Err(_) => Failure::Decode("error deserializing Stripe error"),
-                    },
-                };
-                Event::Rejected(status, hint, error)
-            }
-        }
+        let RawResponse { head, body } = response;
+        let text = if is_success(head.status) { None } else { std::str::from_utf8(&body).ok() };
+        let invalid = text.is_none();
+        let error = match text {
+            None => Failure::Decode("Response was not valid UTF-8"),
+            Some(s) => match miniserde::json::from_str::<stripe_shared::Error>(s) {
+                Ok(e) => Failure::Api(e.error, head.status),
+                Err(_) => Failure::Decode("error deserializing Stripe error"),
+            },
+        };
+        completed(head, invalid, body, error)
     }
 }

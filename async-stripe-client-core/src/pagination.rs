@@ -31,6 +31,16 @@ fn continuation<C>(more: bool, candidate: Option<C>, repeated: bool) -> Option<C
     if !more || repeated { None } else { candidate }
 }
 
+fn cursor_field(search: bool, backward: bool) -> &'static str {
+    if search {
+        "page"
+    } else if backward {
+        "ending_before"
+    } else {
+        "starting_after"
+    }
+}
+
 fn list_edge<T>(backward: bool, first: Option<T>, last: Option<T>) -> Option<T> {
     if backward { first } else { last }
 }
@@ -61,14 +71,14 @@ fn progress_and_order() {
         };
         pages.advance(&page);
         let more = candidate == Some("new");
-        assert_eq!(pages.path.is_some(), more);
-        assert_eq!(pages.params["query"], "keep");
-        assert_eq!(pages.params["page"], if more { "new" } else { "old" });
+        assert_eq!(pages.session.path.is_some(), more);
+        assert_eq!(pages.session.params["query"], "keep");
+        assert_eq!(pages.session.params["page"], if more { "new" } else { "old" });
         if more {
             page.next_page = Some("old".into());
             pages.advance(&page);
-            assert!(pages.path.is_none());
-            assert_eq!(pages.params["page"], "new");
+            assert!(pages.session.path.is_none());
+            assert_eq!(pages.session.params["page"], "new");
         }
     }
 }
@@ -95,7 +105,7 @@ where
 
     fn cursor(&self, params: &Value) -> (&'static str, Option<&str>, bool) {
         let backward = params["ending_before"].is_string();
-        let key = if backward { "ending_before" } else { "starting_after" };
+        let key = cursor_field(false, backward);
         let token = list_edge(backward, self.data.first(), self.data.last())
             .and_then(|item| item.id().as_cursor_opt());
         (key, token, self.has_more)
@@ -153,7 +163,7 @@ where
     type Data = SearchList<T>;
 
     fn into_paginator(self) -> ListPaginator<SearchList<T>> {
-        let mut pages = ListPaginator::new(self.url.clone(), Value::Null);
+        let mut pages = ListPaginator::new_search_list(self.url.clone(), Value::Null);
         pages.buffered = Some(self);
         pages
     }
@@ -162,18 +172,84 @@ where
 /// A lazy pagination session. Start with `request.paginate()` and use the same client
 /// throughout. Reading a page consumes it; streams and collectors yield only remaining items.
 pub struct ListPaginator<T> {
-    path: Option<String>,
-    params: Value,
-    overrides: ConfigOverride,
+    session: Session<Value, ConfigOverride>,
     buffered: Option<T>,
     seen: HashSet<String>,
+}
+
+// The request fixes the cursor field once. Responses can supply a token,
+// never a replacement path, filter name, direction or client configuration.
+struct Session<P, O> {
+    path: Option<String>,
+    params: P,
+    overrides: O,
+    field: &'static str,
+}
+
+trait CursorParams {
+    fn put(&mut self, key: &'static str, value: String);
+}
+
+impl CursorParams for Value {
+    fn put(&mut self, key: &'static str, value: String) {
+        self[key] = Value::String(value);
+    }
+}
+
+#[test]
+fn cursor_storage_changes_only_the_selected_field() {
+    for (search, backward, key) in
+        [(true, false, "page"), (false, true, "ending_before"), (false, false, "starting_after")]
+    {
+        let initial = serde_json::json!({
+            "query":"a+b", "limit":2, "expand":["data.customer"],
+            "metadata":{"page":"nested", "ending_before":"keep"}
+        });
+        let mut session = Session {
+            path: Some("/original".into()),
+            params: initial.clone(),
+            overrides: 17,
+            field: cursor_field(search, backward),
+        };
+        for n in 0..128 {
+            let token = format!("é +{n}");
+            session.follow(true, Some(token.clone()), false);
+            let mut expected = initial.clone();
+            expected[key] = Value::String(token);
+            assert_eq!(session.current(), Some((&String::from("/original"), &expected, &17)));
+        }
+        session.follow(true, Some("old".into()), true);
+        let last = session.params.clone();
+        session.follow(true, Some("late".into()), false);
+        assert!(session.current().is_none());
+        assert_eq!(session.params, last);
+    }
+}
+
+impl<P: CursorParams, O> Session<P, O> {
+    fn follow(&mut self, more: bool, token: Option<String>, repeated: bool) {
+        if self.path.is_none() {
+            return;
+        }
+        match continuation(more, token, repeated) {
+            Some(value) => self.params.put(self.field, value),
+            None => self.path = None,
+        }
+    }
+
+    fn current(&self) -> Option<(&String, &P, &O)> {
+        match &self.path {
+            Some(path) => Some((path, &self.params, &self.overrides)),
+            None => None,
+        }
+    }
 }
 
 // Filters, search expressions and per-request configuration may contain private data.
 impl<T> fmt::Debug for ListPaginator<T> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("ListPaginator")
-            .field("finished", &self.path.is_none())
+            .field("finished", &self.session.path.is_none())
             .finish_non_exhaustive()
     }
 }
@@ -182,7 +258,7 @@ impl<T> ListPaginator<SearchList<T>> {
     /// Used by generated search requests.
     #[doc(hidden)]
     pub fn new_search_list(url: impl Into<String>, params: impl Serialize) -> Self {
-        Self::new(url.into(), params)
+        Self::new(url.into(), params, true)
     }
 }
 
@@ -190,26 +266,26 @@ impl<T> ListPaginator<List<T>> {
     /// Used by generated list requests.
     #[doc(hidden)]
     pub fn new_list(url: impl Into<String>, params: impl Serialize) -> Self {
-        Self::new(url.into(), params)
+        Self::new(url.into(), params, false)
     }
 
     /// Start with an embedded list, such as checkout session line items, then follow its
     /// URL forward. The parent request's filters and overrides are not available here;
     /// set any required account, timeout and retry strategy on this paginator.
     pub fn from_embedded_list(list: List<T>) -> Self {
-        let mut pages = Self::new(list.url.clone(), Value::Null);
+        let mut pages = Self::new_list(list.url.clone(), Value::Null);
         pages.buffered = Some(list);
         pages
     }
 }
 
 impl<T> ListPaginator<T> {
-    fn new(url: String, params: impl Serialize) -> Self {
+    fn new(url: String, params: impl Serialize, search: bool) -> Self {
+        let params = serde_json::to_value(params)
+            .expect("all Stripe types implement `Serialize` infallibly");
+        let field = cursor_field(search, params["ending_before"].is_string());
         Self {
-            path: Some(url),
-            params: serde_json::to_value(params)
-                .expect("all Stripe types implement `Serialize` infallibly"),
-            overrides: ConfigOverride::new(),
+            session: Session { path: Some(url), params, overrides: ConfigOverride::new(), field },
             buffered: None,
             seen: HashSet::new(),
         }
@@ -217,35 +293,34 @@ impl<T> ListPaginator<T> {
 
     /// Override the client's account for every subsequent page request.
     pub fn account_id(mut self, account: AccountId) -> Self {
-        self.overrides.account_id = Some(account);
+        self.session.overrides.account_id = Some(account);
         self
     }
 
     /// Override the client's per-attempt timeout for every subsequent page request.
     pub fn timeout(mut self, timeout: Duration) -> Self {
-        self.overrides.timeout = Some(timeout);
+        self.session.overrides.timeout = Some(timeout);
         self
     }
 
     /// Override the client's retry strategy for every subsequent page request.
     pub fn request_strategy(mut self, strategy: RequestStrategy) -> Self {
-        self.overrides.request_strategy = Some(strategy);
+        self.session.overrides.request_strategy = Some(strategy);
         self
     }
 
     fn request(&self) -> Option<CustomizableStripeRequest<T>> {
-        let path = self.path.as_deref()?;
+        let (path, params, overrides) = self.session.current()?;
         let path = path.strip_prefix("/v1/").unwrap_or(path).trim_start_matches('/');
-        let mut req = RequestBuilder::new(StripeMethod::Get, format!("/{path}"))
-            .query(&self.params)
-            .customize();
-        if let Some(account) = &self.overrides.account_id {
+        let mut req =
+            RequestBuilder::new(StripeMethod::Get, format!("/{path}")).query(params).customize();
+        if let Some(account) = &overrides.account_id {
             req = req.account_id(account.clone());
         }
-        if let Some(timeout) = self.overrides.timeout {
+        if let Some(timeout) = overrides.timeout {
             req = req.timeout(timeout);
         }
-        if let Some(strategy) = &self.overrides.request_strategy {
+        if let Some(strategy) = &overrides.request_strategy {
             req = req.request_strategy(strategy.clone());
         }
         Some(req)
@@ -256,16 +331,13 @@ impl<T: Sync + Send + 'static + PaginableList> ListPaginator<T> {
     // Advance only after a successful response. A failed or cancelled fetch can be retried
     // without skipping the page. Keep the original path and every non-cursor parameter.
     fn advance(&mut self, page: &T) {
-        let (key, token, more) = page.cursor(&self.params);
+        let (_, token, more) = page.cursor(&self.session.params);
         let token = token.filter(|value| !value.is_empty());
-        if let Some(previous) = self.params[key].as_str() {
+        if let Some(previous) = self.session.params[self.session.field].as_str() {
             self.seen.insert(previous.to_owned());
         }
         let repeated = token.is_some_and(|value| self.seen.contains(value));
-        match continuation(more, token, repeated) {
-            Some(value) => self.params[key] = Value::String(value.to_owned()),
-            None => self.path = None,
-        }
+        self.session.follow(more, token.map(str::to_owned), repeated);
     }
 
     /// Consume one page, or return `None` when exhausted. An empty search page may
@@ -326,7 +398,7 @@ impl<T: Sync + Send + 'static + PaginableList> ListPaginator<T> {
             (self, client.clone(), VecDeque::new()),
             |(mut pages, client, mut items)| async move {
                 loop {
-                    match advance(items.pop_front(), pages.path.is_some()) {
+                    match advance(items.pop_front(), pages.session.path.is_some()) {
                         Action::Yield(item) => return Ok(Some((item, (pages, client, items)))),
                         Action::End => return Ok(None),
                         Action::Fetch => {
