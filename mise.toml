@@ -5,6 +5,10 @@
 lefthook = "latest"
 rust = "1.89"
 
+[tasks.verify]
+description = "Verify the extracted Stripe protocol, offline conformance, mutations and fuzzing"
+run = "bash verification/verify.sh"
+
 [tasks.build-web]
 description = "Build WASM package for web target"
 dir = "async-stripe-parser"

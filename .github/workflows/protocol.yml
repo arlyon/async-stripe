@@ -1,0 +1,47 @@
+name: Protocol verification
+on:
+  pull_request:
+    paths:
+      - 'async-stripe/**'
+      - 'async-stripe-client-core/**'
+      - 'tests/**'
+      - 'verification/**'
+      - 'fuzz/**'
+      - 'Cargo.*'
+      - 'mise.toml'
+      - '.github/workflows/protocol.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      CARGO_BUILD_JOBS: 2
+      LEAN_NUM_THREADS: 2
+      OPAMJOBS: 2
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.89.0
+      - uses: jdx/mise-action@v3
+        with:
+          install: false
+      - name: Provision pinned verification tools
+        run: |
+          mise install lean@4.36.0 opam@2.6.1
+          export LEAN_BIN="$(mise where lean@4.36.0)/bin"
+          export PATH="$LEAN_BIN:$(mise where opam@2.6.1):$PATH"
+          export VERIFY_TOOLS="$RUNNER_TEMP/stripe-tools"
+          bash verification/bootstrap.sh
+          echo "LEAN_BIN=$LEAN_BIN" >> "$GITHUB_ENV"
+          echo "AENEAS_TOOLS=$VERIFY_TOOLS" >> "$GITHUB_ENV"
+          echo "AENEAS_ROOT=$VERIFY_TOOLS/aeneas" >> "$GITHUB_ENV"
+          echo "CHARON=$VERIFY_TOOLS/charon/bin/charon" >> "$GITHUB_ENV"
+      - name: Check proofs, historical controls, transports, mutants and fuzzing
+        run: bash verification/verify.sh
