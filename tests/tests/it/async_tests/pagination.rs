@@ -1,6 +1,6 @@
 use futures_util::StreamExt;
 use futures_util::TryStreamExt;
-use stripe::{AccountId, ClientBuilder, PaginationExt};
+use stripe::{AccountId, ClientBuilder, ListPaginator};
 use stripe_connect::account::ListAccount;
 use stripe_core::customer::{ListCustomer, SearchCustomer};
 use stripe_core::{Customer, CustomerId};
@@ -28,7 +28,11 @@ fn is_account_listable() {
         assert_eq!(result.data.len(), 1);
         assert_eq!(result.data.first().unwrap().id, expected_id);
 
-        let result = result.into_paginator().stream(&client).try_collect::<Vec<_>>().await.unwrap();
+        let result = ListPaginator::from_embedded_list(result)
+            .stream(&client)
+            .try_collect::<Vec<_>>()
+            .await
+            .unwrap();
         assert_eq!(result.len(), 1);
         assert_eq!(result.first().unwrap().id, expected_id);
     });
@@ -49,15 +53,11 @@ fn is_customer_searchable() {
         assert_eq!(result.len(), 1);
         assert_eq!(result.first().unwrap().id, expected_id);
 
-        // Should be same result making a single request, then paginating that returned list since there's no
-        // additional data
-        let result = SearchCustomer::new("unused_query").send(&client).await.unwrap();
+        let mut pages = SearchCustomer::new("unused_query").paginate();
+        let result = pages.next_page(&client).await.unwrap().unwrap();
         assert_eq!(result.data.len(), 1);
         assert_eq!(result.data.first().unwrap().id, expected_id);
-
-        let result = result.into_paginator().stream(&client).try_collect::<Vec<_>>().await.unwrap();
-        assert_eq!(result.len(), 1);
-        assert_eq!(result.first().unwrap().id, expected_id);
+        assert!(pages.next_page(&client).await.unwrap().is_none());
     })
 }
 
