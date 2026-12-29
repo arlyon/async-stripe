@@ -43,10 +43,8 @@ impl CodeGen {
         // A component with no inferable crate is auto-assigned with a warning
         // rather than an error, so the scheduled spec-update job still produces
         // a reviewable change; it reports these through `--emit-warnings`.
-        let reference_graph = bindings.component_reference_graph();
-        let (request_crates, crate_inference_warnings) =
-            bindings.infer_request_crates(&reference_graph, &config)?;
-        let component_layout = bindings.place_components(request_crates, &reference_graph);
+        let (request_crates, crate_inference_warnings) = bindings.infer_request_crates(&config)?;
+        let component_layout = bindings.place_components(request_crates);
         let layout = ItemLayout::new(&bindings, component_layout, &config)?;
 
         let crate_dependencies = crate_dependencies(&bindings, &layout, &config)?;

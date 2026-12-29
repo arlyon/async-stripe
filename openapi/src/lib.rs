@@ -4,6 +4,7 @@ mod bindings;
 mod boxing;
 pub mod codegen;
 mod component_catalog;
+mod component_graph;
 mod crate_table;
 pub mod crates;
 mod lower;

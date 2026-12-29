@@ -2,22 +2,21 @@ use indexmap::IndexSet;
 use petgraph::prelude::DiGraphMap;
 
 use crate::api::ItemId;
-use crate::bindings::Bindings;
 use crate::component_catalog::ComponentId;
-use crate::rust_api::{Role, RustType};
+use crate::rust_api::{Role, RustApi, RustType};
 
 pub type ComponentReferenceGraph = DiGraphMap<ComponentId, ()>;
 
-impl Bindings {
+impl RustApi {
     /// Build the reference graph: an edge from A to B means A refers to
     /// B's model or ID
-    pub fn component_reference_graph(&self) -> ComponentReferenceGraph {
+    pub(crate) fn component_references(&self) -> ComponentReferenceGraph {
         let mut graph = DiGraphMap::new();
-        for &component in self.api.components.keys() {
+        for &component in self.components.keys() {
             graph.add_node(component);
         }
 
-        for &component_id in self.api.components.keys() {
+        for &component_id in self.components.keys() {
             let targets = self.referenced_components(component_id);
             for target_id in targets {
                 // Don't clutter with self edges since they aren't particularly meaningful
@@ -34,7 +33,7 @@ impl Bindings {
     /// requests, in the order they are first used.
     fn referenced_components(&self, id: ComponentId) -> IndexSet<ComponentId> {
         let mut found = IndexSet::new();
-        let component = self.rust.component(id);
+        let component = self.component(id);
         self.add_components_in(component.model, &mut found);
         for request in &component.requests {
             let path_params = request.path_params.iter().map(|param| &param.typ);
@@ -50,7 +49,7 @@ impl Bindings {
 
     /// Add the components used by the contents of `item`.
     fn add_components_in(&self, item: ItemId, found: &mut IndexSet<ComponentId>) {
-        for typ in self.rust.item(item).kind.types() {
+        for typ in self.item(item).kind.types() {
             self.add_component_of(typ, found);
         }
     }
@@ -58,7 +57,7 @@ impl Bindings {
     /// Add the component that `typ` belongs to, or those used by its contents.
     fn add_component_of(&self, typ: &RustType, found: &mut IndexSet<ComponentId>) {
         let Some(item) = typ.item() else { return };
-        match self.rust.item(item).role {
+        match self.item(item).role {
             Role::Component(component) => {
                 found.insert(component);
             }
@@ -80,7 +79,7 @@ impl crate::codegen::CodeGen {
             }
         }
 
-        let source = self.bindings.component_reference_graph();
+        let source = &self.bindings.references;
         let mut components = DiGraphMap::<_, ()>::new();
         for node in source.nodes() {
             components.add_node(self.bindings.api.component_name(node));

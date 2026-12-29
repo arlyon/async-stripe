@@ -1,3 +1,7 @@
+//! Legacy: chooses the same crates as before the generator was rewritten, by
+//! comparing names and URLs and then following references. It is kept because
+//! moving a type to another crate changes the public API.
+
 use std::collections::{BTreeSet, HashMap};
 use std::fmt;
 
@@ -8,8 +12,8 @@ use tracing::{debug, trace, warn};
 
 use crate::bindings::Bindings;
 use crate::component_catalog::ComponentId;
+use crate::component_graph::ComponentReferenceGraph;
 use crate::crates::{Crate, CrateConfig, ResolvedCrateConfig};
-use crate::place::component_graph::ComponentReferenceGraph;
 use crate::place::component_layout::{ComponentLayout, RequestCrates};
 use crate::types::ComponentName;
 
@@ -45,7 +49,6 @@ impl Bindings {
     #[tracing::instrument(skip_all)]
     pub(crate) fn infer_request_crates(
         &self,
-        reference_graph: &ComponentReferenceGraph,
         config: &CrateConfig,
     ) -> anyhow::Result<(RequestCrates, Vec<CrateInferenceWarning>)> {
         let mut crates = self.configured_request_crates(config)?;
@@ -87,9 +90,9 @@ impl Bindings {
             crates.insert(component, Some(krate));
         }
 
-        apply_reference_rule(self, &mut crates, reference_graph, crate_from_what_references_it);
-        apply_reference_rule(self, &mut crates, reference_graph, crate_from_what_it_references);
-        let warnings = self.assign_remaining_crates(&mut crates, reference_graph, config);
+        apply_reference_rule(self, &mut crates, crate_from_what_references_it);
+        apply_reference_rule(self, &mut crates, crate_from_what_it_references);
+        let warnings = self.assign_remaining_crates(&mut crates, config);
 
         let crates = crates
             .into_iter()
@@ -132,13 +135,9 @@ impl Bindings {
 
     /// Decide which crate holds each component's types: the crate with its
     /// requests, unless another crate needs them too.
-    pub(crate) fn place_components(
-        &self,
-        request_crates: RequestCrates,
-        reference_graph: &ComponentReferenceGraph,
-    ) -> ComponentLayout {
+    pub(crate) fn place_components(&self, request_crates: RequestCrates) -> ComponentLayout {
         let mut layout = ComponentLayout::from_request_crates(request_crates);
-        self.share_types_used_by_other_crates(&mut layout, reference_graph);
+        self.share_types_used_by_other_crates(&mut layout);
         layout
     }
 
@@ -147,7 +146,6 @@ impl Bindings {
     fn assign_remaining_crates(
         &self,
         crates: &mut PartialRequestCrates,
-        graph: &ComponentReferenceGraph,
         config: &CrateConfig,
     ) -> Vec<CrateInferenceWarning> {
         let components_without_crates: Vec<ComponentId> = self
@@ -165,8 +163,10 @@ impl Bindings {
         let mut resolutions = Vec::new();
 
         for missing_id in &components_without_crates {
-            let dependent_ids =
-                graph.neighbors_directed(*missing_id, Direction::Incoming).collect::<Vec<_>>();
+            let dependent_ids = self
+                .references
+                .neighbors_directed(*missing_id, Direction::Incoming)
+                .collect::<Vec<_>>();
             let dependents = dependent_ids
                 .iter()
                 .map(|id| self.api.component_name(*id).clone())
@@ -228,11 +228,7 @@ impl Bindings {
     }
 
     /// Move types to the shared crate until no crate has types that another needs.
-    fn share_types_used_by_other_crates(
-        &self,
-        layout: &mut ComponentLayout,
-        graph: &ComponentReferenceGraph,
-    ) {
+    fn share_types_used_by_other_crates(&self, layout: &mut ComponentLayout) {
         // `event` is used by the webhook crate, where only the shared crate is not optional
         const ALWAYS_SHARED: &[&str] = &["event"];
 
@@ -249,8 +245,10 @@ impl Bindings {
                     continue;
                 }
                 let my_crate = placement.request_crate();
-                let dependents =
-                    graph.neighbors_directed(component_id, Direction::Incoming).collect::<Vec<_>>();
+                let dependents = self
+                    .references
+                    .neighbors_directed(component_id, Direction::Incoming)
+                    .collect::<Vec<_>>();
                 let dependent_crates = dependents
                     .iter()
                     .map(|id| layout.placement(*id).types_crate())
@@ -301,7 +299,6 @@ fn common_crate(
 fn apply_reference_rule(
     bindings: &Bindings,
     crates: &mut PartialRequestCrates,
-    graph: &ComponentReferenceGraph,
     rule: fn(&PartialRequestCrates, ComponentId, &ComponentReferenceGraph) -> Option<Crate>,
 ) {
     loop {
@@ -310,7 +307,7 @@ fn apply_reference_rule(
             if crates[&component].is_some() {
                 continue;
             }
-            if let Some(assignment) = rule(crates, component, graph) {
+            if let Some(assignment) = rule(crates, component, &bindings.references) {
                 new_assignments.insert(component, assignment);
             }
         }

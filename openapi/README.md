@@ -86,20 +86,23 @@ writes the files to the staging directory, formats them, and installs them unles
 - **How something looks in Rust**, like an expandable that only holds an ID: `lower/`. Boxing, traits, crate
   dependencies and printing all follow from the `RustType` chosen there. ID types are currently written beside their
   models, so a reference to an ID still leads to the crate of the model. For ID-only expandables to need fewer shared
-  types, `place_items` also has to put ID types in the shared crate, and `component_reference_graph` has to stop
-  counting them.
+  types, `place_items` also has to put ID types in the shared crate, and `component_references` has to stop counting
+  them.
 - **Merging more types**: `merge.rs`. `Shape` is what has to match and `merged_name` decides whether matching
   items mean the same thing.
 - **Different crates or files**: the Place stage. Names are chosen first, so moving a type does not rename it.
 
 ### Legacy behavior
 
-Two pieces are not part of the design and exist only so that the output does not change. Searching `src` for `legacy`
-finds both, and either can be deleted without affecting anything else. Doing so changes the public API:
+Three pieces are not part of the design and exist only so that the output does not change. Searching `src` for `legacy`
+finds them. The first two can be deleted without affecting anything else, and the third can be replaced on its own.
+Removing any of them changes the public API:
 
 - `LegacyLabels` in `merge.rs` stops identical types from being merged when the names or docs of their nested
   types differ. Without it, about 20% of all types are merged with another.
 - `type_traits` in `analyze.rs` treats a `HashMap` as never being `Eq`, so types containing one do not derive it.
+- `place/crate_inference.rs` chooses the same crates as before, partly by comparing the names of components. Placing types
+  by what uses them would not need it, but moves types between crates.
 
 ### Placement
 

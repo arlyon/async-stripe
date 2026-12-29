@@ -3,6 +3,7 @@ use anyhow::{bail, ensure};
 use crate::analyze::Analysis;
 use crate::api::Api;
 use crate::boxing::box_cycles;
+use crate::component_graph::ComponentReferenceGraph;
 use crate::lower::lower;
 use crate::merge::merge;
 use crate::names::{Names, Origins};
@@ -18,6 +19,7 @@ pub struct Bindings {
     pub rust: RustApi,
     pub analysis: Analysis,
     pub names: Names,
+    pub(crate) references: ComponentReferenceGraph,
 }
 
 impl Bindings {
@@ -31,7 +33,8 @@ impl Bindings {
 
         let analysis = Analysis::new(&rust);
         let names = Names::assign(&api, &rust, &origins);
-        let bindings = Self { api, rust, analysis, names };
+        let references = rust.component_references();
+        let bindings = Self { api, rust, analysis, names, references };
         bindings.check_usage()?;
         bindings.check_object_impls()?;
         bindings.check_members()?;
