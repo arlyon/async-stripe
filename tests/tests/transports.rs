@@ -218,6 +218,24 @@ async fn reqwest_blocking() {
     .await;
 }
 
+#[cfg(feature = "isahc")]
+#[tokio::test]
+async fn isahc() {
+    conformance(|url| {
+        builder(url).transport(stripe::transport::Isahc::new().unwrap()).build().unwrap()
+    })
+    .await;
+}
+
+#[cfg(feature = "isahc")]
+#[tokio::test]
+async fn isahc_blocking() {
+    blocking(|url| {
+        builder(url).transport(stripe::transport::Isahc::new().unwrap()).build_sync().unwrap()
+    })
+    .await;
+}
+
 #[tokio::test]
 async fn hyper() {
     conformance(|url| builder(url).build().unwrap()).await;

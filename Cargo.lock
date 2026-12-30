@@ -500,6 +500,7 @@ dependencies = [
  "hyper-rustls",
  "hyper-tls",
  "hyper-util",
+ "isahc 2.0.2",
  "miniserde",
  "reqwest",
  "serde",
@@ -951,6 +952,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
 
 [[package]]
+name = "base64ct"
+version = "1.8.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
+
+[[package]]
 name = "bench-deser-many"
 version = "0.0.0"
 dependencies = [
@@ -1163,6 +1170,15 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "castaway"
+version = "0.2.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "dec551ab6e7578819132c713a93c022a05d60159dc86e7a7050223577484c55a"
+dependencies = [
+ "rustversion",
 ]
 
 [[package]]
@@ -2206,7 +2222,7 @@ dependencies = [
  "async-trait",
  "cfg-if",
  "http-types",
- "isahc",
+ "isahc 0.9.14",
  "log",
 ]
 
@@ -2578,9 +2594,32 @@ dependencies = [
  "log",
  "once_cell",
  "slab",
- "sluice",
+ "sluice 0.5.5",
  "tracing",
  "tracing-futures",
+ "url",
+ "waker-fn",
+]
+
+[[package]]
+name = "isahc"
+version = "2.0.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "94f6439c61e10f48b1d296b5ff1e6522c1a257a6019fb388143ed52c13f121be"
+dependencies = [
+ "async-channel 2.5.0",
+ "castaway",
+ "crossbeam-utils",
+ "curl",
+ "curl-sys",
+ "event-listener 5.4.2",
+ "futures-lite 2.6.1",
+ "http 1.5.0",
+ "pem-rfc7468",
+ "polling",
+ "slab",
+ "sluice 0.6.0",
+ "tracing",
  "url",
  "waker-fn",
 ]
@@ -3048,6 +3087,15 @@ dependencies = [
  "proc-macro2-diagnostics 0.11.0",
  "quote",
  "syn 3.0.9",
+]
+
+[[package]]
+name = "pem-rfc7468"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a6305423e0e7738146434843d1694d621cce767262b2a86910beab705e4493d9"
+dependencies = [
+ "base64ct",
 ]
 
 [[package]]
@@ -3876,6 +3924,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6d7400c0eff44aa2fcb5e31a5f24ba9716ed90138769e4977a2ba6014ae63eb5"
 dependencies = [
  "async-channel 1.9.0",
+ "futures-core",
+ "futures-io",
+]
+
+[[package]]
+name = "sluice"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "160b744a45e8261307bcfe03c98e2f8274502207d534c9a64b675c4db1b6bd58"
+dependencies = [
+ "async-channel 2.5.0",
  "futures-core",
  "futures-io",
 ]

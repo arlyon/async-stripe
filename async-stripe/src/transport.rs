@@ -23,6 +23,11 @@ pub use stripe_client_core::{PreparedRequest, StripeMethod};
 pub use crate::builder::Builder;
 use crate::{StripeError, retry};
 
+#[cfg(feature = "isahc")]
+mod isahc;
+#[cfg(feature = "isahc")]
+pub use isahc::Isahc;
+
 #[cfg(feature = "reqwest")]
 mod reqwest;
 #[cfg(feature = "reqwest")]
