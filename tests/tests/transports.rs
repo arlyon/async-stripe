@@ -196,6 +196,24 @@ async fn blocking<C: StripeBlockingClient<Err = StripeError>>(
     verify(&server).await;
 }
 
+#[cfg(feature = "isahc")]
+#[tokio::test]
+async fn isahc() {
+    conformance(|url| {
+        builder(url).transport(stripe::transport::Isahc::new().unwrap()).build().unwrap()
+    })
+    .await;
+}
+
+#[cfg(feature = "isahc")]
+#[tokio::test]
+async fn isahc_blocking() {
+    blocking(|url| {
+        builder(url).transport(stripe::transport::Isahc::new().unwrap()).build_sync().unwrap()
+    })
+    .await;
+}
+
 fn builder(url: String) -> ClientBuilder {
     ClientBuilder::new("synthetic").url(url).request_strategy(RequestStrategy::Retry(2))
 }

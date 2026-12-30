@@ -27,6 +27,7 @@ bytes = "1.6.0"
 tokio = { version = "1.24.1", features = ["rt", "macros"] }
 tracing = "0.1.40"
 
+isahc = { version = "2.0.2", default-features = false, features = ["native-tls"], optional = true }
 reqwest = { version = "0.13.4", default-features = false, features = ["native-tls-no-alpn"], optional = true }
 
 ureq = { version = "3.6.1", default-features = false, features = ["native-tls-no-default"], optional = true }
@@ -62,6 +63,8 @@ __blocking = ["__tokio", "tokio/net"]
 # Use a custom transport without selecting an HTTP implementation.
 transport = ["__tokio"]
 transport-blocking = ["transport", "__blocking"]
+isahc = ["dep:isahc", "transport"]
+isahc-blocking = ["isahc", "transport-blocking"]
 reqwest = ["dep:reqwest", "transport"]
 reqwest-blocking = ["reqwest", "transport-blocking"]
 ureq = ["dep:ureq", "transport"]

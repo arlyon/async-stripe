@@ -208,6 +208,9 @@ jobs:
         with:
           toolchain: ${{ env.rust_min }}
       - uses: Swatinem/rust-cache@v2
+      - run: cargo check --locked -p async-stripe --no-default-features --features isahc
+      - run: cargo test --locked -p async-stripe --no-default-features --features isahc-blocking
+      - run: cargo test --locked -p async-stripe-tests --features isahc --test transports -- isahc --test-threads=1
       - run: cargo check --locked -p async-stripe --no-default-features --features reqwest
       - run: cargo test --locked -p async-stripe --no-default-features --features reqwest-blocking
       - run: cargo test --locked -p async-stripe-tests --features reqwest --test transports -- --test-threads=1
