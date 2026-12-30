@@ -8,8 +8,9 @@ use crate::rust_api::{Role, RustApi, RustType};
 pub type ComponentReferenceGraph = DiGraphMap<ComponentId, ()>;
 
 impl RustApi {
-    /// Build the reference graph: an edge from A to B means A refers to
-    /// B's model or ID
+    /// Build the reference graph: an edge from A to B means A refers to B's model
+    /// or ID. IDs count because they are written beside the model, so whatever
+    /// refers to one needs the crate that has it.
     pub(crate) fn component_references(&self) -> ComponentReferenceGraph {
         let mut graph = DiGraphMap::new();
         for &component in self.components.keys() {
