@@ -158,7 +158,7 @@ mod tests {
             rust_item_at(&bindings.rust, params_of(api, "charge", "create"), &["flags", "deep"]);
         assert_eq!(bindings.analysis.usage(sent), Usage::SENT);
         // Users can do anything with a type from an override.
-        let version = bindings.rust.overrides[0].item;
+        let version = bindings.rust.overrides().next().unwrap();
         assert_eq!(bindings.analysis.usage(version), Usage::SENT.or(Usage::RECEIVED));
     }
 }

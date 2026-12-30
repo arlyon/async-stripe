@@ -20,7 +20,6 @@ pub struct RustApi {
     pub items: BTreeMap<ItemId, RustItem>,
     pub components: IndexMap<ComponentId, ComponentDeclarations>,
     pub events: Vec<EventVariant>,
-    pub overrides: Vec<Override>,
 }
 
 /// Everything generated for one component, which may be written to different
@@ -30,21 +29,8 @@ pub struct ComponentDeclarations {
     /// The type of the component's ID, if anything uses it.
     pub id_type: Option<ItemId>,
     /// Items used in several places within this component.
-    pub merged: Vec<MergedItem>,
+    pub merged: Vec<ItemId>,
     pub requests: Vec<RustRequest>,
-}
-
-/// An item that replaced others which were the same.
-pub struct MergedItem {
-    pub item: ItemId,
-    pub name: RustIdent,
-}
-
-/// An item given its own name and module in the shared crate.
-pub struct Override {
-    pub item: ItemId,
-    pub name: RustIdent,
-    pub module: &'static str,
 }
 
 /// A type as it is written, apart from the names and paths of items.
@@ -87,7 +73,7 @@ pub struct RustItem {
 }
 
 /// What an item is for. This decides how it is named and where it is written.
-#[derive(Debug, Copy, Clone, Eq, PartialEq)]
+#[derive(Debug, Clone, Eq, PartialEq)]
 pub enum Role {
     /// The model of a component.
     Model(ComponentId),
@@ -95,9 +81,9 @@ pub enum Role {
     Id(ComponentId),
     /// Used in several places within a component, which `merge` found to be the
     /// same.
-    Merged,
-    /// Named explicitly by an override.
-    Override,
+    Merged { name: RustIdent },
+    /// Given its own name and module in the shared crate by an override.
+    Override { name: RustIdent },
     /// Belongs to the only item, request or event that uses it.
     Nested,
 }
@@ -332,8 +318,13 @@ impl RustApi {
         roots.extend(payloads.map(|item| (item, Usage::RECEIVED)));
         // Overrides are public types that users can do anything with.
         let both = Usage::SENT.or(Usage::RECEIVED);
-        roots.extend(self.overrides.iter().map(|overridden| (overridden.item, both)));
+        roots.extend(self.overrides().map(|item| (item, both)));
         roots
+    }
+
+    pub fn overrides(&self) -> impl Iterator<Item = ItemId> {
+        let items = self.items.iter();
+        items.filter(|(_, item)| matches!(item.role, Role::Override { .. })).map(|(&id, _)| id)
     }
 
     #[track_caller]

@@ -119,20 +119,16 @@ impl Names {
             .collect::<HashMap<_, _>>();
         let mut items = HashMap::new();
         for (&id, item) in &rust.items {
-            let name = match item.role {
+            let name = match &item.role {
+                Role::Model(component) => component_ident(api, *component),
                 Role::Id(component) => {
-                    RustIdent::create(format!("{}Id", component_ident(api, component)))
+                    RustIdent::create(format!("{}Id", component_ident(api, *component)))
                 }
-                Role::Model(component) => component_ident(api, component),
+                Role::Merged { name } | Role::Override { name } => name.clone(),
                 Role::Nested => origins.get(id).name.clone(),
-                // Named below
-                Role::Merged | Role::Override => continue,
             };
             items.insert(id, name);
         }
-        let merged = rust.components.values().flat_map(|component| &component.merged);
-        items.extend(merged.map(|merged| (merged.item, merged.name.clone())));
-        items.extend(rust.overrides.iter().map(|o| (o.item, o.name.clone())));
         Self { items, components }
     }
 

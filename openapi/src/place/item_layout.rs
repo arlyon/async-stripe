@@ -1,12 +1,14 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::PathBuf;
 
+use heck::ToSnakeCase;
+
 use crate::api::ItemId;
 use crate::bindings::Bindings;
 use crate::component_catalog::ComponentId;
 use crate::crates::{Crate, CrateConfig};
 use crate::place::component_layout::{ComponentLayout, ComponentPlacement};
-use crate::rust_api::{MergedItem, Role, RustApi, RustType};
+use crate::rust_api::{Role, RustApi, RustType};
 
 /// A generated source file that contains items.
 ///
@@ -170,9 +172,9 @@ fn locate_files(
             if has_requests && types == requests { &[&module, "types"] } else { &[&module] };
         locate(SourceFile::ComponentTypes(id), Some(types), types_module);
     }
-    for overridden in &bindings.rust.overrides {
-        let file = SourceFile::SharedOverride(overridden.item);
-        locate(file, Some(Crate::SHARED), &[overridden.module]);
+    for overridden in bindings.rust.overrides() {
+        let module = bindings.names.item(overridden).to_snake_case();
+        locate(SourceFile::SharedOverride(overridden), Some(Crate::SHARED), &[&module]);
     }
     locate(SourceFile::Webhooks, None, &[]);
     files
@@ -201,13 +203,13 @@ fn place_items(rust: &RustApi) -> BTreeMap<ItemId, ItemPlacement> {
         // Merged items used only by requests stay private to them.
         let mut used_by_model = HashSet::new();
         find_merged(rust, component.model, &mut used_by_model);
-        for &MergedItem { item, .. } in &component.merged {
+        for &item in &component.merged {
             let in_types = used_by_model.contains(&item);
             place(item, if in_types { types } else { requests }, in_types);
         }
     }
-    for overridden in &rust.overrides {
-        place(overridden.item, SourceFile::SharedOverride(overridden.item), true);
+    for overridden in rust.overrides() {
+        place(overridden, SourceFile::SharedOverride(overridden), true);
     }
     for item in rust.events.iter().filter_map(|event| rust.nested_in_type(&event.payload)) {
         place(item, SourceFile::Webhooks, false);
@@ -232,10 +234,10 @@ fn place_with_nested(
 /// the same component.
 fn find_merged(rust: &RustApi, item: ItemId, found: &mut HashSet<ItemId>) {
     for used in rust.item(item).kind.types().into_iter().filter_map(RustType::item) {
-        match rust.item(used).role {
-            Role::Merged if found.insert(used) => find_merged(rust, used, found),
+        match &rust.item(used).role {
+            Role::Merged { .. } if found.insert(used) => find_merged(rust, used, found),
             Role::Nested => find_merged(rust, used, found),
-            Role::Merged | Role::Model(_) | Role::Id(_) | Role::Override => {}
+            Role::Merged { .. } | Role::Model(_) | Role::Id(_) | Role::Override { .. } => {}
         }
     }
 }
@@ -298,7 +300,7 @@ mod tests {
         );
         assert_eq!(placement(mode), (requests, false));
 
-        let version = codegen.bindings.rust.overrides[0].item;
+        let version = codegen.bindings.rust.overrides().next().unwrap();
         assert_eq!(placement(version), (SourceFile::SharedOverride(version), true));
         let payload = api.events[0].payload.item().unwrap();
         assert_eq!(placement(payload), (SourceFile::Webhooks, false));

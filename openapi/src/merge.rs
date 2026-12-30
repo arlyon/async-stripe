@@ -8,7 +8,7 @@ use tracing::debug;
 use crate::api::{Api, ItemId};
 use crate::component_catalog::ComponentId;
 use crate::names::{Origin, Origins};
-use crate::rust_api::{MergedItem, Role, RustApi, RustItemKind, RustType};
+use crate::rust_api::{Role, RustApi, RustItemKind, RustType};
 use crate::types::RustIdent;
 
 /// Merge duplicate items within each component. What the spec says about an
@@ -237,10 +237,10 @@ fn apply_merges(
         let first = items[0];
         kept.extend(items.into_iter().map(|item| (item, first)));
         let item = rust.item_mut(first);
-        item.role = Role::Merged;
+        item.role = Role::Merged { name };
         // The docs describe only one of the places it is used.
         item.docs = None;
-        rust.components[&component].merged.push(MergedItem { item: first, name });
+        rust.components[&component].merged.push(first);
     }
     let redirect = |typ: &mut RustType| {
         if let Some(item) = typ.item_mut()
@@ -339,7 +339,7 @@ mod tests {
             merged
         );
         assert_eq!(bindings.names.item(merged).as_ref(), "ChargeStatus");
-        assert_eq!(bindings.rust.component(component(api, "charge")).merged[0].item, merged);
+        assert_eq!(bindings.rust.component(component(api, "charge")).merged[0], merged);
         assert_eq!(bindings.analysis.usage(merged), Usage::SENT.or(Usage::RECEIVED));
     }
 

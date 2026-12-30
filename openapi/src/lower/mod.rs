@@ -33,7 +33,7 @@ pub fn lower(api: &Api) -> anyhow::Result<RustApi> {
         components.insert(id, lowered);
     }
     let events = api.events.iter().map(lower_event).collect();
-    let mut rust = RustApi { items: BTreeMap::new(), components, events, overrides: Vec::new() };
+    let mut rust = RustApi { items: BTreeMap::new(), components, events };
 
     let requests = rust.components.values().flat_map(|component| &component.requests);
     let private = requests.filter_map(|request| request.params).collect::<HashSet<_>>();

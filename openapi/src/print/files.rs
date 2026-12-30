@@ -25,12 +25,12 @@ pub(crate) fn write_items(
         }
         writer.write_requests(id)?;
         writer.write_reexport(id)?;
-        for merged in &component.merged {
-            writer.write_item(merged.item)?;
+        for &merged in &component.merged {
+            writer.write_item(merged)?;
         }
     }
-    for overridden in &rust.overrides {
-        writer.write_item(overridden.item)?;
+    for overridden in rust.overrides() {
+        writer.write_item(overridden)?;
     }
     for item in rust.events.iter().filter_map(|event| rust.nested_in_type(&event.payload)) {
         writer.write_item(item)?;

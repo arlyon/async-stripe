@@ -57,12 +57,14 @@ impl RustApi {
     /// Add the component that `typ` belongs to, or those used by its contents.
     fn add_component_of(&self, typ: &RustType, found: &mut IndexSet<ComponentId>) {
         let Some(item) = typ.item() else { return };
-        match self.item(item).role {
+        match &self.item(item).role {
             // IDs are written beside the model, so using either needs its crate.
             Role::Model(component) | Role::Id(component) => {
-                found.insert(component);
+                found.insert(*component);
             }
-            Role::Merged | Role::Override | Role::Nested => self.add_components_in(item, found),
+            Role::Merged { .. } | Role::Override { .. } | Role::Nested => {
+                self.add_components_in(item, found)
+            }
         }
     }
 }

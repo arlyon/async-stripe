@@ -1,7 +1,7 @@
 use anyhow::{Context, bail, ensure};
 
 use crate::api::{Api, HttpMethod, ItemId, ItemKind};
-use crate::rust_api::{Override, Role, RustApi};
+use crate::rust_api::{Role, RustApi};
 use crate::types::RustIdent;
 
 /// Gives the type of one request parameter its own public name and module in
@@ -12,7 +12,6 @@ struct OverrideSpec {
     path: &'static str,
     field: &'static str,
     ident: &'static str,
-    module: &'static str,
 }
 
 const OVERRIDES: &[OverrideSpec] = &[
@@ -22,7 +21,6 @@ const OVERRIDES: &[OverrideSpec] = &[
         path: "/webhook_endpoints",
         field: "api_version",
         ident: "ApiVersion",
-        module: "api_version",
     },
 ];
 
@@ -30,10 +28,8 @@ pub(super) fn apply(api: &Api, rust: &mut RustApi) -> anyhow::Result<()> {
     for spec in OVERRIDES {
         let id = find_item(api, spec).with_context(|| format!("invalid override {spec:?}"))?;
         let item = rust.items.get_mut(&id).context("overridden type is unused")?;
-        item.role = Role::Override;
+        item.role = Role::Override { name: RustIdent::unchanged(spec.ident) };
         item.docs = None;
-        let name = RustIdent::unchanged(spec.ident);
-        rust.overrides.push(Override { item: id, name, module: spec.module });
     }
     Ok(())
 }
