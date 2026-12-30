@@ -45,7 +45,11 @@ pub fn lower(api: &Api) -> anyhow::Result<RustApi> {
         let item = api.item(id);
         let kind = lower_item(api, &item.kind, !private.contains(&id));
         pending.extend(kind.types().into_iter().filter_map(RustType::item));
-        let role = item.component.map_or(Role::Nested, Role::Component);
+        let role = match (item.component, &item.kind) {
+            (Some(component), ItemKind::Id) => Role::Id(component),
+            (Some(component), _) => Role::Model(component),
+            (None, _) => Role::Nested,
+        };
         rust.items.insert(id, RustItem { docs: item.docs.clone(), role, kind });
     }
     // Types may not need everything the API declares.

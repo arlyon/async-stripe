@@ -9,8 +9,7 @@ pub type ComponentReferenceGraph = DiGraphMap<ComponentId, ()>;
 
 impl RustApi {
     /// Build the reference graph: an edge from A to B means A refers to B's model
-    /// or ID. IDs count because they are written beside the model, so whatever
-    /// refers to one needs the crate that has it.
+    /// or ID.
     pub(crate) fn component_references(&self) -> ComponentReferenceGraph {
         let mut graph = DiGraphMap::new();
         for &component in self.components.keys() {
@@ -59,7 +58,8 @@ impl RustApi {
     fn add_component_of(&self, typ: &RustType, found: &mut IndexSet<ComponentId>) {
         let Some(item) = typ.item() else { return };
         match self.item(item).role {
-            Role::Component(component) => {
+            // IDs are written beside the model, so using either needs its crate.
+            Role::Model(component) | Role::Id(component) => {
                 found.insert(component);
             }
             Role::Merged | Role::Override | Role::Nested => self.add_components_in(item, found),

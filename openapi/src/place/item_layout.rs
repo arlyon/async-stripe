@@ -235,7 +235,7 @@ fn find_merged(rust: &RustApi, item: ItemId, found: &mut HashSet<ItemId>) {
         match rust.item(used).role {
             Role::Merged if found.insert(used) => find_merged(rust, used, found),
             Role::Nested => find_merged(rust, used, found),
-            Role::Merged | Role::Component(_) | Role::Override => {}
+            Role::Merged | Role::Model(_) | Role::Id(_) | Role::Override => {}
         }
     }
 }

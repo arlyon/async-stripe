@@ -6,7 +6,7 @@ use heck::ToSnakeCase;
 
 use crate::api::{Api, ItemId, ItemKind, Request, Variant};
 use crate::component_catalog::ComponentId;
-use crate::rust_api::{Role, RustApi, RustItemKind};
+use crate::rust_api::{Role, RustApi};
 use crate::types::RustIdent;
 
 /// Where an item was found in the spec. Unless something better is known, an
@@ -119,14 +119,14 @@ impl Names {
             .collect::<HashMap<_, _>>();
         let mut items = HashMap::new();
         for (&id, item) in &rust.items {
-            let name = match (item.role, &item.kind) {
-                (Role::Component(component), RustItemKind::Id) => {
+            let name = match item.role {
+                Role::Id(component) => {
                     RustIdent::create(format!("{}Id", component_ident(api, component)))
                 }
-                (Role::Component(component), _) => component_ident(api, component),
-                (Role::Nested, _) => origins.get(id).name.clone(),
+                Role::Model(component) => component_ident(api, component),
+                Role::Nested => origins.get(id).name.clone(),
                 // Named below
-                (Role::Merged | Role::Override, _) => continue,
+                Role::Merged | Role::Override => continue,
             };
             items.insert(id, name);
         }

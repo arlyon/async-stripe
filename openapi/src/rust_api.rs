@@ -89,8 +89,10 @@ pub struct RustItem {
 /// What an item is for. This decides how it is named and where it is written.
 #[derive(Debug, Copy, Clone, Eq, PartialEq)]
 pub enum Role {
-    /// The model or ID type of a component.
-    Component(ComponentId),
+    /// The model of a component.
+    Model(ComponentId),
+    /// The ID type of a component.
+    Id(ComponentId),
     /// Used in several places within a component, which `merge` found to be the
     /// same.
     Merged,
