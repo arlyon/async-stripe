@@ -112,9 +112,10 @@ impl FilePrinter<'_> {
         if !field.required && style.usage.sent {
             serde_derive.maybe_write_tag(out, r#"skip_serializing_if = "Option::is_none""#);
         }
-        if is_json(field) {
-            let with = json_serde_module(field);
-            let default = if field.typ.is_option() { "default, " } else { "" };
+        if *field.typ.non_option() == RustType::Scalar(RustScalar::JsonValue) {
+            let optional = field.typ.is_option();
+            let with = if optional { "with_serde_json_opt" } else { "with_serde_json" };
+            let default = if optional { "default, " } else { "" };
             serde_derive.maybe_write_tag(out, format!(r#"{default}with = "stripe_types::{with}""#));
         }
         if is_marker {
@@ -170,40 +171,13 @@ fn visibility(public: bool) -> &'static str {
     if public { "pub" } else { "" }
 }
 
-fn is_json(field: &RustField) -> bool {
-    *field.typ.non_option() == RustType::Scalar(RustScalar::JsonValue)
-}
-
-/// The module of `stripe_types` that converts an arbitrary JSON field.
-fn json_serde_module(field: &RustField) -> &'static str {
-    if field.typ.is_option() { "with_serde_json_opt" } else { "with_serde_json" }
-}
-
 fn write_tagged_serialize(name: &str, fields: &[RustField], object_tag: &str, out: &mut String) {
     let field_count = fields.len() + 1;
     let mut fields_inner = String::new();
     for field in fields {
         let wire_name = &field.wire_name;
         let ident = &field.ident;
-        let value = if is_json(field) {
-            // `Value` only implements the `miniserde` traits.
-            let with = json_serde_module(field);
-            let typ = RustScalar::JsonValue.path();
-            let typ = if field.typ.is_option() { format!("Option<{typ}>") } else { typ.to_owned() };
-            formatdoc! {r#"
-                &{{
-                    struct Json<'a>(&'a {typ});
-                    impl serde::Serialize for Json<'_> {{
-                        fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {{
-                            stripe_types::{with}::serialize(self.0, s)
-                        }}
-                    }}
-                    Json(&self.{ident})
-                }}"#}
-        } else {
-            format!("&self.{ident}")
-        };
-        let _ = writeln!(fields_inner, r#"s.serialize_field("{wire_name}", {value})?;"#);
+        let _ = writeln!(fields_inner, r#"s.serialize_field("{wire_name}", &self.{ident})?;"#);
     }
 
     let _ = writedoc!(
@@ -221,24 +195,4 @@ fn write_tagged_serialize(name: &str, fields: &[RustField], object_tag: &str, ou
         }}
         "#
     );
-}
-
-#[cfg(test)]
-mod tests {
-    use serde_json::json;
-
-    use crate::test_spec::*;
-
-    #[test]
-    fn json_fields_of_components_are_converted_to_serialize_them() {
-        let output = TestSpec::new()
-            .component("charge", "core", json!({ "id": id(), "data": { "type": "object" } }))
-            .request("charge", "get", "list", "/v1/charges", json!({}), reference("charge"))
-            .codegen()
-            .render_workspace()
-            .unwrap();
-        let file = output.contents("crates/async-stripe-core/src/charge/types.rs").unwrap();
-        let file = std::str::from_utf8(file).unwrap();
-        assert!(file.contains("stripe_types::with_serde_json::serialize(self.0, s)"));
-    }
 }
