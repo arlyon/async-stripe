@@ -37,7 +37,7 @@ pub fn lower(api: &Api) -> anyhow::Result<RustApi> {
 
     let requests = rust.components.values().flat_map(|component| &component.requests);
     let private = requests.filter_map(|request| request.params).collect::<HashSet<_>>();
-    let mut pending = rust.roots();
+    let mut pending = rust.roots().into_iter().map(|(item, _)| item).collect::<Vec<_>>();
     while let Some(id) = pending.pop() {
         if rust.items.contains_key(&id) {
             continue;

@@ -260,7 +260,7 @@ fn apply_merges(
 /// Remove the items that were replaced, along with anything nested in them.
 fn remove_unused(rust: &mut RustApi) {
     let mut used = HashSet::new();
-    let mut pending = rust.roots();
+    let mut pending = rust.roots().into_iter().map(|(item, _)| item).collect::<Vec<_>>();
     while let Some(item) = pending.pop() {
         if used.insert(item) {
             pending.extend(rust.item(item).kind.types().into_iter().filter_map(RustType::item));
@@ -273,9 +273,9 @@ fn remove_unused(rust: &mut RustApi) {
 mod tests {
     use serde_json::{Value, json};
 
-    use crate::analyze::Usage;
     use crate::api::ItemId;
     use crate::bindings::Bindings;
+    use crate::rust_api::Usage;
     use crate::test_spec::*;
 
     /// A charge with one property and one request with one parameter.
@@ -340,7 +340,7 @@ mod tests {
         );
         assert_eq!(bindings.names.item(merged).as_ref(), "ChargeStatus");
         assert_eq!(bindings.rust.component(component(api, "charge")).merged[0].item, merged);
-        assert_eq!(bindings.analysis.usage(merged), Usage { sent: true, received: true });
+        assert_eq!(bindings.analysis.usage(merged), Usage::SENT.or(Usage::RECEIVED));
     }
 
     #[test]

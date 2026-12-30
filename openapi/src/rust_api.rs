@@ -295,21 +295,44 @@ impl RustItemKind {
     }
 }
 
+/// How values of an item reach users. This decides whether it is serialized,
+/// deserialized or both.
+#[derive(Debug, Copy, Clone, Default, Eq, PartialEq)]
+pub struct Usage {
+    /// Part of a request's parameters.
+    pub sent: bool,
+    /// Part of a component, response or event.
+    pub received: bool,
+}
+
+impl Usage {
+    pub const SENT: Self = Self { sent: true, received: false };
+    pub const RECEIVED: Self = Self { sent: false, received: true };
+
+    pub fn or(self, other: Self) -> Self {
+        Self { sent: self.sent || other.sent, received: self.received || other.received }
+    }
+}
+
 impl RustApi {
-    /// The items used by something other than an item. Every other item is
-    /// reached through these.
-    pub fn roots(&self) -> Vec<ItemId> {
+    /// The items used by something other than an item, and how. Every other item
+    /// is reached through these.
+    pub fn roots(&self) -> Vec<(ItemId, Usage)> {
         let mut roots = Vec::new();
         for component in self.components.values() {
-            roots.push(component.model);
+            roots.push((component.model, Usage::RECEIVED));
             for request in &component.requests {
-                roots.extend(request.params);
-                roots.extend(request.returned.item());
-                roots.extend(request.path_params.iter().filter_map(|param| param.typ.item()));
+                let path_params = request.path_params.iter().filter_map(|param| param.typ.item());
+                let sent = request.params.into_iter().chain(path_params);
+                roots.extend(sent.map(|item| (item, Usage::SENT)));
+                roots.extend(request.returned.item().map(|item| (item, Usage::RECEIVED)));
             }
         }
-        roots.extend(self.events.iter().filter_map(|event| event.payload.item()));
-        roots.extend(self.overrides.iter().map(|overridden| overridden.item));
+        let payloads = self.events.iter().filter_map(|event| event.payload.item());
+        roots.extend(payloads.map(|item| (item, Usage::RECEIVED)));
+        // Overrides are public types that users can do anything with.
+        let both = Usage::SENT.or(Usage::RECEIVED);
+        roots.extend(self.overrides.iter().map(|overridden| (overridden.item, both)));
         roots
     }
 

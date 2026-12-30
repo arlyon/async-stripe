@@ -4,10 +4,10 @@ use indoc::{formatdoc, writedoc};
 
 use super::FilePrinter;
 use super::structs::StructStyle;
-use crate::analyze::{Traits, Usage};
+use crate::analyze::Traits;
 use crate::api::HttpMethod;
 use crate::print::utils::{write_default_impl, write_doc_comment};
-use crate::rust_api::{RustField, RustRequest, RustType};
+use crate::rust_api::{RustField, RustRequest, RustType, Usage};
 
 impl FilePrinter<'_> {
     pub(super) fn write_request(&self, request: &RustRequest, out: &mut String) {
@@ -70,7 +70,7 @@ impl FilePrinter<'_> {
         let fields = inner.into_iter().chain(request.path_params.clone()).collect::<Vec<_>>();
         let style = StructStyle {
             name,
-            usage: Usage { sent: true, received: false },
+            usage: Usage::SENT,
             traits: Traits { copy: false, eq: false },
             public: true,
             public_fields: false,

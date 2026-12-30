@@ -4,17 +4,7 @@
 use std::collections::HashMap;
 
 use crate::api::ItemId;
-use crate::rust_api::{RustApi, RustItemKind, RustScalar, RustType};
-
-/// How values of an item reach users. This decides whether it is serialized,
-/// deserialized or both.
-#[derive(Debug, Copy, Clone, Default, Eq, PartialEq)]
-pub struct Usage {
-    /// Part of a request's parameters.
-    pub sent: bool,
-    /// Part of a component, response or event.
-    pub received: bool,
-}
+use crate::rust_api::{RustApi, RustItemKind, RustScalar, RustType, Usage};
 
 /// Traits that are derived only when everything inside an item has them.
 #[derive(Debug, Copy, Clone, Eq, PartialEq)]
@@ -54,28 +44,11 @@ impl Analysis {
 }
 
 fn find_usage(rust: &RustApi) -> HashMap<ItemId, Usage> {
-    let sent = Usage { sent: true, received: false };
-    let received = Usage { sent: false, received: true };
-    let mut pending = Vec::new();
-    for component in rust.components.values() {
-        pending.push((component.model, received));
-        for request in &component.requests {
-            pending.extend(request.params.map(|item| (item, sent)));
-            pending.extend(request.returned.item().map(|item| (item, received)));
-            let path_params = request.path_params.iter().filter_map(|param| param.typ.item());
-            pending.extend(path_params.map(|item| (item, sent)));
-        }
-    }
-    pending.extend(rust.events.iter().filter_map(|event| Some((event.payload.item()?, received))));
-    // Overrides are public types that users can do anything with.
-    for overridden in &rust.overrides {
-        pending.extend([(overridden.item, sent), (overridden.item, received)]);
-    }
+    let mut pending = rust.roots();
     let mut usage = HashMap::<_, Usage>::new();
     while let Some((item, new)) = pending.pop() {
         let current = usage.entry(item).or_default();
-        let combined =
-            Usage { sent: current.sent || new.sent, received: current.received || new.received };
+        let combined = current.or(new);
         if *current != combined {
             *current = combined;
             let types = rust.item(item).kind.types();
@@ -180,12 +153,12 @@ mod tests {
         assert_eq!(bindings.analysis.item_traits(charge), Traits { copy: false, eq: false });
 
         let received = rust_item_at(&bindings.rust, charge, &["flags", "inner"]);
-        assert_eq!(bindings.analysis.usage(received), Usage { sent: false, received: true });
+        assert_eq!(bindings.analysis.usage(received), Usage::RECEIVED);
         let sent =
             rust_item_at(&bindings.rust, params_of(api, "charge", "create"), &["flags", "deep"]);
-        assert_eq!(bindings.analysis.usage(sent), Usage { sent: true, received: false });
+        assert_eq!(bindings.analysis.usage(sent), Usage::SENT);
         // Users can do anything with a type from an override.
         let version = bindings.rust.overrides[0].item;
-        assert_eq!(bindings.analysis.usage(version), Usage { sent: true, received: true });
+        assert_eq!(bindings.analysis.usage(version), Usage::SENT.or(Usage::RECEIVED));
     }
 }
