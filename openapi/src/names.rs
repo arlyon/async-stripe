@@ -243,7 +243,7 @@ mod tests {
         let source = rust_item_at(&bindings.rust, params, &["source"]);
         assert_eq!(name(source), "CreateChargeSource");
         // Named as a sibling of the union, not after it.
-        assert_eq!(name(api.nested(source).next().unwrap()), "CreateChargeCard");
+        assert_eq!(name(bindings.rust.nested(source).next().unwrap()), "CreateChargeCard");
 
         let returned = &api.component(component(api, "charge")).requests[0].returned;
         assert_eq!(name(returned.item().unwrap()), "CreateChargeReturned");

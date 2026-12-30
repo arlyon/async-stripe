@@ -107,10 +107,6 @@ impl CrateConfig {
         self.crates.iter().map(|(krate, _)| *krate)
     }
 
-    pub fn find(&self, name: &str) -> Option<Crate> {
-        self.crates.iter().find(|(_, info)| info.name == name).map(|(krate, _)| *krate)
-    }
-
     fn get(&self, krate: Crate) -> &CrateGen {
         &self.crates.iter().find(|(id, _)| *id == krate).expect("crate is not configured").1
     }
@@ -153,8 +149,7 @@ impl ResolvedCrateConfig {
                     "crate `{}` contains an empty component path",
                     krate.base_name(config)
                 );
-                let component =
-                    catalog.id_str(path).ok_or_else(|| unknown_component(path, catalog))?;
+                let component = catalog.id(path).ok_or_else(|| unknown_component(path, catalog))?;
                 if let Some(previous) = by_component.insert(component, krate) {
                     bail!(
                         "component `{path}` is assigned to both crate `{}` and crate `{}`",
@@ -188,7 +183,7 @@ impl ResolvedCrateConfig {
                 continue;
             }
             let base_name = name.as_not_deleted();
-            let Some(base_component) = catalog.id(&base_name) else {
+            let Some(base_component) = catalog.id(base_name.as_ref()) else {
                 continue;
             };
             let Some(&base_crate) = by_component.get(&base_component) else {
@@ -314,8 +309,8 @@ mod tests {
         let info = config(vec![krate("core", &["charge"], &["core"]), krate("shared", &[], &[])]);
         let resolved = ResolvedCrateConfig::from_catalog(&info, &catalog).unwrap();
 
-        let charge = catalog.id_str("charge").unwrap();
-        let deleted_charge = catalog.id_str("deleted_charge").unwrap();
+        let charge = catalog.id("charge").unwrap();
+        let deleted_charge = catalog.id("deleted_charge").unwrap();
         assert_eq!(resolved.crate_for_component(charge).unwrap().base_name(&info), "core");
         assert_eq!(resolved.crate_for_component(deleted_charge).unwrap().base_name(&info), "core");
         assert_eq!(resolved.crate_for_package("core").unwrap().base_name(&info), "core");
@@ -329,7 +324,7 @@ mod tests {
             config(vec![krate("shared", &[], &[]), krate("payments", &["charge"], &["api"])]);
         let a = ResolvedCrateConfig::from_catalog(&first, &catalog).unwrap();
         let b = ResolvedCrateConfig::from_catalog(&second, &catalog).unwrap();
-        let component = catalog.id_str("charge").unwrap();
+        let component = catalog.id("charge").unwrap();
         assert_eq!(a.crate_for_component(component).unwrap().base_name(&first), "core");
         assert_eq!(b.crate_for_component(component).unwrap().base_name(&second), "payments");
         assert_eq!(a.crate_for_package("api").unwrap().crate_name(&first), "async-stripe-core");

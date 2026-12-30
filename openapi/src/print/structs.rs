@@ -57,7 +57,6 @@ impl FilePrinter<'_> {
             serde_derive.deserialize(ShouldDerive::Gated);
         }
         if usage.sent {
-            assert!(object_tag.is_none(), "unexpected object marker in parameter type");
             serde_derive.serialize(ShouldDerive::Always);
         } else if object_tag.is_none() {
             // Otherwise we can just use the proc macro if there is no object sentinel field

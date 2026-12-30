@@ -71,13 +71,6 @@ impl Type {
         }
     }
 
-    pub fn non_null(&self) -> &Self {
-        match self {
-            Self::Nullable(inner) => inner,
-            _ => self,
-        }
-    }
-
     /// The item this type refers to. A type never refers to more than one.
     pub fn item(&self) -> Option<ItemId> {
         match self {
@@ -235,11 +228,6 @@ impl Api {
     /// The nested item that `typ` refers to, if it is one.
     pub fn nested_in_type(&self, typ: &Type) -> Option<ItemId> {
         typ.item().filter(|&item| self.item(item).component.is_none())
-    }
-
-    /// The nested items used directly by `item`, in order.
-    pub fn nested(&self, item: ItemId) -> impl Iterator<Item = ItemId> {
-        self.item(item).kind.types().filter_map(|typ| self.nested_in_type(typ))
     }
 
     /// The constant `object` value of a component's model.

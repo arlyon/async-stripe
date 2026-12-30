@@ -130,7 +130,7 @@ impl<'a> Reader<'a> {
 
     fn read_model(&mut self, component: ComponentId) -> anyhow::Result<ItemKind> {
         let name = self.catalog.name(component);
-        let id_component = self.catalog.id(&name.as_not_deleted());
+        let id_component = self.catalog.id(name.as_not_deleted().as_ref());
         let context = SchemaContext { id_component, ..Default::default() };
         match self.read_schema(context, self.spec.get_component_schema(name))? {
             SchemaResult::NewItem(ItemKind::Struct { mut fields, .. }) => {

@@ -108,7 +108,8 @@ mod tests {
     #[test]
     fn crate_cycles_are_rejected() {
         let config = crate::crates::test_config();
-        let [a, b] = ["billing", "core"].map(|name| config.find(name).unwrap());
+        let crates = config.all().collect::<Vec<_>>();
+        let (a, b) = (crates[0], crates[1]);
         let mut graph = DiGraphMap::new();
         graph.add_edge(a, b, ());
         validate_crate_dependencies(&graph, &config).unwrap();

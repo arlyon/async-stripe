@@ -1369,7 +1369,6 @@ dependencies = [
  "heck",
  "indexmap",
  "indoc",
- "lazy_static",
  "petgraph",
  "regex-lite",
  "reqwest",

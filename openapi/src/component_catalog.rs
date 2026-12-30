@@ -35,21 +35,13 @@ impl ComponentCatalog {
         Ok(catalog)
     }
 
-    pub fn len(&self) -> usize {
-        self.names.len()
-    }
-
-    pub fn id(&self, name: &ComponentName) -> Option<ComponentId> {
-        self.by_name.get(name).copied()
-    }
-
-    pub fn id_str(&self, name: &str) -> Option<ComponentId> {
+    pub fn id(&self, name: &str) -> Option<ComponentId> {
         self.by_name.get(name).copied()
     }
 
     pub fn resolve_reference(&self, reference: &str) -> anyhow::Result<ComponentId> {
         let name = ComponentSchemaRef::parse(reference)?.name();
-        self.id_str(name).ok_or_else(|| {
+        self.id(name).ok_or_else(|| {
             anyhow::anyhow!("component schema reference was not cataloged: {reference}")
         })
     }
@@ -81,10 +73,10 @@ mod tests {
         let catalog = ComponentCatalog::from_names([name("charge"), name("invoice")]).unwrap();
         let entries = catalog.iter().collect::<Vec<_>>();
 
-        assert_eq!(catalog.len(), 2);
+        assert_eq!(entries.len(), 2);
         assert_eq!(entries[0].1.as_ref(), "charge");
         assert_eq!(entries[1].1.as_ref(), "invoice");
-        assert_eq!(catalog.id(&name("invoice")), Some(entries[1].0));
+        assert_eq!(catalog.id("invoice"), Some(entries[1].0));
         assert_eq!(catalog.name(entries[0].0).as_ref(), "charge");
     }
 
