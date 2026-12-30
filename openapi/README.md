@@ -76,7 +76,7 @@ stages after them only read it:
 | Analyze | `analyze.rs` | Which items are sent or received, and which can be `Copy` or `Eq`. |
 | Name | `names.rs` | What everything is called. Items are named after where they were found in the spec unless Merge or an override chose something better. |
 | Place | `place/` | The crate of every component, the file and visibility of every item, and the resulting crate dependencies. |
-| Print | `print/` | Nothing. Writes the result as Rust source. |
+| Print | `print/` | Only how things are written, including how modules declare and export each other. |
 
 `Bindings::build` in `src/bindings.rs` runs everything before Place and `CodeGen::new` runs the rest. The CLI then
 writes the files to the staging directory, formats them, and installs them unless `--no-install` was given.

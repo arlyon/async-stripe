@@ -5,7 +5,6 @@ mod boxing;
 mod codegen;
 mod component_catalog;
 mod component_graph;
-mod crate_table;
 mod crates;
 mod lower;
 mod merge;

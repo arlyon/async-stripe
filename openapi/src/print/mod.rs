@@ -1,10 +1,14 @@
-//! Writes the `RustApi` as Rust source. Nothing is decided here beyond
-//! formatting.
+//! Writes every generated file. Only how things are written is decided here,
+//! including how modules declare and export each other.
 
-pub mod cargo_toml;
+mod cargo_toml;
+mod crate_table;
 mod enums;
 mod files;
+mod graphs;
 mod miniserde;
+mod modules;
+mod object_checks;
 mod object_trait;
 mod requests;
 mod structs;
@@ -13,7 +17,11 @@ mod webhook;
 
 use std::fmt::Write;
 
+pub(crate) use cargo_toml::write_manifests;
+pub(crate) use crate_table::write_crate_table;
 pub(crate) use files::write_items;
+pub(crate) use modules::write_modules;
+pub(crate) use object_checks::write_object_checks;
 pub(crate) use webhook::write_webhooks;
 
 use crate::analyze::Traits;

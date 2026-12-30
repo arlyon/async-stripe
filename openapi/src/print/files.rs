@@ -1,8 +1,6 @@
-use std::collections::HashSet;
 use std::path::PathBuf;
 
 use anyhow::ensure;
-use indoc::formatdoc;
 
 use super::{FilePrinter, Printer};
 use crate::api::ItemId;
@@ -24,7 +22,6 @@ pub(crate) fn write_items(
             writer.write_item(id_type)?;
         }
         writer.write_requests(id)?;
-        writer.write_reexport(id)?;
         for &merged in &component.merged {
             writer.write_item(merged)?;
         }
@@ -44,18 +41,17 @@ struct FileWriter<'a> {
     printer: Printer<'a>,
     output: &'a mut GeneratedWorkspace,
     items_written: usize,
-    opened: HashSet<SourceFile>,
 }
 
 impl<'a> FileWriter<'a> {
     fn new(printer: Printer<'a>, output: &'a mut GeneratedWorkspace) -> Self {
-        Self { printer, output, items_written: 0, opened: HashSet::new() }
+        Self { printer, output, items_written: 0 }
     }
 
     fn write_item(&mut self, item: ItemId) -> anyhow::Result<()> {
         self.items_written += 1;
         let file = self.printer.layout.item(item).file;
-        let path = self.open_file(file)?;
+        let path = self.path(file);
         let printer = FilePrinter { printer: self.printer, file };
         let mut text = String::new();
         printer.write_item(item, &mut text);
@@ -69,7 +65,7 @@ impl<'a> FileWriter<'a> {
     fn write_model(&mut self, component: ComponentId, model: ItemId) -> anyhow::Result<()> {
         self.write_item(model)?;
         let file = self.printer.layout.item(model).file;
-        let path = self.open_file(file)?;
+        let path = self.path(file);
         let mut text = String::new();
         FilePrinter { printer: self.printer, file }.write_object_impl(component, model, &mut text);
         self.output.append(path, text)
@@ -82,7 +78,8 @@ impl<'a> FileWriter<'a> {
             return Ok(());
         }
         let file = SourceFile::ComponentRequests(component);
-        let path = self.open_file(file)?;
+        let path = self.path(file);
+        self.output.append(&path, "use stripe_client_core::{StripeClient, StripeBlockingClient, StripeRequest, RequestBuilder, StripeMethod};\n\n")?;
         for request in requests {
             if let Some(params) = request.params {
                 self.write_item(params)?;
@@ -97,70 +94,7 @@ impl<'a> FileWriter<'a> {
         self.output.append(path, "\n")
     }
 
-    /// Keep a component's types available beside its requests when they are
-    /// written to another crate.
-    fn write_reexport(&mut self, component: ComponentId) -> anyhow::Result<()> {
-        let Printer { bindings, layout, config } = self.printer;
-        let placement = layout.component(component);
-        if placement.types_split_from_requests() {
-            let module = bindings.names.module(component);
-            self.output.append(
-                placement.request_crate().get_path_to_mod(config),
-                format!("pub use {}::{module}::*;", placement.types_crate().lib_name(config)),
-            )?;
-        }
-        Ok(())
-    }
-
-    /// The path of `file`. The first time it is used, this also declares its
-    /// modules and writes its header.
-    fn open_file(&mut self, file: SourceFile) -> anyhow::Result<PathBuf> {
-        let Printer { bindings, layout, config } = self.printer;
-        let location = layout.file(file);
-        let path = location.path(config);
-        let (Some(krate), Some(module)) = (location.krate, location.module.first()) else {
-            return Ok(path);
-        };
-        if !self.opened.insert(file) {
-            return Ok(path);
-        }
-        let crate_mod = krate.get_path_to_mod(config);
-        let folder_mod = krate.get_path(config).join(module).join("mod.rs");
-        match file {
-            SourceFile::ComponentTypes(_) if location.module.len() > 1 => {
-                self.output.append(folder_mod, "pub(crate) mod types;")?;
-                self.output.append(crate_mod, format!("pub use {module}::types::*;"))?;
-            }
-            SourceFile::ComponentTypes(_) => {
-                self.output.append(
-                    crate_mod,
-                    format!(
-                        "#[doc(hidden)]\npub mod {module};#[doc(inline)]\npub use {module}::*;"
-                    ),
-                )?;
-            }
-            SourceFile::ComponentRequests(_) => {
-                self.output.append(crate_mod, format!("pub mod {module};"))?;
-                self.output.append(
-                    folder_mod,
-                    formatdoc! {
-                        r#"
-                    #[cfg(feature = "{module}")]
-                    mod requests;
-                    #[cfg(feature = "{module}")]
-                    pub use requests::*;
-                    "#
-                    },
-                )?;
-                self.output.append(&path, "use stripe_client_core::{StripeClient, StripeBlockingClient, StripeRequest, RequestBuilder, StripeMethod};\n\n")?;
-            }
-            SourceFile::SharedOverride(item) => {
-                let ident = bindings.names.item(item);
-                self.output
-                    .append(crate_mod, format!("pub mod {module}; pub use {module}::{ident};"))?;
-            }
-            SourceFile::Webhooks => {}
-        }
-        Ok(path)
+    fn path(&self, file: SourceFile) -> PathBuf {
+        self.printer.layout.file(file).path(self.printer.config)
     }
 }

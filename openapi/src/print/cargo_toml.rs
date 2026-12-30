@@ -1,8 +1,34 @@
 use std::fmt::Write;
+use std::path::PathBuf;
 
 use indoc::formatdoc;
+use petgraph::prelude::DiGraphMap;
 
+use super::Printer;
 use crate::crates::{Crate, CrateConfig};
+use crate::output::GeneratedWorkspace;
+
+pub(crate) fn write_manifests(
+    Printer { bindings, layout, config }: Printer<'_>,
+    crate_dependencies: &DiGraphMap<Crate, ()>,
+    version: &str,
+    output: &mut GeneratedWorkspace,
+) -> anyhow::Result<()> {
+    for krate in config.all() {
+        let mut dependencies = crate_dependencies.neighbors(krate).collect::<Vec<_>>();
+        dependencies.sort_by_key(|c| c.base_name(config));
+        let components = bindings.api.components.keys().copied();
+        let request_features = components
+            .filter(|&id| {
+                bindings.api.has_requests(id) && layout.component(id).request_crate() == krate
+            })
+            .map(|id| bindings.names.module(id))
+            .collect();
+        let toml = gen_crate_toml(krate, dependencies, request_features, version, config);
+        output.write(PathBuf::from(krate.generated_out_path(config)).join("Cargo.toml"), toml)?;
+    }
+    Ok(())
+}
 
 fn get_serialization_feature(deps: &[Crate], kind: &str, config: &CrateConfig) -> String {
     let mut features = vec![format!("async-stripe-types/{kind}")];
@@ -12,7 +38,7 @@ fn get_serialization_feature(deps: &[Crate], kind: &str, config: &CrateConfig) -
     features.into_iter().map(|f| format!(r#""{f}""#)).collect::<Vec<_>>().join(",")
 }
 
-pub fn gen_crate_toml(
+fn gen_crate_toml(
     krate: Crate,
     crate_deps: Vec<Crate>,
     crate_features: Vec<String>,

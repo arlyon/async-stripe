@@ -1,10 +1,14 @@
 use tabled::settings::Style;
 use tabled::{Table, Tabled};
 
-use crate::print::Printer;
+use super::Printer;
+use crate::output::GeneratedWorkspace;
 
-/// Generate a table describing where all generated requests live.
-pub fn generate_crate_table(printer: Printer<'_>) -> String {
+/// Write a table describing where all generated requests live.
+pub(crate) fn write_crate_table(
+    printer: Printer<'_>,
+    output: &mut GeneratedWorkspace,
+) -> anyhow::Result<()> {
     #[derive(Tabled)]
     struct CrateDisplay {
         #[tabled(rename = "Name")]
@@ -34,5 +38,5 @@ pub fn generate_crate_table(printer: Printer<'_>) -> String {
     comps.sort_unstable_by_key(|c| (c.krate.clone(), c.name_cell.clone()));
     let mut table = Table::new(comps);
     table.with(Style::markdown());
-    table.to_string()
+    output.write("crate_info.md", table.to_string())
 }
