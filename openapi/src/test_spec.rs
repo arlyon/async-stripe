@@ -108,7 +108,7 @@ impl TestSpec {
     }
 
     fn spec(&self) -> Spec {
-        Spec::new(serde_json::from_value(self.0.clone()).unwrap())
+        Spec::parse(&self.0).unwrap()
     }
 
     pub fn try_bindings(&self) -> anyhow::Result<Bindings> {

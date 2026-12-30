@@ -2,12 +2,13 @@ use std::fs;
 use std::path::Path;
 
 use anyhow::Context;
-use openapiv3::OpenAPI;
 use regex_lite::Regex;
 use reqwest::blocking::Client;
 use reqwest::header::USER_AGENT;
 use serde_json::Value;
 use tracing::info;
+
+use crate::spec::Spec;
 
 const SPEC_FILE_PATH: &str = "spec3.sdk.json";
 const VERSION_FILE_PATH: &str = "version.json";
@@ -36,13 +37,13 @@ struct VersionFile {
     version: String,
 }
 
-pub fn load_pinned_spec() -> anyhow::Result<OpenAPI> {
+pub fn load_pinned_spec() -> anyhow::Result<Spec> {
     let root = Path::new(".");
     let version = read_pinned_tag(root)?;
     load_spec_version(root, &version, &mut fetch_json)
 }
 
-pub fn load_generation_spec(update: Option<SpecUpdate>) -> anyhow::Result<OpenAPI> {
+pub fn load_generation_spec(update: Option<SpecUpdate>) -> anyhow::Result<Spec> {
     load_generation_spec_with(Path::new("."), update, &mut fetch_json)
 }
 
@@ -50,7 +51,7 @@ fn load_generation_spec_with(
     root: &Path,
     update: Option<SpecUpdate>,
     fetch: &mut impl FnMut(&str) -> anyhow::Result<Value>,
-) -> anyhow::Result<OpenAPI> {
+) -> anyhow::Result<Spec> {
     let updates_pin = update.is_some();
     let desired_version = match update {
         Some(SpecUpdate::Latest) => {
@@ -88,27 +89,25 @@ fn load_spec_version(
     root: &Path,
     version: &str,
     fetch: &mut impl FnMut(&str) -> anyhow::Result<Value>,
-) -> anyhow::Result<OpenAPI> {
+) -> anyhow::Result<Spec> {
     let path = root.join(SPEC_FILE_PATH);
-    if let Some(spec) = fs::File::open(&path)
-        .ok()
-        .and_then(|file| serde_json::from_reader::<_, OpenAPI>(file).ok())
-        .filter(|spec| {
-            spec.info.extensions.get("x-stripeTag").and_then(Value::as_str) == Some(version)
-        })
-    {
-        info!("Using cached OpenAPI spec version {version}");
-        return Ok(spec);
+    if path.exists() {
+        let invalid = || format!("invalid cached spec, delete {} to replace it", path.display());
+        let json: Value = serde_json::from_slice(&fs::read(&path)?).with_context(invalid)?;
+        if json["info"]["x-stripeTag"] == version {
+            info!("Using cached OpenAPI spec version {version}");
+            return Spec::parse(&json).with_context(invalid);
+        }
     }
 
     info!("Fetching OpenAPI spec version {version}");
     let url = format!(
         "https://raw.githubusercontent.com/stripe/openapi/{version}/openapi/spec3.sdk.json"
     );
-    let mut spec: OpenAPI =
-        serde_json::from_value(fetch(&url)?).context("Failed to parse downloaded OpenAPI spec")?;
-    spec.info.extensions.insert("x-stripeTag".to_string(), version.into());
-    write_json(path, &spec)?;
+    let mut json = fetch(&url)?;
+    let spec = Spec::parse(&json)?;
+    json["info"]["x-stripeTag"] = version.into();
+    write_json(path, &json)?;
     Ok(spec)
 }
 
@@ -193,7 +192,7 @@ mod tests {
             &self,
             update: Option<SpecUpdate>,
             mut fetch: impl FnMut(&str) -> anyhow::Result<Value>,
-        ) -> anyhow::Result<OpenAPI> {
+        ) -> anyhow::Result<Spec> {
             load_generation_spec_with(&self.0, update, &mut fetch)
         }
     }
@@ -208,7 +207,8 @@ mod tests {
         json!({
             "openapi": "3.0.0",
             "info": {"title": "Fixture", "version": "1", "x-stripeTag": version},
-            "paths": {}
+            "paths": {},
+            "components": {"schemas": {}}
         })
     }
 
@@ -236,19 +236,17 @@ mod tests {
     }
 
     #[test]
-    fn repairs_missing_malformed_and_mismatched_specs() {
-        for cached in
-            [None, Some("invalid JSON"), Some("{}"), Some("{\"info\":{\"x-stripeTag\":\"v100\"}}")]
-        {
+    fn missing_and_mismatched_specs_are_downloaded() {
+        for cached in [None, Some(spec("v99"))] {
             let cache = Cache::new();
             let path = cache.0.join(SPEC_FILE_PATH);
             if let Some(cached) = cached {
-                fs::write(&path, cached).unwrap();
+                cache.write(SPEC_FILE_PATH, cached);
             } else {
                 fs::remove_file(&path).unwrap();
             }
             let mut downloads = 0;
-            let loaded = cache
+            cache
                 .load(None, |url| {
                     assert!(url.ends_with("/v100/openapi/spec3.sdk.json"));
                     downloads += 1;
@@ -256,18 +254,19 @@ mod tests {
                 })
                 .unwrap();
             assert_eq!(downloads, 1);
-            assert_eq!(loaded.info.extensions["x-stripeTag"], "v100");
-            let stored: OpenAPI = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
-            assert_eq!(stored.info.extensions["x-stripeTag"], "v100");
+            let stored: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+            assert_eq!(stored["info"]["x-stripeTag"], "v100");
         }
-        let cache = Cache::new();
-        cache.write(SPEC_FILE_PATH, spec("v99"));
-        cache
-            .load(None, |url| {
-                assert!(url.ends_with("/v100/openapi/spec3.sdk.json"));
-                Ok(spec("v100"))
-            })
-            .unwrap();
+    }
+
+    #[test]
+    fn invalid_cached_specs_are_an_error() {
+        for cached in ["invalid JSON", "{\"info\":{\"x-stripeTag\":\"v100\"}}"] {
+            let cache = Cache::new();
+            fs::write(cache.0.join(SPEC_FILE_PATH), cached).unwrap();
+            let error = cache.load(None, no_fetch).unwrap_err();
+            assert!(error.to_string().starts_with("invalid cached spec"), "{error}");
+        }
     }
 
     #[test]

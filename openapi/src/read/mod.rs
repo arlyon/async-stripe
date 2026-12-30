@@ -8,12 +8,11 @@ use std::collections::{HashMap, HashSet};
 use anyhow::{Context, bail, ensure};
 use heck::ToSnakeCase;
 use indexmap::IndexMap;
-use openapiv3::Schema;
 use schema::{SchemaContext, SchemaResult};
 
 use crate::api::{Api, Component, Event, Item, ItemId, ItemKind, Type};
 use crate::component_catalog::{ComponentCatalog, ComponentId};
-use crate::spec::{Spec, as_object_type};
+use crate::spec::{Schema, Spec};
 use crate::types::ComponentName;
 use crate::url_finder::UrlFinder;
 
@@ -39,7 +38,7 @@ pub(crate) fn read_api(spec: &Spec, url_finder: &UrlFinder) -> anyhow::Result<Ap
         .component_schemas()
         .keys()
         .map(|name| ComponentName::new(name.clone()))
-        .partition(|name| is_event(spec.get_component_schema(name)));
+        .partition(|name| spec.get_component_schema(name).event.is_some());
     let catalog = ComponentCatalog::from_names(components)?;
     let mut reader = Reader::new(spec, &catalog);
 
@@ -170,17 +169,14 @@ impl<'a> Reader<'a> {
     }
 
     fn read_event(&mut self, schema: &Schema) -> anyhow::Result<Event> {
-        let event_type = schema.schema_data.extensions["x-stripeEvent"]
-            .get("type")
-            .and_then(|typ| typ.as_str())
-            .context("event has no type")?;
-        let docs = schema.schema_data.description.clone().context("event has no description")?;
-        let properties = &as_object_type(schema).context("expected an object")?.properties;
+        let event_type = &schema.event.as_ref().context("not an event")?.event_type;
+        let docs = schema.description.clone().context("event has no description")?;
+        let properties = &schema.as_object().context("expected an object")?.properties;
         ensure!(properties.len() == 1, "expected only an `object` property");
         let payload = properties.get("object").context("expected an `object` property")?;
         let context = SchemaContext::field("object", payload);
         let payload = self.read_type(context, payload)?;
-        Ok(Event { event_type: event_type.to_owned(), docs, payload })
+        Ok(Event { event_type: event_type.clone(), docs, payload })
     }
 }
 
@@ -219,19 +215,13 @@ fn remove_unused_components(api: &mut Api) {
     api.components.retain(|component, _| used.contains(component));
 }
 
-fn is_event(schema: &Schema) -> bool {
-    schema.schema_data.extensions.contains_key("x-stripeEvent")
-}
-
 fn package(schema: &Schema) -> Option<String> {
-    let resource = schema.schema_data.extensions.get("x-stripeResource")?;
-    let package = resource.get("in_package")?.as_str()?;
+    let package = schema.resource.as_ref()?.in_package.as_ref()?;
     (!package.is_empty()).then(|| package.to_snake_case())
 }
 
 fn component_docs(schema: &Schema, url_finder: &UrlFinder, name: &str) -> String {
-    let data = &schema.schema_data;
-    let mut docs = match (&data.description, &data.title) {
+    let mut docs = match (&schema.description, &schema.title) {
         (Some(description), _) => description.clone(),
         (None, Some(title)) => format!("The resource representing a Stripe {title}"),
         // This case is rare, but possible
@@ -252,7 +242,6 @@ mod tests {
 
     #[test]
     fn details_the_spec_leaves_out_are_inferred() {
-        let described = |typ: &str, docs: &str| json!({ "type": typ, "description": docs });
         let api = TestSpec::new()
             .component(
                 "charge",
@@ -262,7 +251,7 @@ mod tests {
                     "default_currency": string(),
                     "trial_days": { "type": "integer" },
                     "created": { "type": "integer", "format": "unix-time" },
-                    "deleted": described("boolean", "Always true for a deleted object"),
+                    "deleted": { "type": "boolean", "enum": [true] },
                     "metadata": { "type": "object", "additionalProperties": string() },
                     "anything": { "type": "object" },
                     "customer": {

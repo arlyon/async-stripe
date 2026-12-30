@@ -67,7 +67,7 @@ fn main() -> Result<()> {
     match cli.command {
         Command::Generate(args) => run_generate(args),
         Command::Graph(args) => {
-            let spec = Spec::new(spec_fetch::load_pinned_spec()?);
+            let spec = spec_fetch::load_pinned_spec()?;
             let codegen = build_codegen(args.version, spec)?;
             codegen.render_graphs()?.materialize(Path::new("out"))
         }
@@ -76,7 +76,7 @@ fn main() -> Result<()> {
 }
 
 fn run_generate(args: GenerateArgs) -> Result<()> {
-    let spec = Spec::new(spec_fetch::load_generation_spec(args.update_spec)?);
+    let spec = spec_fetch::load_generation_spec(args.update_spec)?;
     let codegen = build_codegen(args.version.version, spec)?;
     let workspace = codegen.render_workspace()?;
     print_summary(&codegen);
@@ -94,7 +94,7 @@ fn run_generate(args: GenerateArgs) -> Result<()> {
 }
 
 fn run_update_api_docs(args: UpdateApiDocsArgs) -> Result<()> {
-    let spec = Spec::new(spec_fetch::load_pinned_spec()?);
+    let spec = spec_fetch::load_pinned_spec()?;
     let codegen = build_codegen(None, spec)?;
     update_api_doc_data(&args.api_docs_url, codegen.api())
 }

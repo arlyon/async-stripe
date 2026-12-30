@@ -7,7 +7,7 @@ use crate::types::{ComponentName, ComponentSchemaRef, index_id};
 index_id! {
     /// Stable identity for a top-level component schema within one codegen run.
     ///
-    /// IDs are allocated in the OpenAPI document's component order.
+    /// IDs are allocated in alphabetical order of the components' names.
     ComponentId
 }
 

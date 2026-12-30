@@ -1,18 +1,10 @@
-use std::borrow::Borrow;
-
-use anyhow::{Context, bail, ensure};
+use anyhow::{Context, ensure};
 use heck::ToSnakeCase;
-use openapiv3::{
-    AdditionalProperties, IntegerFormat, ObjectType, ReferenceOr, Schema, SchemaKind, StringType,
-    Type as SchemaType, VariantOrUnknownOrEmpty,
-};
 
 use super::Reader;
 use crate::api::{Field, IntegerKind, Item, ItemKind, MapKey, PageKind, Scalar, Type, Variant};
 use crate::component_catalog::ComponentId;
-use crate::spec::{
-    ExpansionResources, as_data_array_item, as_object_enum_name, is_enum_with_just_empty_string,
-};
+use crate::spec::{ExpansionResources, ObjectSchema, Schema, SchemaKind, SchemaOrRef};
 
 /// What surrounds a schema. The spec often leaves details like currencies and
 /// ID types to be guessed from these.
@@ -25,9 +17,8 @@ pub(super) struct SchemaContext<'a> {
 }
 
 impl<'a> SchemaContext<'a> {
-    pub fn field<T: Borrow<Schema>>(name: &'a str, schema: &'a ReferenceOr<T>) -> Self {
-        let description =
-            schema.as_item().and_then(|item| item.borrow().schema_data.description.as_deref());
+    pub fn field(name: &'a str, schema: &'a SchemaOrRef) -> Self {
+        let description = schema.inline().and_then(|schema| schema.description.as_deref());
         Self { field_name: Some(name), description, id_component: None }
     }
 
@@ -61,27 +52,27 @@ impl From<Scalar> for SchemaResult {
 
 impl Reader<'_> {
     /// Read the type of a schema, storing anything it declares as a new item.
-    pub(super) fn read_type<T: Borrow<Schema>>(
+    pub(super) fn read_type(
         &mut self,
         context: SchemaContext<'_>,
-        schema: &ReferenceOr<T>,
+        schema: &SchemaOrRef,
     ) -> anyhow::Result<Type> {
         let schema = match schema {
-            ReferenceOr::Reference { reference } => {
+            SchemaOrRef::Ref(reference) => {
                 return Ok(self.model_type(self.catalog.resolve_reference(reference)?));
             }
-            ReferenceOr::Item(schema) => schema.borrow(),
+            SchemaOrRef::Schema(schema) => schema,
         };
         let typ = match self.read_schema(context, schema)? {
             SchemaResult::Type(typ) => typ,
             SchemaResult::NewItem(kind) => Type::Item(self.push(Item {
                 kind,
                 component: None,
-                title: schema.schema_data.title.clone(),
+                title: schema.title.clone(),
                 docs: context.description.map(str::to_owned),
             })),
         };
-        Ok(if schema.schema_data.nullable { typ.nullable() } else { typ })
+        Ok(if schema.nullable { typ.nullable() } else { typ })
     }
 
     pub(super) fn read_schema(
@@ -89,39 +80,26 @@ impl Reader<'_> {
         context: SchemaContext<'_>,
         schema: &Schema,
     ) -> anyhow::Result<SchemaResult> {
-        match &schema.schema_kind {
-            SchemaKind::Type(SchemaType::Boolean(_)) => {
-                // NB: stripe actually includes an `enum` field with only `true` as a more reliable
-                // way to detect this case, but that is not exposed by the `openapi` crate
-                let always = context.describes("Always true for");
-                Ok(if always { Scalar::AlwaysTrue } else { Scalar::Bool }.into())
+        match &schema.kind {
+            SchemaKind::Boolean { always_true: true } => Ok(Scalar::AlwaysTrue.into()),
+            SchemaKind::Boolean { always_true: false } => Ok(Scalar::Bool.into()),
+            SchemaKind::Number => Ok(Scalar::Float.into()),
+            SchemaKind::Integer { format } => {
+                Ok(read_integer(context.field_name, format.as_deref()).into())
             }
-            SchemaKind::Type(SchemaType::Number(_)) => Ok(Scalar::Float.into()),
-            SchemaKind::Type(SchemaType::Integer(typ)) => {
-                Ok(read_integer(context.field_name, &typ.format).into())
-            }
-            SchemaKind::Type(SchemaType::String(typ)) => Ok(self.read_string(context, typ)),
-            SchemaKind::Type(SchemaType::Array(typ)) => {
-                let element = typ.items.as_ref().context("array has no items")?;
-                let element = self.read_type(context, element)?;
+            SchemaKind::String { values } => Ok(self.read_string(context, values)),
+            SchemaKind::Array { items } => {
+                let element = self.read_type(context, items)?;
                 Ok(SchemaResult::Type(Type::List(Box::new(element))))
             }
-            SchemaKind::Type(SchemaType::Object(typ)) => self.read_object(context, typ, schema),
-            SchemaKind::AnyOf { any_of: options } | SchemaKind::OneOf { one_of: options } => {
-                self.read_options(context, options, schema)
-            }
-            kind => bail!("unsupported schema: {kind:?}"),
+            SchemaKind::Object(object) => self.read_object(context, object),
+            SchemaKind::Union(options) => self.read_options(context, options, schema),
         }
     }
 
-    fn read_string(&mut self, context: SchemaContext<'_>, typ: &StringType) -> SchemaResult {
-        let values = typ
-            .enumeration
-            .iter()
-            .flatten()
-            .filter(|value| !value.trim().is_empty())
-            .cloned()
-            .collect::<Vec<_>>();
+    fn read_string(&mut self, context: SchemaContext<'_>, values: &[String]) -> SchemaResult {
+        let values =
+            values.iter().filter(|value| !value.trim().is_empty()).cloned().collect::<Vec<_>>();
         if !values.is_empty() {
             return SchemaResult::NewItem(ItemKind::StringEnum(values));
         }
@@ -137,25 +115,24 @@ impl Reader<'_> {
         }
     }
 
-    fn read_object(
+    pub(super) fn read_object(
         &mut self,
         context: SchemaContext<'_>,
-        typ: &ObjectType,
-        schema: &Schema,
+        object: &ObjectSchema,
     ) -> anyhow::Result<SchemaResult> {
-        let page = match as_object_enum_name(schema).as_deref() {
+        let page = match object.object_tag() {
             Some("list") => Some(PageKind::List),
             Some("search_result") => Some(PageKind::Search),
             _ => None,
         };
         if let Some(page) = page {
-            let element = as_data_array_item(typ).context("list object has no data array")?;
+            let element = object.list_element().context("list object has no data array")?;
             let element = self.read_type(context, element)?;
             return Ok(SchemaResult::Type(Type::Page(page, Box::new(element))));
         }
 
-        if let Some(AdditionalProperties::Schema(value)) = &typ.additional_properties {
-            ensure!(typ.properties.is_empty(), "unsupported map with fixed properties");
+        if let Some(value) = &object.additional_properties {
+            ensure!(object.properties.is_empty(), "unsupported map with fixed properties");
             let by_currency =
                 context.describes("Each key must be a three-letter [ISO currency code]");
             let key = if by_currency { MapKey::Currency } else { MapKey::String };
@@ -166,26 +143,26 @@ impl Reader<'_> {
         // The spec does not distinguish an empty object from one that is too
         // complex to describe, so allow anything. Component models such as
         // `mandate_us_bank_account` are known to be objects.
-        if typ.properties.is_empty() && context.field_name.is_some() {
+        if object.properties.is_empty() && context.field_name.is_some() {
             return Ok(Scalar::Json.into());
         }
 
-        let mut fields = Vec::with_capacity(typ.properties.len());
-        for (name, property) in &typ.properties {
+        let mut fields = Vec::with_capacity(object.properties.len());
+        for (name, property) in &object.properties {
             let field = SchemaContext {
                 id_component: context.id_component,
                 ..SchemaContext::field(name, property)
             };
-            fields.push(self.read_field(field, name, property, typ.required.contains(name))?);
+            fields.push(self.read_field(field, name, property, object.required.contains(name))?);
         }
         Ok(SchemaResult::NewItem(ItemKind::Struct { fields, object_tag: None }))
     }
 
-    pub(super) fn read_field<T: Borrow<Schema>>(
+    pub(super) fn read_field(
         &mut self,
         context: SchemaContext<'_>,
         name: &str,
-        schema: &ReferenceOr<T>,
+        schema: &SchemaOrRef,
         required: bool,
     ) -> anyhow::Result<Field> {
         Ok(Field {
@@ -199,26 +176,25 @@ impl Reader<'_> {
     fn read_options(
         &mut self,
         context: SchemaContext<'_>,
-        options: &[ReferenceOr<Schema>],
+        options: &[SchemaOrRef],
         schema: &Schema,
     ) -> anyhow::Result<SchemaResult> {
         let options = options
             .iter()
-            .filter(|option| !is_enum_with_just_empty_string(option))
+            // An empty string is how to unset a parameter.
+            .filter(|option| option.inline().is_none_or(|option| option.enum_values() != [""]))
             .collect::<Vec<_>>();
         if let [option] = options.as_slice() {
             return Ok(SchemaResult::Type(self.read_type(context, option)?));
         }
-        if let Some(resources) = schema.schema_data.extensions.get("x-expansionResources") {
+        if let Some(resources) = &schema.expansion {
             let component = self.read_expansion(resources)?;
             return Ok(SchemaResult::Type(Type::Expandable(
                 self.component_items[component.index()].model,
             )));
         }
         let first = options.first().context("union has no options")?;
-        if first.as_item().and_then(|option| option.schema_data.title.as_deref())
-            == Some("range_query_specs")
-        {
+        if first.inline().and_then(|option| option.title.as_deref()) == Some("range_query_specs") {
             return Ok(Scalar::TimestampRange.into());
         }
 
@@ -233,19 +209,19 @@ impl Reader<'_> {
     fn read_variants<'s>(
         &mut self,
         mut context: SchemaContext<'s>,
-        option: &'s ReferenceOr<Schema>,
+        option: &'s SchemaOrRef,
         variants: &mut Vec<Variant>,
     ) -> anyhow::Result<()> {
         let label = match option {
-            ReferenceOr::Reference { reference } => {
+            SchemaOrRef::Ref(reference) => {
                 Some(self.catalog.name(self.catalog.resolve_reference(reference)?).to_string())
             }
-            ReferenceOr::Item(schema) => {
+            SchemaOrRef::Schema(schema) => {
                 let label = option_label(schema);
                 context.field_name = label.or(context.field_name);
-                if let SchemaKind::Type(SchemaType::String(typ)) = &schema.schema_kind
+                if let SchemaKind::String { values } = &schema.kind
                     && let SchemaResult::NewItem(ItemKind::StringEnum(values)) =
-                        self.read_string(context, typ)
+                        self.read_string(context, values)
                 {
                     variants.extend(values.into_iter().map(Variant::Literal));
                     return Ok(());
@@ -262,8 +238,7 @@ impl Reader<'_> {
         Ok(())
     }
 
-    fn read_expansion(&self, resources: &serde_json::Value) -> anyhow::Result<ComponentId> {
-        let resources: ExpansionResources = serde_json::from_value(resources.clone())?;
+    fn read_expansion(&self, resources: &ExpansionResources) -> anyhow::Result<ComponentId> {
         let mut references = resources.not_deleted();
         let reference = references.next().context("no expansion resource")?;
         ensure!(references.next().is_none(), "expected a single expansion resource");
@@ -272,18 +247,18 @@ impl Reader<'_> {
 }
 
 fn option_label(schema: &Schema) -> Option<&str> {
-    let data = &schema.schema_data;
-    if let Some(title) = &data.title {
+    if let Some(title) = &schema.title {
         return Some(title);
     }
-    data.description.as_ref().filter(|description| description.contains("The ID of")).map(|_| "Id")
+    schema
+        .description
+        .as_ref()
+        .filter(|description| description.contains("The ID of"))
+        .map(|_| "Id")
 }
 
-fn read_integer(
-    field_name: Option<&str>,
-    format: &VariantOrUnknownOrEmpty<IntegerFormat>,
-) -> Scalar {
-    if matches!(format, VariantOrUnknownOrEmpty::Unknown(inner) if inner == "unix-time") {
+fn read_integer(field_name: Option<&str>, format: Option<&str>) -> Scalar {
+    if format == Some("unix-time") {
         return Scalar::Timestamp;
     }
     let name = field_name.unwrap_or_default();

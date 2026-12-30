@@ -2,7 +2,6 @@ use std::collections::HashMap;
 
 use anyhow::{Context, bail, ensure};
 use heck::ToSnakeCase;
-use openapiv3::{Parameter, ParameterData, ParameterSchemaOrContent, ReferenceOr, Schema};
 use tracing::debug;
 
 use super::Reader;
@@ -10,40 +9,30 @@ use super::schema::{SchemaContext, SchemaResult};
 use crate::api::{HttpMethod, Item, ItemKind, PathParam, Request, Scalar, Type};
 use crate::component_catalog::ComponentId;
 use crate::names::field_ident;
-use crate::spec::{get_ok_response_schema, get_request_form_parameters};
+use crate::spec::{
+    ObjectSchema, Parameter, ParameterLocation, ResourceOperation, Schema, SchemaOrRef,
+};
 
-/// An entry of a component's `x-stripeOperations`.
-#[derive(Debug, Clone, serde::Deserialize)]
-struct Operation {
-    method_name: String,
-    method_on: String,
-    #[serde(rename = "operation")]
-    method: HttpMethod,
-    path: String,
-}
-
-impl Operation {
-    /// Should we skip a currently unsupported request?
-    fn is_unsupported(&self) -> bool {
-        // TODO: what is the relevance of the `method_on` field? A small number of requests
-        // use "collection" instead of "service", but the OpenAPI schema does not differentiate
-        // so we just end up with duplicate requests if we don't skip like this
-        self.method_on != "service"
-            // Skip PDF download (binary format response not supported by client yet)
-            || self.method_name == "pdf"
-            // Skip file upload (form/multipart not supported by client yet)
-            || (self.method_name == "create" && self.path == "/v1/files")
-    }
+/// Should we skip a currently unsupported request?
+fn is_unsupported(operation: &ResourceOperation) -> bool {
+    // TODO: what is the relevance of the `method_on` field? A small number of requests
+    // use "collection" instead of "service", but the OpenAPI schema does not differentiate
+    // so we just end up with duplicate requests if we don't skip like this
+    operation.method_on != "service"
+        // Skip PDF download (binary format response not supported by client yet)
+        || operation.method_name == "pdf"
+        // Skip file upload (form/multipart not supported by client yet)
+        || (operation.method_name == "create" && operation.path == "/v1/files")
 }
 
 /// An operation along with the parts of its specification that we use.
 struct RequestSpec<'a> {
-    operation: &'a Operation,
+    operation: &'a ResourceOperation,
     docs: Option<&'a str>,
-    returned: &'a ReferenceOr<Schema>,
-    path_params: Vec<&'a ParameterData>,
-    query_params: Vec<&'a ParameterData>,
-    form: Option<&'a ReferenceOr<Schema>>,
+    returned: &'a SchemaOrRef,
+    path_params: Vec<&'a Parameter>,
+    query_params: Vec<&'a Parameter>,
+    form: Option<&'a ObjectSchema>,
 }
 
 impl Reader<'_> {
@@ -52,13 +41,9 @@ impl Reader<'_> {
         component: &Schema,
         id_types: &HashMap<String, ComponentId>,
     ) -> anyhow::Result<Vec<Request>> {
-        let Some(operations) = component.schema_data.extensions.get("x-stripeOperations") else {
-            return Ok(Vec::new());
-        };
-        let operations: Vec<Operation> = serde_json::from_value(operations.clone())?;
-        let mut details = Vec::with_capacity(operations.len());
-        for operation in &operations {
-            if operation.is_unsupported() {
+        let mut details = Vec::with_capacity(component.operations.len());
+        for operation in &component.operations {
+            if is_unsupported(operation) {
                 debug!("Skipping request {} at {}", operation.method_name, operation.path);
                 continue;
             }
@@ -72,34 +57,35 @@ impl Reader<'_> {
             .zip(names)
             .map(|(details, name)| {
                 self.read_request(details, name, id_types).with_context(|| {
-                    let Operation { method, path, .. } = details.operation;
+                    let ResourceOperation { method, path, .. } = details.operation;
                     format!("invalid request {method:?} {path}")
                 })
             })
             .collect()
     }
 
-    fn find_request_spec<'d>(&self, operation: &'d Operation) -> anyhow::Result<RequestSpec<'d>>
+    fn find_request_spec<'d>(
+        &self,
+        operation: &'d ResourceOperation,
+    ) -> anyhow::Result<RequestSpec<'d>>
     where
         Self: 'd,
     {
         let spec = self.spec;
-        let endpoint = spec
-            .get_request_operation(&operation.path, operation.method)
-            .context("request not found")?;
+        let endpoint =
+            spec.get_operation(&operation.path, operation.method).context("request not found")?;
         let mut path_params = Vec::new();
         let mut query_params = Vec::new();
         for param in &endpoint.parameters {
-            match param.as_item().context("unexpected reference in parameter")? {
-                Parameter::Query { parameter_data, .. } => query_params.push(parameter_data),
-                Parameter::Path { parameter_data, .. } => {
-                    ensure!(parameter_data.required, "expected path parameter to be required");
-                    path_params.push(parameter_data);
+            match param.location {
+                ParameterLocation::Query => query_params.push(param),
+                ParameterLocation::Path => {
+                    ensure!(param.required, "expected path parameter to be required");
+                    path_params.push(param);
                 }
-                param => bail!("unexpected parameter type {param:?}"),
             }
         }
-        let form = get_request_form_parameters(endpoint)?;
+        let form = endpoint.form()?;
         match operation.method {
             HttpMethod::Get => ensure!(form.is_none(), "GET does not support a body"),
             HttpMethod::Post | HttpMethod::Delete => {
@@ -109,7 +95,7 @@ impl Reader<'_> {
         Ok(RequestSpec {
             operation,
             docs: endpoint.description.as_deref(),
-            returned: get_ok_response_schema(endpoint).context("request has no response schema")?,
+            returned: endpoint.ok_response().context("request has no response schema")?,
             path_params,
             query_params,
             form,
@@ -145,13 +131,13 @@ impl Reader<'_> {
 
     fn read_path_param(
         &mut self,
-        param: &ParameterData,
+        param: &Parameter,
         path: &str,
         params: Option<&ItemKind>,
         id_types: &HashMap<String, ComponentId>,
     ) -> anyhow::Result<PathParam> {
         let name = param.name.clone();
-        let typ = self.read_type(param_context(param), param_schema(param)?)?;
+        let typ = self.read_type(param_context(param), &param.schema)?;
         ensure!(typ == Type::Scalar(Scalar::String), "expected `{name}` to be a string");
         // The name is also used for variables and arguments in Rust, where the
         // required parameters are arguments too.
@@ -174,8 +160,7 @@ impl Reader<'_> {
 
     fn read_params(&mut self, details: &RequestSpec<'_>) -> anyhow::Result<Option<ItemKind>> {
         if let Some(form) = details.form {
-            let form = form.as_item().context("expected form parameters to be inline")?;
-            return match self.read_schema(SchemaContext::default(), form)? {
+            return match self.read_object(SchemaContext::default(), form)? {
                 SchemaResult::NewItem(kind @ ItemKind::Struct { .. }) => Ok(Some(kind)),
                 _ => bail!("expected form parameters to be a struct"),
             };
@@ -185,11 +170,10 @@ impl Reader<'_> {
         }
         let mut fields = Vec::with_capacity(details.query_params.len());
         for param in &details.query_params {
-            let schema = param_schema(param)?;
             fields.push(self.read_field(
                 param_context(param),
                 &param.name,
-                schema,
+                &param.schema,
                 param.required,
             )?);
         }
@@ -197,20 +181,11 @@ impl Reader<'_> {
     }
 }
 
-fn param_context(param: &ParameterData) -> SchemaContext<'_> {
+fn param_context(param: &Parameter) -> SchemaContext<'_> {
     SchemaContext {
         field_name: Some(&param.name),
         description: param.description.as_deref(),
         id_component: None,
-    }
-}
-
-fn param_schema(param: &ParameterData) -> anyhow::Result<&ReferenceOr<Schema>> {
-    match &param.format {
-        ParameterSchemaOrContent::Schema(schema) => Ok(schema),
-        ParameterSchemaOrContent::Content(_) => {
-            bail!("expected parameter `{}` to have a schema", param.name)
-        }
     }
 }
 
