@@ -9,9 +9,8 @@ use hyper_util::rt::TokioExecutor;
 use stripe_client_core::response::{ResponseHead, Transport};
 use stripe_client_core::{CustomizedStripeRequest, PreparedRequest, RequestConfig, StripeMethod};
 
-use crate::StripeError;
-use crate::hyper::client_builder::ClientBuilder;
 use crate::retry::{self, Runtime};
+use crate::{ClientBuilder, StripeError};
 
 /// A client for making Stripe API requests.
 #[derive(Clone, Debug)]
@@ -24,6 +23,7 @@ impl Client {
     pub(crate) fn from_config(config: RequestConfig) -> Self {
         Self {
             client: HyperClient::builder(TokioExecutor::new())
+                .retry_canceled_requests(false)
                 .pool_max_idle_per_host(0)
                 .build(crate::hyper::connector::create()),
             config: Arc::new(config),

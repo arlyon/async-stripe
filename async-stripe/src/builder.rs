@@ -1,25 +1,41 @@
 use std::time::Duration;
 
-use hyper::http::Uri;
-use stripe_client_core::{RequestConfig, RequestStrategy, SharedConfigBuilder};
+use stripe_client_core::{RequestStrategy, SharedConfigBuilder};
 use stripe_shared::{AccountId, ApplicationId};
 
-use crate::StripeError;
-use crate::hyper::client::Client;
+#[cfg(feature = "__hyper")]
+use crate::{Client, StripeError};
 
 /// Configuration for a Stripe client.
 ///
 /// This builder allows customizing request behavior, headers sent to Stripe, and endpoint
 /// targeted. Some defaults can be overridden on a per-request basis.
-#[derive(Clone, Debug)]
-pub struct ClientBuilder {
-    inner: SharedConfigBuilder,
+#[derive(Clone)]
+pub struct Builder<T> {
+    pub(crate) inner: SharedConfigBuilder,
+    pub(crate) backend: T,
 }
 
-impl ClientBuilder {
+impl<T> std::fmt::Debug for Builder<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ClientBuilder").finish_non_exhaustive()
+    }
+}
+
+impl<T: Default> Builder<T> {
     /// Create a new `ClientBuilder` with the given secret key.
     pub fn new(secret: impl Into<String>) -> Self {
-        Self { inner: SharedConfigBuilder::new(secret) }
+        Self { inner: SharedConfigBuilder::new(secret), backend: T::default() }
+    }
+}
+
+impl<T> Builder<T> {
+    pub(crate) fn into_config(
+        self,
+    ) -> Result<(stripe_client_core::RequestConfig, T), crate::StripeError> {
+        let config = stripe_client_core::RequestConfig::new(self.inner)
+            .map_err(crate::retry::invalid_config)?;
+        Ok((config, self.backend))
     }
 
     /// Set the Stripe client id for the client. This will be sent to stripe
@@ -56,7 +72,7 @@ impl ClientBuilder {
     /// attempt gets its own fresh budget; backoff sleeps between attempts
     /// are not counted. A timed-out attempt is treated like any other
     /// network error — if the strategy permits, it will be retried;
-    /// otherwise [`StripeError::Timeout`] is returned.
+    /// otherwise [`crate::StripeError::Timeout`] is returned.
     ///
     /// Per-request timeouts set via
     /// [`CustomizableStripeRequest::timeout`] take precedence.
@@ -85,14 +101,33 @@ impl ClientBuilder {
         self.inner = self.inner.app_info(name, version, url);
         self
     }
+}
 
+/// Configuration for the default client or a custom Tokio transport.
+#[cfg(feature = "__tokio")]
+pub type ClientBuilder = Builder<()>;
+
+#[cfg(feature = "__tokio")]
+impl Builder<()> {
+    /// Use a one-exchange transport, preserving all options already configured.
+    pub fn transport<T: crate::transport::Transport<Error = crate::StripeError> + Send + Sync>(
+        self,
+        transport: T,
+    ) -> Builder<crate::transport::Selected<T>> {
+        Builder { inner: self.inner, backend: crate::transport::Selected(transport) }
+    }
+}
+
+#[cfg(feature = "__hyper")]
+impl Builder<()> {
     /// Builds a Stripe `client`.
     ///
     /// # Errors
     /// This method errors if any of the specified configuration is invalid.
     pub fn build(self) -> Result<Client, StripeError> {
-        let config = RequestConfig::new(self.inner).map_err(crate::retry::invalid_config)?;
-        Uri::try_from(config.base()).map_err(|_| crate::retry::invalid_config("api_base"))?;
+        let (config, ()) = self.into_config()?;
+        hyper::http::Uri::try_from(config.base())
+            .map_err(|_| crate::retry::invalid_config("api_base"))?;
         Ok(Client::from_config(config))
     }
 
@@ -108,10 +143,8 @@ impl ClientBuilder {
     /// # Panics
     /// This method panics if called from within an async runtime.
     #[cfg(feature = "blocking")]
-    pub fn build_sync(mut self) -> Result<crate::hyper::blocking::Client, StripeError> {
-        if self.inner.timeout.is_none() {
-            self.inner = self.inner.timeout(crate::hyper::blocking::DEFAULT_TIMEOUT);
-        }
-        Ok(crate::hyper::blocking::Client::from_async(self.build()?))
+    pub fn build_sync(mut self) -> Result<crate::blocking::Client, StripeError> {
+        crate::blocking::apply_defaults(&mut self.inner);
+        crate::blocking::BlockingClient::from_async(self.build()?)
     }
 }

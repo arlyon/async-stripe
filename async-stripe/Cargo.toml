@@ -52,10 +52,15 @@ rustls-aws-lc-rs = ["__rustls", "hyper-rustls/aws-lc-rs"]
 # Use Rustls with the Ring crate.
 rustls-ring = ["__rustls", "hyper-rustls/ring"]
 __rustls = ["dep:hyper-rustls"]
-__hyper = ["dep:hyper", "dep:hyper-util", "dep:http-body-util"]
+__hyper = ["dep:hyper", "dep:hyper-util", "dep:http-body-util", "__tokio"]
+__tokio = ["tokio/time"]
+__blocking = ["__tokio", "tokio/net"]
+# Use a custom transport without selecting an HTTP implementation.
+transport = ["__tokio"]
+transport-blocking = ["transport", "__blocking"]
 
 # Provides a synchronous client for use in non-async environments.
-blocking = ["__hyper"]
+blocking = ["__hyper", "__blocking"]
 # Uses the `surf` client and `async-std` runtime instead of hyper.
 async-std-surf = ["async-std", "surf", "http-types"]
 
