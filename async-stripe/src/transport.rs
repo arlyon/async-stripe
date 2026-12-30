@@ -23,6 +23,11 @@ pub use stripe_client_core::{PreparedRequest, StripeMethod};
 pub use crate::builder::Builder;
 use crate::{StripeError, retry};
 
+#[cfg(feature = "reqwest")]
+mod reqwest;
+#[cfg(feature = "reqwest")]
+pub use reqwest::Reqwest;
+
 /// A transport selected on a client builder.
 #[derive(Clone)]
 pub struct Selected<T>(pub(crate) T);
