@@ -17,7 +17,7 @@ cargo run --release -- graph
 ```
 
 `--help` lists the other commands and options. The Stripe release in use is pinned in `version.json`, and its spec is
-downloaded to `spec3.sdk.json` when that is missing or from another release.
+downloaded to `spec3.sdk.json` when that is missing, malformed or from another release.
 
 ### Checking a change
 

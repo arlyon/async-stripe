@@ -91,13 +91,12 @@ fn load_spec_version(
     fetch: &mut impl FnMut(&str) -> anyhow::Result<Value>,
 ) -> anyhow::Result<Spec> {
     let path = root.join(SPEC_FILE_PATH);
-    if path.exists() {
-        let invalid = || format!("invalid cached spec, delete {} to replace it", path.display());
-        let json: Value = serde_json::from_slice(&fs::read(&path)?).with_context(invalid)?;
-        if json["info"]["x-stripeTag"] == version {
-            info!("Using cached OpenAPI spec version {version}");
-            return Spec::parse(&json).with_context(invalid);
-        }
+    let cached = fs::read(&path).ok().and_then(|file| serde_json::from_slice::<Value>(&file).ok());
+    if let Some(json) = cached.filter(|json| json["info"]["x-stripeTag"] == version)
+        && let Ok(spec) = Spec::parse(&json)
+    {
+        info!("Using cached OpenAPI spec version {version}");
+        return Ok(spec);
     }
 
     info!("Fetching OpenAPI spec version {version}");
@@ -236,12 +235,14 @@ mod tests {
     }
 
     #[test]
-    fn missing_and_mismatched_specs_are_downloaded() {
-        for cached in [None, Some(spec("v99"))] {
+    fn repairs_missing_malformed_and_mismatched_specs() {
+        for cached in
+            [None, Some("invalid JSON"), Some("{}"), Some("{\"info\":{\"x-stripeTag\":\"v100\"}}")]
+        {
             let cache = Cache::new();
             let path = cache.0.join(SPEC_FILE_PATH);
             if let Some(cached) = cached {
-                cache.write(SPEC_FILE_PATH, cached);
+                fs::write(&path, cached).unwrap();
             } else {
                 fs::remove_file(&path).unwrap();
             }
@@ -256,16 +257,6 @@ mod tests {
             assert_eq!(downloads, 1);
             let stored: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
             assert_eq!(stored["info"]["x-stripeTag"], "v100");
-        }
-    }
-
-    #[test]
-    fn invalid_cached_specs_are_an_error() {
-        for cached in ["invalid JSON", "{\"info\":{\"x-stripeTag\":\"v100\"}}"] {
-            let cache = Cache::new();
-            fs::write(cache.0.join(SPEC_FILE_PATH), cached).unwrap();
-            let error = cache.load(None, no_fetch).unwrap_err();
-            assert!(error.to_string().starts_with("invalid cached spec"), "{error}");
         }
     }
 

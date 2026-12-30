@@ -8,7 +8,7 @@ The vast majority of this library is procedurally generated from the official St
 
 ## The Generator CLI
 
-The code generation logic resides in the `openapi` crate. It is a standalone Rust CLI tool used to fetch specifications, write dependency graphs, and generate the library code.
+The code generation logic resides in the `openapi` crate. It is a standalone Rust CLI tool used to fetch specifications, analyze dependencies, and generate the library code.
 
 ### Running the Generator
 
@@ -28,20 +28,22 @@ Commands use the release pinned in `openapi/version.json`. A matching local spec
 |-------------------|-------------|
 | `generate` | Regenerates and installs bindings using the pinned release. |
 | `generate --update-spec <VERSION>` | Updates to `latest` or an exact release such as `v171`. The pin advances after both the spec and fixtures are available. |
-| `generate --no-install` | Generates and formats staging output without installing it. `--dry-run` is an alias. |
-| `generate --out <DIR>` | Selects the output directory; defaults to `out`. Custom directories must be empty or belong to an earlier generator run. |
+| `generate --no-install` | Generates staging output without installing it. `--dry-run` is an alias. |
+| `generate --out <DIR>` | Selects the output directory; defaults to `out`. Other directories must be empty or belong to an earlier generator run. |
+| `generate --emit-warnings` | Writes crate inference warnings to `out/crate_warnings.md`. |
+| `graph` | Writes `out/graphs/crate_graph.txt` and `out/graphs/components_graph.txt`. |
 | `update-api-docs` | Refreshes the Stripe documentation URL mapping. |
 
 Run `cargo run -- --help` or a subcommand's `--help` for its options.
 
 ## Architecture & Workflow
 
-The generator runs in stages, each making one kind of decision:
+The generator runs in these stages:
 
 1. **Read**: Parses schemas and operations into items that refer to each other by ID, and drops components that no request or event leads to.
-2. **Lower & Merge**: Builds the Rust declaration of every type, merges duplicates within each component, and boxes recursive fields.
-3. **Analyze & Name**: Works out which types are sent or received and which traits they can derive, and chooses Rust names.
-4. **Place**: Uses `gen_crates.toml` to seed crate placement, and moves types into `async-stripe-shared` when several crates need them.
+2. **Lower & Merge**: Declares every type in Rust, with the names of its fields and variants. Then merges duplicates within each component and boxes recursive fields.
+3. **Analyze & Name**: Works out which types are sent or received and which traits they can derive, and names the types.
+4. **Place**: Chooses the crate and file of everything, starting from `gen_crates.toml`, and moves types into `async-stripe-shared` when another crate needs them.
 5. **Print & Install**: Writes bindings into staging, formats them with nightly rustfmt, and installs them unless `--no-install` was requested.
 
 ### Configuration (gen_crates.toml)
