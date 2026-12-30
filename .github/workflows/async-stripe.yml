@@ -199,6 +199,19 @@ jobs:
       - name: Run stripe mock tests
         run: cargo test -p async-stripe-tests --no-default-features --features "${{ matrix.features }}"
 
+  reqwest:
+    name: Reqwest and transport conformance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.rust_min }}
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo check --locked -p async-stripe --no-default-features --features reqwest
+      - run: cargo test --locked -p async-stripe --no-default-features --features reqwest-blocking
+      - run: cargo test --locked -p async-stripe-tests --features reqwest --test transports -- --test-threads=1
+
   # Examples tested separately so that we can use crates which don't match our MSRV
   examples:
     name: Check Examples

@@ -34,6 +34,7 @@ async-stripe = { path = "../async-stripe", default-features = false, features = 
 
 # Copied from async-stripe/Cargo.toml features so that we can run with all those features too
 [features]
+reqwest = ["async-stripe/reqwest-blocking"]
 default = ["default-tls"]
 native-tls = ["default-tls"]
 default-tls = ["async-stripe/default-tls"]

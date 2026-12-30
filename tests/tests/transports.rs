@@ -92,15 +92,22 @@ async fn conformance<C: StripeClient<Err = StripeError> + Clone>(make: impl Fn(S
 
     // A connection closed before response headers must not cause an invisible
     // second POST under Once. Closing after a veto must also stop Retry(2).
-    for head in
-        ["", "HTTP/1.1 503 Busy\r\nStripe-Should-Retry: false\r\nContent-Length: 9\r\n\r\n{"]
-    {
+    for (head, stall) in [
+        ("", false),
+        ("HTTP/1.1 200 OK\r\nContent-Length: 9\r\n\r\n{", false),
+        ("HTTP/1.1 503 Busy\r\nStripe-Should-Retry: false\r\nContent-Length: 9\r\n\r\n{", false),
+        (
+            "HTTP/1.1 503 Busy\r\nStripe-Should-Retry: false\r\nStripe-Should-Retry: true\r\nContent-Length: 9\r\n\r\n{",
+            true,
+        ),
+    ] {
         use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let client = make(format!("http://{}", listener.local_addr().unwrap()));
         let strategy =
             if head.is_empty() { RequestStrategy::Once } else { RequestStrategy::Retry(2) };
         let request = CreateCustomer::new().name("one").customize().request_strategy(strategy);
+        let request = if stall { request.timeout(Duration::from_secs(2)) } else { request };
         let mut observed = false;
         let peer = async {
             let mut socket = BufReader::new(listener.accept().await.unwrap().0);
@@ -113,13 +120,21 @@ async fn conformance<C: StripeClient<Err = StripeError> + Clone>(make: impl Fn(S
             socket.read_exact(&mut body).await.unwrap();
             assert_eq!(&body, b"name=one");
             socket.get_mut().write_all(head.as_bytes()).await.unwrap();
-            drop(socket);
+            if !stall {
+                drop(socket);
+            }
             observed = true;
             listener.accept().await.unwrap();
             panic!("unexpected automatic replay");
         };
         tokio::select! {
-            result = request.send(&client) => assert!(matches!(result, Err(StripeError::ClientError(_))), "{result:?}"),
+            result = request.send(&client) => {
+                if stall {
+                    assert!(matches!(result, Err(StripeError::Timeout)), "{result:?}");
+                } else {
+                    assert!(matches!(result, Err(StripeError::ClientError(_))), "{result:?}");
+                }
+            },
             () = peer => unreachable!(),
             _ = tokio::time::sleep(Duration::from_secs(15)) => panic!("client hung"),
         }
@@ -139,8 +154,18 @@ async fn conformance<C: StripeClient<Err = StripeError> + Clone>(make: impl Fn(S
         .send(&client)
         .await;
     assert!(matches!(result, Err(StripeError::Timeout)));
-    let pending = CreateCustomer::new().customize().send(&client);
-    assert!(tokio::time::timeout(Duration::from_millis(500), pending).await.is_err());
+    assert_eq!(slow.received_requests().await.unwrap().len(), 1);
+    // Drop the request only after the mock has actually observed the second POST.
+    let received = async {
+        while slow.received_requests().await.unwrap().len() < 2 {
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    };
+    tokio::select! {
+        result = CreateCustomer::new().customize().send(&client) => panic!("unexpected completion: {result:?}"),
+        () = received => (),
+        _ = tokio::time::sleep(Duration::from_secs(10)) => panic!("POST not received"),
+    }
     tokio::time::sleep(Duration::from_millis(100)).await;
     assert_eq!(slow.received_requests().await.unwrap().len(), 2);
 }
@@ -173,6 +198,24 @@ async fn blocking<C: StripeBlockingClient<Err = StripeError>>(
 
 fn builder(url: String) -> ClientBuilder {
     ClientBuilder::new("synthetic").url(url).request_strategy(RequestStrategy::Retry(2))
+}
+
+#[cfg(feature = "reqwest")]
+#[tokio::test]
+async fn reqwest() {
+    conformance(|url| {
+        builder(url).transport(stripe::transport::Reqwest::new().unwrap()).build().unwrap()
+    })
+    .await;
+}
+
+#[cfg(feature = "reqwest")]
+#[tokio::test]
+async fn reqwest_blocking() {
+    blocking(|url| {
+        builder(url).transport(stripe::transport::Reqwest::new().unwrap()).build_sync().unwrap()
+    })
+    .await;
 }
 
 #[tokio::test]
