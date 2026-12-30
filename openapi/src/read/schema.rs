@@ -1,4 +1,4 @@
-use anyhow::{Context, ensure};
+use anyhow::{Context, bail, ensure};
 use heck::ToSnakeCase;
 
 use super::Reader;
@@ -239,10 +239,18 @@ impl Reader<'_> {
     }
 
     fn read_expansion(&self, resources: &ExpansionResources) -> anyhow::Result<ComponentId> {
-        let mut references = resources.not_deleted();
-        let reference = references.next().context("no expansion resource")?;
-        ensure!(references.next().is_none(), "expected a single expansion resource");
-        self.catalog.resolve_reference(reference)
+        let mut components = Vec::new();
+        for resource in &resources.one_of {
+            let component = self.catalog.resolve_reference(&resource.reference)?;
+            // Expanding a deleted object is not supported.
+            if self.catalog.original_of(component).is_none() {
+                components.push(component);
+            }
+        }
+        let [component] = components.as_slice() else {
+            bail!("expected a single expansion resource");
+        };
+        Ok(*component)
     }
 }
 

@@ -150,22 +150,13 @@ pub struct EventInfo {
 #[derive(Debug, Deserialize)]
 pub struct ExpansionResources {
     #[serde(rename = "oneOf")]
-    one_of: Vec<Reference>,
+    pub one_of: Vec<Reference>,
 }
 
 #[derive(Debug, Deserialize)]
-struct Reference {
+pub struct Reference {
     #[serde(rename = "$ref")]
-    reference: String,
-}
-
-impl ExpansionResources {
-    pub fn not_deleted(&self) -> impl Iterator<Item = &str> {
-        self.one_of
-            .iter()
-            .map(|path| path.reference.as_str())
-            .filter(|reference| !reference.starts_with("#/components/schemas/deleted_"))
-    }
+    pub reference: String,
 }
 
 /// A schema as written, where which fields are allowed depends on others.

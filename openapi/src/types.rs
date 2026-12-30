@@ -55,14 +55,6 @@ impl ComponentName {
     pub const fn new(path: String) -> Self {
         Self(path)
     }
-
-    pub fn as_not_deleted(&self) -> Self {
-        Self::new(self.0.trim_start_matches("deleted_").to_string())
-    }
-
-    pub fn is_deleted_obj(&self) -> bool {
-        self.0.starts_with("deleted_")
-    }
 }
 
 /// A validated JSON Reference to a top-level OpenAPI component schema.

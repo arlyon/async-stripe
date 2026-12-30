@@ -39,6 +39,12 @@ impl ComponentCatalog {
         self.by_name.get(name).copied()
     }
 
+    /// The component that `id` describes once it is deleted, like `customer` for
+    /// `deleted_customer`.
+    pub fn original_of(&self, id: ComponentId) -> Option<ComponentId> {
+        self.id(self.name(id).as_ref().strip_prefix("deleted_")?)
+    }
+
     pub fn resolve_reference(&self, reference: &str) -> anyhow::Result<ComponentId> {
         let name = ComponentSchemaRef::parse(reference)?.name();
         self.id(name).ok_or_else(|| {

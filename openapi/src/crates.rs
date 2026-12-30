@@ -179,13 +179,10 @@ impl ResolvedCrateConfig {
         // non-deleted object, preserving the existing placement rule while
         // making the result a direct ComponentId lookup.
         for (component, name) in catalog.iter() {
-            if !name.is_deleted_obj() {
-                continue;
-            }
-            let base_name = name.as_not_deleted();
-            let Some(base_component) = catalog.id(base_name.as_ref()) else {
+            let Some(base_component) = catalog.original_of(component) else {
                 continue;
             };
+            let base_name = catalog.name(base_component);
             let Some(&base_crate) = by_component.get(&base_component) else {
                 continue;
             };
