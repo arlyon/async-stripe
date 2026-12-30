@@ -25,13 +25,16 @@ private theorem deadlineValid (p : Attempt R) (e : Event T E) (now : Time) (d : 
 
 -- Finish must pass the extracted transition through the replay gate. In particular,
 -- a retry carries both the original method and the latest error to dispatch.
-theorem finish (f : InFlight R) (e : Event T E) (now : Time) (h : valid now) :
-    f.finish e now = ok (match Protocol.step f.attempt now e with
+def decision (f : InFlight R) (e : Event T E) (now : Time) : Action R T E :=
+    match Protocol.step f.attempt now e with
       | .Done result => .Done result
       | .Send p err => if allowed f.method now then .Send ⟨f.method, p, some err⟩ else .Done (.Err err)
       | .Wait d err => if allowed f.method now && allowed f.method d.deadline then
-          .Wait ⟨f.method, d, err⟩ else .Done (.Err err)) := by
-  simp only [InFlight.finish, transition, bind_ok, Action.checked]
+          .Wait ⟨f.method, d, err⟩ else .Done (.Err err)
+
+theorem finish (f : InFlight R) (e : Event T E) (now : Time) (h : valid now) :
+    f.finish e now = ok (decision f e now) := by
+  simp only [decision, InFlight.finish, transition, bind_ok, Action.checked]
   cases he : Protocol.step f.attempt now e with
   | Done r => simp [terminal]
   | Send p err => simp only [immediate _ _ _ _ h]; split <;> simp

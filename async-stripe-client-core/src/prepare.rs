@@ -138,7 +138,7 @@ impl RequestConfig {
         input: CustomizedStripeRequest,
     ) -> Result<PreparedRequest<'_>, &'static str> {
         let (request, overrides) = input.into_pieces();
-        let plan = resolve(
+        let prepared = materialize(
             Plan {
                 config: self,
                 request,
@@ -149,20 +149,45 @@ impl RequestConfig {
             overrides.account_id.map(|x| x.to_string()),
             overrides.request_strategy,
             overrides.timeout,
+            RequestStrategy::fresh_key,
         );
-        let key = plan.strategy.get_key();
-        if key.as_ref().is_some_and(|k| !valid_header(k.as_str())) {
+        if prepared.key.as_ref().is_some_and(|k| !valid_header(k.as_str())) {
             return Err("idempotency-key");
         }
-        if plan.account.as_deref().is_some_and(|x| !valid_header(x)) {
+        if prepared.plan.account.as_deref().is_some_and(|x| !valid_header(x)) {
             return Err("stripe-account");
         }
-        let mut url = format!("{}/v1/{}", self.base, plan.request.path.trim_start_matches('/'));
-        if let Some(query) = &plan.request.query {
-            url.push('?');
-            url.push_str(query);
-        }
-        Ok(PreparedRequest { plan, url, key })
+        Ok(prepared)
+    }
+}
+
+fn relative_path(path: &str) -> &str {
+    path.trim_start_matches('/')
+}
+
+fn materialize(
+    defaults: Plan<'_>,
+    account: Option<String>,
+    strategy: Option<RequestStrategy>,
+    timeout: Option<Duration>,
+    fresh: impl FnOnce() -> Option<IdempotencyKey>,
+) -> PreparedRequest<'_> {
+    let plan = resolve(defaults, account, strategy, timeout);
+    let key = plan.strategy.select_key(fresh);
+    let mut url = plan.config.base.clone();
+    url.push_str("/v1/");
+    url.push_str(relative_path(plan.request.path.as_str()));
+    if let Some(query) = &plan.request.query {
+        url.push('?');
+        url.push_str(query);
+    }
+    PreparedRequest { plan, url, key }
+}
+
+fn optional_header(value: &Option<String>) -> Option<&str> {
+    match value {
+        Some(s) => Some(s.as_str()),
+        None => None,
     }
 }
 
@@ -177,28 +202,107 @@ impl PreparedRequest<'_> {
     }
     /// Headers, including sensitive values. Do not log them.
     pub fn headers(&self) -> impl Iterator<Item = (&'static str, &str)> {
+        self.fields().into_iter().filter_map(|(name, value)| value.map(|v| (name, v)))
+    }
+
+    fn fields(&self) -> [(&'static str, Option<&str>); 7] {
         [
             ("authorization", Some(self.plan.config.auth.as_str())),
             ("user-agent", Some(self.plan.config.agent.as_str())),
             ("stripe-version", Some(self.plan.config.version.as_str())),
-            ("client-id", self.plan.config.client.as_deref()),
-            ("stripe-account", self.plan.account.as_deref()),
-            ("idempotency-key", self.key.as_ref().map(IdempotencyKey::as_str)),
+            ("client-id", optional_header(&self.plan.config.client)),
+            ("stripe-account", optional_header(&self.plan.account)),
+            (
+                "idempotency-key",
+                match &self.key {
+                    Some(k) => Some(k.as_str()),
+                    None => None,
+                },
+            ),
             (
                 "content-type",
-                self.plan.request.body.as_ref().map(|_| "application/x-www-form-urlencoded"),
+                match self.plan.request.body {
+                    Some(_) => Some("application/x-www-form-urlencoded"),
+                    None => None,
+                },
             ),
         ]
-        .into_iter()
-        .filter_map(|(name, value)| value.map(|v| (name, v)))
     }
+
     /// The encoded body, if present, for conversion to a replayable native request.
     pub fn body(&self) -> Option<&str> {
-        self.plan.request.body.as_deref()
+        optional_header(&self.plan.request.body)
     }
 
     /// Consume the plan after converting its method, target and headers.
     pub fn into_parts(self) -> (Option<String>, RequestStrategy, Option<Duration>) {
         (self.plan.request.body, self.plan.strategy, self.plan.timeout)
+    }
+}
+
+#[test]
+fn materialization_preserves_wire_fields_and_selects_once() {
+    use std::cell::Cell;
+
+    let config = RequestConfig::new(
+        SharedConfigBuilder::new("synthetic").url("https://example.invalid/base/"),
+    )
+    .unwrap();
+    for path in ["", "/", "///customers", "customers/é", "a//b"] {
+        for query in [None, Some(""), Some("a=%2B&b=é")] {
+            for body in [None, Some(""), Some("a=%25&b=é")] {
+                for (strategy, expected) in [
+                    (RequestStrategy::Once, None),
+                    (
+                        RequestStrategy::Idempotent(IdempotencyKey::new("fixed").unwrap()),
+                        Some("fixed"),
+                    ),
+                    (RequestStrategy::Retry(2), Some("generated")),
+                    (RequestStrategy::ExponentialBackoff(2), Some("generated")),
+                ] {
+                    let calls = Cell::new(0);
+                    let mut request = RequestBuilder::new(StripeMethod::Post, path);
+                    request.query = query.map(str::to_owned);
+                    request.body = body.map(str::to_owned);
+                    let defaults = Plan {
+                        config: &config,
+                        request,
+                        account: Some("default".into()),
+                        strategy: RequestStrategy::Retry(5),
+                        timeout: Some(Duration::from_secs(3)),
+                    };
+                    let prepared = materialize(
+                        defaults,
+                        Some("override".into()),
+                        Some(strategy),
+                        Some(Duration::ZERO),
+                        || {
+                            calls.set(calls.get() + 1);
+                            Some(IdempotencyKey::new("generated").unwrap())
+                        },
+                    );
+                    let suffix = query.map_or_else(String::new, |q| format!("?{q}"));
+                    assert_eq!(
+                        prepared.url(),
+                        format!(
+                            "https://example.invalid/base/v1/{}{suffix}",
+                            path.trim_start_matches('/')
+                        )
+                    );
+                    assert_eq!(prepared.body(), body);
+                    for _ in 0..2 {
+                        let fields: std::collections::HashMap<_, _> = prepared.headers().collect();
+                        assert_eq!(fields["authorization"], "Bearer synthetic");
+                        assert_eq!(fields["stripe-account"], "override");
+                        assert_eq!(fields.get("idempotency-key").copied(), expected);
+                        assert_eq!(fields.contains_key("content-type"), body.is_some());
+                    }
+                    assert_eq!(calls.get(), i32::from(expected == Some("generated")));
+                    let (payload, _, timeout) = prepared.into_parts();
+                    assert_eq!(payload.as_deref(), body);
+                    assert_eq!(timeout, Some(Duration::ZERO));
+                }
+            }
+        }
     }
 }

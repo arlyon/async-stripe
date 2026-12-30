@@ -34,7 +34,7 @@ def allowed (method : StripeMethod) (t : Time) : Bool :=
   | .Post => decide (t.ticks < 24 * 60 * 60 * 1000000000)
   | _ => true
 
-theorem window (method : StripeMethod) (now : Time) (h : valid now) :
+theorem window (method : StripeMethod) (now : Time) (_h : valid now) :
     within_window method now = ok (allowed method now) := by
   apply resultEqOk
   unfold within_window allowed

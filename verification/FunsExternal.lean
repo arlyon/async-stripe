@@ -1,34 +1,34 @@
 module
 public import StripeClientCore.Types
+public import Probe.Funs
 @[expose] public section
 open Aeneas Aeneas.Std Result
 
--- External Rust contracts, not extra axioms or extracted stdlib implementations.
-def core.num.U64.checked_pow (x : Std.U64) (k : Std.U32) : Result (Option Std.U64) :=
-  if h : x.val ^ k.val < 2^64 then ok (some (U64.ofNatCore _ h)) else ok none
+abbrev core.time.Duration.from_secs := probe.core.time.Duration.from_secs
+abbrev core.time.Duration.as_nanos := probe.core.time.Duration.as_nanos
+abbrev core.time.Duration.checked_add := probe.core.time.Duration.checked_add
 
--- Historical control only: integer pow with overflow checks enabled.
+-- Rust String is represented by Lean String, whereas a borrowed str is a
+-- byte slice. Only allocated, representable strings enter the SDK.
+def utf8Bytes (s : String) : List U8 :=
+  s.toByteArray.data.toList.map fun b => ⟨b.toNat, by cases b; simp only [UInt8.toNat_ofBitVec, UScalarTy.U8_numBits_eq, Nat.reducePow]; omega⟩
+
+def view (s : String) : Str :=
+  Slice.from ((utf8Bytes s).take Usize.max) (by simp)
+
+def text (s : Str) : String :=
+  String.fromUTF8! ⟨(s.val.map fun b => UInt8.ofNat b.val).toArray⟩
+
+def alloc.string.String.as_str (s : String) : Result Str := ok (view s)
+def alloc.string.String.Insts.CoreOpsDerefDerefStr.deref := alloc.string.String.as_str
+def alloc.string.String.Insts.CoreCloneClone.clone (s : String) : Result String := ok s
+def alloc.string.String.push_str (s : String) (t : Str) : Result String := ok (s ++ text t)
+def alloc.string.String.push (s : String) (c : Char) : Result String := ok (s.push c)
+
+-- str::trim_start_matches('/') uses the opaque standard Pattern machinery.
+def prepare.relative_path (path : Str) : Result Str :=
+  ok (view (String.ofList ((text path).toList.dropWhile (· == '/'))))
+
+-- Historical controls only: integer pow with overflow checks enabled.
 def core.num.U64.pow (x : Std.U64) (k : Std.U32) : Result Std.U64 :=
   if h : x.val ^ k.val < 2^64 then ok (U64.ofNatCore _ h) else fail .integerOverflow
-
-def core.time.Duration.from_secs (x : Std.U64) : Result core.time.Duration :=
-  ok ⟨x.val, 0⟩
-
-namespace core.time.Duration
-
-def ticks (d : core.time.Duration) := d.seconds * 1000000000 + d.nanos
-
-def as_nanos (d : core.time.Duration) : Result Std.U128 :=
-  if h : d.ticks < 2^128 then ok (U128.ofNatCore _ h) else fail .integerOverflow
-
-def sum? (a b : core.time.Duration) : Option core.time.Duration :=
-  let subsec := a.nanos + b.nanos
-  let carry := decide (subsec ≥ 1000000000)
-  let seconds := a.seconds + b.seconds + (if carry then 1 else 0)
-  if seconds < 2^64 ∧ subsec < 2000000000 then
-    some ⟨seconds, if carry then subsec - 1000000000 else subsec⟩
-  else none
-
-def checked_add (a b : core.time.Duration) : Result (Option core.time.Duration) := ok (sum? a b)
-
-end core.time.Duration
