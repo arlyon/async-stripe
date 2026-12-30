@@ -218,6 +218,75 @@ async fn reqwest_blocking() {
     .await;
 }
 
+#[cfg(feature = "ureq")]
+#[tokio::test]
+async fn ureq() {
+    blocking(|url| {
+        builder(url).blocking_transport(stripe::transport::Ureq::new()).build_sync().unwrap()
+    })
+    .await;
+}
+
+#[cfg(feature = "ureq")]
+#[tokio::test]
+async fn ureq_interrupted_body_and_deadline() {
+    use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
+    for (status, stall) in [(200, false), (503, false), (503, true)] {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        let send = tokio::task::spawn_blocking(move || {
+            let client = builder(url)
+                .blocking_transport(stripe::transport::Ureq::new())
+                .timeout(Duration::from_secs(10))
+                .build_sync()
+                .unwrap();
+            CreateCustomer::new()
+                .name("one")
+                .customize()
+                .timeout(Duration::from_secs(2))
+                .send_blocking(&client)
+        });
+        let mut responded = false;
+        let peer = async {
+            let mut socket = BufReader::new(listener.accept().await.unwrap().0);
+            let mut line = String::new();
+            while line != "\r\n" {
+                line.clear();
+                assert_ne!(socket.read_line(&mut line).await.unwrap(), 0);
+            }
+            let mut body = [0; 8];
+            socket.read_exact(&mut body).await.unwrap();
+            assert_eq!(&body, b"name=one");
+            let hint = if status == 503 { "Stripe-Should-Retry: false\r\n" } else { "" };
+            let head = format!("HTTP/1.1 {status} Test\r\n{hint}Content-Length: 9\r\n\r\n{{");
+            // Each stage fits the override separately, but their sum must not.
+            if stall {
+                tokio::time::sleep(Duration::from_millis(1200)).await;
+            }
+            socket.get_mut().write_all(head.as_bytes()).await.unwrap();
+            responded = true;
+            if !stall {
+                drop(socket);
+            }
+            tokio::select! {
+                _ = listener.accept() => panic!("unexpected blocking replay"),
+                _ = tokio::time::sleep(Duration::from_millis(1500)), if stall => panic!("body received a second timeout budget"),
+            }
+        };
+        let result = tokio::select! {
+            result = send => result.unwrap(),
+            () = peer => unreachable!(),
+            _ = tokio::time::sleep(Duration::from_secs(6)) => panic!("request override not honored"),
+        };
+        assert!(responded);
+        if stall {
+            assert!(matches!(result, Err(StripeError::Timeout)), "{result:?}");
+        } else {
+            assert!(matches!(result, Err(StripeError::ClientError(_))), "{result:?}");
+        }
+    }
+}
+
 #[tokio::test]
 async fn hyper() {
     conformance(|url| builder(url).build().unwrap()).await;

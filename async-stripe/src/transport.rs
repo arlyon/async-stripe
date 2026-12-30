@@ -28,6 +28,73 @@ mod reqwest;
 #[cfg(feature = "reqwest")]
 pub use reqwest::Reqwest;
 
+#[cfg(feature = "ureq")]
+mod ureq;
+#[cfg(feature = "ureq")]
+pub use ureq::Ureq;
+
+/// An HTTP backend that executes on the calling thread. No worker thread
+/// may outlive the exchange. The timeout is one budget for both stages.
+pub trait BlockingTransport {
+    /// A replayable native request.
+    type Request: Clone;
+    /// An unread response tied to the same native timeout as `send`.
+    type Body;
+
+    /// Convert a logical request once, before dispatch.
+    /// # Errors
+    /// Invalid native requests fail without retry.
+    fn prepare(&self, plan: &PreparedRequest<'_>) -> Result<Self::Request, StripeError>;
+    /// Send exactly once without following redirects or reading the body.
+    /// # Errors
+    /// Return `StripeError::Timeout` for a deadline, otherwise a transport error.
+    fn send(
+        &self,
+        request: Self::Request,
+        timeout: std::time::Duration,
+    ) -> Result<(ResponseHead, Self::Body), StripeError>;
+    /// Read the body without starting another timer.
+    /// # Errors
+    /// Return the original read error or `StripeError::Timeout`.
+    fn read_body(&self, body: Self::Body) -> Result<Bytes, StripeError>;
+}
+
+/// A native synchronous transport, distinct from a Tokio blocking wrapper.
+#[derive(Clone)]
+pub struct Native<T>(T);
+
+impl<T> std::fmt::Debug for Native<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Native").finish_non_exhaustive()
+    }
+}
+
+impl Builder<()> {
+    /// Select a native blocking transport. No Tokio runtime is created.
+    pub fn blocking_transport<T: BlockingTransport>(self, transport: T) -> Builder<Native<T>> {
+        Builder { inner: self.inner, backend: Native(transport) }
+    }
+}
+
+impl<T: BlockingTransport> Builder<Native<T>> {
+    /// Build a synchronous client with a default 30-second per-attempt timeout.
+    /// # Errors
+    /// Returns an error for invalid Stripe configuration.
+    pub fn build_sync(self) -> Result<Client<T>, StripeError> {
+        let (config, Native(transport)) = self.into_config()?;
+        Ok(Client { transport: Arc::new(transport), config: Arc::new(config) })
+    }
+}
+
+impl<T: BlockingTransport> stripe_client_core::StripeBlockingClient for Client<T> {
+    type Err = StripeError;
+
+    #[tracing::instrument(skip_all, fields(method, retry_count))]
+    fn execute(&self, input: CustomizedStripeRequest) -> Result<Bytes, Self::Err> {
+        retry::execute_blocking(self.transport.as_ref(), &self.config, input)
+    }
+}
+
 /// A transport selected on a client builder.
 #[derive(Clone)]
 pub struct Selected<T>(pub(crate) T);

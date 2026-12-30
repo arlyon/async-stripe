@@ -113,6 +113,49 @@ pub(crate) async fn execute<C: Transport<Error = StripeError> + Sync>(
     .await
 }
 
+// Drive the same affine core directly on the caller's thread. A native
+// deadline avoids returning while a detached worker could still send a POST.
+#[cfg(feature = "__tokio")]
+pub(crate) fn execute_blocking<C: crate::transport::BlockingTransport>(
+    client: &C,
+    config: &RequestConfig,
+    input: CustomizedStripeRequest,
+) -> Result<Bytes, StripeError> {
+    let start = std::time::Instant::now();
+    let plan = config.prepare(input).map_err(invalid_config)?;
+    let native = client.prepare(&plan)?;
+    let method = plan.method();
+    let (_, strategy, timeout) = plan.into_parts();
+    let timeout = timeout.unwrap_or(Duration::from_secs(30));
+    let ready = Ready::start(method, strategy, native)
+        .ok_or_else(|| StripeError::ClientError("invalid strategy".into()))?;
+    let mut action = Action::Send(ready);
+    loop {
+        action = match action {
+            Action::Send(permit) => {
+                let (flight, request) = permit.dispatch(start.elapsed())?;
+                tracing::Span::current().record("retry_count", flight.number() - 1);
+                let exchange = match client.send(request, timeout) {
+                    Ok((head, body)) => match client.read_body(body) {
+                        Ok(bytes) => Exchange::Response(head.complete(bytes)),
+                        Err(StripeError::Timeout) => Exchange::BodyTimeout(head),
+                        Err(error) => Exchange::BodyError(head, error),
+                    },
+                    Err(StripeError::Timeout) => Exchange::Timeout,
+                    Err(error) => Exchange::Transport(error),
+                };
+                flight.finish(exchange.into_event(), start.elapsed())
+            }
+            Action::Wait(wait) => {
+                let remaining = wait.deadline().saturating_sub(start.elapsed());
+                std::thread::sleep(remaining.min(Duration::from_secs(86400)));
+                wait.advance(start.elapsed())
+            }
+            Action::Done(result) => return result.map_err(Into::into),
+        };
+    }
+}
+
 async fn run<
     R: Clone,
     B: Future<Output = Result<Bytes, StripeError>>,

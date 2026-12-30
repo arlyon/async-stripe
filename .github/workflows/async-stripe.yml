@@ -211,6 +211,8 @@ jobs:
       - run: cargo check --locked -p async-stripe --no-default-features --features reqwest
       - run: cargo test --locked -p async-stripe --no-default-features --features reqwest-blocking
       - run: cargo test --locked -p async-stripe-tests --features reqwest --test transports -- --test-threads=1
+      - run: cargo test --locked -p async-stripe --no-default-features --features ureq
+      - run: cargo test --locked -p async-stripe-tests --features ureq --test transports -- ureq --test-threads=1
 
   # Examples tested separately so that we can use crates which don't match our MSRV
   examples:

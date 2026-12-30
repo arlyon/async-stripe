@@ -60,6 +60,55 @@ async fn automatic_key_is_optional_and_stable() {
     assert_eq!(calls[0].1.is_some(), cfg!(feature = "uuid"));
 }
 
+#[test]
+fn native_blocking_retries_only_before_the_veto_on_the_calling_thread() {
+    use std::cell::Cell;
+    use std::thread::{self, ThreadId};
+
+    struct Native<'a> {
+        caller: ThreadId,
+        attempts: &'a Cell<usize>,
+        prepared: Cell<bool>,
+    }
+    impl crate::transport::BlockingTransport for Native<'_> {
+        type Request = String;
+        type Body = ();
+        fn prepare(&self, plan: &PreparedRequest<'_>) -> Result<String, StripeError> {
+            assert!(!self.prepared.replace(true));
+            Ok(plan.url().to_owned())
+        }
+        fn send(&self, url: String, timeout: Duration) -> Result<(ResponseHead, ()), StripeError> {
+            assert_eq!(thread::current().id(), self.caller);
+            assert_eq!(timeout, Duration::from_secs(30));
+            assert_eq!(url, "https://example.invalid/v1/test");
+            match self.attempts.replace(self.attempts.get() + 1) {
+                0 => Err(StripeError::Timeout),
+                1 => Ok((ResponseHead::new(503, [("Stripe-Should-Retry", &b"false"[..])]), ())),
+                _ => panic!("retried after veto"),
+            }
+        }
+        fn read_body(&self, (): ()) -> Result<Bytes, StripeError> {
+            assert_eq!(thread::current().id(), self.caller);
+            Err(StripeError::ClientError("truncated".into()))
+        }
+    }
+    let attempts = Cell::new(0);
+    let client = crate::ClientBuilder::new("synthetic")
+        .url("https://example.invalid")
+        .blocking_transport(Native {
+            caller: thread::current().id(),
+            attempts: &attempts,
+            prepared: Cell::new(false),
+        })
+        .request_strategy(RequestStrategy::Retry(3))
+        .build_sync()
+        .unwrap();
+    let result =
+        RequestBuilder::new(StripeMethod::Post, "/test").customize::<bool>().send_blocking(&client);
+    assert!(matches!(result, Err(StripeError::ClientError(msg)) if msg == "truncated"));
+    assert_eq!(attempts.get(), 2);
+}
+
 #[tokio::test(start_paused = true)]
 async fn head_and_body_share_one_timeout_and_the_veto_survives() {
     let runtime = Runtime::tokio();
