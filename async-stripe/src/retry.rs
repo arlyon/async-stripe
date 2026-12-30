@@ -24,7 +24,27 @@ impl From<Failure<StripeError>> for StripeError {
     }
 }
 
+#[cfg(all(feature = "fetch", target_arch = "wasm32"))]
+async fn browser_sleep(mut duration: Duration) {
+    while !duration.is_zero() {
+        let chunk = duration.min(Duration::from_millis(i32::MAX as u64));
+        let millis = chunk.as_nanos().div_ceil(1_000_000) as u32;
+        let (mut tx, rx) = tokio::sync::oneshot::channel();
+        wasm_bindgen_futures::spawn_local(async move {
+            tokio::select! {
+                biased;
+                _ = tx.closed() => (),
+                _ = gloo_timers::future::TimeoutFuture::new(millis) => { let _ = tx.send(()); }
+            }
+        });
+        let _ = rx.await;
+        duration -= chunk;
+    }
+}
+
 pub(crate) enum Runtime {
+    #[cfg(all(feature = "fetch", target_arch = "wasm32"))]
+    Browser(f64),
     #[cfg(feature = "__tokio")]
     Tokio(tokio::time::Instant),
     #[cfg(feature = "async-std-surf")]
@@ -45,6 +65,11 @@ impl Runtime {
         match self {
             #[cfg(feature = "__tokio")]
             Self::Tokio(origin) => origin.elapsed(),
+            #[cfg(all(feature = "fetch", target_arch = "wasm32"))]
+            Self::Browser(origin) => web_sys::window()
+                .and_then(|w| w.performance())
+                .map(|clock| Duration::from_secs_f64(((clock.now() - origin) / 1000.0).max(0.0)))
+                .unwrap_or(Duration::MAX),
             #[cfg(feature = "async-std-surf")]
             Self::AsyncStd(origin) => origin.elapsed(),
         }
@@ -59,6 +84,8 @@ impl Runtime {
         match self {
             #[cfg(feature = "__tokio")]
             Self::Tokio(_) => tokio::time::sleep(remaining).await,
+            #[cfg(all(feature = "fetch", target_arch = "wasm32"))]
+            Self::Browser(_) => browser_sleep(remaining).await,
             #[cfg(feature = "async-std-surf")]
             Self::AsyncStd(_) => async_std::task::sleep(remaining).await,
         }
@@ -81,6 +108,12 @@ impl Runtime {
             Some(limit) => match self {
                 #[cfg(feature = "__tokio")]
                 Self::Tokio(_) => tokio::time::timeout(limit, exchange).await.ok(),
+                #[cfg(all(feature = "fetch", target_arch = "wasm32"))]
+                Self::Browser(_) => tokio::select! {
+                    biased;
+                    _ = browser_sleep(limit) => None,
+                    result = exchange => Some(result),
+                },
                 #[cfg(feature = "async-std-surf")]
                 Self::AsyncStd(_) => async_std::future::timeout(limit, exchange).await.ok(),
             },
@@ -156,7 +189,7 @@ pub(crate) fn execute_blocking<C: crate::transport::BlockingTransport>(
     }
 }
 
-async fn run<
+pub(crate) async fn run<
     R: Clone,
     B: Future<Output = Result<Bytes, StripeError>>,
     F: Future<Output = Result<(ResponseHead, B), StripeError>>,

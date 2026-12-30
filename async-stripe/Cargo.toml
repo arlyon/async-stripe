@@ -27,6 +27,9 @@ bytes = "1.6.0"
 tokio = { version = "1.24.1", features = ["rt", "macros"] }
 tracing = "0.1.40"
 
+attohttpc = { version = "0.32", default-features = false, features = ["tls-native"], optional = true }
+awc = { version = "3.12", default-features = false, features = ["openssl"], optional = true }
+actix-rt = { version = "2.15", default-features = false, optional = true }
 isahc = { version = "2.0.2", default-features = false, features = ["native-tls"], optional = true }
 reqwest = { version = "0.13.4", default-features = false, features = ["native-tls-no-alpn"], optional = true }
 
@@ -39,6 +42,14 @@ http-types = { version = "2.12.0", default-features = false, optional = true }
 
 async-stripe-shared = { path = "../generated/async-stripe-shared", version = "1.0.0-rc.10" }
 async-stripe-client-core = { path = "../async-stripe-client-core", version = "1.0.0-rc.10" }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = { version = "0.2.129", optional = true }
+wasm-bindgen-futures = { version = "0.4.79", optional = true }
+js-sys = { version = "0.3.106", optional = true }
+web-sys = { version = "0.3.106", optional = true, features = ["Window", "Url", "RequestInit", "Headers", "Response", "AbortController", "AbortSignal", "RequestRedirect", "RequestCredentials", "RequestCache", "Performance"] }
+gloo-timers = { version = "0.3", features = ["futures"], optional = true }
+uuid = { version = "1.6.1", features = ["js"], optional = true }
 
 [features]
 default = ["default-tls"]
@@ -68,6 +79,9 @@ isahc-blocking = ["isahc", "transport-blocking"]
 reqwest = ["dep:reqwest", "transport"]
 reqwest-blocking = ["reqwest", "transport-blocking"]
 ureq = ["dep:ureq", "transport"]
+attohttpc = ["dep:attohttpc", "transport"]
+awc = ["dep:awc", "dep:actix-rt", "tokio/sync", "transport"]
+fetch = ["dep:wasm-bindgen", "dep:wasm-bindgen-futures", "dep:js-sys", "dep:web-sys", "dep:gloo-timers", "tokio/sync", "transport"]
 
 # Provides a synchronous client for use in non-async environments.
 blocking = ["__hyper", "__blocking"]
@@ -75,7 +89,7 @@ blocking = ["__hyper", "__blocking"]
 async-std-surf = ["async-std", "surf", "http-types"]
 
 # Enables support for using the `uuid` crate with Stripe IDs.
-uuid = ["async-stripe-client-core/uuid"]
+uuid = ["async-stripe-client-core/uuid", "dep:uuid"]
 # Redacts potentially sensitive fields from `Debug` implementations.
 redact-generated-debug = ["async-stripe-client-core/redact-generated-debug", "async-stripe-shared/redact-generated-debug"]
 

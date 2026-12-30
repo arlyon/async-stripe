@@ -245,16 +245,52 @@ async fn ureq() {
     .await;
 }
 
+#[cfg(feature = "awc")]
+#[actix_rt::test]
+async fn awc() {
+    conformance(|url| builder(url).awc().unwrap()).await;
+}
+
+#[cfg(feature = "awc")]
+#[test]
+fn awc_requires_actix() {
+    assert!(matches!(
+        builder("https://example.invalid".into()).awc(),
+        Err(StripeError::ConfigError(_))
+    ));
+}
+
+#[cfg(feature = "attohttpc")]
+#[tokio::test]
+async fn attohttpc() {
+    blocking(|url| {
+        builder(url).blocking_transport(stripe::transport::Attohttpc).build_sync().unwrap()
+    })
+    .await;
+}
+
+#[cfg(feature = "attohttpc")]
+#[tokio::test]
+async fn attohttpc_interrupted_body_and_deadline() {
+    interrupted(stripe::transport::Attohttpc).await;
+}
+
 #[cfg(feature = "ureq")]
 #[tokio::test]
 async fn ureq_interrupted_body_and_deadline() {
+    interrupted(stripe::transport::Ureq::new()).await;
+}
+
+#[cfg(any(feature = "ureq", feature = "attohttpc"))]
+async fn interrupted<T: stripe::transport::BlockingTransport + Clone + Send + 'static>(backend: T) {
     use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
     for (status, stall) in [(200, false), (503, false), (503, true)] {
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let url = format!("http://{}", listener.local_addr().unwrap());
+        let backend = backend.clone();
         let send = tokio::task::spawn_blocking(move || {
             let client = builder(url)
-                .blocking_transport(stripe::transport::Ureq::new())
+                .blocking_transport(backend)
                 .timeout(Duration::from_secs(10))
                 .build_sync()
                 .unwrap();

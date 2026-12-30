@@ -23,6 +23,46 @@ pub use stripe_client_core::{PreparedRequest, StripeMethod};
 pub use crate::builder::Builder;
 use crate::{StripeError, retry};
 
+#[cfg(feature = "attohttpc")]
+mod atto;
+#[cfg(feature = "attohttpc")]
+pub use atto::Attohttpc;
+#[cfg(any(feature = "awc", all(feature = "fetch", target_arch = "wasm32")))]
+mod local;
+#[cfg(feature = "awc")]
+pub use local::Awc;
+#[cfg(all(feature = "fetch", target_arch = "wasm32"))]
+pub use local::Fetch;
+
+/// Replayable wire data for backends whose native request is not cloneable.
+#[cfg(any(feature = "attohttpc", feature = "awc", all(feature = "fetch", target_arch = "wasm32")))]
+#[derive(Clone)]
+pub struct WireRequest {
+    method: StripeMethod,
+    url: String,
+    fields: Vec<(&'static str, String)>,
+    body: Option<String>,
+}
+
+#[cfg(any(feature = "attohttpc", feature = "awc", all(feature = "fetch", target_arch = "wasm32")))]
+impl std::fmt::Debug for WireRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("WireRequest").field("method", &self.method).finish_non_exhaustive()
+    }
+}
+
+#[cfg(any(feature = "attohttpc", feature = "awc", all(feature = "fetch", target_arch = "wasm32")))]
+impl WireRequest {
+    fn new(plan: &PreparedRequest<'_>) -> Self {
+        Self {
+            method: plan.method(),
+            url: plan.url().to_owned(),
+            fields: plan.headers().map(|(k, v)| (k, v.to_owned())).collect(),
+            body: plan.body().map(str::to_owned),
+        }
+    }
+}
+
 #[cfg(feature = "isahc")]
 mod isahc;
 #[cfg(feature = "isahc")]

@@ -90,6 +90,7 @@ version = "2.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e5f794807f82bbd36430c12cd600c73bbab0f52fdde4f0ed49978df113f4807f"
 dependencies = [
+ "actix-macros",
  "futures-core",
  "tokio",
 ]
@@ -118,6 +119,27 @@ checksum = "9e46f36bf0e5af44bdc4bdb36fbbd421aa98c79a9bce724e1edeb3894e10dc7f"
 dependencies = [
  "futures-core",
  "pin-project-lite",
+]
+
+[[package]]
+name = "actix-tls"
+version = "3.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b102906931fe370d87bb221d23d50449b082f899db05500b1a76931338ceae86"
+dependencies = [
+ "actix-rt",
+ "actix-service",
+ "actix-utils",
+ "futures-core",
+ "http 0.2.12",
+ "http 1.5.0",
+ "impl-more",
+ "openssl",
+ "pin-project-lite",
+ "tokio",
+ "tokio-openssl",
+ "tokio-util",
+ "tracing",
 ]
 
 [[package]]
@@ -489,10 +511,14 @@ dependencies = [
 name = "async-stripe"
 version = "1.0.0-rc.10"
 dependencies = [
+ "actix-rt",
  "async-std",
  "async-stripe-client-core",
  "async-stripe-shared",
+ "attohttpc",
+ "awc",
  "bytes 1.12.2",
+ "gloo-timers",
  "http-body-util",
  "http-types",
  "httpmock",
@@ -501,6 +527,7 @@ dependencies = [
  "hyper-tls",
  "hyper-util",
  "isahc 2.0.2",
+ "js-sys",
  "miniserde",
  "reqwest",
  "serde",
@@ -510,6 +537,10 @@ dependencies = [
  "tokio",
  "tracing",
  "ureq",
+ "uuid",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
 ]
 
 [[package]]
@@ -723,6 +754,7 @@ dependencies = [
 name = "async-stripe-tests"
 version = "0.1.0"
 dependencies = [
+ "actix-rt",
  "async-stripe",
  "async-stripe-billing",
  "async-stripe-checkout",
@@ -836,10 +868,59 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0"
 
 [[package]]
+name = "attohttpc"
+version = "0.32.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d39dbe5788468f09714bf7891e2b1f2e32ff49c9178f68c93c03e39c743d5665"
+dependencies = [
+ "base64 0.23.1",
+ "http 1.5.0",
+ "log",
+ "native-tls",
+ "percent-encoding",
+ "url",
+]
+
+[[package]]
 name = "autocfg"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
+
+[[package]]
+name = "awc"
+version = "3.12.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "79461ab544048d58d5ecb1913fbe9572c4062371c62512ebaf311cba4c4e18d1"
+dependencies = [
+ "actix-codec",
+ "actix-http",
+ "actix-rt",
+ "actix-service",
+ "actix-tls",
+ "actix-utils",
+ "base64 0.23.1",
+ "bytes 1.12.2",
+ "cfg-if",
+ "derive_more",
+ "futures-core",
+ "futures-util",
+ "h2 0.3.27",
+ "http 0.2.12",
+ "impl-more",
+ "itoa",
+ "log",
+ "mime",
+ "openssl",
+ "percent-encoding",
+ "pin-project-lite",
+ "rand 0.10.3",
+ "serde",
+ "serde_json",
+ "serde_urlencoded",
+ "tokio",
+ "tokio-util",
+]
 
 [[package]]
 name = "aws-lc-rs"
@@ -4336,6 +4417,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bbae76ab933c85776efabc971569dd6119c580d8f5d448769dec1764bf796ef2"
 dependencies = [
  "native-tls",
+ "tokio",
+]
+
+[[package]]
+name = "tokio-openssl"
+version = "0.6.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "59df6849caa43bb7567f9a36f863c447d95a11d5903c9cc334ba32576a27eadd"
+dependencies = [
+ "openssl",
+ "openssl-sys",
  "tokio",
 ]
 
