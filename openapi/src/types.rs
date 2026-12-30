@@ -57,30 +57,6 @@ impl ComponentName {
     }
 }
 
-/// A validated JSON Reference to a top-level OpenAPI component schema.
-#[derive(Debug, Copy, Clone)]
-pub struct ComponentSchemaRef<'a>(&'a str);
-
-impl<'a> ComponentSchemaRef<'a> {
-    const PREFIX: &'static str = "#/components/schemas/";
-
-    pub fn parse(reference: &'a str) -> anyhow::Result<Self> {
-        let name = reference.strip_prefix(Self::PREFIX).ok_or_else(|| {
-            anyhow::anyhow!("expected component schema reference, got {reference}")
-        })?;
-        anyhow::ensure!(!name.is_empty(), "component schema reference had an empty name");
-        anyhow::ensure!(
-            !name.contains('/'),
-            "component schema reference had nested path: {reference}"
-        );
-        Ok(Self(name))
-    }
-
-    pub const fn name(self) -> &'a str {
-        self.0
-    }
-}
-
 // Petgraph uses `Debug` for DOT node labels. Print only the OpenAPI component name so generated
 // graphs contain `charge` rather than the newtype's structural debug representation.
 impl Debug for ComponentName {
@@ -137,21 +113,3 @@ macro_rules! index_id {
     };
 }
 pub(crate) use index_id;
-
-#[cfg(test)]
-mod tests {
-    use super::ComponentSchemaRef;
-
-    #[test]
-    fn parses_component_schema_reference() {
-        let parsed = ComponentSchemaRef::parse("#/components/schemas/charge").unwrap();
-        assert_eq!(parsed.name(), "charge");
-    }
-
-    #[test]
-    fn rejects_non_component_reference() {
-        assert!(ComponentSchemaRef::parse("#/paths/charges").is_err());
-        assert!(ComponentSchemaRef::parse("#/components/schemas/").is_err());
-        assert!(ComponentSchemaRef::parse("charge").is_err());
-    }
-}

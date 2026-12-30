@@ -10,8 +10,8 @@ use crate::place::crate_dependencies::{crate_dependencies, validate_crate_depend
 use crate::place::crate_inference::CrateInferenceWarning;
 use crate::place::item_layout::ItemLayout;
 use crate::print::{
-    Printer, write_crate_table, write_items, write_manifests, write_modules, write_object_checks,
-    write_webhooks,
+    Printer, write_crate_table, write_graphs, write_items, write_manifests, write_modules,
+    write_object_checks, write_webhooks,
 };
 use crate::spec::Spec;
 use crate::url_finder::UrlFinder;
@@ -40,7 +40,7 @@ impl CodeGen {
         // rather than an error, so the scheduled spec-update job still produces
         // a reviewable change; it reports these through `--emit-warnings`.
         let (request_crates, crate_inference_warnings) = bindings.infer_request_crates(&config)?;
-        let component_layout = bindings.place_components(request_crates);
+        let component_layout = bindings.place_components(request_crates)?;
         let layout = ItemLayout::new(&bindings, component_layout, &config)?;
 
         let crate_dependencies = crate_dependencies(&bindings, &layout, &config)?;
@@ -70,8 +70,7 @@ impl CodeGen {
     }
 
     pub fn render_workspace(&self) -> anyhow::Result<GeneratedWorkspace> {
-        let printer =
-            Printer { bindings: &self.bindings, layout: &self.layout, config: &self.config };
+        let printer = self.printer();
         let mut output = GeneratedWorkspace::default();
         write_manifests(printer, &self.crate_dependencies, &self.version, &mut output)?;
         write_modules(printer, &self.api_version, &mut output)?;
@@ -80,5 +79,15 @@ impl CodeGen {
         write_crate_table(printer, &mut output)?;
         write_object_checks(printer, &mut output)?;
         Ok(output)
+    }
+
+    pub fn render_graphs(&self) -> anyhow::Result<GeneratedWorkspace> {
+        let mut output = GeneratedWorkspace::default();
+        write_graphs(self.printer(), &self.crate_dependencies, &mut output)?;
+        Ok(output)
+    }
+
+    fn printer(&self) -> Printer<'_> {
+        Printer { bindings: &self.bindings, layout: &self.layout, config: &self.config }
     }
 }

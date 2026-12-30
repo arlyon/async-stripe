@@ -1,5 +1,4 @@
 use std::fmt::Write;
-use std::path::Path;
 
 use indoc::writedoc;
 
@@ -105,7 +104,7 @@ pub(crate) fn write_webhooks(
     }}
     "#};
 
-    output.append(Path::new("async-stripe-webhook").join("mod.rs"), out)
+    output.append(printer.layout.file(file.file).path(printer.config), out)
 }
 
 #[cfg(test)]

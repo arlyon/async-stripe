@@ -46,7 +46,7 @@ struct Cli {
 enum Command {
     /// Generate, format, and install bindings into the repository.
     Generate(GenerateArgs),
-    /// Write the original component and crate graphs to out/graphs.
+    /// Write the component and crate graphs to out/graphs.
     Graph(VersionArgs),
     /// Refresh the Stripe documentation URL mapping.
     UpdateApiDocs(UpdateApiDocsArgs),

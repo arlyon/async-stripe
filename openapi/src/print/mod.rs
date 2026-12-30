@@ -20,6 +20,7 @@ use std::fmt::Write;
 pub(crate) use cargo_toml::write_manifests;
 pub(crate) use crate_table::write_crate_table;
 pub(crate) use files::write_items;
+pub(crate) use graphs::write_graphs;
 pub(crate) use modules::write_modules;
 pub(crate) use object_checks::write_object_checks;
 pub(crate) use webhook::write_webhooks;

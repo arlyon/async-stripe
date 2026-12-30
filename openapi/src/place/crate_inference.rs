@@ -2,10 +2,9 @@
 //! rewritten, by comparing names and URLs and then following references. It is
 //! kept because moving a type to another crate changes the public API.
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::HashMap;
 use std::fmt;
 
-use anyhow::ensure;
 use indexmap::{IndexMap, IndexSet};
 use petgraph::Direction;
 use tracing::{debug, trace, warn};
@@ -100,14 +99,6 @@ impl Bindings {
                 (component, krate.expect("assign_remaining_crates assigns every component"))
             })
             .collect::<HashMap<_, _>>();
-        let in_shared = crates
-            .iter()
-            .filter(|&(&component, &krate)| {
-                krate == Crate::SHARED && self.api.has_requests(component)
-            })
-            .map(|(&component, _)| self.api.component_name(component))
-            .collect::<BTreeSet<_>>();
-        ensure!(in_shared.is_empty(), "the shared crate cannot have requests: {in_shared:?}");
         Ok((crates, warnings))
     }
 

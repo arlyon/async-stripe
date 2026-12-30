@@ -237,7 +237,6 @@ mod tests {
             ComponentName::new("charge".into()),
             ComponentName::new("invoice".into()),
         ])
-        .unwrap()
     }
 
     fn config(crates: Vec<CrateGen>) -> CrateConfig {

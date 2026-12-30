@@ -39,7 +39,7 @@ pub(crate) fn read_api(spec: &Spec, url_finder: &UrlFinder) -> anyhow::Result<Ap
         .keys()
         .map(|name| ComponentName::new(name.clone()))
         .partition(|name| spec.get_component_schema(name).event.is_some());
-    let catalog = ComponentCatalog::from_names(components)?;
+    let catalog = ComponentCatalog::from_names(components);
     let mut reader = Reader::new(spec, &catalog);
 
     // Path parameters are typed using the ID types found in the models, so

@@ -169,6 +169,8 @@ pub struct Request {
     pub params: Option<ItemId>,
     pub returned: Type,
     /// What is returned if the request fails.
+    /// Only the handwritten clients use this, so it is not part of what is generated for
+    /// a request.
     pub error: Option<Type>,
 }
 

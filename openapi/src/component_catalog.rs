@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
-use anyhow::bail;
+use anyhow::Context;
 
-use crate::types::{ComponentName, ComponentSchemaRef, index_id};
+use crate::types::{ComponentName, index_id};
 
 index_id! {
     /// Stable identity for a top-level component schema within one codegen run.
@@ -23,16 +23,12 @@ pub struct ComponentCatalog {
 }
 
 impl ComponentCatalog {
-    pub fn from_names(names: impl IntoIterator<Item = ComponentName>) -> anyhow::Result<Self> {
-        let mut catalog = Self { names: Vec::new(), by_name: HashMap::new() };
-        for name in names {
-            let id = ComponentId::from_index(catalog.names.len());
-            if catalog.by_name.insert(name.clone(), id).is_some() {
-                bail!("duplicate component schema name: {name}");
-            }
-            catalog.names.push(name);
-        }
-        Ok(catalog)
+    /// `names` have to be different.
+    pub fn from_names(names: impl IntoIterator<Item = ComponentName>) -> Self {
+        let names = names.into_iter().collect::<Vec<_>>();
+        let by_name = names.iter().cloned().enumerate();
+        let by_name = by_name.map(|(index, name)| (name, ComponentId::from_index(index))).collect();
+        Self { names, by_name }
     }
 
     pub fn id(&self, name: &str) -> Option<ComponentId> {
@@ -46,10 +42,10 @@ impl ComponentCatalog {
     }
 
     pub fn resolve_reference(&self, reference: &str) -> anyhow::Result<ComponentId> {
-        let name = ComponentSchemaRef::parse(reference)?.name();
-        self.id(name).ok_or_else(|| {
-            anyhow::anyhow!("component schema reference was not cataloged: {reference}")
-        })
+        reference
+            .strip_prefix("#/components/schemas/")
+            .and_then(|name| self.id(name))
+            .with_context(|| format!("{reference} is not a component"))
     }
 
     #[track_caller]
@@ -76,7 +72,7 @@ mod tests {
 
     #[test]
     fn preserves_order_and_round_trips_ids() {
-        let catalog = ComponentCatalog::from_names([name("charge"), name("invoice")]).unwrap();
+        let catalog = ComponentCatalog::from_names([name("charge"), name("invoice")]);
         let entries = catalog.iter().collect::<Vec<_>>();
 
         assert_eq!(entries.len(), 2);
@@ -87,17 +83,12 @@ mod tests {
     }
 
     #[test]
-    fn rejects_duplicate_names() {
-        let result = ComponentCatalog::from_names([name("charge"), name("charge")]);
-        assert!(result.is_err());
-    }
-
-    #[test]
     fn resolves_component_schema_references() {
-        let catalog = ComponentCatalog::from_names([name("charge")]).unwrap();
+        let catalog = ComponentCatalog::from_names([name("charge")]);
         let id = catalog.resolve_reference("#/components/schemas/charge").unwrap();
 
         assert_eq!(catalog.name(id).as_ref(), "charge");
         assert!(catalog.resolve_reference("#/components/schemas/invoice").is_err());
+        assert!(catalog.resolve_reference("#/paths/charge").is_err());
     }
 }
