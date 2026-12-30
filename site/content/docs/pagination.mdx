@@ -31,7 +31,7 @@ Many Stripe API endpoints return lists of objects. Stripe uses cursor-based pagi
 
 The most common way to paginate is directly from the API request builder. All `List*` and `Search*` request structs (e.g., `ListCustomer`, `ListInvoice`) generate a `.paginate()` method.
 
-This method returns a `ListPaginator` which implements a stream, lazily fetching pages as you iterate.
+This method returns a `ListPaginator`. Its `.stream(&client)` method fetches pages lazily. Use the same client throughout the session.
 
 <CodeFromFile
   file="examples/pagination/src/main.rs"
@@ -42,13 +42,23 @@ This method returns a `ListPaginator` which implements a stream, lazily fetching
   dedent
 />
 
-## The PaginationExt Trait
+## Inspect a page before continuing
 
-Sometimes you already have a `List<T>` object returned from another API call (e.g., `CheckoutSession.line_items` or `Customer.sources`). To paginate continuation from this existing list, you must use the `PaginationExt` trait.
+Instead of calling `.send()` and then `.into_paginator()` on the response, start a session with `.paginate()`. A bare response does not contain your original filters, search query, direction or per-request overrides, so `.into_paginator()` is deprecated.
 
-<Callout type="warn">
-This trait is often "hidden" from IDE autocompletion until imported.
-</Callout>
+```rust
+let mut pages = ListCustomer::new().limit(10).paginate();
+if let Some(first) = pages.next_page(&client).await? {
+    println!("First page: {} customers", first.data.len());
+}
+let remaining: Vec<_> = pages.stream(&client).try_collect().await?;
+```
+
+`next_page` consumes a whole page, including its items. `None` means the session is exhausted. An error leaves the cursor unchanged. For blocking clients use `next_page_blocking` and `get_all`. Set `.account_id(...)`, `.timeout(...)` and `.request_strategy(...)` on the paginator to apply overrides to every fetch.
+
+## Embedded lists
+
+For a list embedded in another resource, such as `CheckoutSession.line_items`, `ListPaginator::from_embedded_list` yields the supplied items first and follows the list URL forward. It cannot infer the parent request's configuration. Set any required account and other overrides on the paginator before fetching.
 
 <CodeFromFile
   file="examples/endpoints/src/pagination_ext.rs"
@@ -59,10 +69,6 @@ This trait is often "hidden" from IDE autocompletion until imported.
   lang="rust"
   dedent
 />
-
-### How it works
-
-Calling `.into_paginator()` on a `List<T>` extracts the url and the last object's ID (cursor) from the list to configure the paginator automatically.
 
 ## Manual Pagination
 

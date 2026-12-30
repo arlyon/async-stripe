@@ -1,49 +1,28 @@
-use std::collections::VecDeque;
+use std::collections::{HashSet, VecDeque};
+use std::fmt;
+use std::time::Duration;
 
 use miniserde::Deserialize;
 use serde::Serialize;
 use serde_json::Value;
 use stripe_types::{AsCursorOpt, List, Object, SearchList};
 
-use crate::{RequestBuilder, StripeBlockingClient, StripeClient, StripeMethod};
+use crate::{
+    AccountId, ConfigOverride, CustomizableStripeRequest, RequestBuilder, RequestStrategy,
+    StripeBlockingClient, StripeClient, StripeMethod,
+};
 
-/// A trait allowing `List<T>` and `SearchList<T>` to be treated the same. Not part of the
-/// public API.
-///
-/// NB: this trait is designed specifically for `List` and `SearchList` and may not be sensible
-/// in other cases. One gotcha is that `into_parts` and `from_parts` do not necessarily
-/// round-trip, e.g. `SearchList<T>` will lose the `next_page` field since that
-/// is not part of the shared list impl. We account for this by ensuring to call `update_params`
-/// before breaking the `SearchList` into pieces.
+/// Internal adapter for list and search responses.
 #[doc(hidden)]
 pub trait PaginableList: Deserialize {
-    /// Underlying single element type, e.g. `Account`
+    /// Underlying single element type, e.g. `Account`.
     type Data;
 
-    /// Break into the shared parts list pagination requires
-    fn into_parts(self) -> ListParts<Self::Data>;
+    /// Borrow the continuation without consuming the page returned to the caller.
+    fn next_cursor(&self, params: &Value) -> Option<(&'static str, &str)>;
 
-    /// Reconstruct from the shared parts list pagination requires
-    fn from_parts(parts: ListParts<Self::Data>) -> Self;
-
-    /// Update the current parameter set, with `self` as the most
-    /// recently fetched page.
-    ///
-    /// NB: this should also set `has_more` to `false` explicitly if we don't have a new cursor.
-    /// (This seems redundant with `has_more` but is used to provide extra protection
-    /// against any possibility where `has_more` is `true`, but the cursor is back to `None`,
-    /// potentially leading to an infinite pagination loop).
-    fn update_params(&mut self, params: &mut Value);
-}
-
-/// Specific list parts relied on by the client for pagination.
-#[doc(hidden)]
-#[derive(Debug)]
-pub struct ListParts<T> {
-    pub total_count: Option<u64>,
-    pub url: String,
-    pub data: VecDeque<T>,
-    pub has_more: bool,
+    /// Consume the items in response order.
+    fn into_data(self) -> Vec<Self::Data>;
 }
 
 impl<T> PaginableList for List<T>
@@ -53,27 +32,20 @@ where
 {
     type Data = T;
 
-    fn into_parts(self) -> ListParts<Self::Data> {
-        ListParts {
-            // total_count is not present in `List`, but still present in `ListParts` because the stripe API
-            // claims search pagination can still include `total_count` if requested
-            total_count: None,
-            url: self.url,
-            data: VecDeque::from(self.data),
-            has_more: self.has_more,
+    fn next_cursor(&self, params: &Value) -> Option<(&'static str, &str)> {
+        if !self.has_more {
+            return None;
         }
-    }
-
-    fn from_parts(parts: ListParts<Self::Data>) -> Self {
-        Self { data: Vec::from(parts.data), has_more: parts.has_more, url: parts.url }
-    }
-
-    fn update_params(&mut self, params: &mut Value) {
-        if let Some(new_cursor) = self.data.last().and_then(|l| l.id().as_cursor_opt()) {
-            params["starting_after"] = Value::String(new_cursor.into());
+        let (key, item) = if params["ending_before"].is_string() {
+            ("ending_before", self.data.first()?)
         } else {
-            self.has_more = false;
-        }
+            ("starting_after", self.data.last()?)
+        };
+        Some((key, item.id().as_cursor_opt()?))
+    }
+
+    fn into_data(self) -> Vec<T> {
+        self.data
     }
 }
 
@@ -83,44 +55,27 @@ where
 {
     type Data = T;
 
-    /// NB: here we lose `next_page`, so we should be sure to `update_params`
-    /// before calling this.
-    fn into_parts(self) -> ListParts<Self::Data> {
-        ListParts {
-            total_count: self.total_count,
-            url: self.url,
-            data: VecDeque::from(self.data),
-            has_more: self.has_more,
+    fn next_cursor(&self, _: &Value) -> Option<(&'static str, &str)> {
+        if !self.has_more {
+            return None;
         }
+        Some(("page", self.next_page.as_deref()?))
     }
 
-    fn from_parts(parts: ListParts<Self::Data>) -> Self {
-        Self {
-            url: parts.url,
-            has_more: parts.has_more,
-            data: Vec::from(parts.data),
-            next_page: None,
-            total_count: parts.total_count,
-        }
-    }
-
-    fn update_params(&mut self, params: &mut Value) {
-        if let Some(next_page) = self.next_page.take() {
-            params["page"] = Value::String(next_page);
-        } else {
-            self.has_more = false;
-        }
+    fn into_data(self) -> Vec<T> {
+        self.data
     }
 }
 
-/// An extension trait to allow converting `List<T>` and `SearchList<T>` into
-/// a type that can be paginated. Not meant to be implemented by any other types.
+/// Legacy conversion from a response that no longer has its request parameters.
 pub trait PaginationExt {
     /// The underlying pagination type, e.g. `List<T>` or `SearchList<T>`.
     type Data;
 
-    /// Use the current page state to construct an adaptor capable of paginating
-    /// from where the current data left off.
+    /// Includes the supplied page but cannot recover filters, direction, or request overrides.
+    #[deprecated(
+        note = "use request.paginate() and next_page or next_page_blocking to preserve request context; for embedded lists use ListPaginator::from_embedded_list"
+    )]
     fn into_paginator(self) -> ListPaginator<Self::Data>;
 }
 
@@ -131,10 +86,8 @@ where
 {
     type Data = List<T>;
 
-    fn into_paginator(mut self) -> ListPaginator<List<T>> {
-        let mut params = Default::default();
-        self.update_params(&mut params);
-        ListPaginator { page: self, params }
+    fn into_paginator(self) -> ListPaginator<List<T>> {
+        ListPaginator::from_embedded_list(self)
     }
 }
 
@@ -145,133 +98,191 @@ where
 {
     type Data = SearchList<T>;
 
-    fn into_paginator(mut self) -> ListPaginator<SearchList<T>> {
-        let mut params = Default::default();
-        self.update_params(&mut params);
-        ListPaginator { page: self, params }
+    fn into_paginator(self) -> ListPaginator<SearchList<T>> {
+        let mut pages = ListPaginator::new(self.url.clone(), Value::Null);
+        pages.buffered = Some(self);
+        pages
     }
 }
 
-/// Stream designed to support pagination.
-#[derive(Debug)]
+/// A lazy pagination session. Start with `request.paginate()` and use the same client
+/// throughout. Reading a page consumes it; streams and collectors yield only remaining items.
 pub struct ListPaginator<T> {
-    page: T,
+    path: Option<String>,
     params: Value,
+    overrides: ConfigOverride,
+    buffered: Option<T>,
+    seen: HashSet<String>,
+}
+
+// Filters, search expressions and per-request configuration may contain private data.
+impl<T> fmt::Debug for ListPaginator<T> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("ListPaginator")
+            .field("finished", &self.path.is_none())
+            .finish_non_exhaustive()
+    }
 }
 
 impl<T> ListPaginator<SearchList<T>> {
-    /// Kept public so that the generated code crates can access this trait. Used by `Search*` params
-    /// to implement `PaginationExt`. Not part of the public API.
+    /// Used by generated search requests.
     #[doc(hidden)]
     pub fn new_search_list(url: impl Into<String>, params: impl Serialize) -> Self {
-        let page = SearchList {
-            url: url.into(),
-            has_more: true,
-            data: vec![],
-            next_page: None,
-            total_count: None,
-        };
-        Self {
-            page,
-            params: serde_json::to_value(params)
-                // Expect should be safe since we control which types call this
-                .expect("all Stripe types implement `Serialize` infallibly"),
-        }
+        Self::new(url.into(), params)
     }
 }
 
 impl<T> ListPaginator<List<T>> {
-    /// Kept public so that the generated code crates can access this trait. Used by `List*` params
-    /// to implement `PaginationExt`. Not part of the public API.
+    /// Used by generated list requests.
     #[doc(hidden)]
     pub fn new_list(url: impl Into<String>, params: impl Serialize) -> Self {
-        let page = List { data: vec![], has_more: true, url: url.into() };
+        Self::new(url.into(), params)
+    }
+
+    /// Start with an embedded list, such as checkout session line items, then follow its
+    /// URL forward. The parent request's filters and overrides are not available here;
+    /// set any required account, timeout and retry strategy on this paginator.
+    pub fn from_embedded_list(list: List<T>) -> Self {
+        let mut pages = Self::new(list.url.clone(), Value::Null);
+        pages.buffered = Some(list);
+        pages
+    }
+}
+
+impl<T> ListPaginator<T> {
+    fn new(url: String, params: impl Serialize) -> Self {
         Self {
-            page,
+            path: Some(url),
             params: serde_json::to_value(params)
                 .expect("all Stripe types implement `Serialize` infallibly"),
+            overrides: ConfigOverride::new(),
+            buffered: None,
+            seen: HashSet::new(),
         }
+    }
+
+    /// Override the client's account for every subsequent page request.
+    pub fn account_id(mut self, account: AccountId) -> Self {
+        self.overrides.account_id = Some(account);
+        self
+    }
+
+    /// Override the client's per-attempt timeout for every subsequent page request.
+    pub fn timeout(mut self, timeout: Duration) -> Self {
+        self.overrides.timeout = Some(timeout);
+        self
+    }
+
+    /// Override the client's retry strategy for every subsequent page request.
+    pub fn request_strategy(mut self, strategy: RequestStrategy) -> Self {
+        self.overrides.request_strategy = Some(strategy);
+        self
+    }
+
+    fn request(&self) -> Option<CustomizableStripeRequest<T>> {
+        let path = self.path.as_deref()?;
+        let path = path.strip_prefix("/v1/").unwrap_or(path).trim_start_matches('/');
+        let mut req = RequestBuilder::new(StripeMethod::Get, format!("/{path}"))
+            .query(&self.params)
+            .customize();
+        if let Some(account) = &self.overrides.account_id {
+            req = req.account_id(account.clone());
+        }
+        if let Some(timeout) = self.overrides.timeout {
+            req = req.timeout(timeout);
+        }
+        if let Some(strategy) = &self.overrides.request_strategy {
+            req = req.request_strategy(strategy.clone());
+        }
+        Some(req)
     }
 }
 
-fn req_builder(url: &str) -> RequestBuilder {
-    RequestBuilder::new(StripeMethod::Get, url.trim_start_matches("/v1"))
-}
+impl<T: Sync + Send + 'static + PaginableList> ListPaginator<T> {
+    // Advance only after a successful response. A failed or cancelled fetch can be retried
+    // without skipping the page. Keep the original path and every non-cursor parameter.
+    fn advance(&mut self, page: &T) {
+        if let Some((key, token)) = page.next_cursor(&self.params)
+            && !token.is_empty()
+        {
+            if let Some(previous) = self.params[key].as_str() {
+                self.seen.insert(previous.to_owned());
+            }
+            if !self.seen.contains(token) {
+                self.params[key] = Value::String(token.to_owned());
+                return;
+            }
+        }
+        self.path = None;
+    }
 
-impl<T> ListPaginator<T>
-where
-    T: Sync + Send + 'static + PaginableList,
-{
-    /// Repeatedly queries Stripe for more data until all elements in list are fetched, using
-    /// Stripe's default page size.
+    /// Consume one page, or return `None` when exhausted. An empty search page may
+    /// still have a continuation. A subsequent stream starts after this page.
+    /// Missing, empty or repeated cursors end the session without altering the returned page.
     ///
     /// # Errors
-    /// If any pagination request returns an error.
-    pub fn get_all<C: StripeBlockingClient>(self, client: &C) -> Result<Vec<T::Data>, C::Err> {
-        let mut data = VecDeque::new();
-        let mut parts = self.page.into_parts();
-        let mut params = self.params;
-        loop {
-            // `append` empties `parts.data`
-            data.append(&mut parts.data);
-
-            if !parts.has_more {
-                break;
-            }
-
-            let req = req_builder(&parts.url).query(&params);
-            let mut next_page: T = req.customize().send_blocking(client)?;
-            next_page.update_params(&mut params);
-            parts = next_page.into_parts();
-        }
-        Ok(Vec::from(data))
+    /// Returns the request or decoding error without advancing the cursor.
+    pub async fn next_page<C: StripeClient>(&mut self, client: &C) -> Result<Option<T>, C::Err> {
+        let page = match self.buffered.take() {
+            Some(page) => page,
+            None => match self.request() {
+                Some(req) => req.send(client).await?,
+                None => return Ok(None),
+            },
+        };
+        self.advance(&page);
+        Ok(Some(page))
     }
 
-    /// Get all values in this List, consuming self and lazily paginating until all values are fetched.
+    /// Blocking equivalent of [`Self::next_page`].
     ///
-    /// This function repeatedly queries Stripe for more data until all elements in list are fetched, using
-    /// the page size specified in params, or Stripe's default page size if none is specified.
+    /// # Errors
+    /// Returns the request or decoding error without advancing the cursor.
+    pub fn next_page_blocking<C: StripeBlockingClient>(
+        &mut self,
+        client: &C,
+    ) -> Result<Option<T>, C::Err> {
+        let page = match self.buffered.take() {
+            Some(page) => page,
+            None => match self.request() {
+                Some(req) => req.send_blocking(client)?,
+                None => return Ok(None),
+            },
+        };
+        self.advance(&page);
+        Ok(Some(page))
+    }
+
+    /// Collect all remaining items in response order.
+    ///
+    /// # Errors
+    /// Returns the first request or decoding error.
+    pub fn get_all<C: StripeBlockingClient>(mut self, client: &C) -> Result<Vec<T::Data>, C::Err> {
+        let mut items = Vec::new();
+        while let Some(page) = self.next_page_blocking(client)? {
+            items.extend(page.into_data());
+        }
+        Ok(items)
+    }
+
+    /// Lazily yield remaining items in response order. A request error ends the stream.
     pub fn stream<C: StripeClient + Clone>(
         self,
         client: &C,
     ) -> impl futures_util::Stream<Item = Result<T::Data, C::Err>> + Unpin {
-        // Using VecDeque, we can pop from the front without needing to reverse
-        Box::pin(futures_util::stream::unfold(Some((self, client.clone())), Self::unfold_stream))
-    }
-
-    /// Unfold a single item from the stream.
-    async fn unfold_stream<C: StripeClient + Clone>(
-        state: Option<(Self, C)>,
-    ) -> Option<(Result<T::Data, C::Err>, Option<(Self, C)>)> {
-        let (paginator, client) = state?; // If none, our last request was an error, so stop here
-        let mut parts = paginator.page.into_parts();
-        if let Some(next_val) = parts.data.pop_front() {
-            // We have more data on this page
-            return Some((
-                Ok(next_val),
-                Some((Self { page: T::from_parts(parts), params: paginator.params }, client)),
-            ));
-        }
-
-        // Final value of the stream, no errors
-        if !parts.has_more {
-            return None;
-        }
-
-        let req = req_builder(&parts.url).query(&paginator.params);
-        match req.customize::<T>().send(&client).await {
-            Ok(mut next_page) => {
-                let mut params = paginator.params;
-                next_page.update_params(&mut params);
-
-                let mut parts = next_page.into_parts();
-
-                let next_val = parts.data.pop_front()?;
-
-                // Yield last value of this page, the next page (and client) becomes the state
-                Some((Ok(next_val), Some((Self { page: T::from_parts(parts), params }, client))))
-            }
-            Err(err) => Some((Err(err), None)), // We ran into an error. The last value of the stream will be the error.
-        }
+        Box::pin(futures_util::stream::try_unfold(
+            (self, client.clone(), VecDeque::new()),
+            |(mut pages, client, mut items)| async move {
+                loop {
+                    if let Some(item) = items.pop_front() {
+                        return Ok(Some((item, (pages, client, items))));
+                    }
+                    let Some(page) = pages.next_page(&client).await? else {
+                        return Ok(None);
+                    };
+                    items = page.into_data().into();
+                }
+            },
+        ))
     }
 }
