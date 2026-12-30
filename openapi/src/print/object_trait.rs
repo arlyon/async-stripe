@@ -2,8 +2,7 @@ use std::fmt::Write;
 
 use indoc::writedoc;
 
-use super::FilePrinter;
-use crate::STRIPE_TYPES;
+use super::{FilePrinter, STRIPE_TYPES};
 use crate::api::ItemId;
 use crate::component_catalog::ComponentId;
 use crate::rust_api::{ComponentEnum, RustItemKind};

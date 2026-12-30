@@ -1,16 +1,40 @@
+mod analyze;
+mod api;
+mod bindings;
+mod boxing;
+mod codegen;
+mod component_catalog;
+mod component_graph;
+mod crate_table;
+mod crates;
+mod lower;
+mod merge;
+mod names;
+mod output;
+mod place;
+mod print;
+mod read;
+mod rust_api;
+mod spec;
+mod spec_fetch;
+#[cfg(test)]
+mod test_spec;
+mod types;
+mod url_finder;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 use clap::{Args, Parser, Subcommand};
-use stripe_openapi_codegen::codegen::CodeGen;
-use stripe_openapi_codegen::crates::CrateConfig;
-use stripe_openapi_codegen::output::{GeneratedWorkspace, install_to_repository};
-use stripe_openapi_codegen::place::crate_inference::CrateInferenceWarning;
-use stripe_openapi_codegen::spec::Spec;
-use stripe_openapi_codegen::spec_fetch;
-use stripe_openapi_codegen::url_finder::{UrlFinder, update_api_doc_data};
 use tracing::info;
+
+use crate::codegen::CodeGen;
+use crate::crates::CrateConfig;
+use crate::output::{GeneratedWorkspace, install_to_repository};
+use crate::place::crate_inference::CrateInferenceWarning;
+use crate::spec::Spec;
+use crate::url_finder::{UrlFinder, update_api_doc_data};
 
 #[derive(Debug, Parser)]
 #[command(about = "Generate async-stripe's OpenAPI bindings and dependency graphs")]

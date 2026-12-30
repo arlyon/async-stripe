@@ -16,7 +16,6 @@ use std::fmt::Write;
 pub(crate) use files::write_items;
 pub(crate) use webhook::write_webhooks;
 
-use crate::STRIPE_TYPES;
 use crate::analyze::Traits;
 use crate::api::ItemId;
 use crate::bindings::Bindings;
@@ -26,6 +25,8 @@ use crate::place::item_layout::{ItemLayout, SourceFile};
 use crate::print::utils::write_doc_comment;
 use crate::rust_api::{RustItemKind, RustType};
 use crate::types::RustIdent;
+
+const STRIPE_TYPES: &str = "stripe_types";
 
 /// What is being generated, regardless of the file it is written to.
 #[derive(Copy, Clone)]
