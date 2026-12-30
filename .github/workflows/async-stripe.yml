@@ -54,6 +54,9 @@ jobs:
       - name: Run clippy
         run: cargo clippy
 
+      - name: Run tests
+        run: cargo test --release
+
       - name: Run codegen
         run: cargo run --release -- generate
 
