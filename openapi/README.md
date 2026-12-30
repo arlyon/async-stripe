@@ -101,8 +101,8 @@ Removing any of them changes the public API:
 - `LegacyLabels` in `merge.rs` stops identical types from being merged when the names or docs of their nested
   types differ. Without it, about 20% of all types are merged with another.
 - `type_traits` in `analyze.rs` treats a `HashMap` as never being `Eq`, so types containing one do not derive it.
-- `place/crate_inference.rs` chooses the same crates as before, partly by comparing the names of components. Placing types
-  by what uses them would not need it, but moves types between crates.
+- `place/crate_inference.rs` chooses the same crates for requests as before, partly by comparing the names of
+  components. Placing types by what uses them would not need it, but moves types between crates.
 
 ### Placement
 

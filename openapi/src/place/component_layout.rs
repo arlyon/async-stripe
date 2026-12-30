@@ -1,5 +1,9 @@
 use std::collections::HashMap;
 
+use indexmap::IndexSet;
+use petgraph::Direction;
+
+use crate::bindings::Bindings;
 use crate::component_catalog::ComponentId;
 use crate::crates::Crate;
 
@@ -54,5 +58,57 @@ impl ComponentLayout {
     #[track_caller]
     pub(crate) fn placement(&self, component: ComponentId) -> ComponentPlacement {
         self.placements[&component]
+    }
+}
+
+impl Bindings {
+    /// Decide which crate holds each component's types: the crate with its
+    /// requests, unless another crate needs them too.
+    pub(crate) fn place_components(&self, request_crates: RequestCrates) -> ComponentLayout {
+        let mut layout = ComponentLayout::from_request_crates(request_crates);
+        self.share_types_used_by_other_crates(&mut layout);
+        layout
+    }
+
+    /// Move types to the shared crate until no crate has types that another needs.
+    fn share_types_used_by_other_crates(&self, layout: &mut ComponentLayout) {
+        // `event` is used by the webhook crate, where only the shared crate is not optional
+        const ALWAYS_SHARED: &[&str] = &["event"];
+
+        loop {
+            let mut required: Vec<ComponentId> = vec![];
+            for &component_id in self.api.components.keys() {
+                let name = self.api.component_name(component_id);
+                let placement = layout.placement(component_id);
+                if placement.types_crate() == Crate::SHARED {
+                    continue;
+                }
+                if ALWAYS_SHARED.contains(&name.as_ref()) {
+                    required.push(component_id);
+                    continue;
+                }
+                let my_crate = placement.request_crate();
+                let dependents = self
+                    .references
+                    .neighbors_directed(component_id, Direction::Incoming)
+                    .collect::<Vec<_>>();
+                let dependent_crates = dependents
+                    .iter()
+                    .map(|id| layout.placement(*id).types_crate())
+                    .filter(|c| *c != my_crate)
+                    .collect::<IndexSet<_>>();
+                if !dependent_crates.is_empty() {
+                    required.push(component_id);
+                }
+            }
+
+            let done = required.is_empty();
+            if done {
+                break;
+            }
+            for req in required {
+                layout.share_types(req);
+            }
+        }
     }
 }

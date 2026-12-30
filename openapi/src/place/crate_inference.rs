@@ -1,6 +1,6 @@
-//! Legacy: chooses the same crates as before the generator was rewritten, by
-//! comparing names and URLs and then following references. It is kept because
-//! moving a type to another crate changes the public API.
+//! Legacy: chooses the same crates for requests as before the generator was
+//! rewritten, by comparing names and URLs and then following references. It is
+//! kept because moving a type to another crate changes the public API.
 
 use std::collections::{BTreeSet, HashMap};
 use std::fmt;
@@ -14,7 +14,7 @@ use crate::bindings::Bindings;
 use crate::component_catalog::ComponentId;
 use crate::component_graph::ComponentReferenceGraph;
 use crate::crates::{Crate, CrateConfig, ResolvedCrateConfig};
-use crate::place::component_layout::{ComponentLayout, RequestCrates};
+use crate::place::component_layout::RequestCrates;
 use crate::types::ComponentName;
 
 /// A warning emitted when a component's crate had to be auto-resolved
@@ -125,20 +125,15 @@ impl Bindings {
                 None => {
                     let name = self.api.component_name(id);
                     debug!("No package for {name}. Using path name for inference instead");
-                    crate_config.crate_for_component(id)
+                    // Deleted objects go with their originals
+                    crate_config.crate_for_component(id).or_else(|| {
+                        crate_config.crate_for_component(self.api.catalog.original_of(id)?)
+                    })
                 }
             };
             crates.insert(id, configured);
         }
         Ok(crates)
-    }
-
-    /// Decide which crate holds each component's types: the crate with its
-    /// requests, unless another crate needs them too.
-    pub(crate) fn place_components(&self, request_crates: RequestCrates) -> ComponentLayout {
-        let mut layout = ComponentLayout::from_request_crates(request_crates);
-        self.share_types_used_by_other_crates(&mut layout);
-        layout
     }
 
     /// For components with no assigned crate, use the crate that needs them most.
@@ -226,48 +221,6 @@ impl Bindings {
         let requests = &self.api.component(component).requests;
         !requests.is_empty() && requests.iter().all(|request| request.path.starts_with(&prefix))
     }
-
-    /// Move types to the shared crate until no crate has types that another needs.
-    fn share_types_used_by_other_crates(&self, layout: &mut ComponentLayout) {
-        // `event` is used by the webhook crate, where only the shared crate is not optional
-        const ALWAYS_SHARED: &[&str] = &["event"];
-
-        loop {
-            let mut required: Vec<ComponentId> = vec![];
-            for &component_id in self.api.components.keys() {
-                let name = self.api.component_name(component_id);
-                let placement = layout.placement(component_id);
-                if placement.types_crate() == Crate::SHARED {
-                    continue;
-                }
-                if ALWAYS_SHARED.contains(&name.as_ref()) {
-                    required.push(component_id);
-                    continue;
-                }
-                let my_crate = placement.request_crate();
-                let dependents = self
-                    .references
-                    .neighbors_directed(component_id, Direction::Incoming)
-                    .collect::<Vec<_>>();
-                let dependent_crates = dependents
-                    .iter()
-                    .map(|id| layout.placement(*id).types_crate())
-                    .filter(|c| *c != my_crate)
-                    .collect::<IndexSet<_>>();
-                if !dependent_crates.is_empty() {
-                    required.push(component_id);
-                }
-            }
-
-            let done = required.is_empty();
-            if done {
-                break;
-            }
-            for req in required {
-                layout.share_types(req);
-            }
-        }
-    }
 }
 
 fn crate_from_what_references_it(
@@ -320,5 +273,41 @@ fn apply_reference_rule(
         if no_new_assignments {
             break;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use crate::crates::{CrateConfig, CrateGen, CrateInfo};
+    use crate::test_spec::{TestSpec, component, id, object, reference};
+
+    #[test]
+    fn deleted_objects_go_with_their_originals() {
+        let bindings = TestSpec::new()
+            .schema("charge", object(json!({ "id": id() })))
+            .schema("deleted_charge", object(json!({ "id": id() })))
+            .request(
+                "charge",
+                "delete",
+                "delete",
+                "/v1/charges",
+                json!({}),
+                reference("deleted_charge"),
+            )
+            .bindings();
+        let krate = |name: &str, paths: &[&str], packages: &[&str]| CrateGen {
+            name: name.to_owned(),
+            paths: paths.iter().map(|&path| path.to_owned()).collect(),
+            packages: packages.iter().map(|&package| package.to_owned()).collect(),
+            description: String::new(),
+        };
+        let crates = vec![krate("shared", &[], &[]), krate("core", &["charge"], &["core"])];
+        let config = CrateConfig::new(CrateInfo { crates }).unwrap();
+
+        let crates = bindings.configured_request_crates(&config).unwrap();
+        let deleted = crates[&component(&bindings.api, "deleted_charge")];
+        assert_eq!(deleted.unwrap().base_name(&config), "core");
     }
 }

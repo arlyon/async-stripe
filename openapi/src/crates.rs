@@ -175,27 +175,6 @@ impl ResolvedCrateConfig {
             }
         }
 
-        // Deleted object variants follow the explicit assignment of their
-        // non-deleted object, preserving the existing placement rule while
-        // making the result a direct ComponentId lookup.
-        for (component, name) in catalog.iter() {
-            let Some(base_component) = catalog.original_of(component) else {
-                continue;
-            };
-            let base_name = catalog.name(base_component);
-            let Some(&base_crate) = by_component.get(&base_component) else {
-                continue;
-            };
-            if let Some(explicit) = by_component.insert(component, base_crate) {
-                ensure!(
-                    explicit == base_crate,
-                    "deleted component `{name}` is assigned to crate `{}` but its base component `{base_name}` is assigned to crate `{}`",
-                    explicit.base_name(config),
-                    base_crate.base_name(config)
-                );
-            }
-        }
-
         Ok(Self { by_component, by_package })
     }
 
@@ -257,7 +236,6 @@ mod tests {
         ComponentCatalog::from_names([
             ComponentName::new("charge".into()),
             ComponentName::new("invoice".into()),
-            ComponentName::new("deleted_charge".into()),
         ])
         .unwrap()
     }
@@ -301,15 +279,13 @@ mod tests {
     }
 
     #[test]
-    fn resolves_paths_to_component_ids_and_propagates_deleted_placement() {
+    fn resolves_paths_to_component_ids() {
         let catalog = catalog();
         let info = config(vec![krate("core", &["charge"], &["core"]), krate("shared", &[], &[])]);
         let resolved = ResolvedCrateConfig::from_catalog(&info, &catalog).unwrap();
 
         let charge = catalog.id("charge").unwrap();
-        let deleted_charge = catalog.id("deleted_charge").unwrap();
         assert_eq!(resolved.crate_for_component(charge).unwrap().base_name(&info), "core");
-        assert_eq!(resolved.crate_for_component(deleted_charge).unwrap().base_name(&info), "core");
         assert_eq!(resolved.crate_for_package("core").unwrap().base_name(&info), "core");
     }
 
