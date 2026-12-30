@@ -1,16 +1,17 @@
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
-use stripe_client_core::{PreparedRequest, RequestBuilder, SharedConfigBuilder, StripeClient};
+use stripe_client_core::{PreparedRequest, RequestBuilder};
 
 use super::*;
 
+type RecordedRequest = (String, Option<String>);
+
 struct Memory {
-    config: RequestConfig,
-    calls: Mutex<Vec<(String, Option<String>)>>,
+    calls: Arc<Mutex<Vec<RecordedRequest>>>,
 }
 
 impl Transport for Memory {
-    type Request = (String, Option<String>);
+    type Request = RecordedRequest;
     type Body = Bytes;
     type Error = StripeError;
 
@@ -35,22 +36,16 @@ impl Transport for Memory {
     }
 }
 
-impl StripeClient for Memory {
-    type Err = StripeError;
-    async fn execute(&self, input: CustomizedStripeRequest) -> Result<Bytes, Self::Err> {
-        execute(self, &self.config, input, Runtime::tokio(), "invalid strategy").await
-    }
-}
-
 #[tokio::test]
 async fn automatic_key_is_optional_and_stable() {
-    let memory = Memory {
-        config: RequestConfig::new(
-            SharedConfigBuilder::new("synthetic").request_strategy(RequestStrategy::Retry(2)),
-        )
-        .unwrap(),
-        calls: Mutex::default(),
-    };
+    let calls = Arc::new(Mutex::default());
+    let memory = crate::ClientBuilder::new("synthetic")
+        .url("https://example.invalid")
+        .transport(Memory { calls: Arc::clone(&calls) })
+        .request_strategy(RequestStrategy::Retry(2))
+        .build()
+        .unwrap();
+    assert!(!format!("{memory:?}").contains("synthetic"));
     assert!(
         RequestBuilder::new(StripeMethod::Post, "/test")
             .customize::<bool>()
@@ -58,7 +53,8 @@ async fn automatic_key_is_optional_and_stable() {
             .await
             .unwrap()
     );
-    let calls = memory.calls.lock().unwrap();
+    let calls = calls.lock().unwrap();
+    assert_eq!(calls[0].0, "https://example.invalid/v1/test");
     assert_eq!(calls.len(), 2);
     assert_eq!(calls[0], calls[1]);
     assert_eq!(calls[0].1.is_some(), cfg!(feature = "uuid"));

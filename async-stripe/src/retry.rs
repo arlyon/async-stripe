@@ -25,14 +25,14 @@ impl From<Failure<StripeError>> for StripeError {
 }
 
 pub(crate) enum Runtime {
-    #[cfg(feature = "__hyper")]
+    #[cfg(feature = "__tokio")]
     Tokio(tokio::time::Instant),
     #[cfg(feature = "async-std-surf")]
     AsyncStd(std::time::Instant),
 }
 
 impl Runtime {
-    #[cfg(feature = "__hyper")]
+    #[cfg(feature = "__tokio")]
     pub(crate) fn tokio() -> Self {
         Self::Tokio(tokio::time::Instant::now())
     }
@@ -43,7 +43,7 @@ impl Runtime {
 
     fn now(&self) -> Duration {
         match self {
-            #[cfg(feature = "__hyper")]
+            #[cfg(feature = "__tokio")]
             Self::Tokio(origin) => origin.elapsed(),
             #[cfg(feature = "async-std-surf")]
             Self::AsyncStd(origin) => origin.elapsed(),
@@ -57,7 +57,7 @@ impl Runtime {
             return;
         }
         match self {
-            #[cfg(feature = "__hyper")]
+            #[cfg(feature = "__tokio")]
             Self::Tokio(_) => tokio::time::sleep(remaining).await,
             #[cfg(feature = "async-std-surf")]
             Self::AsyncStd(_) => async_std::task::sleep(remaining).await,
@@ -79,7 +79,7 @@ impl Runtime {
         let response = match timeout {
             None => Some(exchange.await),
             Some(limit) => match self {
-                #[cfg(feature = "__hyper")]
+                #[cfg(feature = "__tokio")]
                 Self::Tokio(_) => tokio::time::timeout(limit, exchange).await.ok(),
                 #[cfg(feature = "async-std-surf")]
                 Self::AsyncStd(_) => async_std::future::timeout(limit, exchange).await.ok(),
@@ -146,10 +146,10 @@ async fn run<
     }
 }
 
-#[cfg(all(test, feature = "__hyper"))]
+#[cfg(all(test, feature = "__tokio"))]
 mod tests;
 
-#[cfg(all(test, feature = "__hyper"))]
+#[cfg(all(test, feature = "__tokio"))]
 #[tokio::test(start_paused = true)]
 async fn timeout_budget_restarts_after_backoff() {
     let count = std::cell::Cell::new(0);

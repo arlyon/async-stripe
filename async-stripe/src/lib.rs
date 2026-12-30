@@ -13,7 +13,7 @@
 //!
 //! ## Getting Started
 //!
-//! To get started, we need to create a [Client]:
+//! To get started, we need to create a `Client`:
 //!
 //! ```
 //! # #[cfg(feature = "__hyper")]
@@ -63,9 +63,17 @@
 #![deny(missing_docs, missing_debug_implementations)]
 #![forbid(unsafe_code)]
 
+#[cfg(any(feature = "__tokio", feature = "async-std-surf"))]
+mod builder;
 mod error;
-#[cfg(any(feature = "__hyper", feature = "async-std-surf"))]
+#[cfg(any(feature = "__tokio", feature = "async-std-surf"))]
 mod retry;
+#[cfg(feature = "__tokio")]
+pub use builder::ClientBuilder;
+#[cfg(feature = "__blocking")]
+pub mod blocking;
+#[cfg(feature = "__tokio")]
+pub mod transport;
 
 #[cfg(feature = "async-std-surf")]
 pub mod async_std;

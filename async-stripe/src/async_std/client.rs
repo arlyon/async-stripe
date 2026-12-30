@@ -24,8 +24,12 @@ impl Client {
         ClientBuilder::new(secret_key).build().expect("invalid secret provided")
     }
 
-    pub(crate) fn from_config(config: RequestConfig) -> Self {
-        Self { client: surf::Client::new(), config: Arc::new(config) }
+    pub(crate) fn from_config(config: RequestConfig) -> Result<Self, StripeError> {
+        let client = surf::Client::try_from(
+            surf::Config::new().set_timeout(None).set_http_keep_alive(false),
+        )
+        .map_err(|_| retry::invalid_config("surf client"))?;
+        Ok(Self { client, config: Arc::new(config) })
     }
 }
 
