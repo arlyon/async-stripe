@@ -30,6 +30,7 @@ struct RequestSpec<'a> {
     operation: &'a ResourceOperation,
     docs: Option<&'a str>,
     returned: &'a SchemaOrRef,
+    error: Option<&'a SchemaOrRef>,
     path_params: Vec<&'a Parameter>,
     query_params: Vec<&'a Parameter>,
     form: Option<&'a ObjectSchema>,
@@ -96,6 +97,7 @@ impl Reader<'_> {
             operation,
             docs: endpoint.description.as_deref(),
             returned: endpoint.ok_response().context("request has no response schema")?,
+            error: endpoint.error_response(),
             path_params,
             query_params,
             form,
@@ -110,6 +112,7 @@ impl Reader<'_> {
     ) -> anyhow::Result<Request> {
         let path = details.operation.path.trim_start_matches("/v1").to_owned();
         let returned = self.read_type(SchemaContext::default(), details.returned)?;
+        let error = details.error.map(|error| self.read_type(SchemaContext::default(), error));
         let params = self.read_params(details)?;
         let path_params = details
             .path_params
@@ -126,6 +129,7 @@ impl Reader<'_> {
             path_params,
             params,
             returned,
+            error: error.transpose()?,
         })
     }
 

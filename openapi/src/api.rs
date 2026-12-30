@@ -168,6 +168,8 @@ pub struct Request {
     /// A struct of the query or body parameters.
     pub params: Option<ItemId>,
     pub returned: Type,
+    /// What is returned if the request fails.
+    pub error: Option<Type>,
 }
 
 #[derive(Debug, Copy, Clone, Eq, PartialEq, serde::Deserialize, Hash)]

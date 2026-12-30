@@ -319,7 +319,16 @@ impl Spec {
 
 impl Operation {
     pub fn ok_response(&self) -> Option<&SchemaOrRef> {
-        Some(&self.responses.get("200")?.content.get("application/json")?.schema)
+        self.response("200")
+    }
+
+    /// What is returned if the request fails.
+    pub fn error_response(&self) -> Option<&SchemaOrRef> {
+        self.response("default")
+    }
+
+    fn response(&self, status: &str) -> Option<&SchemaOrRef> {
+        Some(&self.responses.get(status)?.content.get("application/json")?.schema)
     }
 
     /// The parameters in the request's body, if it has any.

@@ -21,7 +21,7 @@ impl TestSpec {
             "openapi": "3.0.0",
             "info": { "title": "Test", "version": "2025-01-01.test" },
             "paths": {},
-            "components": { "schemas": {} },
+            "components": { "schemas": { "error": object(json!({ "message": string() })) } },
         });
         let version = json!({ "type": "string", "enum": ["2025-01-01.test"] });
         Self(spec).component("webhook_endpoint", "core", json!({ "id": id() })).request(
@@ -58,10 +58,10 @@ impl TestSpec {
         returned: Value,
     ) -> Self {
         let mut operation = json!({
-            "responses": { "200": {
-                "description": "",
-                "content": { "application/json": { "schema": returned } },
-            } },
+            "responses": {
+                "200": { "content": { "application/json": { "schema": returned } } },
+                "default": { "content": { "application/json": { "schema": reference("error") } } },
+            },
         });
         if method == "get" {
             let params = params.as_object().unwrap().iter();

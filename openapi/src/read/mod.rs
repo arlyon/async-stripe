@@ -184,10 +184,8 @@ impl<'a> Reader<'a> {
 fn remove_unused_components(api: &mut Api) {
     let mut pending =
         api.events.iter().filter_map(|event| event.payload.item()).collect::<Vec<_>>();
-    for (component, name) in api.catalog.iter() {
-        // Every request can return `error`, but the spec does not list it as
-        // one of their responses.
-        if api.has_requests(component) || name.as_ref() == "error" {
+    for (component, _) in api.catalog.iter() {
+        if api.has_requests(component) {
             pending.push(api.component(component).model);
         }
     }
@@ -208,6 +206,7 @@ fn remove_unused_components(api: &mut Api) {
             for request in &component.requests {
                 pending.extend(request.params);
                 pending.extend(request.returned.item());
+                pending.extend(request.error.as_ref().and_then(Type::item));
                 pending.extend(request.path_params.iter().filter_map(|param| param.typ.item()));
             }
         }
@@ -341,7 +340,7 @@ mod tests {
 
     #[test]
     fn components_are_kept_if_requests_or_events_lead_to_them() {
-        let names = ["used", "nested", "in_event", "unused"];
+        let names = ["used", "nested", "in_event", "error", "unused"];
         let spec = TestSpec::new()
             .component("used", "core", json!({ "nested": reference("nested") }))
             .component("nested", "core", json!({ "a": string() }))
@@ -354,6 +353,6 @@ mod tests {
             .bindings()
             .api;
         let kept = names.map(|name| api.components.contains_key(&component(&api, name)));
-        assert_eq!(kept, [true, true, true, false]);
+        assert_eq!(kept, [true, true, true, true, false]);
     }
 }
