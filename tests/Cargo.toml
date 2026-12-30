@@ -4,6 +4,9 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 
+[dependencies]
+actix-rt = { version = "2.15", optional = true }
+
 [dev-dependencies]
 serde.workspace = true
 miniserde.workspace = true
@@ -34,7 +37,11 @@ async-stripe = { path = "../async-stripe", default-features = false, features = 
 
 # Copied from async-stripe/Cargo.toml features so that we can run with all those features too
 [features]
+isahc = ["async-stripe/isahc-blocking"]
 reqwest = ["async-stripe/reqwest-blocking"]
+ureq = ["async-stripe/ureq"]
+attohttpc = ["async-stripe/attohttpc"]
+awc = ["async-stripe/awc", "dep:actix-rt"]
 default = ["default-tls"]
 native-tls = ["default-tls"]
 default-tls = ["async-stripe/default-tls"]

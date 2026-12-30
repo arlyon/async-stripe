@@ -199,18 +199,25 @@ jobs:
       - name: Run stripe mock tests
         run: cargo test -p async-stripe-tests --no-default-features --features "${{ matrix.features }}"
 
-  reqwest:
-    name: Reqwest and transport conformance
+  transports:
+    name: HTTP transport conformance
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: ${{ env.rust_min }}
+          targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
+      - run: cargo check --locked -p async-stripe --target wasm32-unknown-unknown --no-default-features --features 'fetch uuid'
+      - run: cargo check --locked -p async-stripe --no-default-features --features isahc
+      - run: cargo test --locked -p async-stripe --no-default-features --features isahc-blocking
+      - run: cargo test --locked -p async-stripe --no-default-features --features awc
       - run: cargo check --locked -p async-stripe --no-default-features --features reqwest
       - run: cargo test --locked -p async-stripe --no-default-features --features reqwest-blocking
-      - run: cargo test --locked -p async-stripe-tests --features reqwest --test transports -- --test-threads=1
+      - run: cargo test --locked -p async-stripe --no-default-features --features attohttpc
+      - run: cargo test --locked -p async-stripe --no-default-features --features ureq
+      - run: cargo test --locked -p async-stripe-tests --features 'reqwest isahc ureq attohttpc awc' --test transports -- --test-threads=1
 
   # Examples tested separately so that we can use crates which don't match our MSRV
   examples:
