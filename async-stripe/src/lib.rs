@@ -44,10 +44,17 @@
 //!   key to Stripe as the `Idempotency-Key` header, ensuring that the request is idempotent. If the request fails, you may retry it.
 //!
 //! - [`RequestStrategy::Retry`]: Make a request to the Stripe API and, if the request fails, try it up to n
-//!   total times. The idempotency key is generated automatically and is stable across retries.
+//!   total times.
 //!
 //! - [`RequestStrategy::ExponentialBackoff`]: Make a request to the Stripe API and, if the request fails, retry
-//!   it up to n total times with exponential backoff. The idempotency key is generated automatically and is stable across retries.
+//!   it up to n total times with exponential backoff.
+//!
+//! Automatic keys for retry strategies require the optional `uuid` feature. Without it,
+//! retrying a POST after a lost response can duplicate an operation. Within one logical
+//! request the configured key and parameters are reused. POST retries stop before 24 hours;
+//! callers reusing keys across separate requests must track the original operation time.
+//! For failed responses, an explicit Stripe-Should-Retry hint overrides the status fallback,
+//! but never increases the attempt budget or changes the selected delay strategy.
 //!
 //! > Want to implement your own? If it is a common strategy, please consider opening a PR to add it to the library.
 //! > Otherwise, we are open to turning this into an open trait so that you can implement your own strategy.
@@ -57,6 +64,8 @@
 #![forbid(unsafe_code)]
 
 mod error;
+#[cfg(any(feature = "__hyper", feature = "async-std-surf"))]
+mod retry;
 
 #[cfg(feature = "async-std-surf")]
 pub mod async_std;

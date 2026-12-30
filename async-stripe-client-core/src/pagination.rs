@@ -12,14 +12,75 @@ use crate::{
     StripeBlockingClient, StripeClient, StripeMethod,
 };
 
+// Pure decisions; collection storage and parameter encoding stay in the drivers.
+enum Action<T> {
+    Yield(T),
+    Fetch,
+    End,
+}
+
+fn advance<T>(front: Option<T>, more: bool) -> Action<T> {
+    match front {
+        Some(item) => Action::Yield(item),
+        None if more => Action::Fetch,
+        None => Action::End,
+    }
+}
+
+fn continuation<C>(more: bool, candidate: Option<C>, repeated: bool) -> Option<C> {
+    if !more || repeated { None } else { candidate }
+}
+
+fn list_edge<T>(backward: bool, first: Option<T>, last: Option<T>) -> Option<T> {
+    if backward { first } else { last }
+}
+
+#[test]
+fn progress_and_order() {
+    for more in [false, true] {
+        assert!(matches!(advance(Some(7), more), Action::Yield(7)));
+        assert_eq!(matches!(advance::<u8>(None, more), Action::Fetch), more);
+        for repeated in [false, true] {
+            assert_eq!(continuation(more, Some(7), repeated), (more && !repeated).then_some(7));
+            assert_eq!(continuation::<u8>(more, None, repeated), None);
+        }
+    }
+    assert_eq!(list_edge(true, Some(1), Some(2)), Some(1));
+    assert_eq!(list_edge(false, Some(1), Some(2)), Some(2));
+    for candidate in [None, Some(""), Some("old"), Some("new")] {
+        let mut pages = ListPaginator::new_search_list(
+            "/customers/search",
+            serde_json::json!({"page":"old", "query":"keep"}),
+        );
+        let mut page = SearchList::<String> {
+            url: String::new(),
+            has_more: true,
+            data: Vec::new(),
+            next_page: candidate.map(str::to_owned),
+            total_count: None,
+        };
+        pages.advance(&page);
+        let more = candidate == Some("new");
+        assert_eq!(pages.path.is_some(), more);
+        assert_eq!(pages.params["query"], "keep");
+        assert_eq!(pages.params["page"], if more { "new" } else { "old" });
+        if more {
+            page.next_page = Some("old".into());
+            pages.advance(&page);
+            assert!(pages.path.is_none());
+            assert_eq!(pages.params["page"], "new");
+        }
+    }
+}
+
 /// Internal adapter for list and search responses.
 #[doc(hidden)]
 pub trait PaginableList: Deserialize {
     /// Underlying single element type, e.g. `Account`.
     type Data;
 
-    /// Borrow the continuation without consuming the page returned to the caller.
-    fn next_cursor(&self, params: &Value) -> Option<(&'static str, &str)>;
+    /// Borrow the cursor key, candidate and continuation flag without consuming the page.
+    fn cursor(&self, params: &Value) -> (&'static str, Option<&str>, bool);
 
     /// Consume the items in response order.
     fn into_data(self) -> Vec<Self::Data>;
@@ -32,16 +93,12 @@ where
 {
     type Data = T;
 
-    fn next_cursor(&self, params: &Value) -> Option<(&'static str, &str)> {
-        if !self.has_more {
-            return None;
-        }
-        let (key, item) = if params["ending_before"].is_string() {
-            ("ending_before", self.data.first()?)
-        } else {
-            ("starting_after", self.data.last()?)
-        };
-        Some((key, item.id().as_cursor_opt()?))
+    fn cursor(&self, params: &Value) -> (&'static str, Option<&str>, bool) {
+        let backward = params["ending_before"].is_string();
+        let key = if backward { "ending_before" } else { "starting_after" };
+        let token = list_edge(backward, self.data.first(), self.data.last())
+            .and_then(|item| item.id().as_cursor_opt());
+        (key, token, self.has_more)
     }
 
     fn into_data(self) -> Vec<T> {
@@ -55,11 +112,8 @@ where
 {
     type Data = T;
 
-    fn next_cursor(&self, _: &Value) -> Option<(&'static str, &str)> {
-        if !self.has_more {
-            return None;
-        }
-        Some(("page", self.next_page.as_deref()?))
+    fn cursor(&self, _: &Value) -> (&'static str, Option<&str>, bool) {
+        ("page", self.next_page.as_deref(), self.has_more)
     }
 
     fn into_data(self) -> Vec<T> {
@@ -202,18 +256,16 @@ impl<T: Sync + Send + 'static + PaginableList> ListPaginator<T> {
     // Advance only after a successful response. A failed or cancelled fetch can be retried
     // without skipping the page. Keep the original path and every non-cursor parameter.
     fn advance(&mut self, page: &T) {
-        if let Some((key, token)) = page.next_cursor(&self.params)
-            && !token.is_empty()
-        {
-            if let Some(previous) = self.params[key].as_str() {
-                self.seen.insert(previous.to_owned());
-            }
-            if !self.seen.contains(token) {
-                self.params[key] = Value::String(token.to_owned());
-                return;
-            }
+        let (key, token, more) = page.cursor(&self.params);
+        let token = token.filter(|value| !value.is_empty());
+        if let Some(previous) = self.params[key].as_str() {
+            self.seen.insert(previous.to_owned());
         }
-        self.path = None;
+        let repeated = token.is_some_and(|value| self.seen.contains(value));
+        match continuation(more, token, repeated) {
+            Some(value) => self.params[key] = Value::String(value.to_owned()),
+            None => self.path = None,
+        }
     }
 
     /// Consume one page, or return `None` when exhausted. An empty search page may
@@ -274,13 +326,16 @@ impl<T: Sync + Send + 'static + PaginableList> ListPaginator<T> {
             (self, client.clone(), VecDeque::new()),
             |(mut pages, client, mut items)| async move {
                 loop {
-                    if let Some(item) = items.pop_front() {
-                        return Ok(Some((item, (pages, client, items))));
+                    match advance(items.pop_front(), pages.path.is_some()) {
+                        Action::Yield(item) => return Ok(Some((item, (pages, client, items)))),
+                        Action::End => return Ok(None),
+                        Action::Fetch => {
+                            let Some(page) = pages.next_page(&client).await? else {
+                                return Ok(None);
+                            };
+                            items = page.into_data().into();
+                        }
                     }
-                    let Some(page) = pages.next_page(&client).await? else {
-                        return Ok(None);
-                    };
-                    items = page.into_data().into();
                 }
             },
         ))
