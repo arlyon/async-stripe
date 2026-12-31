@@ -294,11 +294,7 @@ impl std::str::FromStr for DisputeEnhancedEligibilityTypes {
             "visa_compelling_evidence_3" => Ok(VisaCompellingEvidence3),
             "visa_compliance" => Ok(VisaCompliance),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "DisputeEnhancedEligibilityTypes"
-                );
+                stripe_types::warn_unknown_enum_value(v, "DisputeEnhancedEligibilityTypes");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -407,7 +403,7 @@ impl std::str::FromStr for DisputeStatus {
             "warning_under_review" => Ok(WarningUnderReview),
             "won" => Ok(Won),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "DisputeStatus");
+                stripe_types::warn_unknown_enum_value(v, "DisputeStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -507,11 +503,7 @@ impl std::str::FromStr for DisputeIntendedSubmissionMethod {
             "prefer_smart_disputes" => Ok(PreferSmartDisputes),
             "smart_disputes" => Ok(SmartDisputes),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "DisputeIntendedSubmissionMethod"
-                );
+                stripe_types::warn_unknown_enum_value(v, "DisputeIntendedSubmissionMethod");
                 Ok(Unknown(v.to_owned()))
             }
         }

@@ -183,11 +183,7 @@ impl std::str::FromStr for IssuingPhysicalBundleStatus {
             "inactive" => Ok(Inactive),
             "review" => Ok(Review),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "IssuingPhysicalBundleStatus"
-                );
+                stripe_types::warn_unknown_enum_value(v, "IssuingPhysicalBundleStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -269,7 +265,7 @@ impl std::str::FromStr for IssuingPhysicalBundleType {
             "custom" => Ok(Custom),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "IssuingPhysicalBundleType");
+                stripe_types::warn_unknown_enum_value(v, "IssuingPhysicalBundleType");
                 Ok(Unknown(v.to_owned()))
             }
         }

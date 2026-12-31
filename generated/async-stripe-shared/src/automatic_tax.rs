@@ -157,7 +157,7 @@ impl std::str::FromStr for AutomaticTaxDisabledReason {
             "finalization_requires_location_inputs" => Ok(FinalizationRequiresLocationInputs),
             "finalization_system_error" => Ok(FinalizationSystemError),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "AutomaticTaxDisabledReason");
+                stripe_types::warn_unknown_enum_value(v, "AutomaticTaxDisabledReason");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -244,7 +244,7 @@ impl std::str::FromStr for AutomaticTaxStatus {
             "failed" => Ok(Failed),
             "requires_location_inputs" => Ok(RequiresLocationInputs),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "AutomaticTaxStatus");
+                stripe_types::warn_unknown_enum_value(v, "AutomaticTaxStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

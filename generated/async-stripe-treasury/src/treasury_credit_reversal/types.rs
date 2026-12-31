@@ -247,11 +247,7 @@ impl std::str::FromStr for TreasuryCreditReversalNetwork {
             "ach" => Ok(Ach),
             "stripe" => Ok(Stripe),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "TreasuryCreditReversalNetwork"
-                );
+                stripe_types::warn_unknown_enum_value(v, "TreasuryCreditReversalNetwork");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -348,11 +344,7 @@ impl std::str::FromStr for TreasuryCreditReversalStatus {
             "posted" => Ok(Posted),
             "processing" => Ok(Processing),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "TreasuryCreditReversalStatus"
-                );
+                stripe_types::warn_unknown_enum_value(v, "TreasuryCreditReversalStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

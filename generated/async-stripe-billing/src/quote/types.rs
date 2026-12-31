@@ -438,7 +438,7 @@ impl std::str::FromStr for QuoteCollectionMethod {
             "charge_automatically" => Ok(ChargeAutomatically),
             "send_invoice" => Ok(SendInvoice),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "QuoteCollectionMethod");
+                stripe_types::warn_unknown_enum_value(v, "QuoteCollectionMethod");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -526,7 +526,7 @@ impl std::str::FromStr for QuoteStatus {
             "draft" => Ok(Draft),
             "open" => Ok(Open),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "QuoteStatus");
+                stripe_types::warn_unknown_enum_value(v, "QuoteStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

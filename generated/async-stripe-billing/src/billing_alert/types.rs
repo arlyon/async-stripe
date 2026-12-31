@@ -181,7 +181,7 @@ impl std::str::FromStr for BillingAlertStatus {
             "archived" => Ok(Archived),
             "inactive" => Ok(Inactive),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "BillingAlertStatus");
+                stripe_types::warn_unknown_enum_value(v, "BillingAlertStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -272,7 +272,7 @@ impl std::str::FromStr for BillingAlertAlertType {
         match s {
             "usage_threshold" => Ok(UsageThreshold),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "BillingAlertAlertType");
+                stripe_types::warn_unknown_enum_value(v, "BillingAlertAlertType");
                 Ok(Unknown(v.to_owned()))
             }
         }

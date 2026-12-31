@@ -171,7 +171,7 @@ impl ObjectWriter<'_> {
             let unknown_variant = if self.use_underscore_unknown { "_Unknown" } else { "Unknown" };
             let _ = writeln!(
                 from_str_body,
-                r#"v => {{ tracing::warn!("Unknown value '{{}}' for enum '{{}}'", v, "{enum_name}"); Ok({unknown_variant}(v.to_owned())) }}"#
+                r#"v => {{ stripe_types::warn_unknown_enum_value(v, "{enum_name}"); Ok({unknown_variant}(v.to_owned())) }}"#
             );
             "std::convert::Infallible"
         } else {

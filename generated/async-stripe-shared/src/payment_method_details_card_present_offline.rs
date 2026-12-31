@@ -130,10 +130,9 @@ impl std::str::FromStr for PaymentMethodDetailsCardPresentOfflineType {
         match s {
             "deferred" => Ok(Deferred),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentMethodDetailsCardPresentOfflineType"
+                    "PaymentMethodDetailsCardPresentOfflineType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

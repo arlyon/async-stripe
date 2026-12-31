@@ -226,10 +226,9 @@ impl std::str::FromStr for SetupAttemptPaymentMethodDetailsIdealBank {
             "van_lanschot" => Ok(VanLanschot),
             "yoursafe" => Ok(Yoursafe),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SetupAttemptPaymentMethodDetailsIdealBank"
+                    "SetupAttemptPaymentMethodDetailsIdealBank",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -373,10 +372,9 @@ impl std::str::FromStr for SetupAttemptPaymentMethodDetailsIdealBic {
             "SNSBNL2A" => Ok(Snsbnl2a),
             "TRIONL2U" => Ok(Trionl2u),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SetupAttemptPaymentMethodDetailsIdealBic"
+                    "SetupAttemptPaymentMethodDetailsIdealBic",
                 );
                 Ok(Unknown(v.to_owned()))
             }

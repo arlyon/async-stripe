@@ -137,11 +137,7 @@ impl std::str::FromStr for PlatformEarningFeeSourceType {
             "charge" => Ok(Charge),
             "payout" => Ok(Payout),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PlatformEarningFeeSourceType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PlatformEarningFeeSourceType");
                 Ok(Unknown(v.to_owned()))
             }
         }

@@ -177,10 +177,9 @@ impl std::str::FromStr for PaymentIntentPaymentMethodOptionsMandateOptionsPaytoA
             "fixed" => Ok(Fixed),
             "maximum" => Ok(Maximum),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentIntentPaymentMethodOptionsMandateOptionsPaytoAmountType"
+                    "PaymentIntentPaymentMethodOptionsMandateOptionsPaytoAmountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -293,10 +292,9 @@ impl std::str::FromStr for PaymentIntentPaymentMethodOptionsMandateOptionsPaytoP
             "semi_annual" => Ok(SemiAnnual),
             "weekly" => Ok(Weekly),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentIntentPaymentMethodOptionsMandateOptionsPaytoPaymentSchedule"
+                    "PaymentIntentPaymentMethodOptionsMandateOptionsPaytoPaymentSchedule",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -422,10 +420,9 @@ impl std::str::FromStr for PaymentIntentPaymentMethodOptionsMandateOptionsPaytoP
             "tax" => Ok(Tax),
             "utility" => Ok(Utility),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentIntentPaymentMethodOptionsMandateOptionsPaytoPurpose"
+                    "PaymentIntentPaymentMethodOptionsMandateOptionsPaytoPurpose",
                 );
                 Ok(Unknown(v.to_owned()))
             }

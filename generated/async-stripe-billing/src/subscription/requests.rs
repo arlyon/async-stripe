@@ -103,10 +103,9 @@ impl std::str::FromStr for CancelSubscriptionCancellationDetailsFeedback {
             "too_expensive" => Ok(TooExpensive),
             "unused" => Ok(Unused),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CancelSubscriptionCancellationDetailsFeedback"
+                    "CancelSubscriptionCancellationDetailsFeedback",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -425,7 +424,7 @@ impl std::str::FromStr for ListSubscriptionStatus {
             "trialing" => Ok(Trialing),
             "unpaid" => Ok(Unpaid),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ListSubscriptionStatus");
+                stripe_types::warn_unknown_enum_value(v, "ListSubscriptionStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1049,10 +1048,9 @@ impl std::str::FromStr for CreateSubscriptionAddInvoiceItemsPeriodEndType {
             "min_item_period_end" => Ok(MinItemPeriodEnd),
             "timestamp" => Ok(Timestamp),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionAddInvoiceItemsPeriodEndType"
+                    "CreateSubscriptionAddInvoiceItemsPeriodEndType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1149,10 +1147,9 @@ impl std::str::FromStr for CreateSubscriptionAddInvoiceItemsPeriodStartType {
             "now" => Ok(Now),
             "timestamp" => Ok(Timestamp),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionAddInvoiceItemsPeriodStartType"
+                    "CreateSubscriptionAddInvoiceItemsPeriodStartType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1270,10 +1267,9 @@ impl std::str::FromStr for CreateSubscriptionAddInvoiceItemsPriceDataTaxBehavior
             "inclusive" => Ok(Inclusive),
             "unspecified" => Ok(Unspecified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionAddInvoiceItemsPriceDataTaxBehavior"
+                    "CreateSubscriptionAddInvoiceItemsPriceDataTaxBehavior",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1392,10 +1388,9 @@ impl std::str::FromStr for CreateSubscriptionAutomaticTaxLiabilityType {
             "account" => Ok(Account),
             "self" => Ok(Self_),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionAutomaticTaxLiabilityType"
+                    "CreateSubscriptionAutomaticTaxLiabilityType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1552,10 +1547,9 @@ impl std::str::FromStr for CreateSubscriptionBillingModeFlexibleProrationDiscoun
             "included" => Ok(Included),
             "itemized" => Ok(Itemized),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionBillingModeFlexibleProrationDiscounts"
+                    "CreateSubscriptionBillingModeFlexibleProrationDiscounts",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1626,11 +1620,7 @@ impl std::str::FromStr for CreateSubscriptionBillingModeType {
             "classic" => Ok(Classic),
             "flexible" => Ok(Flexible),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreateSubscriptionBillingModeType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreateSubscriptionBillingModeType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1748,10 +1738,9 @@ impl std::str::FromStr for CreateSubscriptionBillingSchedulesAppliesToType {
         match s {
             "price" => Ok(Price),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionBillingSchedulesAppliesToType"
+                    "CreateSubscriptionBillingSchedulesAppliesToType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1879,10 +1868,9 @@ impl std::str::FromStr for CreateSubscriptionBillingSchedulesBillUntilDurationIn
             "week" => Ok(Week),
             "year" => Ok(Year),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionBillingSchedulesBillUntilDurationInterval"
+                    "CreateSubscriptionBillingSchedulesBillUntilDurationInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1952,10 +1940,9 @@ impl std::str::FromStr for CreateSubscriptionBillingSchedulesBillUntilType {
             "duration" => Ok(Duration),
             "timestamp" => Ok(Timestamp),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionBillingSchedulesBillUntilType"
+                    "CreateSubscriptionBillingSchedulesBillUntilType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2114,10 +2101,9 @@ impl std::str::FromStr for CreateSubscriptionInvoiceSettingsIssuerType {
             "account" => Ok(Account),
             "self" => Ok(Self_),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionInvoiceSettingsIssuerType"
+                    "CreateSubscriptionInvoiceSettingsIssuerType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2330,10 +2316,9 @@ impl std::str::FromStr for CreateSubscriptionItemsPriceDataRecurringInterval {
             "week" => Ok(Week),
             "year" => Ok(Year),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionItemsPriceDataRecurringInterval"
+                    "CreateSubscriptionItemsPriceDataRecurringInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2409,10 +2394,9 @@ impl std::str::FromStr for CreateSubscriptionItemsPriceDataTaxBehavior {
             "inclusive" => Ok(Inclusive),
             "unspecified" => Ok(Unspecified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionItemsPriceDataTaxBehavior"
+                    "CreateSubscriptionItemsPriceDataTaxBehavior",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2489,11 +2473,7 @@ impl std::str::FromStr for CreateSubscriptionPaymentBehavior {
             "error_if_incomplete" => Ok(ErrorIfIncomplete),
             "pending_if_incomplete" => Ok(PendingIfIncomplete),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreateSubscriptionPaymentBehavior"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreateSubscriptionPaymentBehavior");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -2741,10 +2721,9 @@ impl std::str::FromStr
             "business" => Ok(Business),
             "personal" => Ok(Personal),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionPaymentSettingsPaymentMethodOptionsAcssDebitMandateOptionsTransactionType"
+                    "CreateSubscriptionPaymentSettingsPaymentMethodOptionsAcssDebitMandateOptionsTransactionType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2828,10 +2807,9 @@ impl std::str::FromStr
             "instant" => Ok(Instant),
             "microdeposits" => Ok(Microdeposits),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionPaymentSettingsPaymentMethodOptionsAcssDebitVerificationMethod"
+                    "CreateSubscriptionPaymentSettingsPaymentMethodOptionsAcssDebitVerificationMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2948,10 +2926,9 @@ impl std::str::FromStr
             "fr" => Ok(Fr),
             "nl" => Ok(Nl),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionPaymentSettingsPaymentMethodOptionsBancontactPreferredLanguage"
+                    "CreateSubscriptionPaymentSettingsPaymentMethodOptionsBancontactPreferredLanguage",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3144,10 +3121,9 @@ impl std::str::FromStr
             "se_pno" => Ok(SePno),
             "uk_crn" => Ok(UkCrn),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionPaymentSettingsPaymentMethodOptionsBillieCompanyDetailsRegistrationType"
+                    "CreateSubscriptionPaymentSettingsPaymentMethodOptionsBillieCompanyDetailsRegistrationType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3303,10 +3279,9 @@ impl std::str::FromStr
             "fixed" => Ok(Fixed),
             "maximum" => Ok(Maximum),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionPaymentSettingsPaymentMethodOptionsCardMandateOptionsAmountType"
+                    "CreateSubscriptionPaymentSettingsPaymentMethodOptionsCardMandateOptionsAmountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3424,10 +3399,9 @@ impl std::str::FromStr for CreateSubscriptionPaymentSettingsPaymentMethodOptions
             "unknown" => Ok(Unknown),
             "visa" => Ok(Visa),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionPaymentSettingsPaymentMethodOptionsCardNetwork"
+                    "CreateSubscriptionPaymentSettingsPaymentMethodOptionsCardNetwork",
                 );
                 Ok(_Unknown(v.to_owned()))
             }
@@ -3506,10 +3480,9 @@ impl std::str::FromStr
             "automatic" => Ok(Automatic),
             "challenge" => Ok(Challenge),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionPaymentSettingsPaymentMethodOptionsCardRequestThreeDSecure"
+                    "CreateSubscriptionPaymentSettingsPaymentMethodOptionsCardRequestThreeDSecure",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3678,10 +3651,9 @@ impl std::str::FromStr
             "tax" => Ok(Tax),
             "utility" => Ok(Utility),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionPaymentSettingsPaymentMethodOptionsPaytoMandateOptionsPurpose"
+                    "CreateSubscriptionPaymentSettingsPaymentMethodOptionsPaytoMandateOptionsPurpose",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3837,10 +3809,9 @@ impl std::str::FromStr
             "always" => Ok(Always),
             "never" => Ok(Never),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionPaymentSettingsPaymentMethodOptionsPixMandateOptionsAmountIncludesIof"
+                    "CreateSubscriptionPaymentSettingsPaymentMethodOptionsPixMandateOptionsAmountIncludesIof",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3934,10 +3905,9 @@ impl std::str::FromStr
             "weekly" => Ok(Weekly),
             "yearly" => Ok(Yearly),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionPaymentSettingsPaymentMethodOptionsPixMandateOptionsPaymentSchedule"
+                    "CreateSubscriptionPaymentSettingsPaymentMethodOptionsPixMandateOptionsPaymentSchedule",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4088,10 +4058,9 @@ impl std::str::FromStr
             "fixed" => Ok(Fixed),
             "maximum" => Ok(Maximum),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionPaymentSettingsPaymentMethodOptionsUpiMandateOptionsAmountType"
+                    "CreateSubscriptionPaymentSettingsPaymentMethodOptionsUpiMandateOptionsAmountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4273,7 +4242,7 @@ impl std::str::FromStr for CreateSubscriptionPaymentSettingsPaymentMethodOptions
         match s {
     "checking" => Ok(Checking),
 "savings" => Ok(Savings),
-v => { tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreateSubscriptionPaymentSettingsPaymentMethodOptionsUsBankAccountFinancialConnectionsFiltersAccountSubcategories"); Ok(Unknown(v.to_owned())) }
+v => { stripe_types::warn_unknown_enum_value(v, "CreateSubscriptionPaymentSettingsPaymentMethodOptionsUsBankAccountFinancialConnectionsFiltersAccountSubcategories"); Ok(Unknown(v.to_owned())) }
 
         }
     }
@@ -4346,7 +4315,7 @@ impl std::str::FromStr for CreateSubscriptionPaymentSettingsPaymentMethodOptions
 "ownership" => Ok(Ownership),
 "payment_method" => Ok(PaymentMethod),
 "transactions" => Ok(Transactions),
-v => { tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreateSubscriptionPaymentSettingsPaymentMethodOptionsUsBankAccountFinancialConnectionsPermissions"); Ok(Unknown(v.to_owned())) }
+v => { stripe_types::warn_unknown_enum_value(v, "CreateSubscriptionPaymentSettingsPaymentMethodOptionsUsBankAccountFinancialConnectionsPermissions"); Ok(Unknown(v.to_owned())) }
 
         }
     }
@@ -4415,7 +4384,7 @@ impl std::str::FromStr for CreateSubscriptionPaymentSettingsPaymentMethodOptions
     "balances" => Ok(Balances),
 "ownership" => Ok(Ownership),
 "transactions" => Ok(Transactions),
-v => { tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreateSubscriptionPaymentSettingsPaymentMethodOptionsUsBankAccountFinancialConnectionsPrefetch"); Ok(Unknown(v.to_owned())) }
+v => { stripe_types::warn_unknown_enum_value(v, "CreateSubscriptionPaymentSettingsPaymentMethodOptionsUsBankAccountFinancialConnectionsPrefetch"); Ok(Unknown(v.to_owned())) }
 
         }
     }
@@ -4484,10 +4453,9 @@ impl std::str::FromStr
             "instant" => Ok(Instant),
             "microdeposits" => Ok(Microdeposits),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionPaymentSettingsPaymentMethodOptionsUsBankAccountVerificationMethod"
+                    "CreateSubscriptionPaymentSettingsPaymentMethodOptionsUsBankAccountVerificationMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4719,10 +4687,9 @@ impl std::str::FromStr for CreateSubscriptionPaymentSettingsPaymentMethodTypes {
             "us_bank_account" => Ok(UsBankAccount),
             "wechat_pay" => Ok(WechatPay),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionPaymentSettingsPaymentMethodTypes"
+                    "CreateSubscriptionPaymentSettingsPaymentMethodTypes",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4793,10 +4760,9 @@ impl std::str::FromStr for CreateSubscriptionPaymentSettingsSaveDefaultPaymentMe
             "off" => Ok(Off),
             "on_subscription" => Ok(OnSubscription),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionPaymentSettingsSaveDefaultPaymentMethod"
+                    "CreateSubscriptionPaymentSettingsSaveDefaultPaymentMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4897,10 +4863,9 @@ impl std::str::FromStr for CreateSubscriptionPendingInvoiceItemIntervalInterval 
             "week" => Ok(Week),
             "year" => Ok(Year),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionPendingInvoiceItemIntervalInterval"
+                    "CreateSubscriptionPendingInvoiceItemIntervalInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4974,11 +4939,7 @@ impl std::str::FromStr for CreateSubscriptionProrationBehavior {
             "create_prorations" => Ok(CreateProrations),
             "none" => Ok(None),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreateSubscriptionProrationBehavior"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreateSubscriptionProrationBehavior");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -5116,10 +5077,9 @@ impl std::str::FromStr for CreateSubscriptionTrialSettingsEndBehaviorBillingCycl
             "now" => Ok(Now),
             "unchanged" => Ok(Unchanged),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionTrialSettingsEndBehaviorBillingCycleAnchor"
+                    "CreateSubscriptionTrialSettingsEndBehaviorBillingCycleAnchor",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5192,10 +5152,9 @@ impl std::str::FromStr for CreateSubscriptionTrialSettingsEndBehaviorMissingPaym
             "create_invoice" => Ok(CreateInvoice),
             "pause" => Ok(Pause),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSubscriptionTrialSettingsEndBehaviorMissingPaymentMethod"
+                    "CreateSubscriptionTrialSettingsEndBehaviorMissingPaymentMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5660,10 +5619,9 @@ impl std::str::FromStr for MigrateSubscriptionBillingModeFlexibleProrationDiscou
             "included" => Ok(Included),
             "itemized" => Ok(Itemized),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "MigrateSubscriptionBillingModeFlexibleProrationDiscounts"
+                    "MigrateSubscriptionBillingModeFlexibleProrationDiscounts",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5730,11 +5688,7 @@ impl std::str::FromStr for MigrateSubscriptionBillingModeType {
         match s {
             "flexible" => Ok(Flexible),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "MigrateSubscriptionBillingModeType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "MigrateSubscriptionBillingModeType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -5933,10 +5887,9 @@ impl std::str::FromStr for PauseSubscriptionBillForOutstandingUsageThroughType {
             "none" => Ok(None),
             "now" => Ok(Now),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PauseSubscriptionBillForOutstandingUsageThroughType"
+                    "PauseSubscriptionBillForOutstandingUsageThroughType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6029,10 +5982,9 @@ impl std::str::FromStr for PauseSubscriptionBillForUnusedTimeFromType {
             "none" => Ok(None),
             "now" => Ok(Now),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PauseSubscriptionBillForUnusedTimeFromType"
+                    "PauseSubscriptionBillForUnusedTimeFromType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6102,11 +6054,7 @@ impl std::str::FromStr for PauseSubscriptionInvoicingBehavior {
             "invoice" => Ok(Invoice),
             "pending_invoice_item" => Ok(PendingInvoiceItem),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PauseSubscriptionInvoicingBehavior"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PauseSubscriptionInvoicingBehavior");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -6171,7 +6119,7 @@ impl std::str::FromStr for PauseSubscriptionType {
         match s {
             "subscription" => Ok(Subscription),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "PauseSubscriptionType");
+                stripe_types::warn_unknown_enum_value(v, "PauseSubscriptionType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -6367,10 +6315,9 @@ impl std::str::FromStr for ResumeSubscriptionBillingCycleAnchorType {
             "now" => Ok(Now),
             "unchanged" => Ok(Unchanged),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ResumeSubscriptionBillingCycleAnchorType"
+                    "ResumeSubscriptionBillingCycleAnchorType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6440,11 +6387,7 @@ impl std::str::FromStr for ResumeSubscriptionPaymentBehavior {
             "resume_on_payment_attempt" => Ok(ResumeOnPaymentAttempt),
             "resume_on_payment_success" => Ok(ResumeOnPaymentSuccess),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "ResumeSubscriptionPaymentBehavior"
-                );
+                stripe_types::warn_unknown_enum_value(v, "ResumeSubscriptionPaymentBehavior");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -6517,11 +6460,7 @@ impl std::str::FromStr for ResumeSubscriptionProrationBehavior {
             "create_prorations" => Ok(CreateProrations),
             "none" => Ok(None),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "ResumeSubscriptionProrationBehavior"
-                );
+                stripe_types::warn_unknown_enum_value(v, "ResumeSubscriptionProrationBehavior");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -6907,10 +6846,9 @@ impl std::str::FromStr for UpdateSubscriptionAddInvoiceItemsPeriodEndType {
             "min_item_period_end" => Ok(MinItemPeriodEnd),
             "timestamp" => Ok(Timestamp),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionAddInvoiceItemsPeriodEndType"
+                    "UpdateSubscriptionAddInvoiceItemsPeriodEndType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7007,10 +6945,9 @@ impl std::str::FromStr for UpdateSubscriptionAddInvoiceItemsPeriodStartType {
             "now" => Ok(Now),
             "timestamp" => Ok(Timestamp),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionAddInvoiceItemsPeriodStartType"
+                    "UpdateSubscriptionAddInvoiceItemsPeriodStartType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7128,10 +7065,9 @@ impl std::str::FromStr for UpdateSubscriptionAddInvoiceItemsPriceDataTaxBehavior
             "inclusive" => Ok(Inclusive),
             "unspecified" => Ok(Unspecified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionAddInvoiceItemsPriceDataTaxBehavior"
+                    "UpdateSubscriptionAddInvoiceItemsPriceDataTaxBehavior",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7251,10 +7187,9 @@ impl std::str::FromStr for UpdateSubscriptionAutomaticTaxLiabilityType {
             "account" => Ok(Account),
             "self" => Ok(Self_),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionAutomaticTaxLiabilityType"
+                    "UpdateSubscriptionAutomaticTaxLiabilityType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7346,10 +7281,9 @@ impl std::str::FromStr for UpdateSubscriptionBillingCycleAnchorType {
             "now" => Ok(Now),
             "unchanged" => Ok(Unchanged),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionBillingCycleAnchorType"
+                    "UpdateSubscriptionBillingCycleAnchorType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7474,10 +7408,9 @@ impl std::str::FromStr for UpdateSubscriptionBillingSchedulesAppliesToType {
         match s {
             "price" => Ok(Price),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionBillingSchedulesAppliesToType"
+                    "UpdateSubscriptionBillingSchedulesAppliesToType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7605,10 +7538,9 @@ impl std::str::FromStr for UpdateSubscriptionBillingSchedulesBillUntilDurationIn
             "week" => Ok(Week),
             "year" => Ok(Year),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionBillingSchedulesBillUntilDurationInterval"
+                    "UpdateSubscriptionBillingSchedulesBillUntilDurationInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7678,10 +7610,9 @@ impl std::str::FromStr for UpdateSubscriptionBillingSchedulesBillUntilType {
             "duration" => Ok(Duration),
             "timestamp" => Ok(Timestamp),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionBillingSchedulesBillUntilType"
+                    "UpdateSubscriptionBillingSchedulesBillUntilType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7820,10 +7751,9 @@ impl std::str::FromStr for UpdateSubscriptionCancellationDetailsFeedback {
             "too_expensive" => Ok(TooExpensive),
             "unused" => Ok(Unused),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionCancellationDetailsFeedback"
+                    "UpdateSubscriptionCancellationDetailsFeedback",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7962,10 +7892,9 @@ impl std::str::FromStr for UpdateSubscriptionInvoiceSettingsIssuerType {
             "account" => Ok(Account),
             "self" => Ok(Self_),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionInvoiceSettingsIssuerType"
+                    "UpdateSubscriptionInvoiceSettingsIssuerType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8201,10 +8130,9 @@ impl std::str::FromStr for UpdateSubscriptionItemsPriceDataRecurringInterval {
             "week" => Ok(Week),
             "year" => Ok(Year),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionItemsPriceDataRecurringInterval"
+                    "UpdateSubscriptionItemsPriceDataRecurringInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8280,10 +8208,9 @@ impl std::str::FromStr for UpdateSubscriptionItemsPriceDataTaxBehavior {
             "inclusive" => Ok(Inclusive),
             "unspecified" => Ok(Unspecified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionItemsPriceDataTaxBehavior"
+                    "UpdateSubscriptionItemsPriceDataTaxBehavior",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8380,10 +8307,9 @@ impl std::str::FromStr for UpdateSubscriptionPauseCollectionBehavior {
             "mark_uncollectible" => Ok(MarkUncollectible),
             "void" => Ok(Void),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionPauseCollectionBehavior"
+                    "UpdateSubscriptionPauseCollectionBehavior",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8459,11 +8385,7 @@ impl std::str::FromStr for UpdateSubscriptionPaymentBehavior {
             "error_if_incomplete" => Ok(ErrorIfIncomplete),
             "pending_if_incomplete" => Ok(PendingIfIncomplete),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "UpdateSubscriptionPaymentBehavior"
-                );
+                stripe_types::warn_unknown_enum_value(v, "UpdateSubscriptionPaymentBehavior");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -8711,10 +8633,9 @@ impl std::str::FromStr
             "business" => Ok(Business),
             "personal" => Ok(Personal),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsAcssDebitMandateOptionsTransactionType"
+                    "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsAcssDebitMandateOptionsTransactionType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8798,10 +8719,9 @@ impl std::str::FromStr
             "instant" => Ok(Instant),
             "microdeposits" => Ok(Microdeposits),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsAcssDebitVerificationMethod"
+                    "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsAcssDebitVerificationMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8918,10 +8838,9 @@ impl std::str::FromStr
             "fr" => Ok(Fr),
             "nl" => Ok(Nl),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsBancontactPreferredLanguage"
+                    "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsBancontactPreferredLanguage",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9114,10 +9033,9 @@ impl std::str::FromStr
             "se_pno" => Ok(SePno),
             "uk_crn" => Ok(UkCrn),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsBillieCompanyDetailsRegistrationType"
+                    "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsBillieCompanyDetailsRegistrationType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9273,10 +9191,9 @@ impl std::str::FromStr
             "fixed" => Ok(Fixed),
             "maximum" => Ok(Maximum),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsCardMandateOptionsAmountType"
+                    "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsCardMandateOptionsAmountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9394,10 +9311,9 @@ impl std::str::FromStr for UpdateSubscriptionPaymentSettingsPaymentMethodOptions
             "unknown" => Ok(Unknown),
             "visa" => Ok(Visa),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsCardNetwork"
+                    "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsCardNetwork",
                 );
                 Ok(_Unknown(v.to_owned()))
             }
@@ -9476,10 +9392,9 @@ impl std::str::FromStr
             "automatic" => Ok(Automatic),
             "challenge" => Ok(Challenge),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsCardRequestThreeDSecure"
+                    "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsCardRequestThreeDSecure",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9648,10 +9563,9 @@ impl std::str::FromStr
             "tax" => Ok(Tax),
             "utility" => Ok(Utility),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsPaytoMandateOptionsPurpose"
+                    "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsPaytoMandateOptionsPurpose",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9807,10 +9721,9 @@ impl std::str::FromStr
             "always" => Ok(Always),
             "never" => Ok(Never),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsPixMandateOptionsAmountIncludesIof"
+                    "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsPixMandateOptionsAmountIncludesIof",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9904,10 +9817,9 @@ impl std::str::FromStr
             "weekly" => Ok(Weekly),
             "yearly" => Ok(Yearly),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsPixMandateOptionsPaymentSchedule"
+                    "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsPixMandateOptionsPaymentSchedule",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10058,10 +9970,9 @@ impl std::str::FromStr
             "fixed" => Ok(Fixed),
             "maximum" => Ok(Maximum),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsUpiMandateOptionsAmountType"
+                    "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsUpiMandateOptionsAmountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10243,7 +10154,7 @@ impl std::str::FromStr for UpdateSubscriptionPaymentSettingsPaymentMethodOptions
         match s {
     "checking" => Ok(Checking),
 "savings" => Ok(Savings),
-v => { tracing::warn!("Unknown value '{}' for enum '{}'", v, "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsUsBankAccountFinancialConnectionsFiltersAccountSubcategories"); Ok(Unknown(v.to_owned())) }
+v => { stripe_types::warn_unknown_enum_value(v, "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsUsBankAccountFinancialConnectionsFiltersAccountSubcategories"); Ok(Unknown(v.to_owned())) }
 
         }
     }
@@ -10316,7 +10227,7 @@ impl std::str::FromStr for UpdateSubscriptionPaymentSettingsPaymentMethodOptions
 "ownership" => Ok(Ownership),
 "payment_method" => Ok(PaymentMethod),
 "transactions" => Ok(Transactions),
-v => { tracing::warn!("Unknown value '{}' for enum '{}'", v, "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsUsBankAccountFinancialConnectionsPermissions"); Ok(Unknown(v.to_owned())) }
+v => { stripe_types::warn_unknown_enum_value(v, "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsUsBankAccountFinancialConnectionsPermissions"); Ok(Unknown(v.to_owned())) }
 
         }
     }
@@ -10385,7 +10296,7 @@ impl std::str::FromStr for UpdateSubscriptionPaymentSettingsPaymentMethodOptions
     "balances" => Ok(Balances),
 "ownership" => Ok(Ownership),
 "transactions" => Ok(Transactions),
-v => { tracing::warn!("Unknown value '{}' for enum '{}'", v, "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsUsBankAccountFinancialConnectionsPrefetch"); Ok(Unknown(v.to_owned())) }
+v => { stripe_types::warn_unknown_enum_value(v, "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsUsBankAccountFinancialConnectionsPrefetch"); Ok(Unknown(v.to_owned())) }
 
         }
     }
@@ -10454,10 +10365,9 @@ impl std::str::FromStr
             "instant" => Ok(Instant),
             "microdeposits" => Ok(Microdeposits),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsUsBankAccountVerificationMethod"
+                    "UpdateSubscriptionPaymentSettingsPaymentMethodOptionsUsBankAccountVerificationMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10689,10 +10599,9 @@ impl std::str::FromStr for UpdateSubscriptionPaymentSettingsPaymentMethodTypes {
             "us_bank_account" => Ok(UsBankAccount),
             "wechat_pay" => Ok(WechatPay),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionPaymentSettingsPaymentMethodTypes"
+                    "UpdateSubscriptionPaymentSettingsPaymentMethodTypes",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10763,10 +10672,9 @@ impl std::str::FromStr for UpdateSubscriptionPaymentSettingsSaveDefaultPaymentMe
             "off" => Ok(Off),
             "on_subscription" => Ok(OnSubscription),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionPaymentSettingsSaveDefaultPaymentMethod"
+                    "UpdateSubscriptionPaymentSettingsSaveDefaultPaymentMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10867,10 +10775,9 @@ impl std::str::FromStr for UpdateSubscriptionPendingInvoiceItemIntervalInterval 
             "week" => Ok(Week),
             "year" => Ok(Year),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionPendingInvoiceItemIntervalInterval"
+                    "UpdateSubscriptionPendingInvoiceItemIntervalInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10944,11 +10851,7 @@ impl std::str::FromStr for UpdateSubscriptionProrationBehavior {
             "create_prorations" => Ok(CreateProrations),
             "none" => Ok(None),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "UpdateSubscriptionProrationBehavior"
-                );
+                stripe_types::warn_unknown_enum_value(v, "UpdateSubscriptionProrationBehavior");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -11087,10 +10990,9 @@ impl std::str::FromStr for UpdateSubscriptionTrialSettingsEndBehaviorBillingCycl
             "now" => Ok(Now),
             "unchanged" => Ok(Unchanged),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionTrialSettingsEndBehaviorBillingCycleAnchor"
+                    "UpdateSubscriptionTrialSettingsEndBehaviorBillingCycleAnchor",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -11163,10 +11065,9 @@ impl std::str::FromStr for UpdateSubscriptionTrialSettingsEndBehaviorMissingPaym
             "create_invoice" => Ok(CreateInvoice),
             "pause" => Ok(Pause),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSubscriptionTrialSettingsEndBehaviorMissingPaymentMethod"
+                    "UpdateSubscriptionTrialSettingsEndBehaviorMissingPaymentMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }

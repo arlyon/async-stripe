@@ -243,11 +243,7 @@ impl std::str::FromStr for BillingMeterEventTimeWindow {
             "day" => Ok(Day),
             "hour" => Ok(Hour),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "BillingMeterEventTimeWindow"
-                );
+                stripe_types::warn_unknown_enum_value(v, "BillingMeterEventTimeWindow");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -329,7 +325,7 @@ impl std::str::FromStr for BillingMeterStatus {
             "active" => Ok(Active),
             "inactive" => Ok(Inactive),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "BillingMeterStatus");
+                stripe_types::warn_unknown_enum_value(v, "BillingMeterStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

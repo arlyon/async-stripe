@@ -285,11 +285,7 @@ impl std::str::FromStr for IssuingCardholderPreferredLocales {
             "fr" => Ok(Fr),
             "it" => Ok(It),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "IssuingCardholderPreferredLocales"
-                );
+                stripe_types::warn_unknown_enum_value(v, "IssuingCardholderPreferredLocales");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -374,7 +370,7 @@ impl std::str::FromStr for IssuingCardholderStatus {
             "blocked" => Ok(Blocked),
             "inactive" => Ok(Inactive),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "IssuingCardholderStatus");
+                stripe_types::warn_unknown_enum_value(v, "IssuingCardholderStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -456,7 +452,7 @@ impl std::str::FromStr for IssuingCardholderType {
             "company" => Ok(Company),
             "individual" => Ok(Individual),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "IssuingCardholderType");
+                stripe_types::warn_unknown_enum_value(v, "IssuingCardholderType");
                 Ok(Unknown(v.to_owned()))
             }
         }

@@ -174,11 +174,7 @@ impl std::str::FromStr for ThreeDSecureDetailsAuthenticationFlow {
             "challenge" => Ok(Challenge),
             "frictionless" => Ok(Frictionless),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "ThreeDSecureDetailsAuthenticationFlow"
-                );
+                stripe_types::warn_unknown_enum_value(v, "ThreeDSecureDetailsAuthenticationFlow");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -272,10 +268,9 @@ impl std::str::FromStr for ThreeDSecureDetailsElectronicCommerceIndicator {
             "06" => Ok(V06),
             "07" => Ok(V07),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ThreeDSecureDetailsElectronicCommerceIndicator"
+                    "ThreeDSecureDetailsElectronicCommerceIndicator",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -377,7 +372,7 @@ impl std::str::FromStr for ThreeDSecureDetailsResult {
             "not_supported" => Ok(NotSupported),
             "processing_error" => Ok(ProcessingError),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ThreeDSecureDetailsResult");
+                stripe_types::warn_unknown_enum_value(v, "ThreeDSecureDetailsResult");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -477,11 +472,7 @@ impl std::str::FromStr for ThreeDSecureDetailsResultReason {
             "protocol_error" => Ok(ProtocolError),
             "rejected" => Ok(Rejected),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "ThreeDSecureDetailsResultReason"
-                );
+                stripe_types::warn_unknown_enum_value(v, "ThreeDSecureDetailsResultReason");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -574,7 +565,7 @@ impl std::str::FromStr for ThreeDSecureDetailsVersion {
             "2.3.0" => Ok(V2_3_0),
             "2.3.1" => Ok(V2_3_1),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ThreeDSecureDetailsVersion");
+                stripe_types::warn_unknown_enum_value(v, "ThreeDSecureDetailsVersion");
                 Ok(Unknown(v.to_owned()))
             }
         }

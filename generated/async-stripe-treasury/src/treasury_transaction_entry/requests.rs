@@ -74,11 +74,7 @@ impl std::str::FromStr for ListTreasuryTransactionEntryOrderBy {
             "created" => Ok(Created),
             "effective_at" => Ok(EffectiveAt),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "ListTreasuryTransactionEntryOrderBy"
-                );
+                stripe_types::warn_unknown_enum_value(v, "ListTreasuryTransactionEntryOrderBy");
                 Ok(Unknown(v.to_owned()))
             }
         }

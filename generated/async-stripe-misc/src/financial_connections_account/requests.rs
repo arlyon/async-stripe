@@ -485,10 +485,9 @@ impl std::str::FromStr for RefreshFinancialConnectionsAccountFeatures {
             "ownership" => Ok(Ownership),
             "transactions" => Ok(Transactions),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "RefreshFinancialConnectionsAccountFeatures"
+                    "RefreshFinancialConnectionsAccountFeatures",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -635,10 +634,9 @@ impl std::str::FromStr for SubscribeFinancialConnectionsAccountFeatures {
         match s {
             "transactions" => Ok(Transactions),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SubscribeFinancialConnectionsAccountFeatures"
+                    "SubscribeFinancialConnectionsAccountFeatures",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -786,10 +784,9 @@ impl std::str::FromStr for UnsubscribeFinancialConnectionsAccountFeatures {
         match s {
             "transactions" => Ok(Transactions),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UnsubscribeFinancialConnectionsAccountFeatures"
+                    "UnsubscribeFinancialConnectionsAccountFeatures",
                 );
                 Ok(Unknown(v.to_owned()))
             }

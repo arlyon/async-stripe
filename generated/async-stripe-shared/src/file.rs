@@ -288,7 +288,7 @@ impl std::str::FromStr for FilePurpose {
             "terminal_wifi_certificate" => Ok(TerminalWifiCertificate),
             "terminal_wifi_private_key" => Ok(TerminalWifiPrivateKey),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "FilePurpose");
+                stripe_types::warn_unknown_enum_value(v, "FilePurpose");
                 Ok(Unknown(v.to_owned()))
             }
         }

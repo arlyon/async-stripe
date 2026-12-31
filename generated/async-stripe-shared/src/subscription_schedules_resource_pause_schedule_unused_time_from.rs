@@ -132,10 +132,9 @@ impl std::str::FromStr for SubscriptionSchedulesResourcePauseScheduleUnusedTimeF
             "none" => Ok(None),
             "pause_at" => Ok(PauseAt),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SubscriptionSchedulesResourcePauseScheduleUnusedTimeFromType"
+                    "SubscriptionSchedulesResourcePauseScheduleUnusedTimeFromType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -138,10 +138,9 @@ impl std::str::FromStr for InsightsResourcesPaymentEvaluationMoneyMovementCardCu
             "off_session" => Ok(OffSession),
             "on_session" => Ok(OnSession),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "InsightsResourcesPaymentEvaluationMoneyMovementCardCustomerPresence"
+                    "InsightsResourcesPaymentEvaluationMoneyMovementCardCustomerPresence",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -246,10 +245,9 @@ impl std::str::FromStr for InsightsResourcesPaymentEvaluationMoneyMovementCardPa
             "setup_one_off" => Ok(SetupOneOff),
             "setup_recurring" => Ok(SetupRecurring),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "InsightsResourcesPaymentEvaluationMoneyMovementCardPaymentType"
+                    "InsightsResourcesPaymentEvaluationMoneyMovementCardPaymentType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

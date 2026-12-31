@@ -252,7 +252,7 @@ impl std::str::FromStr for IssuingCardShippingCarrier {
             "royal_mail" => Ok(RoyalMail),
             "usps" => Ok(Usps),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "IssuingCardShippingCarrier");
+                stripe_types::warn_unknown_enum_value(v, "IssuingCardShippingCarrier");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -339,7 +339,7 @@ impl std::str::FromStr for IssuingCardShippingService {
             "priority" => Ok(Priority),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "IssuingCardShippingService");
+                stripe_types::warn_unknown_enum_value(v, "IssuingCardShippingService");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -438,7 +438,7 @@ impl std::str::FromStr for IssuingCardShippingStatus {
             "shipped" => Ok(Shipped),
             "submitted" => Ok(Submitted),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "IssuingCardShippingStatus");
+                stripe_types::warn_unknown_enum_value(v, "IssuingCardShippingStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -522,7 +522,7 @@ impl std::str::FromStr for IssuingCardShippingType {
             "bulk" => Ok(Bulk),
             "individual" => Ok(Individual),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "IssuingCardShippingType");
+                stripe_types::warn_unknown_enum_value(v, "IssuingCardShippingType");
                 Ok(Unknown(v.to_owned()))
             }
         }

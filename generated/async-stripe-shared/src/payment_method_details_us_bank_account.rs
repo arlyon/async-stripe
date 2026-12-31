@@ -189,10 +189,9 @@ impl std::str::FromStr for PaymentMethodDetailsUsBankAccountAccountHolderType {
             "company" => Ok(Company),
             "individual" => Ok(Individual),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentMethodDetailsUsBankAccountAccountHolderType"
+                    "PaymentMethodDetailsUsBankAccountAccountHolderType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -280,10 +279,9 @@ impl std::str::FromStr for PaymentMethodDetailsUsBankAccountAccountType {
             "checking" => Ok(Checking),
             "savings" => Ok(Savings),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentMethodDetailsUsBankAccountAccountType"
+                    "PaymentMethodDetailsUsBankAccountAccountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

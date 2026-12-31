@@ -127,10 +127,9 @@ impl std::str::FromStr for ThreeDSecureStandaloneResourceFrictionlessDetailsType
             "low_risk" => Ok(LowRisk),
             "none" => Ok(None),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ThreeDSecureStandaloneResourceFrictionlessDetailsType"
+                    "ThreeDSecureStandaloneResourceFrictionlessDetailsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

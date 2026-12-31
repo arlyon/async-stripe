@@ -281,7 +281,7 @@ impl std::str::FromStr for CreateTransferSourceType {
             "card" => Ok(Card),
             "fpx" => Ok(Fpx),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreateTransferSourceType");
+                stripe_types::warn_unknown_enum_value(v, "CreateTransferSourceType");
                 Ok(Unknown(v.to_owned()))
             }
         }

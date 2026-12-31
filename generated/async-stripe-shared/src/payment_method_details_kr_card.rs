@@ -208,11 +208,7 @@ impl std::str::FromStr for PaymentMethodDetailsKrCardBrand {
             "tossbank" => Ok(Tossbank),
             "woori" => Ok(Woori),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PaymentMethodDetailsKrCardBrand"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PaymentMethodDetailsKrCardBrand");
                 Ok(Unknown(v.to_owned()))
             }
         }

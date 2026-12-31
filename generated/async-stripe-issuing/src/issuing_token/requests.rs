@@ -244,7 +244,7 @@ impl std::str::FromStr for UpdateIssuingTokenStatus {
             "deleted" => Ok(Deleted),
             "suspended" => Ok(Suspended),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "UpdateIssuingTokenStatus");
+                stripe_types::warn_unknown_enum_value(v, "UpdateIssuingTokenStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

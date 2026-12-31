@@ -379,10 +379,9 @@ impl std::str::FromStr for CreateSetupIntentAutomaticPaymentMethodsAllowRedirect
             "always" => Ok(Always),
             "never" => Ok(Never),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentAutomaticPaymentMethodsAllowRedirects"
+                    "CreateSetupIntentAutomaticPaymentMethodsAllowRedirects",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -506,10 +505,9 @@ impl std::str::FromStr for CreateSetupIntentMandateDataCustomerAcceptanceType {
             "offline" => Ok(Offline),
             "online" => Ok(Online),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentMandateDataCustomerAcceptanceType"
+                    "CreateSetupIntentMandateDataCustomerAcceptanceType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -895,10 +893,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodDataAllowRedisplay {
             "limited" => Ok(Limited),
             "unspecified" => Ok(Unspecified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodDataAllowRedisplay"
+                    "CreateSetupIntentPaymentMethodDataAllowRedisplay",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1139,10 +1136,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodDataEpsBank {
             "volkskreditbank_ag" => Ok(VolkskreditbankAg),
             "vr_bank_braunau" => Ok(VrBankBraunau),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodDataEpsBank"
+                    "CreateSetupIntentPaymentMethodDataEpsBank",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1234,10 +1230,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodDataFpxAccountHolderTyp
             "company" => Ok(Company),
             "individual" => Ok(Individual),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodDataFpxAccountHolderType"
+                    "CreateSetupIntentPaymentMethodDataFpxAccountHolderType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1376,10 +1371,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodDataFpxBank {
             "standard_chartered" => Ok(StandardChartered),
             "uob" => Ok(Uob),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodDataFpxBank"
+                    "CreateSetupIntentPaymentMethodDataFpxBank",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1532,10 +1526,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodDataIdealBank {
             "van_lanschot" => Ok(VanLanschot),
             "yoursafe" => Ok(Yoursafe),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodDataIdealBank"
+                    "CreateSetupIntentPaymentMethodDataIdealBank",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1657,10 +1650,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodDataNaverPayFunding {
             "card" => Ok(Card),
             "points" => Ok(Points),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodDataNaverPayFunding"
+                    "CreateSetupIntentPaymentMethodDataNaverPayFunding",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1870,10 +1862,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodDataP24Bank {
             "velobank" => Ok(Velobank),
             "volkswagen_bank" => Ok(VolkswagenBank),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodDataP24Bank"
+                    "CreateSetupIntentPaymentMethodDataP24Bank",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2024,10 +2015,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodDataSofortCountry {
             "IT" => Ok(It),
             "NL" => Ok(Nl),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodDataSofortCountry"
+                    "CreateSetupIntentPaymentMethodDataSofortCountry",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2258,11 +2248,7 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodDataType {
             "wechat_pay" => Ok(WechatPay),
             "zip" => Ok(Zip),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreateSetupIntentPaymentMethodDataType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreateSetupIntentPaymentMethodDataType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -2394,10 +2380,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodDataUpiMandateOptionsAm
             "fixed" => Ok(Fixed),
             "maximum" => Ok(Maximum),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodDataUpiMandateOptionsAmountType"
+                    "CreateSetupIntentPaymentMethodDataUpiMandateOptionsAmountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2513,10 +2498,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodDataUsBankAccountAccoun
             "company" => Ok(Company),
             "individual" => Ok(Individual),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodDataUsBankAccountAccountHolderType"
+                    "CreateSetupIntentPaymentMethodDataUsBankAccountAccountHolderType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2588,10 +2572,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodDataUsBankAccountAccoun
             "checking" => Ok(Checking),
             "savings" => Ok(Savings),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodDataUsBankAccountAccountType"
+                    "CreateSetupIntentPaymentMethodDataUsBankAccountAccountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2781,10 +2764,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodOptionsAcssDebitCurrenc
             "cad" => Ok(Cad),
             "usd" => Ok(Usd),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsAcssDebitCurrency"
+                    "CreateSetupIntentPaymentMethodOptionsAcssDebitCurrency",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2904,10 +2886,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodOptionsAcssDebitMandate
             "invoice" => Ok(Invoice),
             "subscription" => Ok(Subscription),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsAcssDebitMandateOptionsDefaultFor"
+                    "CreateSetupIntentPaymentMethodOptionsAcssDebitMandateOptionsDefaultFor",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2986,10 +2967,9 @@ impl std::str::FromStr
             "interval" => Ok(Interval),
             "sporadic" => Ok(Sporadic),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsAcssDebitMandateOptionsPaymentSchedule"
+                    "CreateSetupIntentPaymentMethodOptionsAcssDebitMandateOptionsPaymentSchedule",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3073,10 +3053,9 @@ impl std::str::FromStr
             "business" => Ok(Business),
             "personal" => Ok(Personal),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsAcssDebitMandateOptionsTransactionType"
+                    "CreateSetupIntentPaymentMethodOptionsAcssDebitMandateOptionsTransactionType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3161,10 +3140,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodOptionsAcssDebitVerific
             "instant" => Ok(Instant),
             "microdeposits" => Ok(Microdeposits),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsAcssDebitVerificationMethod"
+                    "CreateSetupIntentPaymentMethodOptionsAcssDebitVerificationMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3419,10 +3397,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodOptionsCardMandateOptio
             "fixed" => Ok(Fixed),
             "maximum" => Ok(Maximum),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsCardMandateOptionsAmountType"
+                    "CreateSetupIntentPaymentMethodOptionsCardMandateOptionsAmountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3505,10 +3482,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodOptionsCardMandateOptio
             "week" => Ok(Week),
             "year" => Ok(Year),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsCardMandateOptionsInterval"
+                    "CreateSetupIntentPaymentMethodOptionsCardMandateOptionsInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3577,10 +3553,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodOptionsCardMandateOptio
         match s {
             "india" => Ok(India),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsCardMandateOptionsSupportedTypes"
+                    "CreateSetupIntentPaymentMethodOptionsCardMandateOptionsSupportedTypes",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3690,10 +3665,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodOptionsCardNetwork {
             "unknown" => Ok(Unknown),
             "visa" => Ok(Visa),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsCardNetwork"
+                    "CreateSetupIntentPaymentMethodOptionsCardNetwork",
                 );
                 Ok(_Unknown(v.to_owned()))
             }
@@ -3769,10 +3743,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodOptionsCardRequestThree
             "automatic" => Ok(Automatic),
             "challenge" => Ok(Challenge),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsCardRequestThreeDSecure"
+                    "CreateSetupIntentPaymentMethodOptionsCardRequestThreeDSecure",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3845,10 +3818,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodOptionsCardSetupCredent
             "recurring" => Ok(Recurring),
             "unscheduled" => Ok(Unscheduled),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsCardSetupCredentialUsage"
+                    "CreateSetupIntentPaymentMethodOptionsCardSetupCredentialUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3999,10 +3971,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodOptionsCardThreeDSecure
             "U" => Ok(U),
             "Y" => Ok(Y),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsCardThreeDSecureAresTransStatus"
+                    "CreateSetupIntentPaymentMethodOptionsCardThreeDSecureAresTransStatus",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4088,10 +4059,9 @@ impl std::str::FromStr
             "06" => Ok(V06),
             "07" => Ok(V07),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsCardThreeDSecureElectronicCommerceIndicator"
+                    "CreateSetupIntentPaymentMethodOptionsCardThreeDSecureElectronicCommerceIndicator",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4258,10 +4228,9 @@ impl std::str::FromStr
             "4" => Ok(V4),
             "A" => Ok(A),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsCardThreeDSecureNetworkOptionsCartesBancairesCbAvalgo"
+                    "CreateSetupIntentPaymentMethodOptionsCardThreeDSecureNetworkOptionsCartesBancairesCbAvalgo",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4349,10 +4318,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodOptionsCardThreeDSecure
             "2.3.0" => Ok(V2_3_0),
             "2.3.1" => Ok(V2_3_1),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsCardThreeDSecureVersion"
+                    "CreateSetupIntentPaymentMethodOptionsCardThreeDSecureVersion",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4510,10 +4478,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodOptionsKlarnaOnDemandPu
             "week" => Ok(Week),
             "year" => Ok(Year),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsKlarnaOnDemandPurchaseInterval"
+                    "CreateSetupIntentPaymentMethodOptionsKlarnaOnDemandPurchaseInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4719,10 +4686,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodOptionsKlarnaPreferredL
             "sv-FI" => Ok(SvMinusFi),
             "sv-SE" => Ok(SvMinusSe),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsKlarnaPreferredLocale"
+                    "CreateSetupIntentPaymentMethodOptionsKlarnaPreferredLocale",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4840,10 +4806,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodOptionsKlarnaSubscripti
             "week" => Ok(Week),
             "year" => Ok(Year),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsKlarnaSubscriptionsInterval"
+                    "CreateSetupIntentPaymentMethodOptionsKlarnaSubscriptionsInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4999,10 +4964,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodOptionsPaytoMandateOpti
             "fixed" => Ok(Fixed),
             "maximum" => Ok(Maximum),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsPaytoMandateOptionsAmountType"
+                    "CreateSetupIntentPaymentMethodOptionsPaytoMandateOptionsAmountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5094,10 +5058,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodOptionsPaytoMandateOpti
             "semi_annual" => Ok(SemiAnnual),
             "weekly" => Ok(Weekly),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsPaytoMandateOptionsPaymentSchedule"
+                    "CreateSetupIntentPaymentMethodOptionsPaytoMandateOptionsPaymentSchedule",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5198,10 +5161,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodOptionsPaytoMandateOpti
             "tax" => Ok(Tax),
             "utility" => Ok(Utility),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsPaytoMandateOptionsPurpose"
+                    "CreateSetupIntentPaymentMethodOptionsPaytoMandateOptionsPurpose",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5363,10 +5325,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodOptionsPixMandateOption
             "always" => Ok(Always),
             "never" => Ok(Never),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsPixMandateOptionsAmountIncludesIof"
+                    "CreateSetupIntentPaymentMethodOptionsPixMandateOptionsAmountIncludesIof",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5440,10 +5401,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodOptionsPixMandateOption
             "fixed" => Ok(Fixed),
             "maximum" => Ok(Maximum),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsPixMandateOptionsAmountType"
+                    "CreateSetupIntentPaymentMethodOptionsPixMandateOptionsAmountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5524,10 +5484,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodOptionsPixMandateOption
             "weekly" => Ok(Weekly),
             "yearly" => Ok(Yearly),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsPixMandateOptionsPaymentSchedule"
+                    "CreateSetupIntentPaymentMethodOptionsPixMandateOptionsPaymentSchedule",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5721,10 +5680,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodOptionsUpiMandateOption
             "fixed" => Ok(Fixed),
             "maximum" => Ok(Maximum),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsUpiMandateOptionsAmountType"
+                    "CreateSetupIntentPaymentMethodOptionsUpiMandateOptionsAmountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5798,10 +5756,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodOptionsUpiSetupFutureUs
             "off_session" => Ok(OffSession),
             "on_session" => Ok(OnSession),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsUpiSetupFutureUsage"
+                    "CreateSetupIntentPaymentMethodOptionsUpiSetupFutureUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5988,7 +5945,7 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodOptionsUsBankAccountFin
         match s {
     "checking" => Ok(Checking),
 "savings" => Ok(Savings),
-v => { tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreateSetupIntentPaymentMethodOptionsUsBankAccountFinancialConnectionsFiltersAccountSubcategories"); Ok(Unknown(v.to_owned())) }
+v => { stripe_types::warn_unknown_enum_value(v, "CreateSetupIntentPaymentMethodOptionsUsBankAccountFinancialConnectionsFiltersAccountSubcategories"); Ok(Unknown(v.to_owned())) }
 
         }
     }
@@ -6062,10 +6019,9 @@ impl std::str::FromStr
             "payment_method" => Ok(PaymentMethod),
             "transactions" => Ok(Transactions),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsUsBankAccountFinancialConnectionsPermissions"
+                    "CreateSetupIntentPaymentMethodOptionsUsBankAccountFinancialConnectionsPermissions",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6152,10 +6108,9 @@ impl std::str::FromStr
             "ownership" => Ok(Ownership),
             "transactions" => Ok(Transactions),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsUsBankAccountFinancialConnectionsPrefetch"
+                    "CreateSetupIntentPaymentMethodOptionsUsBankAccountFinancialConnectionsPrefetch",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6263,10 +6218,9 @@ impl std::str::FromStr
         match s {
             "paper" => Ok(Paper),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsUsBankAccountMandateOptionsCollectionMethod"
+                    "CreateSetupIntentPaymentMethodOptionsUsBankAccountMandateOptionsCollectionMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6374,10 +6328,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodOptionsUsBankAccountNet
             "ach" => Ok(Ach),
             "us_domestic_wire" => Ok(UsDomesticWire),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsUsBankAccountNetworksRequested"
+                    "CreateSetupIntentPaymentMethodOptionsUsBankAccountNetworksRequested",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6454,10 +6407,9 @@ impl std::str::FromStr for CreateSetupIntentPaymentMethodOptionsUsBankAccountVer
             "instant" => Ok(Instant),
             "microdeposits" => Ok(Microdeposits),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateSetupIntentPaymentMethodOptionsUsBankAccountVerificationMethod"
+                    "CreateSetupIntentPaymentMethodOptionsUsBankAccountVerificationMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6559,7 +6511,7 @@ impl std::str::FromStr for CreateSetupIntentUsage {
             "off_session" => Ok(OffSession),
             "on_session" => Ok(OnSession),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreateSetupIntentUsage");
+                stripe_types::warn_unknown_enum_value(v, "CreateSetupIntentUsage");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -7219,10 +7171,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodDataAllowRedisplay {
             "limited" => Ok(Limited),
             "unspecified" => Ok(Unspecified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodDataAllowRedisplay"
+                    "UpdateSetupIntentPaymentMethodDataAllowRedisplay",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7463,10 +7414,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodDataEpsBank {
             "volkskreditbank_ag" => Ok(VolkskreditbankAg),
             "vr_bank_braunau" => Ok(VrBankBraunau),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodDataEpsBank"
+                    "UpdateSetupIntentPaymentMethodDataEpsBank",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7558,10 +7508,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodDataFpxAccountHolderTyp
             "company" => Ok(Company),
             "individual" => Ok(Individual),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodDataFpxAccountHolderType"
+                    "UpdateSetupIntentPaymentMethodDataFpxAccountHolderType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7700,10 +7649,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodDataFpxBank {
             "standard_chartered" => Ok(StandardChartered),
             "uob" => Ok(Uob),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodDataFpxBank"
+                    "UpdateSetupIntentPaymentMethodDataFpxBank",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7856,10 +7804,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodDataIdealBank {
             "van_lanschot" => Ok(VanLanschot),
             "yoursafe" => Ok(Yoursafe),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodDataIdealBank"
+                    "UpdateSetupIntentPaymentMethodDataIdealBank",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7981,10 +7928,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodDataNaverPayFunding {
             "card" => Ok(Card),
             "points" => Ok(Points),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodDataNaverPayFunding"
+                    "UpdateSetupIntentPaymentMethodDataNaverPayFunding",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8194,10 +8140,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodDataP24Bank {
             "velobank" => Ok(Velobank),
             "volkswagen_bank" => Ok(VolkswagenBank),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodDataP24Bank"
+                    "UpdateSetupIntentPaymentMethodDataP24Bank",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8348,10 +8293,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodDataSofortCountry {
             "IT" => Ok(It),
             "NL" => Ok(Nl),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodDataSofortCountry"
+                    "UpdateSetupIntentPaymentMethodDataSofortCountry",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8582,11 +8526,7 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodDataType {
             "wechat_pay" => Ok(WechatPay),
             "zip" => Ok(Zip),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "UpdateSetupIntentPaymentMethodDataType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "UpdateSetupIntentPaymentMethodDataType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -8718,10 +8658,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodDataUpiMandateOptionsAm
             "fixed" => Ok(Fixed),
             "maximum" => Ok(Maximum),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodDataUpiMandateOptionsAmountType"
+                    "UpdateSetupIntentPaymentMethodDataUpiMandateOptionsAmountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8837,10 +8776,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodDataUsBankAccountAccoun
             "company" => Ok(Company),
             "individual" => Ok(Individual),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodDataUsBankAccountAccountHolderType"
+                    "UpdateSetupIntentPaymentMethodDataUsBankAccountAccountHolderType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8912,10 +8850,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodDataUsBankAccountAccoun
             "checking" => Ok(Checking),
             "savings" => Ok(Savings),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodDataUsBankAccountAccountType"
+                    "UpdateSetupIntentPaymentMethodDataUsBankAccountAccountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9105,10 +9042,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodOptionsAcssDebitCurrenc
             "cad" => Ok(Cad),
             "usd" => Ok(Usd),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsAcssDebitCurrency"
+                    "UpdateSetupIntentPaymentMethodOptionsAcssDebitCurrency",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9228,10 +9164,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodOptionsAcssDebitMandate
             "invoice" => Ok(Invoice),
             "subscription" => Ok(Subscription),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsAcssDebitMandateOptionsDefaultFor"
+                    "UpdateSetupIntentPaymentMethodOptionsAcssDebitMandateOptionsDefaultFor",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9310,10 +9245,9 @@ impl std::str::FromStr
             "interval" => Ok(Interval),
             "sporadic" => Ok(Sporadic),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsAcssDebitMandateOptionsPaymentSchedule"
+                    "UpdateSetupIntentPaymentMethodOptionsAcssDebitMandateOptionsPaymentSchedule",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9397,10 +9331,9 @@ impl std::str::FromStr
             "business" => Ok(Business),
             "personal" => Ok(Personal),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsAcssDebitMandateOptionsTransactionType"
+                    "UpdateSetupIntentPaymentMethodOptionsAcssDebitMandateOptionsTransactionType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9485,10 +9418,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodOptionsAcssDebitVerific
             "instant" => Ok(Instant),
             "microdeposits" => Ok(Microdeposits),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsAcssDebitVerificationMethod"
+                    "UpdateSetupIntentPaymentMethodOptionsAcssDebitVerificationMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9743,10 +9675,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodOptionsCardMandateOptio
             "fixed" => Ok(Fixed),
             "maximum" => Ok(Maximum),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsCardMandateOptionsAmountType"
+                    "UpdateSetupIntentPaymentMethodOptionsCardMandateOptionsAmountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9829,10 +9760,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodOptionsCardMandateOptio
             "week" => Ok(Week),
             "year" => Ok(Year),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsCardMandateOptionsInterval"
+                    "UpdateSetupIntentPaymentMethodOptionsCardMandateOptionsInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9901,10 +9831,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodOptionsCardMandateOptio
         match s {
             "india" => Ok(India),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsCardMandateOptionsSupportedTypes"
+                    "UpdateSetupIntentPaymentMethodOptionsCardMandateOptionsSupportedTypes",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10014,10 +9943,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodOptionsCardNetwork {
             "unknown" => Ok(Unknown),
             "visa" => Ok(Visa),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsCardNetwork"
+                    "UpdateSetupIntentPaymentMethodOptionsCardNetwork",
                 );
                 Ok(_Unknown(v.to_owned()))
             }
@@ -10093,10 +10021,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodOptionsCardRequestThree
             "automatic" => Ok(Automatic),
             "challenge" => Ok(Challenge),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsCardRequestThreeDSecure"
+                    "UpdateSetupIntentPaymentMethodOptionsCardRequestThreeDSecure",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10169,10 +10096,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodOptionsCardSetupCredent
             "recurring" => Ok(Recurring),
             "unscheduled" => Ok(Unscheduled),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsCardSetupCredentialUsage"
+                    "UpdateSetupIntentPaymentMethodOptionsCardSetupCredentialUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10323,10 +10249,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodOptionsCardThreeDSecure
             "U" => Ok(U),
             "Y" => Ok(Y),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsCardThreeDSecureAresTransStatus"
+                    "UpdateSetupIntentPaymentMethodOptionsCardThreeDSecureAresTransStatus",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10412,10 +10337,9 @@ impl std::str::FromStr
             "06" => Ok(V06),
             "07" => Ok(V07),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsCardThreeDSecureElectronicCommerceIndicator"
+                    "UpdateSetupIntentPaymentMethodOptionsCardThreeDSecureElectronicCommerceIndicator",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10582,10 +10506,9 @@ impl std::str::FromStr
             "4" => Ok(V4),
             "A" => Ok(A),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsCardThreeDSecureNetworkOptionsCartesBancairesCbAvalgo"
+                    "UpdateSetupIntentPaymentMethodOptionsCardThreeDSecureNetworkOptionsCartesBancairesCbAvalgo",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10673,10 +10596,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodOptionsCardThreeDSecure
             "2.3.0" => Ok(V2_3_0),
             "2.3.1" => Ok(V2_3_1),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsCardThreeDSecureVersion"
+                    "UpdateSetupIntentPaymentMethodOptionsCardThreeDSecureVersion",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10834,10 +10756,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodOptionsKlarnaOnDemandPu
             "week" => Ok(Week),
             "year" => Ok(Year),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsKlarnaOnDemandPurchaseInterval"
+                    "UpdateSetupIntentPaymentMethodOptionsKlarnaOnDemandPurchaseInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -11043,10 +10964,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodOptionsKlarnaPreferredL
             "sv-FI" => Ok(SvMinusFi),
             "sv-SE" => Ok(SvMinusSe),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsKlarnaPreferredLocale"
+                    "UpdateSetupIntentPaymentMethodOptionsKlarnaPreferredLocale",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -11164,10 +11084,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodOptionsKlarnaSubscripti
             "week" => Ok(Week),
             "year" => Ok(Year),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsKlarnaSubscriptionsInterval"
+                    "UpdateSetupIntentPaymentMethodOptionsKlarnaSubscriptionsInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -11323,10 +11242,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodOptionsPaytoMandateOpti
             "fixed" => Ok(Fixed),
             "maximum" => Ok(Maximum),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsPaytoMandateOptionsAmountType"
+                    "UpdateSetupIntentPaymentMethodOptionsPaytoMandateOptionsAmountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -11418,10 +11336,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodOptionsPaytoMandateOpti
             "semi_annual" => Ok(SemiAnnual),
             "weekly" => Ok(Weekly),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsPaytoMandateOptionsPaymentSchedule"
+                    "UpdateSetupIntentPaymentMethodOptionsPaytoMandateOptionsPaymentSchedule",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -11522,10 +11439,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodOptionsPaytoMandateOpti
             "tax" => Ok(Tax),
             "utility" => Ok(Utility),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsPaytoMandateOptionsPurpose"
+                    "UpdateSetupIntentPaymentMethodOptionsPaytoMandateOptionsPurpose",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -11687,10 +11603,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodOptionsPixMandateOption
             "always" => Ok(Always),
             "never" => Ok(Never),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsPixMandateOptionsAmountIncludesIof"
+                    "UpdateSetupIntentPaymentMethodOptionsPixMandateOptionsAmountIncludesIof",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -11764,10 +11679,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodOptionsPixMandateOption
             "fixed" => Ok(Fixed),
             "maximum" => Ok(Maximum),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsPixMandateOptionsAmountType"
+                    "UpdateSetupIntentPaymentMethodOptionsPixMandateOptionsAmountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -11848,10 +11762,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodOptionsPixMandateOption
             "weekly" => Ok(Weekly),
             "yearly" => Ok(Yearly),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsPixMandateOptionsPaymentSchedule"
+                    "UpdateSetupIntentPaymentMethodOptionsPixMandateOptionsPaymentSchedule",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -12045,10 +11958,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodOptionsUpiMandateOption
             "fixed" => Ok(Fixed),
             "maximum" => Ok(Maximum),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsUpiMandateOptionsAmountType"
+                    "UpdateSetupIntentPaymentMethodOptionsUpiMandateOptionsAmountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -12122,10 +12034,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodOptionsUpiSetupFutureUs
             "off_session" => Ok(OffSession),
             "on_session" => Ok(OnSession),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsUpiSetupFutureUsage"
+                    "UpdateSetupIntentPaymentMethodOptionsUpiSetupFutureUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -12312,7 +12223,7 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodOptionsUsBankAccountFin
         match s {
     "checking" => Ok(Checking),
 "savings" => Ok(Savings),
-v => { tracing::warn!("Unknown value '{}' for enum '{}'", v, "UpdateSetupIntentPaymentMethodOptionsUsBankAccountFinancialConnectionsFiltersAccountSubcategories"); Ok(Unknown(v.to_owned())) }
+v => { stripe_types::warn_unknown_enum_value(v, "UpdateSetupIntentPaymentMethodOptionsUsBankAccountFinancialConnectionsFiltersAccountSubcategories"); Ok(Unknown(v.to_owned())) }
 
         }
     }
@@ -12386,10 +12297,9 @@ impl std::str::FromStr
             "payment_method" => Ok(PaymentMethod),
             "transactions" => Ok(Transactions),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsUsBankAccountFinancialConnectionsPermissions"
+                    "UpdateSetupIntentPaymentMethodOptionsUsBankAccountFinancialConnectionsPermissions",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -12476,10 +12386,9 @@ impl std::str::FromStr
             "ownership" => Ok(Ownership),
             "transactions" => Ok(Transactions),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsUsBankAccountFinancialConnectionsPrefetch"
+                    "UpdateSetupIntentPaymentMethodOptionsUsBankAccountFinancialConnectionsPrefetch",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -12587,10 +12496,9 @@ impl std::str::FromStr
         match s {
             "paper" => Ok(Paper),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsUsBankAccountMandateOptionsCollectionMethod"
+                    "UpdateSetupIntentPaymentMethodOptionsUsBankAccountMandateOptionsCollectionMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -12698,10 +12606,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodOptionsUsBankAccountNet
             "ach" => Ok(Ach),
             "us_domestic_wire" => Ok(UsDomesticWire),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsUsBankAccountNetworksRequested"
+                    "UpdateSetupIntentPaymentMethodOptionsUsBankAccountNetworksRequested",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -12778,10 +12685,9 @@ impl std::str::FromStr for UpdateSetupIntentPaymentMethodOptionsUsBankAccountVer
             "instant" => Ok(Instant),
             "microdeposits" => Ok(Microdeposits),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateSetupIntentPaymentMethodOptionsUsBankAccountVerificationMethod"
+                    "UpdateSetupIntentPaymentMethodOptionsUsBankAccountVerificationMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -13210,10 +13116,9 @@ impl std::str::FromStr for ConfirmSetupIntentSecretKeyParamCustomerAcceptanceTyp
             "offline" => Ok(Offline),
             "online" => Ok(Online),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentSecretKeyParamCustomerAcceptanceType"
+                    "ConfirmSetupIntentSecretKeyParamCustomerAcceptanceType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -13354,10 +13259,9 @@ impl std::str::FromStr for ConfirmSetupIntentClientKeyParamCustomerAcceptanceTyp
         match s {
             "online" => Ok(Online),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentClientKeyParamCustomerAcceptanceType"
+                    "ConfirmSetupIntentClientKeyParamCustomerAcceptanceType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -13743,10 +13647,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodDataAllowRedisplay {
             "limited" => Ok(Limited),
             "unspecified" => Ok(Unspecified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodDataAllowRedisplay"
+                    "ConfirmSetupIntentPaymentMethodDataAllowRedisplay",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -13987,10 +13890,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodDataEpsBank {
             "volkskreditbank_ag" => Ok(VolkskreditbankAg),
             "vr_bank_braunau" => Ok(VrBankBraunau),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodDataEpsBank"
+                    "ConfirmSetupIntentPaymentMethodDataEpsBank",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -14082,10 +13984,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodDataFpxAccountHolderTy
             "company" => Ok(Company),
             "individual" => Ok(Individual),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodDataFpxAccountHolderType"
+                    "ConfirmSetupIntentPaymentMethodDataFpxAccountHolderType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -14224,10 +14125,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodDataFpxBank {
             "standard_chartered" => Ok(StandardChartered),
             "uob" => Ok(Uob),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodDataFpxBank"
+                    "ConfirmSetupIntentPaymentMethodDataFpxBank",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -14380,10 +14280,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodDataIdealBank {
             "van_lanschot" => Ok(VanLanschot),
             "yoursafe" => Ok(Yoursafe),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodDataIdealBank"
+                    "ConfirmSetupIntentPaymentMethodDataIdealBank",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -14505,10 +14404,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodDataNaverPayFunding {
             "card" => Ok(Card),
             "points" => Ok(Points),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodDataNaverPayFunding"
+                    "ConfirmSetupIntentPaymentMethodDataNaverPayFunding",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -14718,10 +14616,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodDataP24Bank {
             "velobank" => Ok(Velobank),
             "volkswagen_bank" => Ok(VolkswagenBank),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodDataP24Bank"
+                    "ConfirmSetupIntentPaymentMethodDataP24Bank",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -14872,10 +14769,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodDataSofortCountry {
             "IT" => Ok(It),
             "NL" => Ok(Nl),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodDataSofortCountry"
+                    "ConfirmSetupIntentPaymentMethodDataSofortCountry",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -15106,11 +15002,7 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodDataType {
             "wechat_pay" => Ok(WechatPay),
             "zip" => Ok(Zip),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "ConfirmSetupIntentPaymentMethodDataType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "ConfirmSetupIntentPaymentMethodDataType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -15242,10 +15134,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodDataUpiMandateOptionsA
             "fixed" => Ok(Fixed),
             "maximum" => Ok(Maximum),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodDataUpiMandateOptionsAmountType"
+                    "ConfirmSetupIntentPaymentMethodDataUpiMandateOptionsAmountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -15361,10 +15252,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodDataUsBankAccountAccou
             "company" => Ok(Company),
             "individual" => Ok(Individual),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodDataUsBankAccountAccountHolderType"
+                    "ConfirmSetupIntentPaymentMethodDataUsBankAccountAccountHolderType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -15438,10 +15328,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodDataUsBankAccountAccou
             "checking" => Ok(Checking),
             "savings" => Ok(Savings),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodDataUsBankAccountAccountType"
+                    "ConfirmSetupIntentPaymentMethodDataUsBankAccountAccountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -15631,10 +15520,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodOptionsAcssDebitCurren
             "cad" => Ok(Cad),
             "usd" => Ok(Usd),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsAcssDebitCurrency"
+                    "ConfirmSetupIntentPaymentMethodOptionsAcssDebitCurrency",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -15754,10 +15642,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodOptionsAcssDebitMandat
             "invoice" => Ok(Invoice),
             "subscription" => Ok(Subscription),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsAcssDebitMandateOptionsDefaultFor"
+                    "ConfirmSetupIntentPaymentMethodOptionsAcssDebitMandateOptionsDefaultFor",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -15836,10 +15723,9 @@ impl std::str::FromStr
             "interval" => Ok(Interval),
             "sporadic" => Ok(Sporadic),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsAcssDebitMandateOptionsPaymentSchedule"
+                    "ConfirmSetupIntentPaymentMethodOptionsAcssDebitMandateOptionsPaymentSchedule",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -15923,10 +15809,9 @@ impl std::str::FromStr
             "business" => Ok(Business),
             "personal" => Ok(Personal),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsAcssDebitMandateOptionsTransactionType"
+                    "ConfirmSetupIntentPaymentMethodOptionsAcssDebitMandateOptionsTransactionType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -16011,10 +15896,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodOptionsAcssDebitVerifi
             "instant" => Ok(Instant),
             "microdeposits" => Ok(Microdeposits),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsAcssDebitVerificationMethod"
+                    "ConfirmSetupIntentPaymentMethodOptionsAcssDebitVerificationMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -16271,10 +16155,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodOptionsCardMandateOpti
             "fixed" => Ok(Fixed),
             "maximum" => Ok(Maximum),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsCardMandateOptionsAmountType"
+                    "ConfirmSetupIntentPaymentMethodOptionsCardMandateOptionsAmountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -16357,10 +16240,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodOptionsCardMandateOpti
             "week" => Ok(Week),
             "year" => Ok(Year),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsCardMandateOptionsInterval"
+                    "ConfirmSetupIntentPaymentMethodOptionsCardMandateOptionsInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -16429,10 +16311,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodOptionsCardMandateOpti
         match s {
             "india" => Ok(India),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsCardMandateOptionsSupportedTypes"
+                    "ConfirmSetupIntentPaymentMethodOptionsCardMandateOptionsSupportedTypes",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -16542,10 +16423,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodOptionsCardNetwork {
             "unknown" => Ok(Unknown),
             "visa" => Ok(Visa),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsCardNetwork"
+                    "ConfirmSetupIntentPaymentMethodOptionsCardNetwork",
                 );
                 Ok(_Unknown(v.to_owned()))
             }
@@ -16621,10 +16501,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodOptionsCardRequestThre
             "automatic" => Ok(Automatic),
             "challenge" => Ok(Challenge),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsCardRequestThreeDSecure"
+                    "ConfirmSetupIntentPaymentMethodOptionsCardRequestThreeDSecure",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -16699,10 +16578,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodOptionsCardSetupCreden
             "recurring" => Ok(Recurring),
             "unscheduled" => Ok(Unscheduled),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsCardSetupCredentialUsage"
+                    "ConfirmSetupIntentPaymentMethodOptionsCardSetupCredentialUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -16853,10 +16731,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodOptionsCardThreeDSecur
             "U" => Ok(U),
             "Y" => Ok(Y),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsCardThreeDSecureAresTransStatus"
+                    "ConfirmSetupIntentPaymentMethodOptionsCardThreeDSecureAresTransStatus",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -16942,10 +16819,9 @@ impl std::str::FromStr
             "06" => Ok(V06),
             "07" => Ok(V07),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsCardThreeDSecureElectronicCommerceIndicator"
+                    "ConfirmSetupIntentPaymentMethodOptionsCardThreeDSecureElectronicCommerceIndicator",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -17112,10 +16988,9 @@ impl std::str::FromStr
             "4" => Ok(V4),
             "A" => Ok(A),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsCardThreeDSecureNetworkOptionsCartesBancairesCbAvalgo"
+                    "ConfirmSetupIntentPaymentMethodOptionsCardThreeDSecureNetworkOptionsCartesBancairesCbAvalgo",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -17203,10 +17078,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodOptionsCardThreeDSecur
             "2.3.0" => Ok(V2_3_0),
             "2.3.1" => Ok(V2_3_1),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsCardThreeDSecureVersion"
+                    "ConfirmSetupIntentPaymentMethodOptionsCardThreeDSecureVersion",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -17366,10 +17240,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodOptionsKlarnaOnDemandP
             "week" => Ok(Week),
             "year" => Ok(Year),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsKlarnaOnDemandPurchaseInterval"
+                    "ConfirmSetupIntentPaymentMethodOptionsKlarnaOnDemandPurchaseInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -17575,10 +17448,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodOptionsKlarnaPreferred
             "sv-FI" => Ok(SvMinusFi),
             "sv-SE" => Ok(SvMinusSe),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsKlarnaPreferredLocale"
+                    "ConfirmSetupIntentPaymentMethodOptionsKlarnaPreferredLocale",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -17696,10 +17568,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodOptionsKlarnaSubscript
             "week" => Ok(Week),
             "year" => Ok(Year),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsKlarnaSubscriptionsInterval"
+                    "ConfirmSetupIntentPaymentMethodOptionsKlarnaSubscriptionsInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -17857,10 +17728,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodOptionsPaytoMandateOpt
             "fixed" => Ok(Fixed),
             "maximum" => Ok(Maximum),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsPaytoMandateOptionsAmountType"
+                    "ConfirmSetupIntentPaymentMethodOptionsPaytoMandateOptionsAmountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -17954,10 +17824,9 @@ impl std::str::FromStr
             "semi_annual" => Ok(SemiAnnual),
             "weekly" => Ok(Weekly),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsPaytoMandateOptionsPaymentSchedule"
+                    "ConfirmSetupIntentPaymentMethodOptionsPaytoMandateOptionsPaymentSchedule",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -18060,10 +17929,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodOptionsPaytoMandateOpt
             "tax" => Ok(Tax),
             "utility" => Ok(Utility),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsPaytoMandateOptionsPurpose"
+                    "ConfirmSetupIntentPaymentMethodOptionsPaytoMandateOptionsPurpose",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -18227,10 +18095,9 @@ impl std::str::FromStr
             "always" => Ok(Always),
             "never" => Ok(Never),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsPixMandateOptionsAmountIncludesIof"
+                    "ConfirmSetupIntentPaymentMethodOptionsPixMandateOptionsAmountIncludesIof",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -18306,10 +18173,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodOptionsPixMandateOptio
             "fixed" => Ok(Fixed),
             "maximum" => Ok(Maximum),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsPixMandateOptionsAmountType"
+                    "ConfirmSetupIntentPaymentMethodOptionsPixMandateOptionsAmountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -18392,10 +18258,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodOptionsPixMandateOptio
             "weekly" => Ok(Weekly),
             "yearly" => Ok(Yearly),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsPixMandateOptionsPaymentSchedule"
+                    "ConfirmSetupIntentPaymentMethodOptionsPixMandateOptionsPaymentSchedule",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -18589,10 +18454,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodOptionsUpiMandateOptio
             "fixed" => Ok(Fixed),
             "maximum" => Ok(Maximum),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsUpiMandateOptionsAmountType"
+                    "ConfirmSetupIntentPaymentMethodOptionsUpiMandateOptionsAmountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -18668,10 +18532,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodOptionsUpiSetupFutureU
             "off_session" => Ok(OffSession),
             "on_session" => Ok(OnSession),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsUpiSetupFutureUsage"
+                    "ConfirmSetupIntentPaymentMethodOptionsUpiSetupFutureUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -18860,7 +18723,7 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodOptionsUsBankAccountFi
         match s {
     "checking" => Ok(Checking),
 "savings" => Ok(Savings),
-v => { tracing::warn!("Unknown value '{}' for enum '{}'", v, "ConfirmSetupIntentPaymentMethodOptionsUsBankAccountFinancialConnectionsFiltersAccountSubcategories"); Ok(Unknown(v.to_owned())) }
+v => { stripe_types::warn_unknown_enum_value(v, "ConfirmSetupIntentPaymentMethodOptionsUsBankAccountFinancialConnectionsFiltersAccountSubcategories"); Ok(Unknown(v.to_owned())) }
 
         }
     }
@@ -18934,10 +18797,9 @@ impl std::str::FromStr
             "payment_method" => Ok(PaymentMethod),
             "transactions" => Ok(Transactions),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsUsBankAccountFinancialConnectionsPermissions"
+                    "ConfirmSetupIntentPaymentMethodOptionsUsBankAccountFinancialConnectionsPermissions",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -19024,10 +18886,9 @@ impl std::str::FromStr
             "ownership" => Ok(Ownership),
             "transactions" => Ok(Transactions),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsUsBankAccountFinancialConnectionsPrefetch"
+                    "ConfirmSetupIntentPaymentMethodOptionsUsBankAccountFinancialConnectionsPrefetch",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -19135,10 +18996,9 @@ impl std::str::FromStr
         match s {
             "paper" => Ok(Paper),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsUsBankAccountMandateOptionsCollectionMethod"
+                    "ConfirmSetupIntentPaymentMethodOptionsUsBankAccountMandateOptionsCollectionMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -19247,10 +19107,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodOptionsUsBankAccountNe
             "ach" => Ok(Ach),
             "us_domestic_wire" => Ok(UsDomesticWire),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsUsBankAccountNetworksRequested"
+                    "ConfirmSetupIntentPaymentMethodOptionsUsBankAccountNetworksRequested",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -19327,10 +19186,9 @@ impl std::str::FromStr for ConfirmSetupIntentPaymentMethodOptionsUsBankAccountVe
             "instant" => Ok(Instant),
             "microdeposits" => Ok(Microdeposits),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmSetupIntentPaymentMethodOptionsUsBankAccountVerificationMethod"
+                    "ConfirmSetupIntentPaymentMethodOptionsUsBankAccountVerificationMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }

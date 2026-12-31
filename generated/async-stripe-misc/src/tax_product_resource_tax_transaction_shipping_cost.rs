@@ -172,10 +172,9 @@ impl std::str::FromStr for TaxProductResourceTaxTransactionShippingCostTaxBehavi
             "exclusive" => Ok(Exclusive),
             "inclusive" => Ok(Inclusive),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TaxProductResourceTaxTransactionShippingCostTaxBehavior"
+                    "TaxProductResourceTaxTransactionShippingCostTaxBehavior",
                 );
                 Ok(Unknown(v.to_owned()))
             }

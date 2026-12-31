@@ -342,10 +342,9 @@ impl std::str::FromStr for CreateTaxCalculationCustomerDetailsAddressSource {
             "billing" => Ok(Billing),
             "shipping" => Ok(Shipping),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxCalculationCustomerDetailsAddressSource"
+                    "CreateTaxCalculationCustomerDetailsAddressSource",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -841,10 +840,9 @@ impl std::str::FromStr for CreateTaxCalculationCustomerDetailsTaxIdsType {
             "zm_tin" => Ok(ZmTin),
             "zw_tin" => Ok(ZwTin),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxCalculationCustomerDetailsTaxIdsType"
+                    "CreateTaxCalculationCustomerDetailsTaxIdsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -919,10 +917,9 @@ impl std::str::FromStr for CreateTaxCalculationCustomerDetailsTaxabilityOverride
             "none" => Ok(None),
             "reverse_charge" => Ok(ReverseCharge),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxCalculationCustomerDetailsTaxabilityOverride"
+                    "CreateTaxCalculationCustomerDetailsTaxabilityOverride",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1051,10 +1048,9 @@ impl std::str::FromStr for CreateTaxCalculationLineItemsTaxBehavior {
             "exclusive" => Ok(Exclusive),
             "inclusive" => Ok(Inclusive),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxCalculationLineItemsTaxBehavior"
+                    "CreateTaxCalculationLineItemsTaxBehavior",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1225,10 +1221,9 @@ impl std::str::FromStr for CreateTaxCalculationShippingCostTaxBehavior {
             "exclusive" => Ok(Exclusive),
             "inclusive" => Ok(Inclusive),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxCalculationShippingCostTaxBehavior"
+                    "CreateTaxCalculationShippingCostTaxBehavior",
                 );
                 Ok(Unknown(v.to_owned()))
             }

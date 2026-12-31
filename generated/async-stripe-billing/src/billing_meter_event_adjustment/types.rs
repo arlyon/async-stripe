@@ -167,11 +167,7 @@ impl std::str::FromStr for BillingMeterEventAdjustmentStatus {
             "complete" => Ok(Complete),
             "pending" => Ok(Pending),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "BillingMeterEventAdjustmentStatus"
-                );
+                stripe_types::warn_unknown_enum_value(v, "BillingMeterEventAdjustmentStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -251,11 +247,7 @@ impl std::str::FromStr for BillingMeterEventAdjustmentType {
         match s {
             "cancel" => Ok(Cancel),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "BillingMeterEventAdjustmentType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "BillingMeterEventAdjustmentType");
                 Ok(Unknown(v.to_owned()))
             }
         }

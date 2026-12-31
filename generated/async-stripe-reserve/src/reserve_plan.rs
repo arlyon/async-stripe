@@ -250,7 +250,7 @@ impl std::str::FromStr for ReservePlanCreatedBy {
             "application" => Ok(Application),
             "stripe" => Ok(Stripe),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ReservePlanCreatedBy");
+                stripe_types::warn_unknown_enum_value(v, "ReservePlanCreatedBy");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -337,7 +337,7 @@ impl std::str::FromStr for ReservePlanDestination {
             "risk_reserved" => Ok(RiskReserved),
             "settlement_reserved" => Ok(SettlementReserved),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ReservePlanDestination");
+                stripe_types::warn_unknown_enum_value(v, "ReservePlanDestination");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -427,7 +427,7 @@ impl std::str::FromStr for ReservePlanStatus {
             "expired" => Ok(Expired),
             "other" => Ok(Other),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ReservePlanStatus");
+                stripe_types::warn_unknown_enum_value(v, "ReservePlanStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -517,7 +517,7 @@ impl std::str::FromStr for ReservePlanType {
             "other" => Ok(Other),
             "rolling_release" => Ok(RollingRelease),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ReservePlanType");
+                stripe_types::warn_unknown_enum_value(v, "ReservePlanType");
                 Ok(Unknown(v.to_owned()))
             }
         }

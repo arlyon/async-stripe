@@ -318,11 +318,7 @@ impl std::str::FromStr for CreateBillingCreditGrantAmountType {
         match s {
             "monetary" => Ok(Monetary),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreateBillingCreditGrantAmountType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreateBillingCreditGrantAmountType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -442,10 +438,9 @@ impl std::str::FromStr for CreateBillingCreditGrantApplicabilityConfigScopePrice
         match s {
             "metered" => Ok(Metered),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateBillingCreditGrantApplicabilityConfigScopePriceType"
+                    "CreateBillingCreditGrantApplicabilityConfigScopePriceType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

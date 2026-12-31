@@ -325,11 +325,7 @@ impl std::str::FromStr for CreatePromotionCodePromotionType {
         match s {
             "coupon" => Ok(Coupon),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreatePromotionCodePromotionType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreatePromotionCodePromotionType");
                 Ok(Unknown(v.to_owned()))
             }
         }

@@ -587,10 +587,9 @@ impl std::str::FromStr for ListPaymentMethodsCustomerAllowRedisplay {
             "limited" => Ok(Limited),
             "unspecified" => Ok(Unspecified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ListPaymentMethodsCustomerAllowRedisplay"
+                    "ListPaymentMethodsCustomerAllowRedisplay",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -826,11 +825,7 @@ impl std::str::FromStr for ListPaymentMethodsCustomerType {
             "wechat_pay" => Ok(WechatPay),
             "zip" => Ok(Zip),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "ListPaymentMethodsCustomerType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "ListPaymentMethodsCustomerType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1320,10 +1315,9 @@ impl std::str::FromStr for CreateCustomerCashBalanceSettingsReconciliationMode {
             "manual" => Ok(Manual),
             "merchant_default" => Ok(MerchantDefault),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateCustomerCashBalanceSettingsReconciliationMode"
+                    "CreateCustomerCashBalanceSettingsReconciliationMode",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1467,10 +1461,9 @@ impl std::str::FromStr for CreateCustomerInvoiceSettingsRenderingOptionsAmountTa
             "exclude_tax" => Ok(ExcludeTax),
             "include_inclusive_tax" => Ok(IncludeInclusiveTax),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateCustomerInvoiceSettingsRenderingOptionsAmountTaxDisplay"
+                    "CreateCustomerInvoiceSettingsRenderingOptionsAmountTaxDisplay",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1574,11 +1567,7 @@ impl std::str::FromStr for CreateCustomerTaxValidateLocation {
             "deferred" => Ok(Deferred),
             "immediately" => Ok(Immediately),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreateCustomerTaxValidateLocation"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreateCustomerTaxValidateLocation");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -2067,11 +2056,7 @@ impl std::str::FromStr for CreateCustomerTaxIdDataType {
             "zm_tin" => Ok(ZmTin),
             "zw_tin" => Ok(ZwTin),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreateCustomerTaxIdDataType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreateCustomerTaxIdDataType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -2454,10 +2439,9 @@ impl std::str::FromStr for UpdateCustomerCashBalanceSettingsReconciliationMode {
             "manual" => Ok(Manual),
             "merchant_default" => Ok(MerchantDefault),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateCustomerCashBalanceSettingsReconciliationMode"
+                    "UpdateCustomerCashBalanceSettingsReconciliationMode",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2601,10 +2585,9 @@ impl std::str::FromStr for UpdateCustomerInvoiceSettingsRenderingOptionsAmountTa
             "exclude_tax" => Ok(ExcludeTax),
             "include_inclusive_tax" => Ok(IncludeInclusiveTax),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateCustomerInvoiceSettingsRenderingOptionsAmountTaxDisplay"
+                    "UpdateCustomerInvoiceSettingsRenderingOptionsAmountTaxDisplay",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2709,11 +2692,7 @@ impl std::str::FromStr for UpdateCustomerTaxValidateLocation {
             "deferred" => Ok(Deferred),
             "immediately" => Ok(Immediately),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "UpdateCustomerTaxValidateLocation"
-                );
+                stripe_types::warn_unknown_enum_value(v, "UpdateCustomerTaxValidateLocation");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -3046,10 +3025,9 @@ impl std::str::FromStr for CreateFundingInstructionsCustomerBankTransferRequeste
             "spei" => Ok(Spei),
             "zengin" => Ok(Zengin),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateFundingInstructionsCustomerBankTransferRequestedAddressTypes"
+                    "CreateFundingInstructionsCustomerBankTransferRequestedAddressTypes",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3132,10 +3110,9 @@ impl std::str::FromStr for CreateFundingInstructionsCustomerBankTransferType {
             "mx_bank_transfer" => Ok(MxBankTransfer),
             "us_bank_transfer" => Ok(UsBankTransfer),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateFundingInstructionsCustomerBankTransferType"
+                    "CreateFundingInstructionsCustomerBankTransferType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3202,10 +3179,9 @@ impl std::str::FromStr for CreateFundingInstructionsCustomerFundingType {
         match s {
             "bank_transfer" => Ok(BankTransfer),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateFundingInstructionsCustomerFundingType"
+                    "CreateFundingInstructionsCustomerFundingType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

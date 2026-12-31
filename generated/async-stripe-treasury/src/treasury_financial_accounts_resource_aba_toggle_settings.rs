@@ -144,10 +144,9 @@ impl std::str::FromStr for TreasuryFinancialAccountsResourceAbaToggleSettingsSta
             "pending" => Ok(Pending),
             "restricted" => Ok(Restricted),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TreasuryFinancialAccountsResourceAbaToggleSettingsStatus"
+                    "TreasuryFinancialAccountsResourceAbaToggleSettingsStatus",
                 );
                 Ok(Unknown(v.to_owned()))
             }

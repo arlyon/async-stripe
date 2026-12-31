@@ -436,7 +436,7 @@ impl std::str::FromStr for CardAllowRedisplay {
             "limited" => Ok(Limited),
             "unspecified" => Ok(Unspecified),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CardAllowRedisplay");
+                stripe_types::warn_unknown_enum_value(v, "CardAllowRedisplay");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -521,7 +521,7 @@ impl std::str::FromStr for CardAvailablePayoutMethods {
             "instant" => Ok(Instant),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CardAvailablePayoutMethods");
+                stripe_types::warn_unknown_enum_value(v, "CardAvailablePayoutMethods");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -605,7 +605,7 @@ impl std::str::FromStr for CardRegulatedStatus {
             "regulated" => Ok(Regulated),
             "unregulated" => Ok(Unregulated),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CardRegulatedStatus");
+                stripe_types::warn_unknown_enum_value(v, "CardRegulatedStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

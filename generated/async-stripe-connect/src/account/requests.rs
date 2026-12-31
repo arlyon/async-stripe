@@ -746,10 +746,9 @@ impl std::str::FromStr for CreateAccountBusinessProfileMinorityOwnedBusinessDesi
             "prefer_not_to_answer" => Ok(PreferNotToAnswer),
             "women_owned_business" => Ok(WomenOwnedBusiness),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateAccountBusinessProfileMinorityOwnedBusinessDesignation"
+                    "CreateAccountBusinessProfileMinorityOwnedBusinessDesignation",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3389,10 +3388,9 @@ impl std::str::FromStr for CreateAccountCompanyOwnershipExemptionReason {
             }
             "qualifies_as_financial_institution" => Ok(QualifiesAsFinancialInstitution),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateAccountCompanyOwnershipExemptionReason"
+                    "CreateAccountCompanyOwnershipExemptionReason",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3607,11 +3605,7 @@ impl std::str::FromStr for CreateAccountCompanyStructure {
             "unincorporated_non_profit" => Ok(UnincorporatedNonProfit),
             "unincorporated_partnership" => Ok(UnincorporatedPartnership),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreateAccountCompanyStructure"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreateAccountCompanyStructure");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -3747,11 +3741,7 @@ impl std::str::FromStr for CreateAccountControllerFeesPayer {
             "account" => Ok(Account),
             "application" => Ok(Application),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreateAccountControllerFeesPayer"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreateAccountControllerFeesPayer");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -3850,11 +3840,7 @@ impl std::str::FromStr for CreateAccountControllerLossesPayments {
             "application" => Ok(Application),
             "stripe" => Ok(Stripe),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreateAccountControllerLossesPayments"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreateAccountControllerLossesPayments");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -3923,10 +3909,9 @@ impl std::str::FromStr for CreateAccountControllerRequirementCollection {
             "application" => Ok(Application),
             "stripe" => Ok(Stripe),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateAccountControllerRequirementCollection"
+                    "CreateAccountControllerRequirementCollection",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4027,10 +4012,9 @@ impl std::str::FromStr for CreateAccountControllerStripeDashboardType {
             "full" => Ok(Full),
             "none" => Ok(None),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateAccountControllerStripeDashboardType"
+                    "CreateAccountControllerStripeDashboardType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4426,10 +4410,9 @@ impl std::str::FromStr for CreateAccountIndividualPoliticalExposure {
             "existing" => Ok(Existing),
             "none" => Ok(None),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateAccountIndividualPoliticalExposure"
+                    "CreateAccountIndividualPoliticalExposure",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4629,10 +4612,9 @@ impl std::str::FromStr for CreateAccountSettingsInvoicesHostedPaymentMethodSave 
             "never" => Ok(Never),
             "offer" => Ok(Offer),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateAccountSettingsInvoicesHostedPaymentMethodSave"
+                    "CreateAccountSettingsInvoicesHostedPaymentMethodSave",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4824,10 +4806,9 @@ impl std::str::FromStr for CreateAccountSettingsPayoutsScheduleInterval {
             "monthly" => Ok(Monthly),
             "weekly" => Ok(Weekly),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateAccountSettingsPayoutsScheduleInterval"
+                    "CreateAccountSettingsPayoutsScheduleInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4913,10 +4894,9 @@ impl std::str::FromStr for CreateAccountSettingsPayoutsScheduleWeeklyAnchor {
             "tuesday" => Ok(Tuesday),
             "wednesday" => Ok(Wednesday),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateAccountSettingsPayoutsScheduleWeeklyAnchor"
+                    "CreateAccountSettingsPayoutsScheduleWeeklyAnchor",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4996,10 +4976,9 @@ impl std::str::FromStr for CreateAccountSettingsPayoutsScheduleWeeklyPayoutDays 
             "tuesday" => Ok(Tuesday),
             "wednesday" => Ok(Wednesday),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateAccountSettingsPayoutsScheduleWeeklyPayoutDays"
+                    "CreateAccountSettingsPayoutsScheduleWeeklyPayoutDays",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5104,10 +5083,9 @@ impl std::str::FromStr for CreateAccountSettingsPaypayPaymentsGoodsType {
             "digital_content" => Ok(DigitalContent),
             "other" => Ok(Other),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateAccountSettingsPaypayPaymentsGoodsType"
+                    "CreateAccountSettingsPaypayPaymentsGoodsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5216,10 +5194,9 @@ impl std::str::FromStr for CreateAccountSettingsPaypayPaymentsSiteType {
             "in_development" => Ok(InDevelopment),
             "restricted" => Ok(Restricted),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateAccountSettingsPaypayPaymentsSiteType"
+                    "CreateAccountSettingsPaypayPaymentsSiteType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5293,7 +5270,7 @@ impl std::str::FromStr for CreateAccountType {
             "express" => Ok(Express),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreateAccountType");
+                stripe_types::warn_unknown_enum_value(v, "CreateAccountType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -5696,10 +5673,9 @@ impl std::str::FromStr for UpdateAccountBusinessProfileMinorityOwnedBusinessDesi
             "prefer_not_to_answer" => Ok(PreferNotToAnswer),
             "women_owned_business" => Ok(WomenOwnedBusiness),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateAccountBusinessProfileMinorityOwnedBusinessDesignation"
+                    "UpdateAccountBusinessProfileMinorityOwnedBusinessDesignation",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8338,10 +8314,9 @@ impl std::str::FromStr for UpdateAccountCompanyOwnershipExemptionReason {
             }
             "qualifies_as_financial_institution" => Ok(QualifiesAsFinancialInstitution),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateAccountCompanyOwnershipExemptionReason"
+                    "UpdateAccountCompanyOwnershipExemptionReason",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8556,11 +8531,7 @@ impl std::str::FromStr for UpdateAccountCompanyStructure {
             "unincorporated_non_profit" => Ok(UnincorporatedNonProfit),
             "unincorporated_partnership" => Ok(UnincorporatedPartnership),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "UpdateAccountCompanyStructure"
-                );
+                stripe_types::warn_unknown_enum_value(v, "UpdateAccountCompanyStructure");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -8958,10 +8929,9 @@ impl std::str::FromStr for UpdateAccountIndividualPoliticalExposure {
             "existing" => Ok(Existing),
             "none" => Ok(None),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateAccountIndividualPoliticalExposure"
+                    "UpdateAccountIndividualPoliticalExposure",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9165,10 +9135,9 @@ impl std::str::FromStr for UpdateAccountSettingsInvoicesHostedPaymentMethodSave 
             "never" => Ok(Never),
             "offer" => Ok(Offer),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateAccountSettingsInvoicesHostedPaymentMethodSave"
+                    "UpdateAccountSettingsInvoicesHostedPaymentMethodSave",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9360,10 +9329,9 @@ impl std::str::FromStr for UpdateAccountSettingsPayoutsScheduleInterval {
             "monthly" => Ok(Monthly),
             "weekly" => Ok(Weekly),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateAccountSettingsPayoutsScheduleInterval"
+                    "UpdateAccountSettingsPayoutsScheduleInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9449,10 +9417,9 @@ impl std::str::FromStr for UpdateAccountSettingsPayoutsScheduleWeeklyAnchor {
             "tuesday" => Ok(Tuesday),
             "wednesday" => Ok(Wednesday),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateAccountSettingsPayoutsScheduleWeeklyAnchor"
+                    "UpdateAccountSettingsPayoutsScheduleWeeklyAnchor",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9532,10 +9499,9 @@ impl std::str::FromStr for UpdateAccountSettingsPayoutsScheduleWeeklyPayoutDays 
             "tuesday" => Ok(Tuesday),
             "wednesday" => Ok(Wednesday),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateAccountSettingsPayoutsScheduleWeeklyPayoutDays"
+                    "UpdateAccountSettingsPayoutsScheduleWeeklyPayoutDays",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9640,10 +9606,9 @@ impl std::str::FromStr for UpdateAccountSettingsPaypayPaymentsGoodsType {
             "digital_content" => Ok(DigitalContent),
             "other" => Ok(Other),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateAccountSettingsPaypayPaymentsGoodsType"
+                    "UpdateAccountSettingsPaypayPaymentsGoodsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9752,10 +9717,9 @@ impl std::str::FromStr for UpdateAccountSettingsPaypayPaymentsSiteType {
             "in_development" => Ok(InDevelopment),
             "restricted" => Ok(Restricted),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateAccountSettingsPaypayPaymentsSiteType"
+                    "UpdateAccountSettingsPaypayPaymentsSiteType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10018,7 +9982,7 @@ impl std::str::FromStr for RejectAccountPayoutsAction {
             "none" => Ok(None),
             "pause" => Ok(Pause),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "RejectAccountPayoutsAction");
+                stripe_types::warn_unknown_enum_value(v, "RejectAccountPayoutsAction");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -10102,7 +10066,7 @@ impl std::str::FromStr for RejectAccountReason {
             "other" => Ok(Other),
             "terms_of_service" => Ok(TermsOfService),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "RejectAccountReason");
+                stripe_types::warn_unknown_enum_value(v, "RejectAccountReason");
                 Ok(Unknown(v.to_owned()))
             }
         }

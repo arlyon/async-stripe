@@ -142,10 +142,9 @@ impl std::str::FromStr for TreasuryReceivedCreditsResourceReversalDetailsRestric
             "other" => Ok(Other),
             "source_flow_restricted" => Ok(SourceFlowRestricted),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TreasuryReceivedCreditsResourceReversalDetailsRestrictedReason"
+                    "TreasuryReceivedCreditsResourceReversalDetailsRestrictedReason",
                 );
                 Ok(Unknown(v.to_owned()))
             }

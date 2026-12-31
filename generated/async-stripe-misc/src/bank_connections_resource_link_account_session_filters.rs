@@ -163,10 +163,9 @@ impl std::str::FromStr for BankConnectionsResourceLinkAccountSessionFiltersAccou
             "mortgage" => Ok(Mortgage),
             "savings" => Ok(Savings),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "BankConnectionsResourceLinkAccountSessionFiltersAccountSubcategories"
+                    "BankConnectionsResourceLinkAccountSessionFiltersAccountSubcategories",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -270,10 +269,9 @@ impl std::str::FromStr
             "at_least_one" => Ok(AtLeastOne),
             "none" => Ok(None),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "BankConnectionsResourceLinkAccountSessionFiltersRequirePaymentMethodSupport"
+                    "BankConnectionsResourceLinkAccountSessionFiltersRequirePaymentMethodSupport",
                 );
                 Ok(Unknown(v.to_owned()))
             }

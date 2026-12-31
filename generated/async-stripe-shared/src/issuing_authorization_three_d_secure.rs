@@ -132,11 +132,7 @@ impl std::str::FromStr for IssuingAuthorizationThreeDSecureResult {
             "failed" => Ok(Failed),
             "required" => Ok(Required),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "IssuingAuthorizationThreeDSecureResult"
-                );
+                stripe_types::warn_unknown_enum_value(v, "IssuingAuthorizationThreeDSecureResult");
                 Ok(Unknown(v.to_owned()))
             }
         }

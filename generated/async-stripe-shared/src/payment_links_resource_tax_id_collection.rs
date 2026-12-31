@@ -130,10 +130,9 @@ impl std::str::FromStr for PaymentLinksResourceTaxIdCollectionRequired {
             "if_supported" => Ok(IfSupported),
             "never" => Ok(Never),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentLinksResourceTaxIdCollectionRequired"
+                    "PaymentLinksResourceTaxIdCollectionRequired",
                 );
                 Ok(Unknown(v.to_owned()))
             }

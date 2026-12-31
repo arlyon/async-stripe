@@ -812,7 +812,7 @@ impl std::str::FromStr for PaymentMethodType {
             "wechat_pay" => Ok(WechatPay),
             "zip" => Ok(Zip),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "PaymentMethodType");
+                stripe_types::warn_unknown_enum_value(v, "PaymentMethodType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -909,11 +909,7 @@ impl std::str::FromStr for PaymentMethodAllowRedisplay {
             "limited" => Ok(Limited),
             "unspecified" => Ok(Unspecified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PaymentMethodAllowRedisplay"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PaymentMethodAllowRedisplay");
                 Ok(Unknown(v.to_owned()))
             }
         }

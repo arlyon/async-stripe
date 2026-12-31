@@ -132,7 +132,7 @@ impl std::str::FromStr for TransformUsageRound {
             "down" => Ok(Down),
             "up" => Ok(Up),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "TransformUsageRound");
+                stripe_types::warn_unknown_enum_value(v, "TransformUsageRound");
                 Ok(Unknown(v.to_owned()))
             }
         }

@@ -239,7 +239,7 @@ impl std::str::FromStr for ListPaymentMethodType {
             "wechat_pay" => Ok(WechatPay),
             "zip" => Ok(Zip),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ListPaymentMethodType");
+                stripe_types::warn_unknown_enum_value(v, "ListPaymentMethodType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -933,10 +933,9 @@ impl std::str::FromStr for CreatePaymentMethodCardDetailsParamsNetworksPreferred
             "mastercard" => Ok(Mastercard),
             "visa" => Ok(Visa),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodCardDetailsParamsNetworksPreferred"
+                    "CreatePaymentMethodCardDetailsParamsNetworksPreferred",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1152,7 +1151,7 @@ impl std::str::FromStr for CreatePaymentMethodEpsBank {
             "volkskreditbank_ag" => Ok(VolkskreditbankAg),
             "vr_bank_braunau" => Ok(VrBankBraunau),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreatePaymentMethodEpsBank");
+                stripe_types::warn_unknown_enum_value(v, "CreatePaymentMethodEpsBank");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1242,11 +1241,7 @@ impl std::str::FromStr for CreatePaymentMethodFpxAccountHolderType {
             "company" => Ok(Company),
             "individual" => Ok(Individual),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreatePaymentMethodFpxAccountHolderType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreatePaymentMethodFpxAccountHolderType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1383,7 +1378,7 @@ impl std::str::FromStr for CreatePaymentMethodFpxBank {
             "standard_chartered" => Ok(StandardChartered),
             "uob" => Ok(Uob),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreatePaymentMethodFpxBank");
+                stripe_types::warn_unknown_enum_value(v, "CreatePaymentMethodFpxBank");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1534,11 +1529,7 @@ impl std::str::FromStr for CreatePaymentMethodIdealBank {
             "van_lanschot" => Ok(VanLanschot),
             "yoursafe" => Ok(Yoursafe),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreatePaymentMethodIdealBank"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreatePaymentMethodIdealBank");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1681,11 +1672,7 @@ impl std::str::FromStr for CreatePaymentMethodNaverPayFunding {
             "card" => Ok(Card),
             "points" => Ok(Points),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreatePaymentMethodNaverPayFunding"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreatePaymentMethodNaverPayFunding");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1893,7 +1880,7 @@ impl std::str::FromStr for CreatePaymentMethodP24Bank {
             "velobank" => Ok(Velobank),
             "volkswagen_bank" => Ok(VolkswagenBank),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreatePaymentMethodP24Bank");
+                stripe_types::warn_unknown_enum_value(v, "CreatePaymentMethodP24Bank");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -2068,11 +2055,7 @@ impl std::str::FromStr for CreatePaymentMethodSofortCountry {
             "IT" => Ok(It),
             "NL" => Ok(Nl),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreatePaymentMethodSofortCountry"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreatePaymentMethodSofortCountry");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -2307,7 +2290,7 @@ impl std::str::FromStr for CreatePaymentMethodType {
             "wechat_pay" => Ok(WechatPay),
             "zip" => Ok(Zip),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreatePaymentMethodType");
+                stripe_types::warn_unknown_enum_value(v, "CreatePaymentMethodType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -2438,10 +2421,9 @@ impl std::str::FromStr for CreatePaymentMethodUpiMandateOptionsAmountType {
             "fixed" => Ok(Fixed),
             "maximum" => Ok(Maximum),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodUpiMandateOptionsAmountType"
+                    "CreatePaymentMethodUpiMandateOptionsAmountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2554,10 +2536,9 @@ impl std::str::FromStr for CreatePaymentMethodUsBankAccountAccountHolderType {
             "company" => Ok(Company),
             "individual" => Ok(Individual),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodUsBankAccountAccountHolderType"
+                    "CreatePaymentMethodUsBankAccountAccountHolderType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2627,10 +2608,9 @@ impl std::str::FromStr for CreatePaymentMethodUsBankAccountAccountType {
             "checking" => Ok(Checking),
             "savings" => Ok(Savings),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodUsBankAccountAccountType"
+                    "CreatePaymentMethodUsBankAccountAccountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3215,10 +3195,9 @@ impl std::str::FromStr for UpdatePaymentMethodCardNetworksPreferred {
             "mastercard" => Ok(Mastercard),
             "visa" => Ok(Visa),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodCardNetworksPreferred"
+                    "UpdatePaymentMethodCardNetworksPreferred",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3315,10 +3294,9 @@ impl std::str::FromStr for UpdatePaymentMethodUsBankAccountAccountHolderType {
             "company" => Ok(Company),
             "individual" => Ok(Individual),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodUsBankAccountAccountHolderType"
+                    "UpdatePaymentMethodUsBankAccountAccountHolderType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3388,10 +3366,9 @@ impl std::str::FromStr for UpdatePaymentMethodUsBankAccountAccountType {
             "checking" => Ok(Checking),
             "savings" => Ok(Savings),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodUsBankAccountAccountType"
+                    "UpdatePaymentMethodUsBankAccountAccountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

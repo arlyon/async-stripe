@@ -364,11 +364,7 @@ impl std::str::FromStr for IssuingCardCancellationReason {
             "lost" => Ok(Lost),
             "stolen" => Ok(Stolen),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "IssuingCardCancellationReason"
-                );
+                stripe_types::warn_unknown_enum_value(v, "IssuingCardCancellationReason");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -461,11 +457,7 @@ impl std::str::FromStr for IssuingCardReplacementReason {
             "lost" => Ok(Lost),
             "stolen" => Ok(Stolen),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "IssuingCardReplacementReason"
-                );
+                stripe_types::warn_unknown_enum_value(v, "IssuingCardReplacementReason");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -562,7 +554,7 @@ impl std::str::FromStr for IssuingCardStatus {
             "canceled" => Ok(Canceled),
             "inactive" => Ok(Inactive),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "IssuingCardStatus");
+                stripe_types::warn_unknown_enum_value(v, "IssuingCardStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -644,7 +636,7 @@ impl std::str::FromStr for IssuingCardType {
             "physical" => Ok(Physical),
             "virtual" => Ok(Virtual),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "IssuingCardType");
+                stripe_types::warn_unknown_enum_value(v, "IssuingCardType");
                 Ok(Unknown(v.to_owned()))
             }
         }

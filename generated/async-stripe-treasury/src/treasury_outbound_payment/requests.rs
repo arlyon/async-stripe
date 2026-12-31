@@ -299,10 +299,9 @@ impl std::str::FromStr for UpdateTreasuryOutboundPaymentTrackingDetailsType {
             "ach" => Ok(Ach),
             "us_domestic_wire" => Ok(UsDomesticWire),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateTreasuryOutboundPaymentTrackingDetailsType"
+                    "UpdateTreasuryOutboundPaymentTrackingDetailsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -685,10 +684,9 @@ impl std::str::FromStr for ReturnOutboundPaymentTreasuryOutboundPaymentReturnedD
             "no_account" => Ok(NoAccount),
             "other" => Ok(Other),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ReturnOutboundPaymentTreasuryOutboundPaymentReturnedDetailsCode"
+                    "ReturnOutboundPaymentTreasuryOutboundPaymentReturnedDetailsCode",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1012,10 +1010,9 @@ impl std::str::FromStr for CreateTreasuryOutboundPaymentDestinationPaymentMethod
             "financial_account" => Ok(FinancialAccount),
             "us_bank_account" => Ok(UsBankAccount),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTreasuryOutboundPaymentDestinationPaymentMethodDataType"
+                    "CreateTreasuryOutboundPaymentDestinationPaymentMethodDataType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1136,10 +1133,9 @@ impl std::str::FromStr
             "company" => Ok(Company),
             "individual" => Ok(Individual),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTreasuryOutboundPaymentDestinationPaymentMethodDataUsBankAccountAccountHolderType"
+                    "CreateTreasuryOutboundPaymentDestinationPaymentMethodDataUsBankAccountAccountHolderType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1223,10 +1219,9 @@ impl std::str::FromStr
             "checking" => Ok(Checking),
             "savings" => Ok(Savings),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTreasuryOutboundPaymentDestinationPaymentMethodDataUsBankAccountAccountType"
+                    "CreateTreasuryOutboundPaymentDestinationPaymentMethodDataUsBankAccountAccountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1368,10 +1363,9 @@ impl std::str::FromStr
             "ach" => Ok(Ach),
             "us_domestic_wire" => Ok(UsDomesticWire),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTreasuryOutboundPaymentDestinationPaymentMethodOptionsUsBankAccountNetwork"
+                    "CreateTreasuryOutboundPaymentDestinationPaymentMethodOptionsUsBankAccountNetwork",
                 );
                 Ok(Unknown(v.to_owned()))
             }

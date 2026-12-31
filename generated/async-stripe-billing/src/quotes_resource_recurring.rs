@@ -166,11 +166,7 @@ impl std::str::FromStr for QuotesResourceRecurringInterval {
             "week" => Ok(Week),
             "year" => Ok(Year),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "QuotesResourceRecurringInterval"
-                );
+                stripe_types::warn_unknown_enum_value(v, "QuotesResourceRecurringInterval");
                 Ok(Unknown(v.to_owned()))
             }
         }

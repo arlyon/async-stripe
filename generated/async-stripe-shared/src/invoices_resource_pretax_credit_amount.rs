@@ -153,11 +153,7 @@ impl std::str::FromStr for InvoicesResourcePretaxCreditAmountType {
             "credit_balance_transaction" => Ok(CreditBalanceTransaction),
             "discount" => Ok(Discount),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "InvoicesResourcePretaxCreditAmountType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "InvoicesResourcePretaxCreditAmountType");
                 Ok(Unknown(v.to_owned()))
             }
         }

@@ -162,10 +162,9 @@ impl std::str::FromStr for PaymentIntentPaymentMethodOptionsSepaDebitSetupFuture
             "off_session" => Ok(OffSession),
             "on_session" => Ok(OnSession),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentIntentPaymentMethodOptionsSepaDebitSetupFutureUsage"
+                    "PaymentIntentPaymentMethodOptionsSepaDebitSetupFutureUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }

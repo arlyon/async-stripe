@@ -153,10 +153,9 @@ impl std::str::FromStr for BalanceSettingsResourcePayoutScheduleInterval {
             "monthly" => Ok(Monthly),
             "weekly" => Ok(Weekly),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "BalanceSettingsResourcePayoutScheduleInterval"
+                    "BalanceSettingsResourcePayoutScheduleInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -253,10 +252,9 @@ impl std::str::FromStr for BalanceSettingsResourcePayoutScheduleWeeklyPayoutDays
             "tuesday" => Ok(Tuesday),
             "wednesday" => Ok(Wednesday),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "BalanceSettingsResourcePayoutScheduleWeeklyPayoutDays"
+                    "BalanceSettingsResourcePayoutScheduleWeeklyPayoutDays",
                 );
                 Ok(Unknown(v.to_owned()))
             }

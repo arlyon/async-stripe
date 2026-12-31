@@ -130,7 +130,7 @@ impl std::str::FromStr for PortalAfterExpirationType {
         match s {
             "customer_login" => Ok(CustomerLogin),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "PortalAfterExpirationType");
+                stripe_types::warn_unknown_enum_value(v, "PortalAfterExpirationType");
                 Ok(Unknown(v.to_owned()))
             }
         }

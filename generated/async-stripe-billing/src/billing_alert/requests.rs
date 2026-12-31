@@ -309,10 +309,9 @@ impl std::str::FromStr for CreateBillingAlertUsageThresholdFiltersType {
         match s {
             "customer" => Ok(Customer),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateBillingAlertUsageThresholdFiltersType"
+                    "CreateBillingAlertUsageThresholdFiltersType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -379,10 +378,9 @@ impl std::str::FromStr for CreateBillingAlertUsageThresholdRecurrence {
         match s {
             "one_time" => Ok(OneTime),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateBillingAlertUsageThresholdRecurrence"
+                    "CreateBillingAlertUsageThresholdRecurrence",
                 );
                 Ok(Unknown(v.to_owned()))
             }

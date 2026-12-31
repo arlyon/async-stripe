@@ -207,10 +207,9 @@ impl std::str::FromStr for SetupIntentPaymentMethodOptionsCardMandateOptionsAmou
             "fixed" => Ok(Fixed),
             "maximum" => Ok(Maximum),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SetupIntentPaymentMethodOptionsCardMandateOptionsAmountType"
+                    "SetupIntentPaymentMethodOptionsCardMandateOptionsAmountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -312,10 +311,9 @@ impl std::str::FromStr for SetupIntentPaymentMethodOptionsCardMandateOptionsInte
             "week" => Ok(Week),
             "year" => Ok(Year),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SetupIntentPaymentMethodOptionsCardMandateOptionsInterval"
+                    "SetupIntentPaymentMethodOptionsCardMandateOptionsInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -405,10 +403,9 @@ impl std::str::FromStr for SetupIntentPaymentMethodOptionsCardMandateOptionsSupp
         match s {
             "india" => Ok(India),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SetupIntentPaymentMethodOptionsCardMandateOptionsSupportedTypes"
+                    "SetupIntentPaymentMethodOptionsCardMandateOptionsSupportedTypes",
                 );
                 Ok(Unknown(v.to_owned()))
             }

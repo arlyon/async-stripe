@@ -714,10 +714,9 @@ impl std::str::FromStr for CreateTreasuryFinancialAccountPlatformRestrictionsInb
             "restricted" => Ok(Restricted),
             "unrestricted" => Ok(Unrestricted),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTreasuryFinancialAccountPlatformRestrictionsInboundFlows"
+                    "CreateTreasuryFinancialAccountPlatformRestrictionsInboundFlows",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -789,10 +788,9 @@ impl std::str::FromStr for CreateTreasuryFinancialAccountPlatformRestrictionsOut
             "restricted" => Ok(Restricted),
             "unrestricted" => Ok(Unrestricted),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTreasuryFinancialAccountPlatformRestrictionsOutboundFlows"
+                    "CreateTreasuryFinancialAccountPlatformRestrictionsOutboundFlows",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1350,10 +1348,9 @@ impl std::str::FromStr for UpdateTreasuryFinancialAccountForwardingSettingsType 
             "financial_account" => Ok(FinancialAccount),
             "payment_method" => Ok(PaymentMethod),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateTreasuryFinancialAccountForwardingSettingsType"
+                    "UpdateTreasuryFinancialAccountForwardingSettingsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1451,10 +1448,9 @@ impl std::str::FromStr for UpdateTreasuryFinancialAccountPlatformRestrictionsInb
             "restricted" => Ok(Restricted),
             "unrestricted" => Ok(Unrestricted),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateTreasuryFinancialAccountPlatformRestrictionsInboundFlows"
+                    "UpdateTreasuryFinancialAccountPlatformRestrictionsInboundFlows",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1526,10 +1522,9 @@ impl std::str::FromStr for UpdateTreasuryFinancialAccountPlatformRestrictionsOut
             "restricted" => Ok(Restricted),
             "unrestricted" => Ok(Unrestricted),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateTreasuryFinancialAccountPlatformRestrictionsOutboundFlows"
+                    "UpdateTreasuryFinancialAccountPlatformRestrictionsOutboundFlows",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1743,10 +1738,9 @@ impl std::str::FromStr for CloseTreasuryFinancialAccountForwardingSettingsType {
             "financial_account" => Ok(FinancialAccount),
             "payment_method" => Ok(PaymentMethod),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CloseTreasuryFinancialAccountForwardingSettingsType"
+                    "CloseTreasuryFinancialAccountForwardingSettingsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

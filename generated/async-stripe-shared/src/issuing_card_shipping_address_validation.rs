@@ -141,10 +141,9 @@ impl std::str::FromStr for IssuingCardShippingAddressValidationMode {
             "normalization_only" => Ok(NormalizationOnly),
             "validation_and_normalization" => Ok(ValidationAndNormalization),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "IssuingCardShippingAddressValidationMode"
+                    "IssuingCardShippingAddressValidationMode",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -232,10 +231,9 @@ impl std::str::FromStr for IssuingCardShippingAddressValidationResult {
             "likely_deliverable" => Ok(LikelyDeliverable),
             "likely_undeliverable" => Ok(LikelyUndeliverable),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "IssuingCardShippingAddressValidationResult"
+                    "IssuingCardShippingAddressValidationResult",
                 );
                 Ok(Unknown(v.to_owned()))
             }

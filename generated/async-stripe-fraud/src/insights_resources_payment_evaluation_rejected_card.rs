@@ -164,10 +164,9 @@ impl std::str::FromStr for InsightsResourcesPaymentEvaluationRejectedCardAddress
             "unavailable" => Ok(Unavailable),
             "unchecked" => Ok(Unchecked),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "InsightsResourcesPaymentEvaluationRejectedCardAddressLine1Check"
+                    "InsightsResourcesPaymentEvaluationRejectedCardAddressLine1Check",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -268,10 +267,9 @@ impl std::str::FromStr for InsightsResourcesPaymentEvaluationRejectedCardAddress
             "unavailable" => Ok(Unavailable),
             "unchecked" => Ok(Unchecked),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "InsightsResourcesPaymentEvaluationRejectedCardAddressPostalCodeCheck"
+                    "InsightsResourcesPaymentEvaluationRejectedCardAddressPostalCodeCheck",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -376,10 +374,9 @@ impl std::str::FromStr for InsightsResourcesPaymentEvaluationRejectedCardCvcChec
             "unavailable" => Ok(Unavailable),
             "unchecked" => Ok(Unchecked),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "InsightsResourcesPaymentEvaluationRejectedCardCvcCheck"
+                    "InsightsResourcesPaymentEvaluationRejectedCardCvcCheck",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -503,10 +500,9 @@ impl std::str::FromStr for InsightsResourcesPaymentEvaluationRejectedCardReason 
             "reported_stolen" => Ok(ReportedStolen),
             "try_again_later" => Ok(TryAgainLater),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "InsightsResourcesPaymentEvaluationRejectedCardReason"
+                    "InsightsResourcesPaymentEvaluationRejectedCardReason",
                 );
                 Ok(Unknown(v.to_owned()))
             }

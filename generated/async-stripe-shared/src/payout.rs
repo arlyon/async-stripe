@@ -370,7 +370,7 @@ impl std::str::FromStr for PayoutReconciliationStatus {
             "in_progress" => Ok(InProgress),
             "not_applicable" => Ok(NotApplicable),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "PayoutReconciliationStatus");
+                stripe_types::warn_unknown_enum_value(v, "PayoutReconciliationStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -454,7 +454,7 @@ impl std::str::FromStr for PayoutType {
             "bank_account" => Ok(BankAccount),
             "card" => Ok(Card),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "PayoutType");
+                stripe_types::warn_unknown_enum_value(v, "PayoutType");
                 Ok(Unknown(v.to_owned()))
             }
         }

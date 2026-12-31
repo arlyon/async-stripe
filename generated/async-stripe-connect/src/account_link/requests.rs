@@ -67,7 +67,7 @@ impl std::str::FromStr for CreateAccountLinkCollect {
             "currently_due" => Ok(CurrentlyDue),
             "eventually_due" => Ok(EventuallyDue),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreateAccountLinkCollect");
+                stripe_types::warn_unknown_enum_value(v, "CreateAccountLinkCollect");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -166,10 +166,9 @@ impl std::str::FromStr for CreateAccountLinkCollectionOptionsFields {
             "currently_due" => Ok(CurrentlyDue),
             "eventually_due" => Ok(EventuallyDue),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateAccountLinkCollectionOptionsFields"
+                    "CreateAccountLinkCollectionOptionsFields",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -239,10 +238,9 @@ impl std::str::FromStr for CreateAccountLinkCollectionOptionsFutureRequirements 
             "include" => Ok(Include),
             "omit" => Ok(Omit),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateAccountLinkCollectionOptionsFutureRequirements"
+                    "CreateAccountLinkCollectionOptionsFutureRequirements",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -317,7 +315,7 @@ impl std::str::FromStr for CreateAccountLinkType {
             "account_onboarding" => Ok(AccountOnboarding),
             "account_update" => Ok(AccountUpdate),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreateAccountLinkType");
+                stripe_types::warn_unknown_enum_value(v, "CreateAccountLinkType");
                 Ok(Unknown(v.to_owned()))
             }
         }

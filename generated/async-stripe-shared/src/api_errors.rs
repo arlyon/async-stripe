@@ -963,7 +963,7 @@ impl std::str::FromStr for ApiErrorsCode {
             "transfers_not_allowed" => Ok(TransfersNotAllowed),
             "url_invalid" => Ok(UrlInvalid),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ApiErrorsCode");
+                stripe_types::warn_unknown_enum_value(v, "ApiErrorsCode");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1054,7 +1054,7 @@ impl std::str::FromStr for ApiErrorsType {
             "idempotency_error" => Ok(IdempotencyError),
             "invalid_request_error" => Ok(InvalidRequestError),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ApiErrorsType");
+                stripe_types::warn_unknown_enum_value(v, "ApiErrorsType");
                 Ok(Unknown(v.to_owned()))
             }
         }

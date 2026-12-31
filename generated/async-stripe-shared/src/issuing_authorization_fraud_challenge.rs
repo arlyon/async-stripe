@@ -135,10 +135,9 @@ impl std::str::FromStr for IssuingAuthorizationFraudChallengeChannel {
         match s {
             "sms" => Ok(Sms),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "IssuingAuthorizationFraudChallengeChannel"
+                    "IssuingAuthorizationFraudChallengeChannel",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -234,10 +233,9 @@ impl std::str::FromStr for IssuingAuthorizationFraudChallengeStatus {
             "undeliverable" => Ok(Undeliverable),
             "verified" => Ok(Verified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "IssuingAuthorizationFraudChallengeStatus"
+                    "IssuingAuthorizationFraudChallengeStatus",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -322,10 +320,9 @@ impl std::str::FromStr for IssuingAuthorizationFraudChallengeUndeliverableReason
             "no_phone_number" => Ok(NoPhoneNumber),
             "unsupported_phone_number" => Ok(UnsupportedPhoneNumber),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "IssuingAuthorizationFraudChallengeUndeliverableReason"
+                    "IssuingAuthorizationFraudChallengeUndeliverableReason",
                 );
                 Ok(Unknown(v.to_owned()))
             }

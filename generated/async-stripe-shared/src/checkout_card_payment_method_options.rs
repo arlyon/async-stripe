@@ -228,10 +228,9 @@ impl std::str::FromStr for CheckoutCardPaymentMethodOptionsCaptureMethod {
         match s {
             "manual" => Ok(Manual),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CheckoutCardPaymentMethodOptionsCaptureMethod"
+                    "CheckoutCardPaymentMethodOptionsCaptureMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -318,10 +317,9 @@ impl std::str::FromStr for CheckoutCardPaymentMethodOptionsRequestExtendedAuthor
             "if_available" => Ok(IfAvailable),
             "never" => Ok(Never),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CheckoutCardPaymentMethodOptionsRequestExtendedAuthorization"
+                    "CheckoutCardPaymentMethodOptionsRequestExtendedAuthorization",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -414,10 +412,9 @@ impl std::str::FromStr for CheckoutCardPaymentMethodOptionsRequestIncrementalAut
             "if_available" => Ok(IfAvailable),
             "never" => Ok(Never),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CheckoutCardPaymentMethodOptionsRequestIncrementalAuthorization"
+                    "CheckoutCardPaymentMethodOptionsRequestIncrementalAuthorization",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -512,10 +509,9 @@ impl std::str::FromStr for CheckoutCardPaymentMethodOptionsRequestMulticapture {
             "if_available" => Ok(IfAvailable),
             "never" => Ok(Never),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CheckoutCardPaymentMethodOptionsRequestMulticapture"
+                    "CheckoutCardPaymentMethodOptionsRequestMulticapture",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -603,10 +599,9 @@ impl std::str::FromStr for CheckoutCardPaymentMethodOptionsRequestOvercapture {
             "if_available" => Ok(IfAvailable),
             "never" => Ok(Never),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CheckoutCardPaymentMethodOptionsRequestOvercapture"
+                    "CheckoutCardPaymentMethodOptionsRequestOvercapture",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -700,10 +695,9 @@ impl std::str::FromStr for CheckoutCardPaymentMethodOptionsRequestThreeDSecure {
             "automatic" => Ok(Automatic),
             "challenge" => Ok(Challenge),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CheckoutCardPaymentMethodOptionsRequestThreeDSecure"
+                    "CheckoutCardPaymentMethodOptionsRequestThreeDSecure",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -801,10 +795,9 @@ impl std::str::FromStr for CheckoutCardPaymentMethodOptionsSetupFutureUsage {
             "off_session" => Ok(OffSession),
             "on_session" => Ok(OnSession),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CheckoutCardPaymentMethodOptionsSetupFutureUsage"
+                    "CheckoutCardPaymentMethodOptionsSetupFutureUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }

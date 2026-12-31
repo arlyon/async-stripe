@@ -130,7 +130,7 @@ impl std::str::FromStr for PortalFlowsRetentionType {
         match s {
             "coupon_offer" => Ok(CouponOffer),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "PortalFlowsRetentionType");
+                stripe_types::warn_unknown_enum_value(v, "PortalFlowsRetentionType");
                 Ok(Unknown(v.to_owned()))
             }
         }

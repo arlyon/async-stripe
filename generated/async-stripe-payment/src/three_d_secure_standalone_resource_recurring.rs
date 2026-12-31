@@ -140,10 +140,9 @@ impl std::str::FromStr for ThreeDSecureStandaloneResourceRecurringInterval {
         match s {
             "day" => Ok(Day),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ThreeDSecureStandaloneResourceRecurringInterval"
+                    "ThreeDSecureStandaloneResourceRecurringInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }

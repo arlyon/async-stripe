@@ -152,10 +152,9 @@ impl std::str::FromStr for InvoicePaymentMethodOptionsMandateOptionsUpiAmountTyp
             "fixed" => Ok(Fixed),
             "maximum" => Ok(Maximum),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "InvoicePaymentMethodOptionsMandateOptionsUpiAmountType"
+                    "InvoicePaymentMethodOptionsMandateOptionsUpiAmountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

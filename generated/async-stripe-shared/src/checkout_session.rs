@@ -760,11 +760,7 @@ impl std::str::FromStr for CheckoutSessionCustomerCreation {
             "always" => Ok(Always),
             "if_required" => Ok(IfRequired),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CheckoutSessionCustomerCreation"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CheckoutSessionCustomerCreation");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -850,11 +846,7 @@ impl std::str::FromStr for CheckoutSessionPaymentMethodCollection {
             "always" => Ok(Always),
             "if_required" => Ok(IfRequired),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CheckoutSessionPaymentMethodCollection"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CheckoutSessionPaymentMethodCollection");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -942,11 +934,7 @@ impl std::str::FromStr for CheckoutSessionPaymentStatus {
             "paid" => Ok(Paid),
             "unpaid" => Ok(Unpaid),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CheckoutSessionPaymentStatus"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CheckoutSessionPaymentStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1040,11 +1028,7 @@ impl std::str::FromStr for CheckoutSessionBillingAddressCollection {
             "auto" => Ok(Auto),
             "required" => Ok(Required),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CheckoutSessionBillingAddressCollection"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CheckoutSessionBillingAddressCollection");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1246,7 +1230,7 @@ impl std::str::FromStr for CheckoutSessionLocale {
             "zh-HK" => Ok(ZhMinusHk),
             "zh-TW" => Ok(ZhMinusTw),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CheckoutSessionLocale");
+                stripe_types::warn_unknown_enum_value(v, "CheckoutSessionLocale");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1331,7 +1315,7 @@ impl std::str::FromStr for CheckoutSessionMode {
             "setup" => Ok(Setup),
             "subscription" => Ok(Subscription),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CheckoutSessionMode");
+                stripe_types::warn_unknown_enum_value(v, "CheckoutSessionMode");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1413,11 +1397,7 @@ impl std::str::FromStr for CheckoutSessionOriginContext {
             "mobile_app" => Ok(MobileApp),
             "web" => Ok(Web),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CheckoutSessionOriginContext"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CheckoutSessionOriginContext");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1502,11 +1482,7 @@ impl std::str::FromStr for CheckoutSessionRedirectOnCompletion {
             "if_required" => Ok(IfRequired),
             "never" => Ok(Never),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CheckoutSessionRedirectOnCompletion"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CheckoutSessionRedirectOnCompletion");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1591,7 +1567,7 @@ impl std::str::FromStr for CheckoutSessionStatus {
             "expired" => Ok(Expired),
             "open" => Ok(Open),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CheckoutSessionStatus");
+                stripe_types::warn_unknown_enum_value(v, "CheckoutSessionStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1682,7 +1658,7 @@ impl std::str::FromStr for CheckoutSessionSubmitType {
             "pay" => Ok(Pay),
             "subscribe" => Ok(Subscribe),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CheckoutSessionSubmitType");
+                stripe_types::warn_unknown_enum_value(v, "CheckoutSessionSubmitType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1770,7 +1746,7 @@ impl std::str::FromStr for CheckoutSessionUiMode {
             "form" => Ok(Form),
             "hosted_page" => Ok(HostedPage),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CheckoutSessionUiMode");
+                stripe_types::warn_unknown_enum_value(v, "CheckoutSessionUiMode");
                 Ok(Unknown(v.to_owned()))
             }
         }

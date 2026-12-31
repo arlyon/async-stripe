@@ -172,7 +172,7 @@ impl std::str::FromStr for CustomerBalanceResourceCashBalanceTransactionResource
 "jp_bank_transfer" => Ok(JpBankTransfer),
 "mx_bank_transfer" => Ok(MxBankTransfer),
 "us_bank_transfer" => Ok(UsBankTransfer),
-v => { tracing::warn!("Unknown value '{}' for enum '{}'", v, "CustomerBalanceResourceCashBalanceTransactionResourceFundedTransactionResourceBankTransferType"); Ok(Unknown(v.to_owned())) }
+v => { stripe_types::warn_unknown_enum_value(v, "CustomerBalanceResourceCashBalanceTransactionResourceFundedTransactionResourceBankTransferType"); Ok(Unknown(v.to_owned())) }
 
         }
     }

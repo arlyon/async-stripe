@@ -324,11 +324,7 @@ impl std::str::FromStr for TreasuryInboundTransferStatus {
             "processing" => Ok(Processing),
             "succeeded" => Ok(Succeeded),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "TreasuryInboundTransferStatus"
-                );
+                stripe_types::warn_unknown_enum_value(v, "TreasuryInboundTransferStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

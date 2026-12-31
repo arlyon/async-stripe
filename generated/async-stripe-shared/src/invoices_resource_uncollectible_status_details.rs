@@ -135,10 +135,9 @@ impl std::str::FromStr for InvoicesResourceUncollectibleStatusDetailsReason {
             "subscription_paused" => Ok(SubscriptionPaused),
             "user_forgiven" => Ok(UserForgiven),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "InvoicesResourceUncollectibleStatusDetailsReason"
+                    "InvoicesResourceUncollectibleStatusDetailsReason",
                 );
                 Ok(Unknown(v.to_owned()))
             }

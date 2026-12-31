@@ -197,11 +197,7 @@ impl std::str::FromStr for InvoiceRenderingTemplateStatus {
             "active" => Ok(Active),
             "archived" => Ok(Archived),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "InvoiceRenderingTemplateStatus"
-                );
+                stripe_types::warn_unknown_enum_value(v, "InvoiceRenderingTemplateStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

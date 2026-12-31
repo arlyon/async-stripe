@@ -172,7 +172,7 @@ impl std::str::FromStr for TaxLocationType {
         match s {
             "performance" => Ok(Performance),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "TaxLocationType");
+                stripe_types::warn_unknown_enum_value(v, "TaxLocationType");
                 Ok(Unknown(v.to_owned()))
             }
         }

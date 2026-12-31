@@ -142,10 +142,9 @@ impl std::str::FromStr for PaymentPagesCheckoutSessionPermissionsUpdateShippingD
             "client_only" => Ok(ClientOnly),
             "server_only" => Ok(ServerOnly),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentPagesCheckoutSessionPermissionsUpdateShippingDetails"
+                    "PaymentPagesCheckoutSessionPermissionsUpdateShippingDetails",
                 );
                 Ok(Unknown(v.to_owned()))
             }

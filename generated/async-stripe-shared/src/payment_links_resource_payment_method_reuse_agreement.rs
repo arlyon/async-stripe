@@ -132,10 +132,9 @@ impl std::str::FromStr for PaymentLinksResourcePaymentMethodReuseAgreementPositi
             "auto" => Ok(Auto),
             "hidden" => Ok(Hidden),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentLinksResourcePaymentMethodReuseAgreementPosition"
+                    "PaymentLinksResourcePaymentMethodReuseAgreementPosition",
                 );
                 Ok(Unknown(v.to_owned()))
             }

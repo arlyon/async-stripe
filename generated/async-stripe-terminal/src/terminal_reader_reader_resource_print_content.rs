@@ -128,10 +128,9 @@ impl std::str::FromStr for TerminalReaderReaderResourcePrintContentType {
         match s {
             "image" => Ok(Image),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TerminalReaderReaderResourcePrintContentType"
+                    "TerminalReaderReaderResourcePrintContentType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

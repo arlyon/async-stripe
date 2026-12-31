@@ -143,11 +143,7 @@ impl std::str::FromStr for IssuingCardFraudWarningType {
             "third_party_reported" => Ok(ThirdPartyReported),
             "user_indicated_fraud" => Ok(UserIndicatedFraud),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "IssuingCardFraudWarningType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "IssuingCardFraudWarningType");
                 Ok(Unknown(v.to_owned()))
             }
         }

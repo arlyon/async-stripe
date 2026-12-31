@@ -177,10 +177,9 @@ impl std::str::FromStr
         match s {
             "payments" => Ok(Payments),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TreasurySharedResourceInitiatingPaymentMethodDetailsInitiatingPaymentMethodDetailsBalance"
+                    "TreasurySharedResourceInitiatingPaymentMethodDetailsInitiatingPaymentMethodDetailsBalance",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -295,10 +294,9 @@ impl std::str::FromStr
             "stripe" => Ok(Stripe),
             "us_bank_account" => Ok(UsBankAccount),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TreasurySharedResourceInitiatingPaymentMethodDetailsInitiatingPaymentMethodDetailsType"
+                    "TreasurySharedResourceInitiatingPaymentMethodDetailsInitiatingPaymentMethodDetailsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

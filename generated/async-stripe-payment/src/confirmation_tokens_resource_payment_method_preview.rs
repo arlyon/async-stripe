@@ -518,10 +518,9 @@ impl std::str::FromStr for ConfirmationTokensResourcePaymentMethodPreviewAllowRe
             "limited" => Ok(Limited),
             "unspecified" => Ok(Unspecified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmationTokensResourcePaymentMethodPreviewAllowRedisplay"
+                    "ConfirmationTokensResourcePaymentMethodPreviewAllowRedisplay",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -787,10 +786,9 @@ impl std::str::FromStr for ConfirmationTokensResourcePaymentMethodPreviewType {
             "wechat_pay" => Ok(WechatPay),
             "zip" => Ok(Zip),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ConfirmationTokensResourcePaymentMethodPreviewType"
+                    "ConfirmationTokensResourcePaymentMethodPreviewType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

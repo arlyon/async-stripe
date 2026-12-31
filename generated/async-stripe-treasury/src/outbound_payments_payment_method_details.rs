@@ -149,10 +149,9 @@ impl std::str::FromStr for OutboundPaymentsPaymentMethodDetailsType {
             "financial_account" => Ok(FinancialAccount),
             "us_bank_account" => Ok(UsBankAccount),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "OutboundPaymentsPaymentMethodDetailsType"
+                    "OutboundPaymentsPaymentMethodDetailsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

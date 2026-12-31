@@ -147,10 +147,9 @@ impl std::str::FromStr
             "resume_at" => Ok(ResumeAt),
             "unchanged" => Ok(Unchanged),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SubscriptionSchedulesResourcePauseScheduleResumeSettingsBillingCycleAnchor"
+                    "SubscriptionSchedulesResourcePauseScheduleResumeSettingsBillingCycleAnchor",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -257,10 +256,9 @@ impl std::str::FromStr for SubscriptionSchedulesResourcePauseScheduleResumeSetti
             "resume_on_payment_attempt" => Ok(ResumeOnPaymentAttempt),
             "resume_on_payment_success" => Ok(ResumeOnPaymentSuccess),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SubscriptionSchedulesResourcePauseScheduleResumeSettingsPaymentBehavior"
+                    "SubscriptionSchedulesResourcePauseScheduleResumeSettingsPaymentBehavior",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -364,10 +362,9 @@ impl std::str::FromStr
             "create_prorations" => Ok(CreateProrations),
             "none" => Ok(None),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SubscriptionSchedulesResourcePauseScheduleResumeSettingsProrationBehavior"
+                    "SubscriptionSchedulesResourcePauseScheduleResumeSettingsProrationBehavior",
                 );
                 Ok(Unknown(v.to_owned()))
             }

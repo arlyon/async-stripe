@@ -172,11 +172,7 @@ impl std::str::FromStr for IssuingNetworkTokenDeviceType {
             "phone" => Ok(Phone),
             "watch" => Ok(Watch),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "IssuingNetworkTokenDeviceType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "IssuingNetworkTokenDeviceType");
                 Ok(Unknown(v.to_owned()))
             }
         }

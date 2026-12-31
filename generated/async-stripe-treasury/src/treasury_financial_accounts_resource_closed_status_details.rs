@@ -131,10 +131,9 @@ impl std::str::FromStr for TreasuryFinancialAccountsResourceClosedStatusDetailsR
             "closed_by_platform" => Ok(ClosedByPlatform),
             "other" => Ok(Other),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TreasuryFinancialAccountsResourceClosedStatusDetailsReasons"
+                    "TreasuryFinancialAccountsResourceClosedStatusDetailsReasons",
                 );
                 Ok(Unknown(v.to_owned()))
             }

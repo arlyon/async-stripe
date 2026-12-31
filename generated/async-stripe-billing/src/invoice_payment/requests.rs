@@ -97,11 +97,7 @@ impl std::str::FromStr for ListInvoicePaymentPaymentType {
             "payment_intent" => Ok(PaymentIntent),
             "payment_record" => Ok(PaymentRecord),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "ListInvoicePaymentPaymentType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "ListInvoicePaymentPaymentType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -172,7 +168,7 @@ impl std::str::FromStr for ListInvoicePaymentStatus {
             "open" => Ok(Open),
             "paid" => Ok(Paid),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ListInvoicePaymentStatus");
+                stripe_types::warn_unknown_enum_value(v, "ListInvoicePaymentStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

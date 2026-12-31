@@ -155,11 +155,7 @@ impl std::str::FromStr for DisputePaymentMethodDetailsCardCaseType {
             "inquiry" => Ok(Inquiry),
             "resolution" => Ok(Resolution),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "DisputePaymentMethodDetailsCardCaseType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "DisputePaymentMethodDetailsCardCaseType");
                 Ok(Unknown(v.to_owned()))
             }
         }

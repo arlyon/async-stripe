@@ -209,10 +209,9 @@ impl std::str::FromStr for PaymentMethodDetailsPaymentRecordSofortPreferredLangu
             "nl" => Ok(Nl),
             "pl" => Ok(Pl),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentMethodDetailsPaymentRecordSofortPreferredLanguage"
+                    "PaymentMethodDetailsPaymentRecordSofortPreferredLanguage",
                 );
                 Ok(Unknown(v.to_owned()))
             }

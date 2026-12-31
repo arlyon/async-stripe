@@ -552,7 +552,7 @@ impl std::str::FromStr for ChargeStatus {
             "pending" => Ok(Pending),
             "succeeded" => Ok(Succeeded),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ChargeStatus");
+                stripe_types::warn_unknown_enum_value(v, "ChargeStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

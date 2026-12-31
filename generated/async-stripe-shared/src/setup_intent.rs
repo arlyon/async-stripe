@@ -438,7 +438,7 @@ impl std::str::FromStr for SetupIntentStatus {
             "requires_payment_method" => Ok(RequiresPaymentMethod),
             "succeeded" => Ok(Succeeded),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "SetupIntentStatus");
+                stripe_types::warn_unknown_enum_value(v, "SetupIntentStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -823,11 +823,7 @@ impl std::str::FromStr for SetupIntentAllowedPaymentMethodTypes {
             "wero" => Ok(Wero),
             "zip" => Ok(Zip),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "SetupIntentAllowedPaymentMethodTypes"
-                );
+                stripe_types::warn_unknown_enum_value(v, "SetupIntentAllowedPaymentMethodTypes");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -912,11 +908,7 @@ impl std::str::FromStr for SetupIntentCancellationReason {
             "duplicate" => Ok(Duplicate),
             "requested_by_customer" => Ok(RequestedByCustomer),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "SetupIntentCancellationReason"
-                );
+                stripe_types::warn_unknown_enum_value(v, "SetupIntentCancellationReason");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1157,11 +1149,7 @@ impl std::str::FromStr for SetupIntentExcludedPaymentMethodTypes {
             "wechat_pay" => Ok(WechatPay),
             "zip" => Ok(Zip),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "SetupIntentExcludedPaymentMethodTypes"
-                );
+                stripe_types::warn_unknown_enum_value(v, "SetupIntentExcludedPaymentMethodTypes");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1243,7 +1231,7 @@ impl std::str::FromStr for SetupIntentFlowDirections {
             "inbound" => Ok(Inbound),
             "outbound" => Ok(Outbound),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "SetupIntentFlowDirections");
+                stripe_types::warn_unknown_enum_value(v, "SetupIntentFlowDirections");
                 Ok(Unknown(v.to_owned()))
             }
         }

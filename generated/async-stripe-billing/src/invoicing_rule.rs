@@ -124,7 +124,7 @@ impl std::str::FromStr for InvoicingRuleType {
         match s {
             "defer_until_credited_items_resolved" => Ok(DeferUntilCreditedItemsResolved),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "InvoicingRuleType");
+                stripe_types::warn_unknown_enum_value(v, "InvoicingRuleType");
                 Ok(Unknown(v.to_owned()))
             }
         }

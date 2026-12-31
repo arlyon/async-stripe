@@ -144,10 +144,9 @@ impl std::str::FromStr for SetupIntentNextActionVerifyWithMicrodepositsMicrodepo
             "amounts" => Ok(Amounts),
             "descriptor_code" => Ok(DescriptorCode),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SetupIntentNextActionVerifyWithMicrodepositsMicrodepositType"
+                    "SetupIntentNextActionVerifyWithMicrodepositsMicrodepositType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

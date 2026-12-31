@@ -300,10 +300,9 @@ impl std::str::FromStr for FailTreasuryInboundTransferFailureDetailsCode {
             "no_account" => Ok(NoAccount),
             "other" => Ok(Other),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "FailTreasuryInboundTransferFailureDetailsCode"
+                    "FailTreasuryInboundTransferFailureDetailsCode",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -396,10 +395,9 @@ impl std::str::FromStr for FailTreasuryInboundTransferFailureDetailsNetworkDetai
         match s {
             "ach" => Ok(Ach),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "FailTreasuryInboundTransferFailureDetailsNetworkDetailsType"
+                    "FailTreasuryInboundTransferFailureDetailsNetworkDetailsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -617,10 +615,9 @@ impl std::str::FromStr for ReturnInboundTransferTreasuryInboundTransferFailureDe
             "no_account" => Ok(NoAccount),
             "other" => Ok(Other),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ReturnInboundTransferTreasuryInboundTransferFailureDetailsCode"
+                    "ReturnInboundTransferTreasuryInboundTransferFailureDetailsCode",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -717,10 +714,9 @@ impl std::str::FromStr
         match s {
             "ach" => Ok(Ach),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ReturnInboundTransferTreasuryInboundTransferFailureDetailsNetworkDetailsType"
+                    "ReturnInboundTransferTreasuryInboundTransferFailureDetailsNetworkDetailsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

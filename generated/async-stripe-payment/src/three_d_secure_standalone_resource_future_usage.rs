@@ -141,10 +141,9 @@ impl std::str::FromStr for ThreeDSecureStandaloneResourceFutureUsageType {
             "installment" => Ok(Installment),
             "recurring" => Ok(Recurring),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ThreeDSecureStandaloneResourceFutureUsageType"
+                    "ThreeDSecureStandaloneResourceFutureUsageType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

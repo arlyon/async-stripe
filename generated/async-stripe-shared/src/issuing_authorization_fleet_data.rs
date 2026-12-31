@@ -162,10 +162,9 @@ impl std::str::FromStr for IssuingAuthorizationFleetDataPurchaseType {
             "fuel_purchase" => Ok(FuelPurchase),
             "non_fuel_purchase" => Ok(NonFuelPurchase),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "IssuingAuthorizationFleetDataPurchaseType"
+                    "IssuingAuthorizationFleetDataPurchaseType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -255,10 +254,9 @@ impl std::str::FromStr for IssuingAuthorizationFleetDataServiceType {
             "non_fuel_transaction" => Ok(NonFuelTransaction),
             "self_service" => Ok(SelfService),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "IssuingAuthorizationFleetDataServiceType"
+                    "IssuingAuthorizationFleetDataServiceType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

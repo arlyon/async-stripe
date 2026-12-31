@@ -254,7 +254,7 @@ impl std::str::FromStr for RadarValueListItemType {
             "string" => Ok(String),
             "us_bank_account_fingerprint" => Ok(UsBankAccountFingerprint),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "RadarValueListItemType");
+                stripe_types::warn_unknown_enum_value(v, "RadarValueListItemType");
                 Ok(Unknown(v.to_owned()))
             }
         }

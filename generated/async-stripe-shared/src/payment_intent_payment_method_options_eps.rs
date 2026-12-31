@@ -139,10 +139,9 @@ impl std::str::FromStr for PaymentIntentPaymentMethodOptionsEpsSetupFutureUsage 
         match s {
             "none" => Ok(None),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentIntentPaymentMethodOptionsEpsSetupFutureUsage"
+                    "PaymentIntentPaymentMethodOptionsEpsSetupFutureUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }

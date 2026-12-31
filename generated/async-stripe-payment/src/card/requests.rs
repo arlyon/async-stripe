@@ -306,11 +306,7 @@ impl std::str::FromStr for UpdateAccountCardAccountHolderType {
             "company" => Ok(Company),
             "individual" => Ok(Individual),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "UpdateAccountCardAccountHolderType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "UpdateAccountCardAccountHolderType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -386,11 +382,7 @@ impl std::str::FromStr for UpdateAccountCardAccountType {
             "savings" => Ok(Savings),
             "toza" => Ok(Toza),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "UpdateAccountCardAccountType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "UpdateAccountCardAccountType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -721,11 +713,7 @@ impl std::str::FromStr for UpdateCustomerCardAccountHolderType {
             "company" => Ok(Company),
             "individual" => Ok(Individual),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "UpdateCustomerCardAccountHolderType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "UpdateCustomerCardAccountHolderType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1050,11 +1038,7 @@ const _: () = {
                 "source" => Self::Source(FromValueOpt::from_value(Value::Object(o))?),
 
                 _ => {
-                    tracing::warn!(
-                        "Unknown object type '{}' for enum '{}'",
-                        key,
-                        "UpdateCustomerCardReturned"
-                    );
+                    stripe_types::warn_unknown_object_type(key, "UpdateCustomerCardReturned");
                     return None;
                 }
             })

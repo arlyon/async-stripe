@@ -239,10 +239,9 @@ impl std::str::FromStr
             "transfer_all" => Ok(TransferAll),
             "transfer_up_to_amount" => Ok(TransferUpToAmount),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateBalanceSettingsPaymentsPayoutsAutomaticTransferRulesByCurrencyType"
+                    "UpdateBalanceSettingsPaymentsPayoutsAutomaticTransferRulesByCurrencyType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -364,10 +363,9 @@ impl std::str::FromStr for UpdateBalanceSettingsPaymentsPayoutsScheduleInterval 
             "monthly" => Ok(Monthly),
             "weekly" => Ok(Weekly),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateBalanceSettingsPaymentsPayoutsScheduleInterval"
+                    "UpdateBalanceSettingsPaymentsPayoutsScheduleInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -447,10 +445,9 @@ impl std::str::FromStr for UpdateBalanceSettingsPaymentsPayoutsScheduleWeeklyPay
             "tuesday" => Ok(Tuesday),
             "wednesday" => Ok(Wednesday),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateBalanceSettingsPaymentsPayoutsScheduleWeeklyPayoutDays"
+                    "UpdateBalanceSettingsPaymentsPayoutsScheduleWeeklyPayoutDays",
                 );
                 Ok(Unknown(v.to_owned()))
             }

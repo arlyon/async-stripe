@@ -136,10 +136,9 @@ impl std::str::FromStr for ThreeDSecureStandaloneResourceChannelType {
             "browser" => Ok(Browser),
             "three_r_i" => Ok(ThreeRI),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ThreeDSecureStandaloneResourceChannelType"
+                    "ThreeDSecureStandaloneResourceChannelType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -315,7 +315,7 @@ impl std::str::FromStr for SubscriptionScheduleStatus {
             "not_started" => Ok(NotStarted),
             "released" => Ok(Released),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "SubscriptionScheduleStatus");
+                stripe_types::warn_unknown_enum_value(v, "SubscriptionScheduleStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -415,11 +415,7 @@ impl std::str::FromStr for SubscriptionScheduleEndBehavior {
             "release" => Ok(Release),
             "renew" => Ok(Renew),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "SubscriptionScheduleEndBehavior"
-                );
+                stripe_types::warn_unknown_enum_value(v, "SubscriptionScheduleEndBehavior");
                 Ok(Unknown(v.to_owned()))
             }
         }

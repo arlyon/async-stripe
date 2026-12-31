@@ -254,11 +254,7 @@ impl std::str::FromStr for PaymentMethodCardRegulatedStatus {
             "regulated" => Ok(Regulated),
             "unregulated" => Ok(Unregulated),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PaymentMethodCardRegulatedStatus"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PaymentMethodCardRegulatedStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

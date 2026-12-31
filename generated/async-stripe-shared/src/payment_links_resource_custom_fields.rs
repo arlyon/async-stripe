@@ -168,11 +168,7 @@ impl std::str::FromStr for PaymentLinksResourceCustomFieldsType {
             "numeric" => Ok(Numeric),
             "text" => Ok(Text),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PaymentLinksResourceCustomFieldsType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PaymentLinksResourceCustomFieldsType");
                 Ok(Unknown(v.to_owned()))
             }
         }

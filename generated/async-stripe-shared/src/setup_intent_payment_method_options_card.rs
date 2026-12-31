@@ -195,10 +195,9 @@ impl std::str::FromStr for SetupIntentPaymentMethodOptionsCardNetwork {
             "unknown" => Ok(Unknown),
             "visa" => Ok(Visa),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SetupIntentPaymentMethodOptionsCardNetwork"
+                    "SetupIntentPaymentMethodOptionsCardNetwork",
                 );
                 Ok(_Unknown(v.to_owned()))
             }
@@ -291,10 +290,9 @@ impl std::str::FromStr for SetupIntentPaymentMethodOptionsCardRequestThreeDSecur
             "automatic" => Ok(Automatic),
             "challenge" => Ok(Challenge),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SetupIntentPaymentMethodOptionsCardRequestThreeDSecure"
+                    "SetupIntentPaymentMethodOptionsCardRequestThreeDSecure",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -388,10 +386,9 @@ impl std::str::FromStr for SetupIntentPaymentMethodOptionsCardSetupCredentialUsa
             "recurring" => Ok(Recurring),
             "unscheduled" => Ok(Unscheduled),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SetupIntentPaymentMethodOptionsCardSetupCredentialUsage"
+                    "SetupIntentPaymentMethodOptionsCardSetupCredentialUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }

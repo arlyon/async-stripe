@@ -156,11 +156,7 @@ impl std::str::FromStr for LinkedAccountOptionsCommonPermissions {
             "payment_method" => Ok(PaymentMethod),
             "transactions" => Ok(Transactions),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "LinkedAccountOptionsCommonPermissions"
-                );
+                stripe_types::warn_unknown_enum_value(v, "LinkedAccountOptionsCommonPermissions");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -247,11 +243,7 @@ impl std::str::FromStr for LinkedAccountOptionsCommonPrefetch {
             "ownership" => Ok(Ownership),
             "transactions" => Ok(Transactions),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "LinkedAccountOptionsCommonPrefetch"
-                );
+                stripe_types::warn_unknown_enum_value(v, "LinkedAccountOptionsCommonPrefetch");
                 Ok(Unknown(v.to_owned()))
             }
         }

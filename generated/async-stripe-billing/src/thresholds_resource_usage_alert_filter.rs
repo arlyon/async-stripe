@@ -128,11 +128,7 @@ impl std::str::FromStr for ThresholdsResourceUsageAlertFilterType {
         match s {
             "customer" => Ok(Customer),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "ThresholdsResourceUsageAlertFilterType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "ThresholdsResourceUsageAlertFilterType");
                 Ok(Unknown(v.to_owned()))
             }
         }

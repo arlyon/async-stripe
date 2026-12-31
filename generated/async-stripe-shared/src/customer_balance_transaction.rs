@@ -297,11 +297,7 @@ impl std::str::FromStr for CustomerBalanceTransactionType {
             "unapplied_from_invoice" => Ok(UnappliedFromInvoice),
             "unspent_receiver_credit" => Ok(UnspentReceiverCredit),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CustomerBalanceTransactionType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CustomerBalanceTransactionType");
                 Ok(Unknown(v.to_owned()))
             }
         }

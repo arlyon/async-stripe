@@ -282,7 +282,7 @@ impl std::str::FromStr for SourceTransactionType {
             "three_d_secure" => Ok(ThreeDSecure),
             "wechat" => Ok(Wechat),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "SourceTransactionType");
+                stripe_types::warn_unknown_enum_value(v, "SourceTransactionType");
                 Ok(Unknown(v.to_owned()))
             }
         }

@@ -161,10 +161,9 @@ impl std::str::FromStr for CheckoutBacsDebitPaymentMethodOptionsSetupFutureUsage
             "off_session" => Ok(OffSession),
             "on_session" => Ok(OnSession),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CheckoutBacsDebitPaymentMethodOptionsSetupFutureUsage"
+                    "CheckoutBacsDebitPaymentMethodOptionsSetupFutureUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }

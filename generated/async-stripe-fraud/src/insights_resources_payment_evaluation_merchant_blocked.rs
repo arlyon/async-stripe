@@ -133,10 +133,9 @@ impl std::str::FromStr for InsightsResourcesPaymentEvaluationMerchantBlockedReas
             "invalid_payment" => Ok(InvalidPayment),
             "other" => Ok(Other),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "InsightsResourcesPaymentEvaluationMerchantBlockedReason"
+                    "InsightsResourcesPaymentEvaluationMerchantBlockedReason",
                 );
                 Ok(Unknown(v.to_owned()))
             }

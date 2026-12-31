@@ -129,10 +129,9 @@ impl std::str::FromStr for BillingMeterResourceAggregationSettingsFormula {
             "last" => Ok(Last),
             "sum" => Ok(Sum),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "BillingMeterResourceAggregationSettingsFormula"
+                    "BillingMeterResourceAggregationSettingsFormula",
                 );
                 Ok(Unknown(v.to_owned()))
             }

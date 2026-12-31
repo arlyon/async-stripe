@@ -214,7 +214,7 @@ impl std::str::FromStr for PaymentFlowsPrivatePaymentMethodsBilliePaymentMethodO
 "se_org_number" => Ok(SeOrgNumber),
 "se_pno" => Ok(SePno),
 "uk_crn" => Ok(UkCrn),
-v => { tracing::warn!("Unknown value '{}' for enum '{}'", v, "PaymentFlowsPrivatePaymentMethodsBilliePaymentMethodOptionsResourceCompanyDetailsRegistrationType"); Ok(Unknown(v.to_owned())) }
+v => { stripe_types::warn_unknown_enum_value(v, "PaymentFlowsPrivatePaymentMethodsBilliePaymentMethodOptionsResourceCompanyDetailsRegistrationType"); Ok(Unknown(v.to_owned())) }
 
         }
     }

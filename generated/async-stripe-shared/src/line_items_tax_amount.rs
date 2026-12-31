@@ -188,11 +188,7 @@ impl std::str::FromStr for LineItemsTaxAmountTaxabilityReason {
             "taxable_basis_reduced" => Ok(TaxableBasisReduced),
             "zero_rated" => Ok(ZeroRated),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "LineItemsTaxAmountTaxabilityReason"
-                );
+                stripe_types::warn_unknown_enum_value(v, "LineItemsTaxAmountTaxabilityReason");
                 Ok(Unknown(v.to_owned()))
             }
         }

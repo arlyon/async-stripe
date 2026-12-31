@@ -394,11 +394,7 @@ impl std::str::FromStr for IssuingAuthorizationCardPresence {
             "not_present" => Ok(NotPresent),
             "present" => Ok(Present),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "IssuingAuthorizationCardPresence"
-                );
+                stripe_types::warn_unknown_enum_value(v, "IssuingAuthorizationCardPresence");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -501,11 +497,7 @@ impl std::str::FromStr for IssuingAuthorizationAuthorizationMethod {
             "online" => Ok(Online),
             "swipe" => Ok(Swipe),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "IssuingAuthorizationAuthorizationMethod"
-                );
+                stripe_types::warn_unknown_enum_value(v, "IssuingAuthorizationAuthorizationMethod");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -593,7 +585,7 @@ impl std::str::FromStr for IssuingAuthorizationStatus {
             "pending" => Ok(Pending),
             "reversed" => Ok(Reversed),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "IssuingAuthorizationStatus");
+                stripe_types::warn_unknown_enum_value(v, "IssuingAuthorizationStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

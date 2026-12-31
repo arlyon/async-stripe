@@ -150,10 +150,9 @@ impl std::str::FromStr for IssuingPersonalizationDesignRejectionReasonsCardLogo 
             "other_entity" => Ok(OtherEntity),
             "promotional_material" => Ok(PromotionalMaterial),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "IssuingPersonalizationDesignRejectionReasonsCardLogo"
+                    "IssuingPersonalizationDesignRejectionReasonsCardLogo",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -256,10 +255,9 @@ impl std::str::FromStr for IssuingPersonalizationDesignRejectionReasonsCarrierTe
             "other_entity" => Ok(OtherEntity),
             "promotional_material" => Ok(PromotionalMaterial),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "IssuingPersonalizationDesignRejectionReasonsCarrierText"
+                    "IssuingPersonalizationDesignRejectionReasonsCarrierText",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -133,10 +133,9 @@ impl std::str::FromStr for ProductCatalogImplEndpointsTrialOfferResourceTrialOff
         match s {
             "relative" => Ok(Relative),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ProductCatalogImplEndpointsTrialOfferResourceTrialOfferDurationType"
+                    "ProductCatalogImplEndpointsTrialOfferResourceTrialOfferDurationType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

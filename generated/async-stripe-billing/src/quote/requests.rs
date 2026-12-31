@@ -591,11 +591,7 @@ impl std::str::FromStr for CreateQuoteAutomaticTaxLiabilityType {
             "account" => Ok(Account),
             "self" => Ok(Self_),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreateQuoteAutomaticTaxLiabilityType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreateQuoteAutomaticTaxLiabilityType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -756,11 +752,7 @@ impl std::str::FromStr for CreateQuoteInvoiceSettingsIssuerType {
             "account" => Ok(Account),
             "self" => Ok(Self_),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreateQuoteInvoiceSettingsIssuerType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreateQuoteInvoiceSettingsIssuerType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -944,10 +936,9 @@ impl std::str::FromStr for CreateQuoteLineItemsPriceDataRecurringInterval {
             "week" => Ok(Week),
             "year" => Ok(Year),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateQuoteLineItemsPriceDataRecurringInterval"
+                    "CreateQuoteLineItemsPriceDataRecurringInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1023,10 +1014,9 @@ impl std::str::FromStr for CreateQuoteLineItemsPriceDataTaxBehavior {
             "inclusive" => Ok(Inclusive),
             "unspecified" => Ok(Unspecified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateQuoteLineItemsPriceDataTaxBehavior"
+                    "CreateQuoteLineItemsPriceDataTaxBehavior",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1196,10 +1186,9 @@ impl std::str::FromStr for CreateQuoteSubscriptionDataBillingModeFlexibleProrati
             "included" => Ok(Included),
             "itemized" => Ok(Itemized),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateQuoteSubscriptionDataBillingModeFlexibleProrationDiscounts"
+                    "CreateQuoteSubscriptionDataBillingModeFlexibleProrationDiscounts",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1272,10 +1261,9 @@ impl std::str::FromStr for CreateQuoteSubscriptionDataBillingModeType {
             "classic" => Ok(Classic),
             "flexible" => Ok(Flexible),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateQuoteSubscriptionDataBillingModeType"
+                    "CreateQuoteSubscriptionDataBillingModeType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1675,11 +1663,7 @@ impl std::str::FromStr for UpdateQuoteAutomaticTaxLiabilityType {
             "account" => Ok(Account),
             "self" => Ok(Self_),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "UpdateQuoteAutomaticTaxLiabilityType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "UpdateQuoteAutomaticTaxLiabilityType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1816,11 +1800,7 @@ impl std::str::FromStr for UpdateQuoteInvoiceSettingsIssuerType {
             "account" => Ok(Account),
             "self" => Ok(Self_),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "UpdateQuoteInvoiceSettingsIssuerType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "UpdateQuoteInvoiceSettingsIssuerType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -2014,10 +1994,9 @@ impl std::str::FromStr for UpdateQuoteLineItemsPriceDataRecurringInterval {
             "week" => Ok(Week),
             "year" => Ok(Year),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateQuoteLineItemsPriceDataRecurringInterval"
+                    "UpdateQuoteLineItemsPriceDataRecurringInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2093,10 +2072,9 @@ impl std::str::FromStr for UpdateQuoteLineItemsPriceDataTaxBehavior {
             "inclusive" => Ok(Inclusive),
             "unspecified" => Ok(Unspecified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateQuoteLineItemsPriceDataTaxBehavior"
+                    "UpdateQuoteLineItemsPriceDataTaxBehavior",
                 );
                 Ok(Unknown(v.to_owned()))
             }

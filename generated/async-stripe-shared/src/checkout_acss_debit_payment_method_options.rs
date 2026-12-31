@@ -168,10 +168,9 @@ impl std::str::FromStr for CheckoutAcssDebitPaymentMethodOptionsCurrency {
             "cad" => Ok(Cad),
             "usd" => Ok(Usd),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CheckoutAcssDebitPaymentMethodOptionsCurrency"
+                    "CheckoutAcssDebitPaymentMethodOptionsCurrency",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -268,10 +267,9 @@ impl std::str::FromStr for CheckoutAcssDebitPaymentMethodOptionsSetupFutureUsage
             "off_session" => Ok(OffSession),
             "on_session" => Ok(OnSession),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CheckoutAcssDebitPaymentMethodOptionsSetupFutureUsage"
+                    "CheckoutAcssDebitPaymentMethodOptionsSetupFutureUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -364,10 +362,9 @@ impl std::str::FromStr for CheckoutAcssDebitPaymentMethodOptionsVerificationMeth
             "instant" => Ok(Instant),
             "microdeposits" => Ok(Microdeposits),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CheckoutAcssDebitPaymentMethodOptionsVerificationMethod"
+                    "CheckoutAcssDebitPaymentMethodOptionsVerificationMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }

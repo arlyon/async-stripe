@@ -75,10 +75,9 @@ impl std::str::FromStr for ListIdBillingMeterEventSummaryValueGroupingWindow {
             "day" => Ok(Day),
             "hour" => Ok(Hour),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ListIdBillingMeterEventSummaryValueGroupingWindow"
+                    "ListIdBillingMeterEventSummaryValueGroupingWindow",
                 );
                 Ok(Unknown(v.to_owned()))
             }

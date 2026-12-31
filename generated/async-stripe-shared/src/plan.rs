@@ -324,7 +324,7 @@ impl std::str::FromStr for PlanBillingScheme {
             "per_unit" => Ok(PerUnit),
             "tiered" => Ok(Tiered),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "PlanBillingScheme");
+                stripe_types::warn_unknown_enum_value(v, "PlanBillingScheme");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -412,7 +412,7 @@ impl std::str::FromStr for PlanInterval {
             "week" => Ok(Week),
             "year" => Ok(Year),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "PlanInterval");
+                stripe_types::warn_unknown_enum_value(v, "PlanInterval");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -494,7 +494,7 @@ impl std::str::FromStr for PlanTiersMode {
             "graduated" => Ok(Graduated),
             "volume" => Ok(Volume),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "PlanTiersMode");
+                stripe_types::warn_unknown_enum_value(v, "PlanTiersMode");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -576,7 +576,7 @@ impl std::str::FromStr for PlanUsageType {
             "licensed" => Ok(Licensed),
             "metered" => Ok(Metered),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "PlanUsageType");
+                stripe_types::warn_unknown_enum_value(v, "PlanUsageType");
                 Ok(Unknown(v.to_owned()))
             }
         }

@@ -83,11 +83,7 @@ const _: () = {
                 "card" => Self::DeletedCard(FromValueOpt::from_value(Value::Object(o))?),
 
                 _ => {
-                    tracing::warn!(
-                        "Unknown object type '{}' for enum '{}'",
-                        key,
-                        "DeletedExternalAccount"
-                    );
+                    stripe_types::warn_unknown_object_type(key, "DeletedExternalAccount");
                     return None;
                 }
             })

@@ -130,7 +130,7 @@ impl std::str::FromStr for MandateBlikType {
         match s {
             "off_session" => Ok(OffSession),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "MandateBlikType");
+                stripe_types::warn_unknown_enum_value(v, "MandateBlikType");
                 Ok(Unknown(v.to_owned()))
             }
         }

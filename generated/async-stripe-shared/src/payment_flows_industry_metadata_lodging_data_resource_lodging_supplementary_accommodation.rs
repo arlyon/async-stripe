@@ -214,7 +214,7 @@ impl std::str::FromStr for PaymentFlowsIndustryMetadataLodgingDataResourceLodgin
 "standard" => Ok(Standard),
 "suite" => Ok(Suite),
 "villa" => Ok(Villa),
-v => { tracing::warn!("Unknown value '{}' for enum '{}'", v, "PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryAccommodationAccommodationType"); Ok(Unknown(v.to_owned())) }
+v => { stripe_types::warn_unknown_enum_value(v, "PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryAccommodationAccommodationType"); Ok(Unknown(v.to_owned())) }
 
         }
     }

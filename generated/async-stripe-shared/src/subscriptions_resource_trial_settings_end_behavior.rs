@@ -139,10 +139,9 @@ impl std::str::FromStr for SubscriptionsResourceTrialSettingsEndBehaviorBillingC
             "now" => Ok(Now),
             "unchanged" => Ok(Unchanged),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SubscriptionsResourceTrialSettingsEndBehaviorBillingCycleAnchor"
+                    "SubscriptionsResourceTrialSettingsEndBehaviorBillingCycleAnchor",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -240,10 +239,9 @@ impl std::str::FromStr for SubscriptionsResourceTrialSettingsEndBehaviorMissingP
             "create_invoice" => Ok(CreateInvoice),
             "pause" => Ok(Pause),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SubscriptionsResourceTrialSettingsEndBehaviorMissingPaymentMethod"
+                    "SubscriptionsResourceTrialSettingsEndBehaviorMissingPaymentMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -321,11 +321,7 @@ impl std::str::FromStr for IdentityVerificationSessionType {
             "id_number" => Ok(IdNumber),
             "verification_flow" => Ok(VerificationFlow),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "IdentityVerificationSessionType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "IdentityVerificationSessionType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -425,11 +421,7 @@ impl std::str::FromStr for IdentityVerificationSessionStatus {
             "requires_input" => Ok(RequiresInput),
             "verified" => Ok(Verified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "IdentityVerificationSessionStatus"
-                );
+                stripe_types::warn_unknown_enum_value(v, "IdentityVerificationSessionStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

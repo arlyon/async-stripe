@@ -142,7 +142,7 @@ impl std::str::FromStr for CustomerTaxLocationSource {
             "payment_method" => Ok(PaymentMethod),
             "shipping_destination" => Ok(ShippingDestination),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CustomerTaxLocationSource");
+                stripe_types::warn_unknown_enum_value(v, "CustomerTaxLocationSource");
                 Ok(Unknown(v.to_owned()))
             }
         }

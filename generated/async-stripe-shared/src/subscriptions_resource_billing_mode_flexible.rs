@@ -128,10 +128,9 @@ impl std::str::FromStr for SubscriptionsResourceBillingModeFlexibleProrationDisc
             "included" => Ok(Included),
             "itemized" => Ok(Itemized),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SubscriptionsResourceBillingModeFlexibleProrationDiscounts"
+                    "SubscriptionsResourceBillingModeFlexibleProrationDiscounts",
                 );
                 Ok(Unknown(v.to_owned()))
             }

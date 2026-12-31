@@ -234,10 +234,9 @@ impl std::str::FromStr
             "off_session" => Ok(OffSession),
             "on_session" => Ok(OnSession),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateRadarPaymentEvaluationPaymentDetailsMoneyMovementDetailsCardCustomerPresence"
+                    "CreateRadarPaymentEvaluationPaymentDetailsMoneyMovementDetailsCardCustomerPresence",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -327,10 +326,9 @@ impl std::str::FromStr
             "setup_one_off" => Ok(SetupOneOff),
             "setup_recurring" => Ok(SetupRecurring),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateRadarPaymentEvaluationPaymentDetailsMoneyMovementDetailsCardPaymentType"
+                    "CreateRadarPaymentEvaluationPaymentDetailsMoneyMovementDetailsCardPaymentType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -411,10 +409,9 @@ impl std::str::FromStr
         match s {
             "card" => Ok(Card),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateRadarPaymentEvaluationPaymentDetailsMoneyMovementDetailsMoneyMovementType"
+                    "CreateRadarPaymentEvaluationPaymentDetailsMoneyMovementDetailsMoneyMovementType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

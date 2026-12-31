@@ -331,10 +331,9 @@ impl std::str::FromStr for PaymentsPrimitivesPaymentRecordsResourcePaymentMethod
             "unknown" => Ok(Unknown),
             "visa" => Ok(Visa),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsBrand"
+                    "PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsBrand",
                 );
                 Ok(_Unknown(v.to_owned()))
             }
@@ -440,10 +439,9 @@ impl std::str::FromStr for PaymentsPrimitivesPaymentRecordsResourcePaymentMethod
             "prepaid" => Ok(Prepaid),
             "unknown" => Ok(Unknown),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsFunding"
+                    "PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsFunding",
                 );
                 Ok(_Unknown(v.to_owned()))
             }
@@ -574,10 +572,9 @@ impl std::str::FromStr for PaymentsPrimitivesPaymentRecordsResourcePaymentMethod
             "unknown" => Ok(Unknown),
             "visa" => Ok(Visa),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsNetwork"
+                    "PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsNetwork",
                 );
                 Ok(_Unknown(v.to_owned()))
             }
@@ -681,10 +678,9 @@ impl std::str::FromStr
             "recurring" => Ok(Recurring),
             "unscheduled" => Ok(Unscheduled),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsStoredCredentialUsage"
+                    "PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsStoredCredentialUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }

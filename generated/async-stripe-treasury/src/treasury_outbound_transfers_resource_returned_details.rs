@@ -164,10 +164,9 @@ impl std::str::FromStr for TreasuryOutboundTransfersResourceReturnedDetailsCode 
             "no_account" => Ok(NoAccount),
             "other" => Ok(Other),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TreasuryOutboundTransfersResourceReturnedDetailsCode"
+                    "TreasuryOutboundTransfersResourceReturnedDetailsCode",
                 );
                 Ok(Unknown(v.to_owned()))
             }

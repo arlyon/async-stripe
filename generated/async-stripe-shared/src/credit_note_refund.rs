@@ -149,7 +149,7 @@ impl std::str::FromStr for CreditNoteRefundType {
             "payment_record_refund" => Ok(PaymentRecordRefund),
             "refund" => Ok(Refund),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreditNoteRefundType");
+                stripe_types::warn_unknown_enum_value(v, "CreditNoteRefundType");
                 Ok(Unknown(v.to_owned()))
             }
         }

@@ -133,11 +133,7 @@ impl std::str::FromStr for InvoiceRenderingPdfPageSize {
             "auto" => Ok(Auto),
             "letter" => Ok(Letter),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "InvoiceRenderingPdfPageSize"
-                );
+                stripe_types::warn_unknown_enum_value(v, "InvoiceRenderingPdfPageSize");
                 Ok(Unknown(v.to_owned()))
             }
         }

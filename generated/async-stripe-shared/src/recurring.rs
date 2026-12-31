@@ -168,7 +168,7 @@ impl std::str::FromStr for RecurringInterval {
             "week" => Ok(Week),
             "year" => Ok(Year),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "RecurringInterval");
+                stripe_types::warn_unknown_enum_value(v, "RecurringInterval");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -256,7 +256,7 @@ impl std::str::FromStr for RecurringUsageType {
             "licensed" => Ok(Licensed),
             "metered" => Ok(Metered),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "RecurringUsageType");
+                stripe_types::warn_unknown_enum_value(v, "RecurringUsageType");
                 Ok(Unknown(v.to_owned()))
             }
         }

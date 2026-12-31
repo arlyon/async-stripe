@@ -167,11 +167,7 @@ impl std::str::FromStr for MandatePixAmountIncludesIof {
             "always" => Ok(Always),
             "never" => Ok(Never),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "MandatePixAmountIncludesIof"
-                );
+                stripe_types::warn_unknown_enum_value(v, "MandatePixAmountIncludesIof");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -255,7 +251,7 @@ impl std::str::FromStr for MandatePixAmountType {
             "fixed" => Ok(Fixed),
             "maximum" => Ok(Maximum),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "MandatePixAmountType");
+                stripe_types::warn_unknown_enum_value(v, "MandatePixAmountType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -348,7 +344,7 @@ impl std::str::FromStr for MandatePixPaymentSchedule {
             "weekly" => Ok(Weekly),
             "yearly" => Ok(Yearly),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "MandatePixPaymentSchedule");
+                stripe_types::warn_unknown_enum_value(v, "MandatePixPaymentSchedule");
                 Ok(Unknown(v.to_owned()))
             }
         }

@@ -486,10 +486,9 @@ impl std::str::FromStr for CreateThreeDSecureAuthenticationChannelThreeRiType {
             "recurring" => Ok(Recurring),
             "split_shipment" => Ok(SplitShipment),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateThreeDSecureAuthenticationChannelThreeRiType"
+                    "CreateThreeDSecureAuthenticationChannelThreeRiType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -559,10 +558,9 @@ impl std::str::FromStr for CreateThreeDSecureAuthenticationChannelType {
             "browser" => Ok(Browser),
             "three_r_i" => Ok(ThreeRI),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateThreeDSecureAuthenticationChannelType"
+                    "CreateThreeDSecureAuthenticationChannelType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -686,10 +684,9 @@ impl std::str::FromStr for CreateThreeDSecureAuthenticationFlowPreferenceChallen
             "mandated" => Ok(Mandated),
             "preferred" => Ok(Preferred),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateThreeDSecureAuthenticationFlowPreferenceChallengeType"
+                    "CreateThreeDSecureAuthenticationFlowPreferenceChallengeType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -782,10 +779,9 @@ impl std::str::FromStr for CreateThreeDSecureAuthenticationFlowPreferenceDataSha
             "ds_specific" => Ok(DsSpecific),
             "emv_standard" => Ok(EmvStandard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateThreeDSecureAuthenticationFlowPreferenceDataShareType"
+                    "CreateThreeDSecureAuthenticationFlowPreferenceDataShareType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -878,10 +874,9 @@ impl std::str::FromStr for CreateThreeDSecureAuthenticationFlowPreferenceFrictio
             "low_risk" => Ok(LowRisk),
             "none" => Ok(None),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateThreeDSecureAuthenticationFlowPreferenceFrictionlessType"
+                    "CreateThreeDSecureAuthenticationFlowPreferenceFrictionlessType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -956,10 +951,9 @@ impl std::str::FromStr for CreateThreeDSecureAuthenticationFlowPreferenceType {
             "data_share" => Ok(DataShare),
             "frictionless" => Ok(Frictionless),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateThreeDSecureAuthenticationFlowPreferenceType"
+                    "CreateThreeDSecureAuthenticationFlowPreferenceType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1122,10 +1116,9 @@ impl std::str::FromStr for CreateThreeDSecureAuthenticationFutureUsageInstallmen
             "date" => Ok(Date),
             "never" => Ok(Never),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateThreeDSecureAuthenticationFutureUsageInstallmentExpiryType"
+                    "CreateThreeDSecureAuthenticationFutureUsageInstallmentExpiryType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1194,10 +1187,9 @@ impl std::str::FromStr for CreateThreeDSecureAuthenticationFutureUsageInstallmen
         match s {
             "day" => Ok(Day),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateThreeDSecureAuthenticationFutureUsageInstallmentInterval"
+                    "CreateThreeDSecureAuthenticationFutureUsageInstallmentInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1327,10 +1319,9 @@ impl std::str::FromStr for CreateThreeDSecureAuthenticationFutureUsageRecurringE
             "date" => Ok(Date),
             "never" => Ok(Never),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateThreeDSecureAuthenticationFutureUsageRecurringExpiryType"
+                    "CreateThreeDSecureAuthenticationFutureUsageRecurringExpiryType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1399,10 +1390,9 @@ impl std::str::FromStr for CreateThreeDSecureAuthenticationFutureUsageRecurringI
         match s {
             "day" => Ok(Day),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateThreeDSecureAuthenticationFutureUsageRecurringInterval"
+                    "CreateThreeDSecureAuthenticationFutureUsageRecurringInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1475,10 +1465,9 @@ impl std::str::FromStr for CreateThreeDSecureAuthenticationFutureUsageType {
             "installment" => Ok(Installment),
             "recurring" => Ok(Recurring),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateThreeDSecureAuthenticationFutureUsageType"
+                    "CreateThreeDSecureAuthenticationFutureUsageType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1678,10 +1667,9 @@ impl std::str::FromStr for CreateThreeDSecureAuthenticationPaymentMethodDataType
         match s {
             "card" => Ok(Card),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateThreeDSecureAuthenticationPaymentMethodDataType"
+                    "CreateThreeDSecureAuthenticationPaymentMethodDataType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1757,11 +1745,7 @@ impl std::str::FromStr for CreateThreeDSecureAuthenticationSubmit {
             "if_fingerprinting_not_supported" => Ok(IfFingerprintingNotSupported),
             "never" => Ok(Never),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreateThreeDSecureAuthenticationSubmit"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreateThreeDSecureAuthenticationSubmit");
                 Ok(Unknown(v.to_owned()))
             }
         }

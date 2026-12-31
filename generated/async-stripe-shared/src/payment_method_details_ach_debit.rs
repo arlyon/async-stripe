@@ -168,10 +168,9 @@ impl std::str::FromStr for PaymentMethodDetailsAchDebitAccountHolderType {
             "company" => Ok(Company),
             "individual" => Ok(Individual),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentMethodDetailsAchDebitAccountHolderType"
+                    "PaymentMethodDetailsAchDebitAccountHolderType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

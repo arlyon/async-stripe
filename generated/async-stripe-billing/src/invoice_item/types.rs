@@ -353,7 +353,7 @@ impl std::str::FromStr for InvoiceItemFrozenFields {
             "pricing" => Ok(Pricing),
             "quantity" => Ok(Quantity),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "InvoiceItemFrozenFields");
+                stripe_types::warn_unknown_enum_value(v, "InvoiceItemFrozenFields");
                 Ok(Unknown(v.to_owned()))
             }
         }

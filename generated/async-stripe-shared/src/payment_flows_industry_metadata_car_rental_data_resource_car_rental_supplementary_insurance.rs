@@ -181,7 +181,7 @@ impl std::str::FromStr for PaymentFlowsIndustryMetadataCarRentalDataResourceCarR
 "partial_damage_waiver" => Ok(PartialDamageWaiver),
 "personal_accident" => Ok(PersonalAccident),
 "personal_effects" => Ok(PersonalEffects),
-v => { tracing::warn!("Unknown value '{}' for enum '{}'", v, "PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryInsuranceInsuranceType"); Ok(Unknown(v.to_owned())) }
+v => { stripe_types::warn_unknown_enum_value(v, "PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryInsuranceInsuranceType"); Ok(Unknown(v.to_owned())) }
 
         }
     }

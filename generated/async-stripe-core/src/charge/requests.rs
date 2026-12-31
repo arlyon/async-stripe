@@ -732,11 +732,7 @@ impl std::str::FromStr for UpdateChargeFraudDetailsUserReport {
             "fraudulent" => Ok(Fraudulent),
             "safe" => Ok(Safe),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "UpdateChargeFraudDetailsUserReport"
-                );
+                stripe_types::warn_unknown_enum_value(v, "UpdateChargeFraudDetailsUserReport");
                 Ok(Unknown(v.to_owned()))
             }
         }

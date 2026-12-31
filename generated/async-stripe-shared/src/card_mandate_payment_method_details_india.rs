@@ -145,10 +145,9 @@ impl std::str::FromStr for CardMandatePaymentMethodDetailsIndiaInactiveReason {
             "processing_error" => Ok(ProcessingError),
             "undetermined" => Ok(Undetermined),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CardMandatePaymentMethodDetailsIndiaInactiveReason"
+                    "CardMandatePaymentMethodDetailsIndiaInactiveReason",
                 );
                 Ok(Unknown(v.to_owned()))
             }

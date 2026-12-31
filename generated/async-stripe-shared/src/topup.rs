@@ -294,7 +294,7 @@ impl std::str::FromStr for TopupInitiatedBy {
             "stripe" => Ok(Stripe),
             "user" => Ok(User),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "TopupInitiatedBy");
+                stripe_types::warn_unknown_enum_value(v, "TopupInitiatedBy");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -387,7 +387,7 @@ impl std::str::FromStr for TopupStatus {
             "reversed" => Ok(Reversed),
             "succeeded" => Ok(Succeeded),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "TopupStatus");
+                stripe_types::warn_unknown_enum_value(v, "TopupStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

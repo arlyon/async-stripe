@@ -149,10 +149,9 @@ impl std::str::FromStr for TerminalReaderReaderResourceToggleDefaultValue {
             "disabled" => Ok(Disabled),
             "enabled" => Ok(Enabled),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TerminalReaderReaderResourceToggleDefaultValue"
+                    "TerminalReaderReaderResourceToggleDefaultValue",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -239,11 +238,7 @@ impl std::str::FromStr for TerminalReaderReaderResourceToggleValue {
             "disabled" => Ok(Disabled),
             "enabled" => Ok(Enabled),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "TerminalReaderReaderResourceToggleValue"
-                );
+                stripe_types::warn_unknown_enum_value(v, "TerminalReaderReaderResourceToggleValue");
                 Ok(Unknown(v.to_owned()))
             }
         }

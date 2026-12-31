@@ -183,11 +183,7 @@ impl std::str::FromStr for BillingFeedbackOptionStatus {
             "active" => Ok(Active),
             "inactive" => Ok(Inactive),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "BillingFeedbackOptionStatus"
-                );
+                stripe_types::warn_unknown_enum_value(v, "BillingFeedbackOptionStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

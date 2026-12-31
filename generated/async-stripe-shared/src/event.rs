@@ -1164,7 +1164,7 @@ impl std::str::FromStr for EventType {
             "treasury.received_credit.succeeded" => Ok(TreasuryReceivedCreditSucceeded),
             "treasury.received_debit.created" => Ok(TreasuryReceivedDebitCreated),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "EventType");
+                stripe_types::warn_unknown_enum_value(v, "EventType");
                 Ok(Unknown(v.to_owned()))
             }
         }

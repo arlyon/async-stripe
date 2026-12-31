@@ -130,10 +130,9 @@ impl std::str::FromStr for AccountUnificationAccountControllerStripeDashboardTyp
             "full" => Ok(Full),
             "none" => Ok(None),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "AccountUnificationAccountControllerStripeDashboardType"
+                    "AccountUnificationAccountControllerStripeDashboardType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

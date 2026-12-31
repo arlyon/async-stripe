@@ -310,10 +310,9 @@ impl std::str::FromStr for UpdateAccountBankAccountAccountHolderType {
             "company" => Ok(Company),
             "individual" => Ok(Individual),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateAccountBankAccountAccountHolderType"
+                    "UpdateAccountBankAccountAccountHolderType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -391,11 +390,7 @@ impl std::str::FromStr for UpdateAccountBankAccountAccountType {
             "savings" => Ok(Savings),
             "toza" => Ok(Toza),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "UpdateAccountBankAccountAccountType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "UpdateAccountBankAccountAccountType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -733,10 +728,9 @@ impl std::str::FromStr for UpdateCustomerBankAccountAccountHolderType {
             "company" => Ok(Company),
             "individual" => Ok(Individual),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateCustomerBankAccountAccountHolderType"
+                    "UpdateCustomerBankAccountAccountHolderType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1067,10 +1061,9 @@ const _: () = {
                 "source" => Self::Source(FromValueOpt::from_value(Value::Object(o))?),
 
                 _ => {
-                    tracing::warn!(
-                        "Unknown object type '{}' for enum '{}'",
+                    stripe_types::warn_unknown_object_type(
                         key,
-                        "UpdateCustomerBankAccountReturned"
+                        "UpdateCustomerBankAccountReturned",
                     );
                     return None;
                 }

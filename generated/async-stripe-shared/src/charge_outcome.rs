@@ -213,7 +213,7 @@ impl std::str::FromStr for ChargeOutcomeAdviceCode {
             "do_not_try_again" => Ok(DoNotTryAgain),
             "try_again_later" => Ok(TryAgainLater),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ChargeOutcomeAdviceCode");
+                stripe_types::warn_unknown_enum_value(v, "ChargeOutcomeAdviceCode");
                 Ok(Unknown(v.to_owned()))
             }
         }

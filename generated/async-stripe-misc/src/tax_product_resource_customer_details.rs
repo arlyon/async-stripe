@@ -160,10 +160,9 @@ impl std::str::FromStr for TaxProductResourceCustomerDetailsAddressSource {
             "billing" => Ok(Billing),
             "shipping" => Ok(Shipping),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TaxProductResourceCustomerDetailsAddressSource"
+                    "TaxProductResourceCustomerDetailsAddressSource",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -253,10 +252,9 @@ impl std::str::FromStr for TaxProductResourceCustomerDetailsTaxabilityOverride {
             "none" => Ok(None),
             "reverse_charge" => Ok(ReverseCharge),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TaxProductResourceCustomerDetailsTaxabilityOverride"
+                    "TaxProductResourceCustomerDetailsTaxabilityOverride",
                 );
                 Ok(Unknown(v.to_owned()))
             }

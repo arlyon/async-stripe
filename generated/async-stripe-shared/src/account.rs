@@ -329,7 +329,7 @@ impl std::str::FromStr for AccountType {
             "none" => Ok(None),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "AccountType");
+                stripe_types::warn_unknown_enum_value(v, "AccountType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -429,7 +429,7 @@ impl std::str::FromStr for AccountBusinessType {
             "individual" => Ok(Individual),
             "non_profit" => Ok(NonProfit),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "AccountBusinessType");
+                stripe_types::warn_unknown_enum_value(v, "AccountBusinessType");
                 Ok(Unknown(v.to_owned()))
             }
         }

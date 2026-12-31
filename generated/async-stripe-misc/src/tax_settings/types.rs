@@ -174,7 +174,7 @@ impl std::str::FromStr for TaxSettingsStatus {
             "active" => Ok(Active),
             "pending" => Ok(Pending),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "TaxSettingsStatus");
+                stripe_types::warn_unknown_enum_value(v, "TaxSettingsStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

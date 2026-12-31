@@ -205,10 +205,9 @@ impl std::str::FromStr for IssuingNetworkTokenWalletProviderCardNumberSource {
             "on_file" => Ok(OnFile),
             "other" => Ok(Other),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "IssuingNetworkTokenWalletProviderCardNumberSource"
+                    "IssuingNetworkTokenWalletProviderCardNumberSource",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -382,10 +381,9 @@ impl std::str::FromStr for IssuingNetworkTokenWalletProviderReasonCodes {
             "too_many_recent_attempts" => Ok(TooManyRecentAttempts),
             "too_many_recent_tokens" => Ok(TooManyRecentTokens),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "IssuingNetworkTokenWalletProviderReasonCodes"
+                    "IssuingNetworkTokenWalletProviderReasonCodes",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -475,10 +473,9 @@ impl std::str::FromStr for IssuingNetworkTokenWalletProviderSuggestedDecision {
             "decline" => Ok(Decline),
             "require_auth" => Ok(RequireAuth),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "IssuingNetworkTokenWalletProviderSuggestedDecision"
+                    "IssuingNetworkTokenWalletProviderSuggestedDecision",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -228,11 +228,7 @@ impl std::str::FromStr for RadarPaymentEvaluationRecommendedAction {
             "block" => Ok(Block),
             "continue" => Ok(Continue),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "RadarPaymentEvaluationRecommendedAction"
-                );
+                stripe_types::warn_unknown_enum_value(v, "RadarPaymentEvaluationRecommendedAction");
                 Ok(Unknown(v.to_owned()))
             }
         }

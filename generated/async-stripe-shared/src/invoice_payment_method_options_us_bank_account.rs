@@ -137,10 +137,9 @@ impl std::str::FromStr for InvoicePaymentMethodOptionsUsBankAccountVerificationM
             "instant" => Ok(Instant),
             "microdeposits" => Ok(Microdeposits),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "InvoicePaymentMethodOptionsUsBankAccountVerificationMethod"
+                    "InvoicePaymentMethodOptionsUsBankAccountVerificationMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }

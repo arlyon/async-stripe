@@ -129,10 +129,9 @@ impl std::str::FromStr for ThreeDSecureStandaloneResourceExpiryType {
             "date" => Ok(Date),
             "never" => Ok(Never),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ThreeDSecureStandaloneResourceExpiryType"
+                    "ThreeDSecureStandaloneResourceExpiryType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

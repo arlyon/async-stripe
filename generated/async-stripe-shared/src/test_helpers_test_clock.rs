@@ -206,7 +206,7 @@ impl std::str::FromStr for TestHelpersTestClockStatus {
             "internal_failure" => Ok(InternalFailure),
             "ready" => Ok(Ready),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "TestHelpersTestClockStatus");
+                stripe_types::warn_unknown_enum_value(v, "TestHelpersTestClockStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

@@ -315,11 +315,7 @@ impl std::str::FromStr for TreasuryFinancialAccountArray {
             "outbound_transfers.us_domestic_wire" => Ok(OutboundTransfersUsDomesticWire),
             "remote_deposit_capture" => Ok(RemoteDepositCapture),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "TreasuryFinancialAccountArray"
-                );
+                stripe_types::warn_unknown_enum_value(v, "TreasuryFinancialAccountArray");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -402,11 +398,7 @@ impl std::str::FromStr for TreasuryFinancialAccountStatus {
             "closed" => Ok(Closed),
             "open" => Ok(Open),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "TreasuryFinancialAccountStatus"
-                );
+                stripe_types::warn_unknown_enum_value(v, "TreasuryFinancialAccountStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

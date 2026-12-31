@@ -148,10 +148,9 @@ impl std::str::FromStr for CheckoutWechatPayPaymentMethodOptionsClient {
             "ios" => Ok(Ios),
             "web" => Ok(Web),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CheckoutWechatPayPaymentMethodOptionsClient"
+                    "CheckoutWechatPayPaymentMethodOptionsClient",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -242,10 +241,9 @@ impl std::str::FromStr for CheckoutWechatPayPaymentMethodOptionsSetupFutureUsage
         match s {
             "none" => Ok(None),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CheckoutWechatPayPaymentMethodOptionsSetupFutureUsage"
+                    "CheckoutWechatPayPaymentMethodOptionsSetupFutureUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }

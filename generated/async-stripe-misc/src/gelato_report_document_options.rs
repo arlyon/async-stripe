@@ -159,11 +159,7 @@ impl std::str::FromStr for GelatoReportDocumentOptionsAllowedTypes {
             "id_card" => Ok(IdCard),
             "passport" => Ok(Passport),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "GelatoReportDocumentOptionsAllowedTypes"
-                );
+                stripe_types::warn_unknown_enum_value(v, "GelatoReportDocumentOptionsAllowedTypes");
                 Ok(Unknown(v.to_owned()))
             }
         }

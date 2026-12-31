@@ -458,11 +458,7 @@ impl std::str::FromStr for CreatePaymentLinkAfterCompletionType {
             "hosted_confirmation" => Ok(HostedConfirmation),
             "redirect" => Ok(Redirect),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreatePaymentLinkAfterCompletionType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreatePaymentLinkAfterCompletionType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -581,10 +577,9 @@ impl std::str::FromStr for CreatePaymentLinkAutomaticTaxLiabilityType {
             "account" => Ok(Account),
             "self" => Ok(Self_),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentLinkAutomaticTaxLiabilityType"
+                    "CreatePaymentLinkAutomaticTaxLiabilityType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -721,10 +716,9 @@ impl std::str::FromStr for CreatePaymentLinkConsentCollectionPaymentMethodReuseA
             "auto" => Ok(Auto),
             "hidden" => Ok(Hidden),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentLinkConsentCollectionPaymentMethodReuseAgreementPosition"
+                    "CreatePaymentLinkConsentCollectionPaymentMethodReuseAgreementPosition",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -802,10 +796,9 @@ impl std::str::FromStr for CreatePaymentLinkConsentCollectionPromotions {
             "auto" => Ok(Auto),
             "none" => Ok(None),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentLinkConsentCollectionPromotions"
+                    "CreatePaymentLinkConsentCollectionPromotions",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -876,10 +869,9 @@ impl std::str::FromStr for CreatePaymentLinkConsentCollectionTermsOfService {
             "none" => Ok(None),
             "required" => Ok(Required),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentLinkConsentCollectionTermsOfService"
+                    "CreatePaymentLinkConsentCollectionTermsOfService",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1023,11 +1015,7 @@ impl std::str::FromStr for CreatePaymentLinkCustomFieldsLabelType {
         match s {
             "custom" => Ok(Custom),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreatePaymentLinkCustomFieldsLabelType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreatePaymentLinkCustomFieldsLabelType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1160,11 +1148,7 @@ impl std::str::FromStr for CreatePaymentLinkCustomFieldsType {
             "numeric" => Ok(Numeric),
             "text" => Ok(Text),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreatePaymentLinkCustomFieldsType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreatePaymentLinkCustomFieldsType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1232,11 +1216,7 @@ impl std::str::FromStr for CreatePaymentLinkCustomerCreation {
             "always" => Ok(Always),
             "if_required" => Ok(IfRequired),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreatePaymentLinkCustomerCreation"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreatePaymentLinkCustomerCreation");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1405,10 +1385,9 @@ impl std::str::FromStr for CreatePaymentLinkInvoiceCreationInvoiceDataIssuerType
             "account" => Ok(Account),
             "self" => Ok(Self_),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentLinkInvoiceCreationInvoiceDataIssuerType"
+                    "CreatePaymentLinkInvoiceCreationInvoiceDataIssuerType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1516,10 +1495,9 @@ impl std::str::FromStr
             "exclude_tax" => Ok(ExcludeTax),
             "include_inclusive_tax" => Ok(IncludeInclusiveTax),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentLinkInvoiceCreationInvoiceDataRenderingOptionsAmountTaxDisplay"
+                    "CreatePaymentLinkInvoiceCreationInvoiceDataRenderingOptionsAmountTaxDisplay",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1798,10 +1776,9 @@ impl std::str::FromStr for CreatePaymentLinkLineItemsPriceDataRecurringInterval 
             "week" => Ok(Week),
             "year" => Ok(Year),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentLinkLineItemsPriceDataRecurringInterval"
+                    "CreatePaymentLinkLineItemsPriceDataRecurringInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1877,10 +1854,9 @@ impl std::str::FromStr for CreatePaymentLinkLineItemsPriceDataTaxBehavior {
             "inclusive" => Ok(Inclusive),
             "unspecified" => Ok(Unspecified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentLinkLineItemsPriceDataTaxBehavior"
+                    "CreatePaymentLinkLineItemsPriceDataTaxBehavior",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2049,10 +2025,9 @@ impl std::str::FromStr for CreatePaymentLinkPaymentIntentDataCaptureMethod {
             "automatic_async" => Ok(AutomaticAsync),
             "manual" => Ok(Manual),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentLinkPaymentIntentDataCaptureMethod"
+                    "CreatePaymentLinkPaymentIntentDataCaptureMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2133,10 +2108,9 @@ impl std::str::FromStr for CreatePaymentLinkPaymentIntentDataSetupFutureUsage {
             "off_session" => Ok(OffSession),
             "on_session" => Ok(OnSession),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentLinkPaymentIntentDataSetupFutureUsage"
+                    "CreatePaymentLinkPaymentIntentDataSetupFutureUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2211,10 +2185,9 @@ impl std::str::FromStr for CreatePaymentLinkPaymentMethodCollection {
             "always" => Ok(Always),
             "if_required" => Ok(IfRequired),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentLinkPaymentMethodCollection"
+                    "CreatePaymentLinkPaymentMethodCollection",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2368,10 +2341,9 @@ impl std::str::FromStr for CreatePaymentLinkPaymentMethodOptionsCardRestrictions
             "mastercard" => Ok(Mastercard),
             "visa" => Ok(Visa),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentLinkPaymentMethodOptionsCardRestrictionsBrandsBlocked"
+                    "CreatePaymentLinkPaymentMethodOptionsCardRestrictionsBrandsBlocked",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3176,10 +3148,9 @@ impl std::str::FromStr for CreatePaymentLinkShippingAddressCollectionAllowedCoun
             "ZW" => Ok(Zw),
             "ZZ" => Ok(Zz),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentLinkShippingAddressCollectionAllowedCountries"
+                    "CreatePaymentLinkShippingAddressCollectionAllowedCountries",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3369,10 +3340,9 @@ impl std::str::FromStr for CreatePaymentLinkSubscriptionDataInvoiceSettingsIssue
             "account" => Ok(Account),
             "self" => Ok(Self_),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentLinkSubscriptionDataInvoiceSettingsIssuerType"
+                    "CreatePaymentLinkSubscriptionDataInvoiceSettingsIssuerType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3493,10 +3463,9 @@ impl std::str::FromStr
             "create_invoice" => Ok(CreateInvoice),
             "pause" => Ok(Pause),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentLinkSubscriptionDataTrialSettingsEndBehaviorMissingPaymentMethod"
+                    "CreatePaymentLinkSubscriptionDataTrialSettingsEndBehaviorMissingPaymentMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3604,10 +3573,9 @@ impl std::str::FromStr for CreatePaymentLinkTaxIdCollectionRequired {
             "if_supported" => Ok(IfSupported),
             "never" => Ok(Never),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentLinkTaxIdCollectionRequired"
+                    "CreatePaymentLinkTaxIdCollectionRequired",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4120,11 +4088,7 @@ impl std::str::FromStr for UpdatePaymentLinkAfterCompletionType {
             "hosted_confirmation" => Ok(HostedConfirmation),
             "redirect" => Ok(Redirect),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "UpdatePaymentLinkAfterCompletionType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "UpdatePaymentLinkAfterCompletionType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -4243,10 +4207,9 @@ impl std::str::FromStr for UpdatePaymentLinkAutomaticTaxLiabilityType {
             "account" => Ok(Account),
             "self" => Ok(Self_),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentLinkAutomaticTaxLiabilityType"
+                    "UpdatePaymentLinkAutomaticTaxLiabilityType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4383,10 +4346,9 @@ impl std::str::FromStr for UpdatePaymentLinkConsentCollectionPaymentMethodReuseA
             "auto" => Ok(Auto),
             "hidden" => Ok(Hidden),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentLinkConsentCollectionPaymentMethodReuseAgreementPosition"
+                    "UpdatePaymentLinkConsentCollectionPaymentMethodReuseAgreementPosition",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4464,10 +4426,9 @@ impl std::str::FromStr for UpdatePaymentLinkConsentCollectionPromotions {
             "auto" => Ok(Auto),
             "none" => Ok(None),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentLinkConsentCollectionPromotions"
+                    "UpdatePaymentLinkConsentCollectionPromotions",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4538,10 +4499,9 @@ impl std::str::FromStr for UpdatePaymentLinkConsentCollectionTermsOfService {
             "none" => Ok(None),
             "required" => Ok(Required),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentLinkConsentCollectionTermsOfService"
+                    "UpdatePaymentLinkConsentCollectionTermsOfService",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4685,11 +4645,7 @@ impl std::str::FromStr for UpdatePaymentLinkCustomFieldsLabelType {
         match s {
             "custom" => Ok(Custom),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "UpdatePaymentLinkCustomFieldsLabelType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "UpdatePaymentLinkCustomFieldsLabelType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -4822,11 +4778,7 @@ impl std::str::FromStr for UpdatePaymentLinkCustomFieldsType {
             "numeric" => Ok(Numeric),
             "text" => Ok(Text),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "UpdatePaymentLinkCustomFieldsType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "UpdatePaymentLinkCustomFieldsType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -4894,11 +4846,7 @@ impl std::str::FromStr for UpdatePaymentLinkCustomerCreation {
             "always" => Ok(Always),
             "if_required" => Ok(IfRequired),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "UpdatePaymentLinkCustomerCreation"
-                );
+                stripe_types::warn_unknown_enum_value(v, "UpdatePaymentLinkCustomerCreation");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -5067,10 +5015,9 @@ impl std::str::FromStr for UpdatePaymentLinkInvoiceCreationInvoiceDataIssuerType
             "account" => Ok(Account),
             "self" => Ok(Self_),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentLinkInvoiceCreationInvoiceDataIssuerType"
+                    "UpdatePaymentLinkInvoiceCreationInvoiceDataIssuerType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5178,10 +5125,9 @@ impl std::str::FromStr
             "exclude_tax" => Ok(ExcludeTax),
             "include_inclusive_tax" => Ok(IncludeInclusiveTax),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentLinkInvoiceCreationInvoiceDataRenderingOptionsAmountTaxDisplay"
+                    "UpdatePaymentLinkInvoiceCreationInvoiceDataRenderingOptionsAmountTaxDisplay",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5364,10 +5310,9 @@ impl std::str::FromStr for UpdatePaymentLinkPaymentIntentDataCaptureMethod {
             "automatic_async" => Ok(AutomaticAsync),
             "manual" => Ok(Manual),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentLinkPaymentIntentDataCaptureMethod"
+                    "UpdatePaymentLinkPaymentIntentDataCaptureMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5448,10 +5393,9 @@ impl std::str::FromStr for UpdatePaymentLinkPaymentIntentDataSetupFutureUsage {
             "off_session" => Ok(OffSession),
             "on_session" => Ok(OnSession),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentLinkPaymentIntentDataSetupFutureUsage"
+                    "UpdatePaymentLinkPaymentIntentDataSetupFutureUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5526,10 +5470,9 @@ impl std::str::FromStr for UpdatePaymentLinkPaymentMethodCollection {
             "always" => Ok(Always),
             "if_required" => Ok(IfRequired),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentLinkPaymentMethodCollection"
+                    "UpdatePaymentLinkPaymentMethodCollection",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5683,10 +5626,9 @@ impl std::str::FromStr for UpdatePaymentLinkPaymentMethodOptionsCardRestrictions
             "mastercard" => Ok(Mastercard),
             "visa" => Ok(Visa),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentLinkPaymentMethodOptionsCardRestrictionsBrandsBlocked"
+                    "UpdatePaymentLinkPaymentMethodOptionsCardRestrictionsBrandsBlocked",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6491,10 +6433,9 @@ impl std::str::FromStr for UpdatePaymentLinkShippingAddressCollectionAllowedCoun
             "ZW" => Ok(Zw),
             "ZZ" => Ok(Zz),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentLinkShippingAddressCollectionAllowedCountries"
+                    "UpdatePaymentLinkShippingAddressCollectionAllowedCountries",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6679,10 +6620,9 @@ impl std::str::FromStr for UpdatePaymentLinkSubscriptionDataInvoiceSettingsIssue
             "account" => Ok(Account),
             "self" => Ok(Self_),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentLinkSubscriptionDataInvoiceSettingsIssuerType"
+                    "UpdatePaymentLinkSubscriptionDataInvoiceSettingsIssuerType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6803,10 +6743,9 @@ impl std::str::FromStr
             "create_invoice" => Ok(CreateInvoice),
             "pause" => Ok(Pause),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentLinkSubscriptionDataTrialSettingsEndBehaviorMissingPaymentMethod"
+                    "UpdatePaymentLinkSubscriptionDataTrialSettingsEndBehaviorMissingPaymentMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6914,10 +6853,9 @@ impl std::str::FromStr for UpdatePaymentLinkTaxIdCollectionRequired {
             "if_supported" => Ok(IfSupported),
             "never" => Ok(Never),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentLinkTaxIdCollectionRequired"
+                    "UpdatePaymentLinkTaxIdCollectionRequired",
                 );
                 Ok(Unknown(v.to_owned()))
             }

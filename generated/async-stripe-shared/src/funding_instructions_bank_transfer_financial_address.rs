@@ -200,10 +200,9 @@ impl std::str::FromStr for FundingInstructionsBankTransferFinancialAddressSuppor
             "swift" => Ok(Swift),
             "zengin" => Ok(Zengin),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "FundingInstructionsBankTransferFinancialAddressSupportedNetworks"
+                    "FundingInstructionsBankTransferFinancialAddressSupportedNetworks",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -310,10 +309,9 @@ impl std::str::FromStr for FundingInstructionsBankTransferFinancialAddressType {
             "swift" => Ok(Swift),
             "zengin" => Ok(Zengin),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "FundingInstructionsBankTransferFinancialAddressType"
+                    "FundingInstructionsBankTransferFinancialAddressType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -215,7 +215,7 @@ impl std::str::FromStr for MandateStatus {
             "inactive" => Ok(Inactive),
             "pending" => Ok(Pending),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "MandateStatus");
+                stripe_types::warn_unknown_enum_value(v, "MandateStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -299,7 +299,7 @@ impl std::str::FromStr for MandateType {
             "multi_use" => Ok(MultiUse),
             "single_use" => Ok(SingleUse),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "MandateType");
+                stripe_types::warn_unknown_enum_value(v, "MandateType");
                 Ok(Unknown(v.to_owned()))
             }
         }

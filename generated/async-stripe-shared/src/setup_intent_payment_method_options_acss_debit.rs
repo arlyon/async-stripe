@@ -143,10 +143,9 @@ impl std::str::FromStr for SetupIntentPaymentMethodOptionsAcssDebitCurrency {
             "cad" => Ok(Cad),
             "usd" => Ok(Usd),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SetupIntentPaymentMethodOptionsAcssDebitCurrency"
+                    "SetupIntentPaymentMethodOptionsAcssDebitCurrency",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -237,10 +236,9 @@ impl std::str::FromStr for SetupIntentPaymentMethodOptionsAcssDebitVerificationM
             "instant" => Ok(Instant),
             "microdeposits" => Ok(Microdeposits),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SetupIntentPaymentMethodOptionsAcssDebitVerificationMethod"
+                    "SetupIntentPaymentMethodOptionsAcssDebitVerificationMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }

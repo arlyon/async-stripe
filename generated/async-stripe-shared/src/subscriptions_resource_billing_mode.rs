@@ -140,11 +140,7 @@ impl std::str::FromStr for SubscriptionsResourceBillingModeType {
             "classic" => Ok(Classic),
             "flexible" => Ok(Flexible),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "SubscriptionsResourceBillingModeType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "SubscriptionsResourceBillingModeType");
                 Ok(Unknown(v.to_owned()))
             }
         }

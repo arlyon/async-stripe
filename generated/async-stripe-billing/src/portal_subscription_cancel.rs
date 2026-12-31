@@ -143,11 +143,7 @@ impl std::str::FromStr for PortalSubscriptionCancelMode {
             "at_period_end" => Ok(AtPeriodEnd),
             "immediately" => Ok(Immediately),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PortalSubscriptionCancelMode"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PortalSubscriptionCancelMode");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -235,10 +231,9 @@ impl std::str::FromStr for PortalSubscriptionCancelProrationBehavior {
             "create_prorations" => Ok(CreateProrations),
             "none" => Ok(None),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PortalSubscriptionCancelProrationBehavior"
+                    "PortalSubscriptionCancelProrationBehavior",
                 );
                 Ok(Unknown(v.to_owned()))
             }

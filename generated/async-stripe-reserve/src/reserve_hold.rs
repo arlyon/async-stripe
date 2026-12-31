@@ -270,7 +270,7 @@ impl std::str::FromStr for ReserveHoldCreatedBy {
             "application" => Ok(Application),
             "stripe" => Ok(Stripe),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ReserveHoldCreatedBy");
+                stripe_types::warn_unknown_enum_value(v, "ReserveHoldCreatedBy");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -357,7 +357,7 @@ impl std::str::FromStr for ReserveHoldDestination {
             "risk_reserved" => Ok(RiskReserved),
             "settlement_reserved" => Ok(SettlementReserved),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ReserveHoldDestination");
+                stripe_types::warn_unknown_enum_value(v, "ReserveHoldDestination");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -441,7 +441,7 @@ impl std::str::FromStr for ReserveHoldReason {
             "charge" => Ok(Charge),
             "standalone" => Ok(Standalone),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ReserveHoldReason");
+                stripe_types::warn_unknown_enum_value(v, "ReserveHoldReason");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -529,7 +529,7 @@ impl std::str::FromStr for ReserveHoldSourceType {
             "card" => Ok(Card),
             "fpx" => Ok(Fpx),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ReserveHoldSourceType");
+                stripe_types::warn_unknown_enum_value(v, "ReserveHoldSourceType");
                 Ok(Unknown(v.to_owned()))
             }
         }

@@ -181,10 +181,9 @@ impl std::str::FromStr for SubscriptionPaymentMethodOptionsCardNetwork {
             "unknown" => Ok(Unknown),
             "visa" => Ok(Visa),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SubscriptionPaymentMethodOptionsCardNetwork"
+                    "SubscriptionPaymentMethodOptionsCardNetwork",
                 );
                 Ok(_Unknown(v.to_owned()))
             }
@@ -276,10 +275,9 @@ impl std::str::FromStr for SubscriptionPaymentMethodOptionsCardRequestThreeDSecu
             "automatic" => Ok(Automatic),
             "challenge" => Ok(Challenge),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SubscriptionPaymentMethodOptionsCardRequestThreeDSecure"
+                    "SubscriptionPaymentMethodOptionsCardRequestThreeDSecure",
                 );
                 Ok(Unknown(v.to_owned()))
             }

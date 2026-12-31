@@ -158,10 +158,9 @@ impl std::str::FromStr for PortalSubscriptionCancellationReasonOptions {
             "too_expensive" => Ok(TooExpensive),
             "unused" => Ok(Unused),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PortalSubscriptionCancellationReasonOptions"
+                    "PortalSubscriptionCancellationReasonOptions",
                 );
                 Ok(Unknown(v.to_owned()))
             }

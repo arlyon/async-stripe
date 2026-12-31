@@ -133,10 +133,9 @@ impl std::str::FromStr for IssuingAuthorizationAuthenticationExemptionClaimedBy 
             "acquirer" => Ok(Acquirer),
             "issuer" => Ok(Issuer),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "IssuingAuthorizationAuthenticationExemptionClaimedBy"
+                    "IssuingAuthorizationAuthenticationExemptionClaimedBy",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -228,10 +227,9 @@ impl std::str::FromStr for IssuingAuthorizationAuthenticationExemptionType {
             "transaction_risk_analysis" => Ok(TransactionRiskAnalysis),
             "unknown" => Ok(Unknown),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "IssuingAuthorizationAuthenticationExemptionType"
+                    "IssuingAuthorizationAuthenticationExemptionType",
                 );
                 Ok(_Unknown(v.to_owned()))
             }

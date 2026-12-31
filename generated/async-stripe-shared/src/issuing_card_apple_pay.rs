@@ -135,11 +135,7 @@ impl std::str::FromStr for IssuingCardApplePayIneligibleReason {
             "missing_cardholder_contact" => Ok(MissingCardholderContact),
             "unsupported_region" => Ok(UnsupportedRegion),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "IssuingCardApplePayIneligibleReason"
-                );
+                stripe_types::warn_unknown_enum_value(v, "IssuingCardApplePayIneligibleReason");
                 Ok(Unknown(v.to_owned()))
             }
         }

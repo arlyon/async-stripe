@@ -169,10 +169,9 @@ impl std::str::FromStr for InsightsResourcesPaymentEvaluationOutcomeType {
             "rerouted" => Ok(Rerouted),
             "succeeded" => Ok(Succeeded),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "InsightsResourcesPaymentEvaluationOutcomeType"
+                    "InsightsResourcesPaymentEvaluationOutcomeType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

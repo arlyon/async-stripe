@@ -127,10 +127,9 @@ impl std::str::FromStr for AmazonPayUnderlyingPaymentMethodFundingDetailsType {
         match s {
             "card" => Ok(Card),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "AmazonPayUnderlyingPaymentMethodFundingDetailsType"
+                    "AmazonPayUnderlyingPaymentMethodFundingDetailsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

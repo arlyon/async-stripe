@@ -183,10 +183,9 @@ impl std::str::FromStr for IssuingAuthorizationVerificationDataAddressLine1Check
             "mismatch" => Ok(Mismatch),
             "not_provided" => Ok(NotProvided),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "IssuingAuthorizationVerificationDataAddressLine1Check"
+                    "IssuingAuthorizationVerificationDataAddressLine1Check",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -279,10 +278,9 @@ impl std::str::FromStr for IssuingAuthorizationVerificationDataAddressPostalCode
             "mismatch" => Ok(Mismatch),
             "not_provided" => Ok(NotProvided),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "IssuingAuthorizationVerificationDataAddressPostalCodeCheck"
+                    "IssuingAuthorizationVerificationDataAddressPostalCodeCheck",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -378,10 +376,9 @@ impl std::str::FromStr for IssuingAuthorizationVerificationDataCvcCheck {
             "mismatch" => Ok(Mismatch),
             "not_provided" => Ok(NotProvided),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "IssuingAuthorizationVerificationDataCvcCheck"
+                    "IssuingAuthorizationVerificationDataCvcCheck",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -471,10 +468,9 @@ impl std::str::FromStr for IssuingAuthorizationVerificationDataExpiryCheck {
             "mismatch" => Ok(Mismatch),
             "not_provided" => Ok(NotProvided),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "IssuingAuthorizationVerificationDataExpiryCheck"
+                    "IssuingAuthorizationVerificationDataExpiryCheck",
                 );
                 Ok(Unknown(v.to_owned()))
             }

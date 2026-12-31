@@ -215,10 +215,9 @@ impl std::str::FromStr for AccountCapabilityFutureRequirementsDisabledReason {
             "rejected.unsupported_business" => Ok(RejectedUnsupportedBusiness),
             "requirements.fields_needed" => Ok(RequirementsFieldsNeeded),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "AccountCapabilityFutureRequirementsDisabledReason"
+                    "AccountCapabilityFutureRequirementsDisabledReason",
                 );
                 Ok(Unknown(v.to_owned()))
             }

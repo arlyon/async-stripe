@@ -154,10 +154,9 @@ impl std::str::FromStr
             "mastercard" => Ok(Mastercard),
             "visa" => Ok(Visa),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentPagesPrivateCardPaymentMethodOptionsResourceRestrictionsBrandsBlocked"
+                    "PaymentPagesPrivateCardPaymentMethodOptionsResourceRestrictionsBrandsBlocked",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -272,10 +271,9 @@ impl std::str::FromStr
             "debit" => Ok(Debit),
             "prepaid" => Ok(Prepaid),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentPagesPrivateCardPaymentMethodOptionsResourceRestrictionsFundingTypesBlocked"
+                    "PaymentPagesPrivateCardPaymentMethodOptionsResourceRestrictionsFundingTypesBlocked",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -395,7 +395,7 @@ impl std::str::FromStr for BillingPortalSessionLocale {
             "zh-HK" => Ok(ZhMinusHk),
             "zh-TW" => Ok(ZhMinusTw),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "BillingPortalSessionLocale");
+                stripe_types::warn_unknown_enum_value(v, "BillingPortalSessionLocale");
                 Ok(Unknown(v.to_owned()))
             }
         }

@@ -121,10 +121,9 @@ impl std::str::FromStr for CreateBillingPortalSessionAfterExpirationType {
         match s {
             "customer_login" => Ok(CustomerLogin),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateBillingPortalSessionAfterExpirationType"
+                    "CreateBillingPortalSessionAfterExpirationType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -314,10 +313,9 @@ impl std::str::FromStr for CreateBillingPortalSessionFlowDataAfterCompletionType
             "portal_homepage" => Ok(PortalHomepage),
             "redirect" => Ok(Redirect),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateBillingPortalSessionFlowDataAfterCompletionType"
+                    "CreateBillingPortalSessionFlowDataAfterCompletionType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -455,10 +453,9 @@ impl std::str::FromStr for CreateBillingPortalSessionFlowDataSubscriptionCancelR
         match s {
             "coupon_offer" => Ok(CouponOffer),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateBillingPortalSessionFlowDataSubscriptionCancelRetentionType"
+                    "CreateBillingPortalSessionFlowDataSubscriptionCancelRetentionType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -671,11 +668,7 @@ impl std::str::FromStr for CreateBillingPortalSessionFlowDataType {
             "subscription_update" => Ok(SubscriptionUpdate),
             "subscription_update_confirm" => Ok(SubscriptionUpdateConfirm),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreateBillingPortalSessionFlowDataType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreateBillingPortalSessionFlowDataType");
                 Ok(Unknown(v.to_owned()))
             }
         }

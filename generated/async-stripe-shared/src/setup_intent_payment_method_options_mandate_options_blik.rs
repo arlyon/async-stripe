@@ -130,10 +130,9 @@ impl std::str::FromStr for SetupIntentPaymentMethodOptionsMandateOptionsBlikType
         match s {
             "off_session" => Ok(OffSession),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SetupIntentPaymentMethodOptionsMandateOptionsBlikType"
+                    "SetupIntentPaymentMethodOptionsMandateOptionsBlikType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

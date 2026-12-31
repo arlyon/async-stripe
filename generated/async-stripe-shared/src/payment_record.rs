@@ -301,7 +301,7 @@ impl std::str::FromStr for PaymentRecordReportedBy {
             "self" => Ok(Self_),
             "stripe" => Ok(Stripe),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "PaymentRecordReportedBy");
+                stripe_types::warn_unknown_enum_value(v, "PaymentRecordReportedBy");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -395,11 +395,7 @@ impl std::str::FromStr for PaymentRecordCustomerPresence {
             "off_session" => Ok(OffSession),
             "on_session" => Ok(OnSession),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PaymentRecordCustomerPresence"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PaymentRecordCustomerPresence");
                 Ok(Unknown(v.to_owned()))
             }
         }

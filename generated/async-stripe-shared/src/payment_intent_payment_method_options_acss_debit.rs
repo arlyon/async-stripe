@@ -174,10 +174,9 @@ impl std::str::FromStr for PaymentIntentPaymentMethodOptionsAcssDebitSetupFuture
             "off_session" => Ok(OffSession),
             "on_session" => Ok(OnSession),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentIntentPaymentMethodOptionsAcssDebitSetupFutureUsage"
+                    "PaymentIntentPaymentMethodOptionsAcssDebitSetupFutureUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -273,10 +272,9 @@ impl std::str::FromStr for PaymentIntentPaymentMethodOptionsAcssDebitVerificatio
             "instant" => Ok(Instant),
             "microdeposits" => Ok(Microdeposits),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentIntentPaymentMethodOptionsAcssDebitVerificationMethod"
+                    "PaymentIntentPaymentMethodOptionsAcssDebitVerificationMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }

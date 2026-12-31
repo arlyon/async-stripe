@@ -403,11 +403,7 @@ impl std::str::FromStr for CreateReversalTaxTransactionMode {
             "full" => Ok(Full),
             "partial" => Ok(Partial),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreateReversalTaxTransactionMode"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreateReversalTaxTransactionMode");
                 Ok(Unknown(v.to_owned()))
             }
         }

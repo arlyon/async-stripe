@@ -1222,11 +1222,7 @@ impl std::str::FromStr for CreateWebhookEndpointEnabledEvents {
             "treasury.received_credit.succeeded" => Ok(TreasuryReceivedCreditSucceeded),
             "treasury.received_debit.created" => Ok(TreasuryReceivedDebitCreated),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreateWebhookEndpointEnabledEvents"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreateWebhookEndpointEnabledEvents");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -2342,11 +2338,7 @@ impl std::str::FromStr for UpdateWebhookEndpointEnabledEvents {
             "treasury.received_credit.succeeded" => Ok(TreasuryReceivedCreditSucceeded),
             "treasury.received_debit.created" => Ok(TreasuryReceivedDebitCreated),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "UpdateWebhookEndpointEnabledEvents"
-                );
+                stripe_types::warn_unknown_enum_value(v, "UpdateWebhookEndpointEnabledEvents");
                 Ok(Unknown(v.to_owned()))
             }
         }

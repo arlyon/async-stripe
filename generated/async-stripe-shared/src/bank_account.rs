@@ -308,11 +308,7 @@ impl std::str::FromStr for BankAccountAvailablePayoutMethods {
             "instant" => Ok(Instant),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "BankAccountAvailablePayoutMethods"
-                );
+                stripe_types::warn_unknown_enum_value(v, "BankAccountAvailablePayoutMethods");
                 Ok(Unknown(v.to_owned()))
             }
         }

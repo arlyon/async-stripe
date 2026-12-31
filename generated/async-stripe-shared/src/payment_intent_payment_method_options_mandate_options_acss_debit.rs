@@ -163,10 +163,9 @@ impl std::str::FromStr for PaymentIntentPaymentMethodOptionsMandateOptionsAcssDe
             "interval" => Ok(Interval),
             "sporadic" => Ok(Sporadic),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentIntentPaymentMethodOptionsMandateOptionsAcssDebitPaymentSchedule"
+                    "PaymentIntentPaymentMethodOptionsMandateOptionsAcssDebitPaymentSchedule",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -265,10 +264,9 @@ impl std::str::FromStr for PaymentIntentPaymentMethodOptionsMandateOptionsAcssDe
             "business" => Ok(Business),
             "personal" => Ok(Personal),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentIntentPaymentMethodOptionsMandateOptionsAcssDebitTransactionType"
+                    "PaymentIntentPaymentMethodOptionsMandateOptionsAcssDebitTransactionType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

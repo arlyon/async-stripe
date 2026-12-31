@@ -136,10 +136,9 @@ impl std::str::FromStr for SubscriptionsResourcePausedStatusDetailsPublicType {
         match s {
             "subscription" => Ok(Subscription),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SubscriptionsResourcePausedStatusDetailsPublicType"
+                    "SubscriptionsResourcePausedStatusDetailsPublicType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -141,11 +141,7 @@ impl std::str::FromStr for IssuingPhysicalBundleFeaturesCardLogo {
             "required" => Ok(Required),
             "unsupported" => Ok(Unsupported),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "IssuingPhysicalBundleFeaturesCardLogo"
-                );
+                stripe_types::warn_unknown_enum_value(v, "IssuingPhysicalBundleFeaturesCardLogo");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -232,10 +228,9 @@ impl std::str::FromStr for IssuingPhysicalBundleFeaturesCarrierText {
             "required" => Ok(Required),
             "unsupported" => Ok(Unsupported),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "IssuingPhysicalBundleFeaturesCarrierText"
+                    "IssuingPhysicalBundleFeaturesCarrierText",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -323,11 +318,7 @@ impl std::str::FromStr for IssuingPhysicalBundleFeaturesSecondLine {
             "required" => Ok(Required),
             "unsupported" => Ok(Unsupported),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "IssuingPhysicalBundleFeaturesSecondLine"
-                );
+                stripe_types::warn_unknown_enum_value(v, "IssuingPhysicalBundleFeaturesSecondLine");
                 Ok(Unknown(v.to_owned()))
             }
         }

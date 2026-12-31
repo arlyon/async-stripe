@@ -181,10 +181,9 @@ impl std::str::FromStr for PaymentLinksResourcePaymentIntentDataCaptureMethod {
             "automatic_async" => Ok(AutomaticAsync),
             "manual" => Ok(Manual),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentLinksResourcePaymentIntentDataCaptureMethod"
+                    "PaymentLinksResourcePaymentIntentDataCaptureMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -272,10 +271,9 @@ impl std::str::FromStr for PaymentLinksResourcePaymentIntentDataSetupFutureUsage
             "off_session" => Ok(OffSession),
             "on_session" => Ok(OnSession),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentLinksResourcePaymentIntentDataSetupFutureUsage"
+                    "PaymentLinksResourcePaymentIntentDataSetupFutureUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }

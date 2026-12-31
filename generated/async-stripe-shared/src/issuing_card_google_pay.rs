@@ -135,11 +135,7 @@ impl std::str::FromStr for IssuingCardGooglePayIneligibleReason {
             "missing_cardholder_contact" => Ok(MissingCardholderContact),
             "unsupported_region" => Ok(UnsupportedRegion),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "IssuingCardGooglePayIneligibleReason"
-                );
+                stripe_types::warn_unknown_enum_value(v, "IssuingCardGooglePayIneligibleReason");
                 Ok(Unknown(v.to_owned()))
             }
         }

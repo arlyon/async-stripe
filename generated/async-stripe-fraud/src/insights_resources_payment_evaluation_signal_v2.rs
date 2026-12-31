@@ -153,10 +153,9 @@ impl std::str::FromStr for InsightsResourcesPaymentEvaluationSignalV2RiskLevel {
             "not_assessed" => Ok(NotAssessed),
             "unknown" => Ok(Unknown),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "InsightsResourcesPaymentEvaluationSignalV2RiskLevel"
+                    "InsightsResourcesPaymentEvaluationSignalV2RiskLevel",
                 );
                 Ok(_Unknown(v.to_owned()))
             }

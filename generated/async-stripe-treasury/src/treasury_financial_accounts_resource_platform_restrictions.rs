@@ -138,10 +138,9 @@ impl std::str::FromStr for TreasuryFinancialAccountsResourcePlatformRestrictions
             "restricted" => Ok(Restricted),
             "unrestricted" => Ok(Unrestricted),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TreasuryFinancialAccountsResourcePlatformRestrictionsInboundFlows"
+                    "TreasuryFinancialAccountsResourcePlatformRestrictionsInboundFlows",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -238,10 +237,9 @@ impl std::str::FromStr for TreasuryFinancialAccountsResourcePlatformRestrictions
             "restricted" => Ok(Restricted),
             "unrestricted" => Ok(Unrestricted),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TreasuryFinancialAccountsResourcePlatformRestrictionsOutboundFlows"
+                    "TreasuryFinancialAccountsResourcePlatformRestrictionsOutboundFlows",
                 );
                 Ok(Unknown(v.to_owned()))
             }

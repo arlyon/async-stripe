@@ -182,11 +182,7 @@ impl std::str::FromStr for ClimateSupplierRemovalPathway {
             "enhanced_weathering" => Ok(EnhancedWeathering),
             "marine_carbon_removal" => Ok(MarineCarbonRemoval),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "ClimateSupplierRemovalPathway"
-                );
+                stripe_types::warn_unknown_enum_value(v, "ClimateSupplierRemovalPathway");
                 Ok(Unknown(v.to_owned()))
             }
         }

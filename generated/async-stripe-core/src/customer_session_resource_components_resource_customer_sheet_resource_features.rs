@@ -160,7 +160,7 @@ impl std::str::FromStr for CustomerSessionResourceComponentsResourceCustomerShee
     "always" => Ok(Always),
 "limited" => Ok(Limited),
 "unspecified" => Ok(Unspecified),
-v => { tracing::warn!("Unknown value '{}' for enum '{}'", v, "CustomerSessionResourceComponentsResourceCustomerSheetResourceFeaturesPaymentMethodAllowRedisplayFilters"); Ok(Unknown(v.to_owned())) }
+v => { stripe_types::warn_unknown_enum_value(v, "CustomerSessionResourceComponentsResourceCustomerSheetResourceFeaturesPaymentMethodAllowRedisplayFilters"); Ok(Unknown(v.to_owned())) }
 
         }
     }
@@ -245,10 +245,9 @@ impl std::str::FromStr
             "disabled" => Ok(Disabled),
             "enabled" => Ok(Enabled),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CustomerSessionResourceComponentsResourceCustomerSheetResourceFeaturesPaymentMethodRemove"
+                    "CustomerSessionResourceComponentsResourceCustomerSheetResourceFeaturesPaymentMethodRemove",
                 );
                 Ok(Unknown(v.to_owned()))
             }

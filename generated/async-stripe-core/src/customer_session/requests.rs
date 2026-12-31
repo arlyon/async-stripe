@@ -229,10 +229,9 @@ impl std::str::FromStr
             "limited" => Ok(Limited),
             "unspecified" => Ok(Unspecified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateCustomerSessionComponentsCustomerSheetFeaturesPaymentMethodAllowRedisplayFilters"
+                    "CreateCustomerSessionComponentsCustomerSheetFeaturesPaymentMethodAllowRedisplayFilters",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -317,10 +316,9 @@ impl std::str::FromStr for CreateCustomerSessionComponentsCustomerSheetFeaturesP
             "disabled" => Ok(Disabled),
             "enabled" => Ok(Enabled),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateCustomerSessionComponentsCustomerSheetFeaturesPaymentMethodRemove"
+                    "CreateCustomerSessionComponentsCustomerSheetFeaturesPaymentMethodRemove",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -480,7 +478,7 @@ impl std::str::FromStr for CreateCustomerSessionComponentsMobilePaymentElementFe
     "always" => Ok(Always),
 "limited" => Ok(Limited),
 "unspecified" => Ok(Unspecified),
-v => { tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreateCustomerSessionComponentsMobilePaymentElementFeaturesPaymentMethodAllowRedisplayFilters"); Ok(Unknown(v.to_owned())) }
+v => { stripe_types::warn_unknown_enum_value(v, "CreateCustomerSessionComponentsMobilePaymentElementFeaturesPaymentMethodAllowRedisplayFilters"); Ok(Unknown(v.to_owned())) }
 
         }
     }
@@ -546,10 +544,9 @@ impl std::str::FromStr
             "disabled" => Ok(Disabled),
             "enabled" => Ok(Enabled),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateCustomerSessionComponentsMobilePaymentElementFeaturesPaymentMethodRedisplay"
+                    "CreateCustomerSessionComponentsMobilePaymentElementFeaturesPaymentMethodRedisplay",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -636,10 +633,9 @@ impl std::str::FromStr
             "disabled" => Ok(Disabled),
             "enabled" => Ok(Enabled),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateCustomerSessionComponentsMobilePaymentElementFeaturesPaymentMethodRemove"
+                    "CreateCustomerSessionComponentsMobilePaymentElementFeaturesPaymentMethodRemove",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -726,10 +722,9 @@ impl std::str::FromStr
             "disabled" => Ok(Disabled),
             "enabled" => Ok(Enabled),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateCustomerSessionComponentsMobilePaymentElementFeaturesPaymentMethodSave"
+                    "CreateCustomerSessionComponentsMobilePaymentElementFeaturesPaymentMethodSave",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -818,7 +813,7 @@ impl std::str::FromStr for CreateCustomerSessionComponentsMobilePaymentElementFe
     "always" => Ok(Always),
 "limited" => Ok(Limited),
 "unspecified" => Ok(Unspecified),
-v => { tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreateCustomerSessionComponentsMobilePaymentElementFeaturesPaymentMethodSaveAllowRedisplayOverride"); Ok(Unknown(v.to_owned())) }
+v => { stripe_types::warn_unknown_enum_value(v, "CreateCustomerSessionComponentsMobilePaymentElementFeaturesPaymentMethodSaveAllowRedisplayOverride"); Ok(Unknown(v.to_owned())) }
 
         }
     }
@@ -984,10 +979,9 @@ impl std::str::FromStr
             "limited" => Ok(Limited),
             "unspecified" => Ok(Unspecified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateCustomerSessionComponentsPaymentElementFeaturesPaymentMethodAllowRedisplayFilters"
+                    "CreateCustomerSessionComponentsPaymentElementFeaturesPaymentMethodAllowRedisplayFilters",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1072,10 +1066,9 @@ impl std::str::FromStr
             "disabled" => Ok(Disabled),
             "enabled" => Ok(Enabled),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateCustomerSessionComponentsPaymentElementFeaturesPaymentMethodRedisplay"
+                    "CreateCustomerSessionComponentsPaymentElementFeaturesPaymentMethodRedisplay",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1163,10 +1156,9 @@ impl std::str::FromStr
             "disabled" => Ok(Disabled),
             "enabled" => Ok(Enabled),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateCustomerSessionComponentsPaymentElementFeaturesPaymentMethodRemove"
+                    "CreateCustomerSessionComponentsPaymentElementFeaturesPaymentMethodRemove",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1246,10 +1238,9 @@ impl std::str::FromStr for CreateCustomerSessionComponentsPaymentElementFeatures
             "disabled" => Ok(Disabled),
             "enabled" => Ok(Enabled),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateCustomerSessionComponentsPaymentElementFeaturesPaymentMethodSave"
+                    "CreateCustomerSessionComponentsPaymentElementFeaturesPaymentMethodSave",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1327,10 +1318,9 @@ impl std::str::FromStr
             "off_session" => Ok(OffSession),
             "on_session" => Ok(OnSession),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateCustomerSessionComponentsPaymentElementFeaturesPaymentMethodSaveUsage"
+                    "CreateCustomerSessionComponentsPaymentElementFeaturesPaymentMethodSaveUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -146,7 +146,7 @@ impl std::str::FromStr for CustomerBalanceResourceCashBalanceTransactionResource
 "fednow" => Ok(Fednow),
 "rtp" => Ok(Rtp),
 "swift" => Ok(Swift),
-v => { tracing::warn!("Unknown value '{}' for enum '{}'", v, "CustomerBalanceResourceCashBalanceTransactionResourceFundedTransactionResourceBankTransferResourceUsBankTransferNetwork"); Ok(Unknown(v.to_owned())) }
+v => { stripe_types::warn_unknown_enum_value(v, "CustomerBalanceResourceCashBalanceTransactionResourceFundedTransactionResourceBankTransferResourceUsBankTransferNetwork"); Ok(Unknown(v.to_owned())) }
 
         }
     }

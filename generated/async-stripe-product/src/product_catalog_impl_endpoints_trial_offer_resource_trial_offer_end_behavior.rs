@@ -131,10 +131,9 @@ impl std::str::FromStr for ProductCatalogImplEndpointsTrialOfferResourceTrialOff
         match s {
             "transition" => Ok(Transition),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ProductCatalogImplEndpointsTrialOfferResourceTrialOfferEndBehaviorType"
+                    "ProductCatalogImplEndpointsTrialOfferResourceTrialOfferEndBehaviorType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

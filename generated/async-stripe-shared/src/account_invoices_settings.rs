@@ -139,10 +139,9 @@ impl std::str::FromStr for AccountInvoicesSettingsHostedPaymentMethodSave {
             "never" => Ok(Never),
             "offer" => Ok(Offer),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "AccountInvoicesSettingsHostedPaymentMethodSave"
+                    "AccountInvoicesSettingsHostedPaymentMethodSave",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -178,10 +178,9 @@ impl std::str::FromStr for PaymentPagesCheckoutSessionBrandingSettingsBorderStyl
             "rectangular" => Ok(Rectangular),
             "rounded" => Ok(Rounded),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentPagesCheckoutSessionBrandingSettingsBorderStyle"
+                    "PaymentPagesCheckoutSessionBrandingSettingsBorderStyle",
                 );
                 Ok(Unknown(v.to_owned()))
             }

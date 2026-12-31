@@ -211,10 +211,9 @@ impl std::str::FromStr for PaymentMethodDetailsCardPresentReceiptAccountType {
             "prepaid" => Ok(Prepaid),
             "unknown" => Ok(Unknown),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentMethodDetailsCardPresentReceiptAccountType"
+                    "PaymentMethodDetailsCardPresentReceiptAccountType",
                 );
                 Ok(_Unknown(v.to_owned()))
             }

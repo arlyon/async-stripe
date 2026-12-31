@@ -129,10 +129,9 @@ impl std::str::FromStr for SubscriptionsResourceBillingSchedulesAppliesToType {
         match s {
             "price" => Ok(Price),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SubscriptionsResourceBillingSchedulesAppliesToType"
+                    "SubscriptionsResourceBillingSchedulesAppliesToType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

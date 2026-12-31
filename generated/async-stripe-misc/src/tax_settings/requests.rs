@@ -159,11 +159,7 @@ impl std::str::FromStr for UpdateTaxSettingsDefaultsTaxBehavior {
             "inclusive" => Ok(Inclusive),
             "inferred_by_currency" => Ok(InferredByCurrency),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "UpdateTaxSettingsDefaultsTaxBehavior"
-                );
+                stripe_types::warn_unknown_enum_value(v, "UpdateTaxSettingsDefaultsTaxBehavior");
                 Ok(Unknown(v.to_owned()))
             }
         }

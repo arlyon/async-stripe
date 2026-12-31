@@ -159,11 +159,7 @@ impl std::str::FromStr for FundingInstructionsFundingType {
         match s {
             "bank_transfer" => Ok(BankTransfer),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "FundingInstructionsFundingType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "FundingInstructionsFundingType");
                 Ok(Unknown(v.to_owned()))
             }
         }

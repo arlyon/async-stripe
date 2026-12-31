@@ -144,10 +144,9 @@ impl std::str::FromStr for SetupAttemptPaymentMethodDetailsCardWalletType {
             "google_pay" => Ok(GooglePay),
             "link" => Ok(Link),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SetupAttemptPaymentMethodDetailsCardWalletType"
+                    "SetupAttemptPaymentMethodDetailsCardWalletType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -144,7 +144,7 @@ impl std::str::FromStr for TaxIdVerificationStatus {
             "unverified" => Ok(Unverified),
             "verified" => Ok(Verified),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "TaxIdVerificationStatus");
+                stripe_types::warn_unknown_enum_value(v, "TaxIdVerificationStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

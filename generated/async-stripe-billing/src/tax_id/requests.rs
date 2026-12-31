@@ -367,7 +367,7 @@ impl std::str::FromStr for ListTaxIdOwnerType {
             "customer" => Ok(Customer),
             "self" => Ok(Self_),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ListTaxIdOwnerType");
+                stripe_types::warn_unknown_enum_value(v, "ListTaxIdOwnerType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1009,7 +1009,7 @@ impl std::str::FromStr for CreateCustomerTaxIdType {
             "zm_tin" => Ok(ZmTin),
             "zw_tin" => Ok(ZwTin),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreateCustomerTaxIdType");
+                stripe_types::warn_unknown_enum_value(v, "CreateCustomerTaxIdType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1195,7 +1195,7 @@ impl std::str::FromStr for CreateTaxIdOwnerType {
             "customer" => Ok(Customer),
             "self" => Ok(Self_),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreateTaxIdOwnerType");
+                stripe_types::warn_unknown_enum_value(v, "CreateTaxIdOwnerType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1662,7 +1662,7 @@ impl std::str::FromStr for CreateTaxIdType {
             "zm_tin" => Ok(ZmTin),
             "zw_tin" => Ok(ZwTin),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreateTaxIdType");
+                stripe_types::warn_unknown_enum_value(v, "CreateTaxIdType");
                 Ok(Unknown(v.to_owned()))
             }
         }

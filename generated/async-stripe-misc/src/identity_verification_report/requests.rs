@@ -72,11 +72,7 @@ impl std::str::FromStr for ListIdentityVerificationReportType {
             "document" => Ok(Document),
             "id_number" => Ok(IdNumber),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "ListIdentityVerificationReportType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "ListIdentityVerificationReportType");
                 Ok(Unknown(v.to_owned()))
             }
         }

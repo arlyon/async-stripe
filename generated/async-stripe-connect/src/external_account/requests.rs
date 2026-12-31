@@ -106,11 +106,7 @@ impl std::str::FromStr for ListAccountExternalAccountObject {
             "bank_account" => Ok(BankAccount),
             "card" => Ok(Card),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "ListAccountExternalAccountObject"
-                );
+                stripe_types::warn_unknown_enum_value(v, "ListAccountExternalAccountObject");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -512,11 +508,7 @@ impl std::str::FromStr for UpdateExternalAccountAccountHolderType {
             "company" => Ok(Company),
             "individual" => Ok(Individual),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "UpdateExternalAccountAccountHolderType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "UpdateExternalAccountAccountHolderType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -592,11 +584,7 @@ impl std::str::FromStr for UpdateExternalAccountAccountType {
             "savings" => Ok(Savings),
             "toza" => Ok(Toza),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "UpdateExternalAccountAccountType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "UpdateExternalAccountAccountType");
                 Ok(Unknown(v.to_owned()))
             }
         }

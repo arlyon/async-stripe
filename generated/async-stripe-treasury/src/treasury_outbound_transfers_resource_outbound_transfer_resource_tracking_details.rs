@@ -148,10 +148,9 @@ impl std::str::FromStr
             "ach" => Ok(Ach),
             "us_domestic_wire" => Ok(UsDomesticWire),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TreasuryOutboundTransfersResourceOutboundTransferResourceTrackingDetailsType"
+                    "TreasuryOutboundTransfersResourceOutboundTransferResourceTrackingDetailsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

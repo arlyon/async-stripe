@@ -159,10 +159,9 @@ impl std::str::FromStr for CheckoutPixPaymentMethodOptionsAmountIncludesIof {
             "always" => Ok(Always),
             "never" => Ok(Never),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CheckoutPixPaymentMethodOptionsAmountIncludesIof"
+                    "CheckoutPixPaymentMethodOptionsAmountIncludesIof",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -257,10 +256,9 @@ impl std::str::FromStr for CheckoutPixPaymentMethodOptionsSetupFutureUsage {
             "none" => Ok(None),
             "off_session" => Ok(OffSession),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CheckoutPixPaymentMethodOptionsSetupFutureUsage"
+                    "CheckoutPixPaymentMethodOptionsSetupFutureUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }

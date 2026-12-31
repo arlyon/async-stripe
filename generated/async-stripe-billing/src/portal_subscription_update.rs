@@ -184,10 +184,9 @@ impl std::str::FromStr for PortalSubscriptionUpdateBillingCycleAnchor {
             "now" => Ok(Now),
             "unchanged" => Ok(Unchanged),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PortalSubscriptionUpdateBillingCycleAnchor"
+                    "PortalSubscriptionUpdateBillingCycleAnchor",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -278,10 +277,9 @@ impl std::str::FromStr for PortalSubscriptionUpdateDefaultAllowedUpdates {
             "promotion_code" => Ok(PromotionCode),
             "quantity" => Ok(Quantity),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PortalSubscriptionUpdateDefaultAllowedUpdates"
+                    "PortalSubscriptionUpdateDefaultAllowedUpdates",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -373,10 +371,9 @@ impl std::str::FromStr for PortalSubscriptionUpdateProrationBehavior {
             "create_prorations" => Ok(CreateProrations),
             "none" => Ok(None),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PortalSubscriptionUpdateProrationBehavior"
+                    "PortalSubscriptionUpdateProrationBehavior",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -465,10 +462,9 @@ impl std::str::FromStr for PortalSubscriptionUpdateTrialUpdateBehavior {
             "continue_trial" => Ok(ContinueTrial),
             "end_trial" => Ok(EndTrial),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PortalSubscriptionUpdateTrialUpdateBehavior"
+                    "PortalSubscriptionUpdateTrialUpdateBehavior",
                 );
                 Ok(Unknown(v.to_owned()))
             }

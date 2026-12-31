@@ -194,10 +194,9 @@ impl std::str::FromStr
             "owner" => Ok(Owner),
             "rental_agency" => Ok(RentalAgency),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryHostHostType"
+                    "PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryHostHostType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

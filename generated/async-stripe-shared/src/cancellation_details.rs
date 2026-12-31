@@ -166,11 +166,7 @@ impl std::str::FromStr for CancellationDetailsFeedback {
             "too_expensive" => Ok(TooExpensive),
             "unused" => Ok(Unused),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CancellationDetailsFeedback"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CancellationDetailsFeedback");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -260,7 +256,7 @@ impl std::str::FromStr for CancellationDetailsReason {
             "payment_disputed" => Ok(PaymentDisputed),
             "payment_failed" => Ok(PaymentFailed),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CancellationDetailsReason");
+                stripe_types::warn_unknown_enum_value(v, "CancellationDetailsReason");
                 Ok(Unknown(v.to_owned()))
             }
         }

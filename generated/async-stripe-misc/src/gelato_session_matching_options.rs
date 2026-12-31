@@ -130,11 +130,7 @@ impl std::str::FromStr for GelatoSessionMatchingOptionsDob {
             "none" => Ok(None),
             "similar" => Ok(Similar),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "GelatoSessionMatchingOptionsDob"
-                );
+                stripe_types::warn_unknown_enum_value(v, "GelatoSessionMatchingOptionsDob");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -218,11 +214,7 @@ impl std::str::FromStr for GelatoSessionMatchingOptionsName {
             "none" => Ok(None),
             "similar" => Ok(Similar),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "GelatoSessionMatchingOptionsName"
-                );
+                stripe_types::warn_unknown_enum_value(v, "GelatoSessionMatchingOptionsName");
                 Ok(Unknown(v.to_owned()))
             }
         }

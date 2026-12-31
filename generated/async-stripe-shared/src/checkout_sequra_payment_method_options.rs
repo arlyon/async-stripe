@@ -123,10 +123,9 @@ impl std::str::FromStr for CheckoutSequraPaymentMethodOptionsCaptureMethod {
         match s {
             "manual" => Ok(Manual),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CheckoutSequraPaymentMethodOptionsCaptureMethod"
+                    "CheckoutSequraPaymentMethodOptionsCaptureMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }

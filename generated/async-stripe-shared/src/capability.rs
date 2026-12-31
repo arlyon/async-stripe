@@ -199,7 +199,7 @@ impl std::str::FromStr for CapabilityStatus {
             "pending" => Ok(Pending),
             "unrequested" => Ok(Unrequested),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CapabilityStatus");
+                stripe_types::warn_unknown_enum_value(v, "CapabilityStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

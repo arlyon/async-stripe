@@ -273,10 +273,9 @@ impl std::str::FromStr for ReportPaymentAttemptPaymentRecordOutcome {
             "failed" => Ok(Failed),
             "guaranteed" => Ok(Guaranteed),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ReportPaymentAttemptPaymentRecordOutcome"
+                    "ReportPaymentAttemptPaymentRecordOutcome",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -382,10 +381,9 @@ impl std::str::FromStr for ReportPaymentAttemptPaymentRecordPaymentMethodDetails
         match s {
             "custom" => Ok(Custom),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ReportPaymentAttemptPaymentRecordPaymentMethodDetailsType"
+                    "ReportPaymentAttemptPaymentRecordPaymentMethodDetailsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -998,11 +996,7 @@ impl std::str::FromStr for ReportRefundPaymentRecordOutcome {
         match s {
             "refunded" => Ok(Refunded),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "ReportRefundPaymentRecordOutcome"
-                );
+                stripe_types::warn_unknown_enum_value(v, "ReportRefundPaymentRecordOutcome");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1113,10 +1107,9 @@ impl std::str::FromStr for ReportRefundPaymentRecordProcessorDetailsType {
         match s {
             "custom" => Ok(Custom),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ReportRefundPaymentRecordProcessorDetailsType"
+                    "ReportRefundPaymentRecordProcessorDetailsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1355,11 +1348,7 @@ impl std::str::FromStr for ReportPaymentPaymentRecordOutcome {
             "failed" => Ok(Failed),
             "guaranteed" => Ok(Guaranteed),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "ReportPaymentPaymentRecordOutcome"
-                );
+                stripe_types::warn_unknown_enum_value(v, "ReportPaymentPaymentRecordOutcome");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1463,10 +1452,9 @@ impl std::str::FromStr for ReportPaymentPaymentRecordPaymentMethodDetailsType {
         match s {
             "custom" => Ok(Custom),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ReportPaymentPaymentRecordPaymentMethodDetailsType"
+                    "ReportPaymentPaymentRecordPaymentMethodDetailsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1579,10 +1567,9 @@ impl std::str::FromStr for ReportPaymentPaymentRecordProcessorDetailsType {
         match s {
             "custom" => Ok(Custom),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ReportPaymentPaymentRecordProcessorDetailsType"
+                    "ReportPaymentPaymentRecordProcessorDetailsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -155,10 +155,9 @@ impl std::str::FromStr for PaymentMethodOptionsSofortPreferredLanguage {
             "nl" => Ok(Nl),
             "pl" => Ok(Pl),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentMethodOptionsSofortPreferredLanguage"
+                    "PaymentMethodOptionsSofortPreferredLanguage",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -252,10 +251,9 @@ impl std::str::FromStr for PaymentMethodOptionsSofortSetupFutureUsage {
             "none" => Ok(None),
             "off_session" => Ok(OffSession),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentMethodOptionsSofortSetupFutureUsage"
+                    "PaymentMethodOptionsSofortSetupFutureUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -159,10 +159,9 @@ impl std::str::FromStr
             "none" => Ok(None),
             "relink_required" => Ok(RelinkRequired),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "BankConnectionsResourceAuthorizationStatusDetailsApiResourceActiveStatusDetailsAction"
+                    "BankConnectionsResourceAuthorizationStatusDetailsApiResourceActiveStatusDetailsAction",
                 );
                 Ok(Unknown(v.to_owned()))
             }

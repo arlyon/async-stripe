@@ -150,10 +150,9 @@ impl std::str::FromStr for SubscriptionsResourceBillingSchedulesBillUntilType {
             "duration" => Ok(Duration),
             "timestamp" => Ok(Timestamp),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SubscriptionsResourceBillingSchedulesBillUntilType"
+                    "SubscriptionsResourceBillingSchedulesBillUntilType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

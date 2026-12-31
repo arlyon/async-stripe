@@ -131,11 +131,7 @@ impl std::str::FromStr for SecretServiceResourceScopeType {
             "account" => Ok(Account),
             "user" => Ok(User),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "SecretServiceResourceScopeType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "SecretServiceResourceScopeType");
                 Ok(Unknown(v.to_owned()))
             }
         }

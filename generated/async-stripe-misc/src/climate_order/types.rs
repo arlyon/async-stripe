@@ -311,11 +311,7 @@ impl std::str::FromStr for ClimateOrderCancellationReason {
             "product_unavailable" => Ok(ProductUnavailable),
             "requested" => Ok(Requested),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "ClimateOrderCancellationReason"
-                );
+                stripe_types::warn_unknown_enum_value(v, "ClimateOrderCancellationReason");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -408,7 +404,7 @@ impl std::str::FromStr for ClimateOrderStatus {
             "delivered" => Ok(Delivered),
             "open" => Ok(Open),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ClimateOrderStatus");
+                stripe_types::warn_unknown_enum_value(v, "ClimateOrderStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }
