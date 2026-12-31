@@ -139,11 +139,7 @@ impl std::str::FromStr for PaymentMethodOptionsP24SetupFutureUsage {
         match s {
             "none" => Ok(None),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PaymentMethodOptionsP24SetupFutureUsage"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PaymentMethodOptionsP24SetupFutureUsage");
                 Ok(Unknown(v.to_owned()))
             }
         }

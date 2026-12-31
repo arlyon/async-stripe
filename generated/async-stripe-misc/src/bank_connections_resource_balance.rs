@@ -156,11 +156,7 @@ impl std::str::FromStr for BankConnectionsResourceBalanceType {
             "cash" => Ok(Cash),
             "credit" => Ok(Credit),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "BankConnectionsResourceBalanceType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "BankConnectionsResourceBalanceType");
                 Ok(Unknown(v.to_owned()))
             }
         }

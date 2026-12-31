@@ -126,11 +126,7 @@ impl std::str::FromStr for CheckoutLinkWalletOptionsDisplay {
             "auto" => Ok(Auto),
             "never" => Ok(Never),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CheckoutLinkWalletOptionsDisplay"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CheckoutLinkWalletOptionsDisplay");
                 Ok(Unknown(v.to_owned()))
             }
         }

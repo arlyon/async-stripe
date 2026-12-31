@@ -184,11 +184,7 @@ impl std::str::FromStr for TransferScheduleWeeklyPayoutDays {
             "tuesday" => Ok(Tuesday),
             "wednesday" => Ok(Wednesday),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "TransferScheduleWeeklyPayoutDays"
-                );
+                stripe_types::warn_unknown_enum_value(v, "TransferScheduleWeeklyPayoutDays");
                 Ok(Unknown(v.to_owned()))
             }
         }

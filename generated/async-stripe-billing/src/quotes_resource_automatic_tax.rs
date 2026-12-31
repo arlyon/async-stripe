@@ -148,11 +148,7 @@ impl std::str::FromStr for QuotesResourceAutomaticTaxStatus {
             "failed" => Ok(Failed),
             "requires_location_inputs" => Ok(RequiresLocationInputs),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "QuotesResourceAutomaticTaxStatus"
-                );
+                stripe_types::warn_unknown_enum_value(v, "QuotesResourceAutomaticTaxStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

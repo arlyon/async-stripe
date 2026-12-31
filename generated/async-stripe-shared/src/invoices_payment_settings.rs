@@ -298,10 +298,9 @@ impl std::str::FromStr for InvoicesPaymentSettingsPaymentMethodTypes {
             "us_bank_account" => Ok(UsBankAccount),
             "wechat_pay" => Ok(WechatPay),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "InvoicesPaymentSettingsPaymentMethodTypes"
+                    "InvoicesPaymentSettingsPaymentMethodTypes",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -182,7 +182,7 @@ impl std::str::FromStr for GelatoSessionLastErrorCode {
             "selfie_unverified_other" => Ok(SelfieUnverifiedOther),
             "under_supported_age" => Ok(UnderSupportedAge),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "GelatoSessionLastErrorCode");
+                stripe_types::warn_unknown_enum_value(v, "GelatoSessionLastErrorCode");
                 Ok(Unknown(v.to_owned()))
             }
         }

@@ -170,10 +170,9 @@ impl std::str::FromStr for BillingBillResourceInvoicingTaxesTaxTaxBehavior {
             "exclusive" => Ok(Exclusive),
             "inclusive" => Ok(Inclusive),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "BillingBillResourceInvoicingTaxesTaxTaxBehavior"
+                    "BillingBillResourceInvoicingTaxesTaxTaxBehavior",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -303,10 +302,9 @@ impl std::str::FromStr for BillingBillResourceInvoicingTaxesTaxTaxabilityReason 
             "taxable_basis_reduced" => Ok(TaxableBasisReduced),
             "zero_rated" => Ok(ZeroRated),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "BillingBillResourceInvoicingTaxesTaxTaxabilityReason"
+                    "BillingBillResourceInvoicingTaxesTaxTaxabilityReason",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -391,10 +389,9 @@ impl std::str::FromStr for BillingBillResourceInvoicingTaxesTaxType {
         match s {
             "tax_rate_details" => Ok(TaxRateDetails),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "BillingBillResourceInvoicingTaxesTaxType"
+                    "BillingBillResourceInvoicingTaxesTaxType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

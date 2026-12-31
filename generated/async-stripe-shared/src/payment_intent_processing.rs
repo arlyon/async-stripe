@@ -127,11 +127,7 @@ impl std::str::FromStr for PaymentIntentProcessingType {
         match s {
             "card" => Ok(Card),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PaymentIntentProcessingType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PaymentIntentProcessingType");
                 Ok(Unknown(v.to_owned()))
             }
         }

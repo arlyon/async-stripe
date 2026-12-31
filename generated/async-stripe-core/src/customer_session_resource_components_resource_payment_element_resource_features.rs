@@ -205,7 +205,7 @@ impl std::str::FromStr for CustomerSessionResourceComponentsResourcePaymentEleme
     "always" => Ok(Always),
 "limited" => Ok(Limited),
 "unspecified" => Ok(Unspecified),
-v => { tracing::warn!("Unknown value '{}' for enum '{}'", v, "CustomerSessionResourceComponentsResourcePaymentElementResourceFeaturesPaymentMethodAllowRedisplayFilters"); Ok(Unknown(v.to_owned())) }
+v => { stripe_types::warn_unknown_enum_value(v, "CustomerSessionResourceComponentsResourcePaymentElementResourceFeaturesPaymentMethodAllowRedisplayFilters"); Ok(Unknown(v.to_owned())) }
 
         }
     }
@@ -286,7 +286,7 @@ impl std::str::FromStr for CustomerSessionResourceComponentsResourcePaymentEleme
         match s {
     "disabled" => Ok(Disabled),
 "enabled" => Ok(Enabled),
-v => { tracing::warn!("Unknown value '{}' for enum '{}'", v, "CustomerSessionResourceComponentsResourcePaymentElementResourceFeaturesPaymentMethodRedisplay"); Ok(Unknown(v.to_owned())) }
+v => { stripe_types::warn_unknown_enum_value(v, "CustomerSessionResourceComponentsResourcePaymentElementResourceFeaturesPaymentMethodRedisplay"); Ok(Unknown(v.to_owned())) }
 
         }
     }
@@ -375,10 +375,9 @@ impl std::str::FromStr
             "disabled" => Ok(Disabled),
             "enabled" => Ok(Enabled),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CustomerSessionResourceComponentsResourcePaymentElementResourceFeaturesPaymentMethodRemove"
+                    "CustomerSessionResourceComponentsResourcePaymentElementResourceFeaturesPaymentMethodRemove",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -487,10 +486,9 @@ impl std::str::FromStr
             "disabled" => Ok(Disabled),
             "enabled" => Ok(Enabled),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CustomerSessionResourceComponentsResourcePaymentElementResourceFeaturesPaymentMethodSave"
+                    "CustomerSessionResourceComponentsResourcePaymentElementResourceFeaturesPaymentMethodSave",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -595,7 +593,7 @@ impl std::str::FromStr for CustomerSessionResourceComponentsResourcePaymentEleme
         match s {
     "off_session" => Ok(OffSession),
 "on_session" => Ok(OnSession),
-v => { tracing::warn!("Unknown value '{}' for enum '{}'", v, "CustomerSessionResourceComponentsResourcePaymentElementResourceFeaturesPaymentMethodSaveUsage"); Ok(Unknown(v.to_owned())) }
+v => { stripe_types::warn_unknown_enum_value(v, "CustomerSessionResourceComponentsResourcePaymentElementResourceFeaturesPaymentMethodSaveUsage"); Ok(Unknown(v.to_owned())) }
 
         }
     }

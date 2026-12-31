@@ -333,7 +333,7 @@ impl std::str::FromStr for PriceBillingScheme {
             "per_unit" => Ok(PerUnit),
             "tiered" => Ok(Tiered),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "PriceBillingScheme");
+                stripe_types::warn_unknown_enum_value(v, "PriceBillingScheme");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -418,7 +418,7 @@ impl std::str::FromStr for PriceTaxBehavior {
             "inclusive" => Ok(Inclusive),
             "unspecified" => Ok(Unspecified),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "PriceTaxBehavior");
+                stripe_types::warn_unknown_enum_value(v, "PriceTaxBehavior");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -500,7 +500,7 @@ impl std::str::FromStr for PriceTiersMode {
             "graduated" => Ok(Graduated),
             "volume" => Ok(Volume),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "PriceTiersMode");
+                stripe_types::warn_unknown_enum_value(v, "PriceTiersMode");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -582,7 +582,7 @@ impl std::str::FromStr for PriceType {
             "one_time" => Ok(OneTime),
             "recurring" => Ok(Recurring),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "PriceType");
+                stripe_types::warn_unknown_enum_value(v, "PriceType");
                 Ok(Unknown(v.to_owned()))
             }
         }

@@ -121,10 +121,9 @@ impl std::str::FromStr
         match s {
             "metered" => Ok(Metered),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "RetrieveForMyAccountBillingCreditBalanceSummaryFilterApplicabilityScopePriceType"
+                    "RetrieveForMyAccountBillingCreditBalanceSummaryFilterApplicabilityScopePriceType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -233,10 +232,9 @@ impl std::str::FromStr for RetrieveForMyAccountBillingCreditBalanceSummaryFilter
             "applicability_scope" => Ok(ApplicabilityScope),
             "credit_grant" => Ok(CreditGrant),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "RetrieveForMyAccountBillingCreditBalanceSummaryFilterType"
+                    "RetrieveForMyAccountBillingCreditBalanceSummaryFilterType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

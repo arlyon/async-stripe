@@ -205,10 +205,9 @@ impl std::str::FromStr for SubscriptionPaymentMethodOptionsBillieCompanyDetailsR
             "se_pno" => Ok(SePno),
             "uk_crn" => Ok(UkCrn),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SubscriptionPaymentMethodOptionsBillieCompanyDetailsRegistrationType"
+                    "SubscriptionPaymentMethodOptionsBillieCompanyDetailsRegistrationType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

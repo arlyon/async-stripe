@@ -406,7 +406,7 @@ impl std::str::FromStr for PersonPoliticalExposure {
             "existing" => Ok(Existing),
             "none" => Ok(None),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "PersonPoliticalExposure");
+                stripe_types::warn_unknown_enum_value(v, "PersonPoliticalExposure");
                 Ok(Unknown(v.to_owned()))
             }
         }

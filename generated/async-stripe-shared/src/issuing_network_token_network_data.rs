@@ -153,11 +153,7 @@ impl std::str::FromStr for IssuingNetworkTokenNetworkDataType {
             "mastercard" => Ok(Mastercard),
             "visa" => Ok(Visa),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "IssuingNetworkTokenNetworkDataType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "IssuingNetworkTokenNetworkDataType");
                 Ok(Unknown(v.to_owned()))
             }
         }

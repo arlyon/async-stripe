@@ -130,7 +130,7 @@ impl std::str::FromStr for DiscountSourceType {
         match s {
             "coupon" => Ok(Coupon),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "DiscountSourceType");
+                stripe_types::warn_unknown_enum_value(v, "DiscountSourceType");
                 Ok(Unknown(v.to_owned()))
             }
         }

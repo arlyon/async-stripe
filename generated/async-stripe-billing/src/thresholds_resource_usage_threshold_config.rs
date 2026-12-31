@@ -142,10 +142,9 @@ impl std::str::FromStr for ThresholdsResourceUsageThresholdConfigRecurrence {
         match s {
             "one_time" => Ok(OneTime),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ThresholdsResourceUsageThresholdConfigRecurrence"
+                    "ThresholdsResourceUsageThresholdConfigRecurrence",
                 );
                 Ok(Unknown(v.to_owned()))
             }

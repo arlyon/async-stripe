@@ -227,7 +227,7 @@ impl std::str::FromStr for IssuingTokenNetwork {
             "mastercard" => Ok(Mastercard),
             "visa" => Ok(Visa),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "IssuingTokenNetwork");
+                stripe_types::warn_unknown_enum_value(v, "IssuingTokenNetwork");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -314,7 +314,7 @@ impl std::str::FromStr for IssuingTokenWalletProvider {
             "google_pay" => Ok(GooglePay),
             "samsung_pay" => Ok(SamsungPay),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "IssuingTokenWalletProvider");
+                stripe_types::warn_unknown_enum_value(v, "IssuingTokenWalletProvider");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -414,7 +414,7 @@ impl std::str::FromStr for IssuingTokenStatus {
             "requested" => Ok(Requested),
             "suspended" => Ok(Suspended),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "IssuingTokenStatus");
+                stripe_types::warn_unknown_enum_value(v, "IssuingTokenStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

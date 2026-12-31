@@ -139,10 +139,9 @@ impl std::str::FromStr for InvoicePaymentMethodOptionsCardRequestThreeDSecure {
             "automatic" => Ok(Automatic),
             "challenge" => Ok(Challenge),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "InvoicePaymentMethodOptionsCardRequestThreeDSecure"
+                    "InvoicePaymentMethodOptionsCardRequestThreeDSecure",
                 );
                 Ok(Unknown(v.to_owned()))
             }

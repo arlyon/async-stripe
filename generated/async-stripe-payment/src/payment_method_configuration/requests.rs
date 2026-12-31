@@ -499,10 +499,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationAcssDebitDisplayPrefe
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationAcssDebitDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationAcssDebitDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -632,10 +631,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationAffirmDisplayPreferen
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationAffirmDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationAffirmDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -768,10 +766,9 @@ impl std::str::FromStr
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationAfterpayClearpayDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationAfterpayClearpayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -910,10 +907,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationAlipayDisplayPreferen
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationAlipayDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationAlipayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1041,10 +1037,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationAlmaDisplayPreference
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationAlmaDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationAlmaDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1170,10 +1165,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationAmazonPayDisplayPrefe
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationAmazonPayDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationAmazonPayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1303,10 +1297,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationApplePayDisplayPrefer
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationApplePayDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationApplePayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1437,10 +1430,9 @@ impl std::str::FromStr
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationApplePayLaterDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationApplePayLaterDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1571,10 +1563,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationAuBecsDebitDisplayPre
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationAuBecsDebitDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationAuBecsDebitDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1702,10 +1693,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationBacsDebitDisplayPrefe
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationBacsDebitDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationBacsDebitDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1835,10 +1825,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationBancontactDisplayPref
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationBancontactDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationBancontactDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1968,10 +1957,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationBillieDisplayPreferen
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationBillieDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationBillieDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2100,10 +2088,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationBizumDisplayPreferenc
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationBizumDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationBizumDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2231,10 +2218,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationBlikDisplayPreference
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationBlikDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationBlikDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2361,10 +2347,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationBoletoDisplayPreferen
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationBoletoDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationBoletoDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2493,10 +2478,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationCardDisplayPreference
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationCardDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationCardDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2628,10 +2612,9 @@ impl std::str::FromStr
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationCartesBancairesDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationCartesBancairesDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2768,10 +2751,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationCashappDisplayPrefere
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationCashappDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationCashappDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2899,10 +2881,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationCryptoDisplayPreferen
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationCryptoDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationCryptoDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3036,10 +3017,9 @@ impl std::str::FromStr
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationCustomerBalanceDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationCustomerBalanceDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3177,10 +3157,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationEpsDisplayPreferenceP
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationEpsDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationEpsDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3309,10 +3288,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationFpxDisplayPreferenceP
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationFpxDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationFpxDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3444,10 +3422,9 @@ impl std::str::FromStr
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationFrMealVoucherConecsDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationFrMealVoucherConecsDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3587,10 +3564,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationGiropayDisplayPrefere
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationGiropayDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationGiropayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3720,10 +3696,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationGooglePayDisplayPrefe
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationGooglePayDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationGooglePayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3853,10 +3828,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationGrabpayDisplayPrefere
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationGrabpayDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationGrabpayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3986,10 +3960,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationIdealDisplayPreferenc
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationIdealDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationIdealDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4117,10 +4090,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationJcbDisplayPreferenceP
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationJcbDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationJcbDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4246,10 +4218,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationKakaoPayDisplayPrefer
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationKakaoPayDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationKakaoPayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4380,10 +4351,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationKlarnaDisplayPreferen
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationKlarnaDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationKlarnaDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4512,10 +4482,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationKonbiniDisplayPrefere
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationKonbiniDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationKonbiniDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4643,10 +4612,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationKrCardDisplayPreferen
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationKrCardDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationKrCardDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4775,10 +4743,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationLinkDisplayPreference
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationLinkDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationLinkDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4906,10 +4873,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationMbWayDisplayPreferenc
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationMbWayDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationMbWayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5037,10 +5003,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationMobilepayDisplayPrefe
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationMobilepayDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationMobilepayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5168,10 +5133,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationMultibancoDisplayPref
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationMultibancoDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationMultibancoDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5299,10 +5263,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationNaverPayDisplayPrefer
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationNaverPayDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationNaverPayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5434,10 +5397,9 @@ impl std::str::FromStr
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationNzBankAccountDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationNzBankAccountDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5569,10 +5531,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationOxxoDisplayPreference
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationOxxoDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationOxxoDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5700,10 +5661,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationP24DisplayPreferenceP
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationP24DisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationP24DisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5831,10 +5791,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationPayByBankDisplayPrefe
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationPayByBankDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationPayByBankDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5962,10 +5921,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationPaycoDisplayPreferenc
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationPaycoDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationPaycoDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6092,10 +6050,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationPaynowDisplayPreferen
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationPaynowDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationPaynowDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6224,10 +6181,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationPaypalDisplayPreferen
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationPaypalDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationPaypalDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6355,10 +6311,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationPaypayDisplayPreferen
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationPaypayDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationPaypayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6488,10 +6443,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationPaytoDisplayPreferenc
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationPaytoDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationPaytoDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6619,10 +6573,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationPixDisplayPreferenceP
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationPixDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationPixDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6749,10 +6702,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationPromptpayDisplayPrefe
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationPromptpayDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationPromptpayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6881,10 +6833,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationRevolutPayDisplayPref
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationRevolutPayDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationRevolutPayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7012,10 +6963,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationSamsungPayDisplayPref
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationSamsungPayDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationSamsungPayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7145,10 +7095,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationSatispayDisplayPrefer
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationSatispayDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationSatispayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7278,10 +7227,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationScalapayDisplayPrefer
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationScalapayDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationScalapayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7410,10 +7358,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationSepaDebitDisplayPrefe
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationSepaDebitDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationSepaDebitDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7543,10 +7490,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationSequraDisplayPreferen
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationSequraDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationSequraDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7675,10 +7621,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationSofortDisplayPreferen
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationSofortDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationSofortDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7808,10 +7753,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationSunbitDisplayPreferen
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationSunbitDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationSunbitDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7941,10 +7885,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationSwishDisplayPreferenc
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationSwishDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationSwishDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8072,10 +8015,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationTwintDisplayPreferenc
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationTwintDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationTwintDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8201,10 +8143,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationUpiDisplayPreferenceP
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationUpiDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationUpiDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8334,10 +8275,9 @@ impl std::str::FromStr
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationUsBankAccountDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationUsBankAccountDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8470,10 +8410,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationWechatPayDisplayPrefe
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationWechatPayDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationWechatPayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8602,10 +8541,9 @@ impl std::str::FromStr for CreatePaymentMethodConfigurationZipDisplayPreferenceP
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreatePaymentMethodConfigurationZipDisplayPreferencePreference"
+                    "CreatePaymentMethodConfigurationZipDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9479,10 +9417,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationAcssDebitDisplayPrefe
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationAcssDebitDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationAcssDebitDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9612,10 +9549,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationAffirmDisplayPreferen
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationAffirmDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationAffirmDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9748,10 +9684,9 @@ impl std::str::FromStr
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationAfterpayClearpayDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationAfterpayClearpayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9890,10 +9825,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationAlipayDisplayPreferen
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationAlipayDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationAlipayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10021,10 +9955,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationAlmaDisplayPreference
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationAlmaDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationAlmaDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10150,10 +10083,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationAmazonPayDisplayPrefe
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationAmazonPayDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationAmazonPayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10283,10 +10215,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationApplePayDisplayPrefer
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationApplePayDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationApplePayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10417,10 +10348,9 @@ impl std::str::FromStr
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationApplePayLaterDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationApplePayLaterDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10551,10 +10481,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationAuBecsDebitDisplayPre
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationAuBecsDebitDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationAuBecsDebitDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10682,10 +10611,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationBacsDebitDisplayPrefe
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationBacsDebitDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationBacsDebitDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10815,10 +10743,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationBancontactDisplayPref
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationBancontactDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationBancontactDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10948,10 +10875,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationBillieDisplayPreferen
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationBillieDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationBillieDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -11080,10 +11006,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationBizumDisplayPreferenc
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationBizumDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationBizumDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -11211,10 +11136,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationBlikDisplayPreference
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationBlikDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationBlikDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -11341,10 +11265,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationBoletoDisplayPreferen
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationBoletoDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationBoletoDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -11473,10 +11396,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationCardDisplayPreference
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationCardDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationCardDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -11608,10 +11530,9 @@ impl std::str::FromStr
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationCartesBancairesDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationCartesBancairesDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -11748,10 +11669,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationCashappDisplayPrefere
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationCashappDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationCashappDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -11879,10 +11799,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationCryptoDisplayPreferen
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationCryptoDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationCryptoDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -12016,10 +11935,9 @@ impl std::str::FromStr
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationCustomerBalanceDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationCustomerBalanceDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -12157,10 +12075,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationEpsDisplayPreferenceP
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationEpsDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationEpsDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -12289,10 +12206,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationFpxDisplayPreferenceP
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationFpxDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationFpxDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -12424,10 +12340,9 @@ impl std::str::FromStr
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationFrMealVoucherConecsDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationFrMealVoucherConecsDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -12567,10 +12482,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationGiropayDisplayPrefere
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationGiropayDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationGiropayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -12700,10 +12614,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationGooglePayDisplayPrefe
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationGooglePayDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationGooglePayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -12833,10 +12746,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationGrabpayDisplayPrefere
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationGrabpayDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationGrabpayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -12966,10 +12878,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationIdealDisplayPreferenc
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationIdealDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationIdealDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -13097,10 +13008,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationJcbDisplayPreferenceP
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationJcbDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationJcbDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -13226,10 +13136,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationKakaoPayDisplayPrefer
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationKakaoPayDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationKakaoPayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -13360,10 +13269,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationKlarnaDisplayPreferen
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationKlarnaDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationKlarnaDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -13492,10 +13400,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationKonbiniDisplayPrefere
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationKonbiniDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationKonbiniDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -13623,10 +13530,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationKrCardDisplayPreferen
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationKrCardDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationKrCardDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -13755,10 +13661,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationLinkDisplayPreference
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationLinkDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationLinkDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -13886,10 +13791,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationMbWayDisplayPreferenc
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationMbWayDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationMbWayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -14017,10 +13921,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationMobilepayDisplayPrefe
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationMobilepayDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationMobilepayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -14148,10 +14051,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationMultibancoDisplayPref
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationMultibancoDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationMultibancoDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -14279,10 +14181,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationNaverPayDisplayPrefer
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationNaverPayDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationNaverPayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -14414,10 +14315,9 @@ impl std::str::FromStr
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationNzBankAccountDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationNzBankAccountDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -14549,10 +14449,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationOxxoDisplayPreference
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationOxxoDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationOxxoDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -14680,10 +14579,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationP24DisplayPreferenceP
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationP24DisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationP24DisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -14811,10 +14709,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationPayByBankDisplayPrefe
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationPayByBankDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationPayByBankDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -14942,10 +14839,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationPaycoDisplayPreferenc
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationPaycoDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationPaycoDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -15072,10 +14968,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationPaynowDisplayPreferen
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationPaynowDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationPaynowDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -15204,10 +15099,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationPaypalDisplayPreferen
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationPaypalDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationPaypalDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -15335,10 +15229,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationPaypayDisplayPreferen
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationPaypayDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationPaypayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -15468,10 +15361,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationPaytoDisplayPreferenc
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationPaytoDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationPaytoDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -15599,10 +15491,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationPixDisplayPreferenceP
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationPixDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationPixDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -15729,10 +15620,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationPromptpayDisplayPrefe
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationPromptpayDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationPromptpayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -15861,10 +15751,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationRevolutPayDisplayPref
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationRevolutPayDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationRevolutPayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -15992,10 +15881,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationSamsungPayDisplayPref
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationSamsungPayDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationSamsungPayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -16125,10 +16013,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationSatispayDisplayPrefer
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationSatispayDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationSatispayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -16258,10 +16145,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationScalapayDisplayPrefer
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationScalapayDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationScalapayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -16390,10 +16276,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationSepaDebitDisplayPrefe
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationSepaDebitDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationSepaDebitDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -16523,10 +16408,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationSequraDisplayPreferen
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationSequraDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationSequraDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -16655,10 +16539,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationSofortDisplayPreferen
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationSofortDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationSofortDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -16788,10 +16671,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationSunbitDisplayPreferen
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationSunbitDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationSunbitDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -16921,10 +16803,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationSwishDisplayPreferenc
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationSwishDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationSwishDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -17052,10 +16933,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationTwintDisplayPreferenc
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationTwintDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationTwintDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -17181,10 +17061,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationUpiDisplayPreferenceP
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationUpiDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationUpiDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -17314,10 +17193,9 @@ impl std::str::FromStr
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationUsBankAccountDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationUsBankAccountDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -17450,10 +17328,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationWechatPayDisplayPrefe
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationWechatPayDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationWechatPayDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -17582,10 +17459,9 @@ impl std::str::FromStr for UpdatePaymentMethodConfigurationZipDisplayPreferenceP
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePaymentMethodConfigurationZipDisplayPreferencePreference"
+                    "UpdatePaymentMethodConfigurationZipDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }

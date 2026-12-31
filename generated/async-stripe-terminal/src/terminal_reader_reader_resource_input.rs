@@ -210,11 +210,7 @@ impl std::str::FromStr for TerminalReaderReaderResourceInputType {
             "signature" => Ok(Signature),
             "text" => Ok(Text),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "TerminalReaderReaderResourceInputType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "TerminalReaderReaderResourceInputType");
                 Ok(Unknown(v.to_owned()))
             }
         }

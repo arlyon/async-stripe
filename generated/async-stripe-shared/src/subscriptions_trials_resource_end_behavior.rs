@@ -132,10 +132,9 @@ impl std::str::FromStr for SubscriptionsTrialsResourceEndBehaviorMissingPaymentM
             "create_invoice" => Ok(CreateInvoice),
             "pause" => Ok(Pause),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SubscriptionsTrialsResourceEndBehaviorMissingPaymentMethod"
+                    "SubscriptionsTrialsResourceEndBehaviorMissingPaymentMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }

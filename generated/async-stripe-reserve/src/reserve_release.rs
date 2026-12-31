@@ -245,7 +245,7 @@ impl std::str::FromStr for ReserveReleaseCreatedBy {
             "application" => Ok(Application),
             "stripe" => Ok(Stripe),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ReserveReleaseCreatedBy");
+                stripe_types::warn_unknown_enum_value(v, "ReserveReleaseCreatedBy");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -329,7 +329,7 @@ impl std::str::FromStr for ReserveReleaseDestination {
             "other" => Ok(Other),
             "payments" => Ok(Payments),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ReserveReleaseDestination");
+                stripe_types::warn_unknown_enum_value(v, "ReserveReleaseDestination");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -419,7 +419,7 @@ impl std::str::FromStr for ReserveReleaseReason {
             "hold_reversed" => Ok(HoldReversed),
             "plan_disabled" => Ok(PlanDisabled),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ReserveReleaseReason");
+                stripe_types::warn_unknown_enum_value(v, "ReserveReleaseReason");
                 Ok(Unknown(v.to_owned()))
             }
         }

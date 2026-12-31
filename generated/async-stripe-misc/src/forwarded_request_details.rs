@@ -137,11 +137,7 @@ impl std::str::FromStr for ForwardedRequestDetailsHttpMethod {
         match s {
             "POST" => Ok(Post),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "ForwardedRequestDetailsHttpMethod"
-                );
+                stripe_types::warn_unknown_enum_value(v, "ForwardedRequestDetailsHttpMethod");
                 Ok(Unknown(v.to_owned()))
             }
         }

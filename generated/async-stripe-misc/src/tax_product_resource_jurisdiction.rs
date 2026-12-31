@@ -153,11 +153,7 @@ impl std::str::FromStr for TaxProductResourceJurisdictionLevel {
             "district" => Ok(District),
             "state" => Ok(State),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "TaxProductResourceJurisdictionLevel"
-                );
+                stripe_types::warn_unknown_enum_value(v, "TaxProductResourceJurisdictionLevel");
                 Ok(Unknown(v.to_owned()))
             }
         }

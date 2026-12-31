@@ -140,10 +140,9 @@ impl std::str::FromStr for SubscriptionPendingInvoiceItemIntervalInterval {
             "week" => Ok(Week),
             "year" => Ok(Year),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SubscriptionPendingInvoiceItemIntervalInterval"
+                    "SubscriptionPendingInvoiceItemIntervalInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }

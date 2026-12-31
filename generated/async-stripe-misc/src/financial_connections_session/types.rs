@@ -247,11 +247,7 @@ impl std::str::FromStr for FinancialConnectionsSessionPermissions {
             "payment_method" => Ok(PaymentMethod),
             "transactions" => Ok(Transactions),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "FinancialConnectionsSessionPermissions"
-                );
+                stripe_types::warn_unknown_enum_value(v, "FinancialConnectionsSessionPermissions");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -336,11 +332,7 @@ impl std::str::FromStr for FinancialConnectionsSessionPrefetch {
             "ownership" => Ok(Ownership),
             "transactions" => Ok(Transactions),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "FinancialConnectionsSessionPrefetch"
-                );
+                stripe_types::warn_unknown_enum_value(v, "FinancialConnectionsSessionPrefetch");
                 Ok(Unknown(v.to_owned()))
             }
         }

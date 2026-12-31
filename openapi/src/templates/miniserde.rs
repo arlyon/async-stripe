@@ -133,7 +133,7 @@ fn build_inner(ident: &RustIdent, builder_name: &RustIdent, objects: &EnumOfObje
                 Some(match key {{
                     {cons_inner}
                     _ => {{
-                        tracing::warn!("Unknown object type '{{}}' for enum '{{}}'", key, "{ident}");
+                        stripe_types::warn_unknown_object_type(key, "{ident}");
                         return None;
                     }}
                 }})

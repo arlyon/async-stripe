@@ -169,11 +169,7 @@ impl std::str::FromStr for FinancialConnectionsAuthorizationStatus {
             "active" => Ok(Active),
             "inactive" => Ok(Inactive),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "FinancialConnectionsAuthorizationStatus"
-                );
+                stripe_types::warn_unknown_enum_value(v, "FinancialConnectionsAuthorizationStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

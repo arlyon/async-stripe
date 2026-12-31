@@ -380,10 +380,9 @@ impl std::str::FromStr for CreateIdentityVerificationSessionOptionsDocumentAllow
             "id_card" => Ok(IdCard),
             "passport" => Ok(Passport),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateIdentityVerificationSessionOptionsDocumentAllowedTypes"
+                    "CreateIdentityVerificationSessionOptionsDocumentAllowedTypes",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -476,11 +475,7 @@ impl std::str::FromStr for CreateIdentityVerificationSessionType {
             "document" => Ok(Document),
             "id_number" => Ok(IdNumber),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreateIdentityVerificationSessionType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreateIdentityVerificationSessionType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -767,10 +762,9 @@ impl std::str::FromStr for UpdateIdentityVerificationSessionOptionsDocumentAllow
             "id_card" => Ok(IdCard),
             "passport" => Ok(Passport),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateIdentityVerificationSessionOptionsDocumentAllowedTypes"
+                    "UpdateIdentityVerificationSessionOptionsDocumentAllowedTypes",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -840,11 +834,7 @@ impl std::str::FromStr for UpdateIdentityVerificationSessionType {
             "document" => Ok(Document),
             "id_number" => Ok(IdNumber),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "UpdateIdentityVerificationSessionType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "UpdateIdentityVerificationSessionType");
                 Ok(Unknown(v.to_owned()))
             }
         }

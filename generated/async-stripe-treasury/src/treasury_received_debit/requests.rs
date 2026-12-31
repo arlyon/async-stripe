@@ -282,10 +282,9 @@ impl std::str::FromStr for CreateTreasuryReceivedDebitInitiatingPaymentMethodDet
         match s {
             "us_bank_account" => Ok(UsBankAccount),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTreasuryReceivedDebitInitiatingPaymentMethodDetailsType"
+                    "CreateTreasuryReceivedDebitInitiatingPaymentMethodDetailsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -388,11 +387,7 @@ impl std::str::FromStr for CreateTreasuryReceivedDebitNetwork {
         match s {
             "ach" => Ok(Ach),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreateTreasuryReceivedDebitNetwork"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreateTreasuryReceivedDebitNetwork");
                 Ok(Unknown(v.to_owned()))
             }
         }

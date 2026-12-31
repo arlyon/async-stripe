@@ -137,7 +137,7 @@ impl std::str::FromStr for PaymentFlowsPrivatePaymentMethodsCardDetailsApiResour
         match s {
     "available" => Ok(Available),
 "unavailable" => Ok(Unavailable),
-v => { tracing::warn!("Unknown value '{}' for enum '{}'", v, "PaymentFlowsPrivatePaymentMethodsCardDetailsApiResourceEnterpriseFeaturesOvercaptureOvercaptureStatus"); Ok(Unknown(v.to_owned())) }
+v => { stripe_types::warn_unknown_enum_value(v, "PaymentFlowsPrivatePaymentMethodsCardDetailsApiResourceEnterpriseFeaturesOvercaptureOvercaptureStatus"); Ok(Unknown(v.to_owned())) }
 
         }
     }

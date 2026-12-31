@@ -256,11 +256,7 @@ impl std::str::FromStr for TreasuryDebitReversalNetwork {
             "ach" => Ok(Ach),
             "card" => Ok(Card),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "TreasuryDebitReversalNetwork"
-                );
+                stripe_types::warn_unknown_enum_value(v, "TreasuryDebitReversalNetwork");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -347,11 +343,7 @@ impl std::str::FromStr for TreasuryDebitReversalStatus {
             "processing" => Ok(Processing),
             "succeeded" => Ok(Succeeded),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "TreasuryDebitReversalStatus"
-                );
+                stripe_types::warn_unknown_enum_value(v, "TreasuryDebitReversalStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

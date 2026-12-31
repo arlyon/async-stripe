@@ -229,11 +229,7 @@ impl std::str::FromStr for FinancialConnectionsTransactionStatus {
             "posted" => Ok(Posted),
             "void" => Ok(Void),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "FinancialConnectionsTransactionStatus"
-                );
+                stripe_types::warn_unknown_enum_value(v, "FinancialConnectionsTransactionStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

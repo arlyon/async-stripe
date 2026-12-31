@@ -151,10 +151,9 @@ impl std::str::FromStr for InvoicePaymentMethodOptionsUsBankAccountLinkedAccount
             "payment_method" => Ok(PaymentMethod),
             "transactions" => Ok(Transactions),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "InvoicePaymentMethodOptionsUsBankAccountLinkedAccountOptionsPermissions"
+                    "InvoicePaymentMethodOptionsUsBankAccountLinkedAccountOptionsPermissions",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -256,10 +255,9 @@ impl std::str::FromStr for InvoicePaymentMethodOptionsUsBankAccountLinkedAccount
             "ownership" => Ok(Ownership),
             "transactions" => Ok(Transactions),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "InvoicePaymentMethodOptionsUsBankAccountLinkedAccountOptionsPrefetch"
+                    "InvoicePaymentMethodOptionsUsBankAccountLinkedAccountOptionsPrefetch",
                 );
                 Ok(Unknown(v.to_owned()))
             }

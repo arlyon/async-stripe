@@ -139,11 +139,7 @@ impl std::str::FromStr for ShippingRateDeliveryEstimateBoundUnit {
             "month" => Ok(Month),
             "week" => Ok(Week),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "ShippingRateDeliveryEstimateBoundUnit"
-                );
+                stripe_types::warn_unknown_enum_value(v, "ShippingRateDeliveryEstimateBoundUnit");
                 Ok(Unknown(v.to_owned()))
             }
         }

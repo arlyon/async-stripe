@@ -138,10 +138,9 @@ impl std::str::FromStr for IssuingCardholderRequirementsDisabledReason {
             "requirements.past_due" => Ok(RequirementsPastDue),
             "under_review" => Ok(UnderReview),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "IssuingCardholderRequirementsDisabledReason"
+                    "IssuingCardholderRequirementsDisabledReason",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -257,11 +256,7 @@ impl std::str::FromStr for IssuingCardholderRequirementsPastDue {
             "individual.last_name" => Ok(IndividualLastName),
             "individual.verification.document" => Ok(IndividualVerificationDocument),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "IssuingCardholderRequirementsPastDue"
-                );
+                stripe_types::warn_unknown_enum_value(v, "IssuingCardholderRequirementsPastDue");
                 Ok(Unknown(v.to_owned()))
             }
         }

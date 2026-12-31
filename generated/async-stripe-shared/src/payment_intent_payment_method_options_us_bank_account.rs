@@ -189,10 +189,9 @@ impl std::str::FromStr for PaymentIntentPaymentMethodOptionsUsBankAccountSetupFu
             "off_session" => Ok(OffSession),
             "on_session" => Ok(OnSession),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentIntentPaymentMethodOptionsUsBankAccountSetupFutureUsage"
+                    "PaymentIntentPaymentMethodOptionsUsBankAccountSetupFutureUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -293,10 +292,9 @@ impl std::str::FromStr for PaymentIntentPaymentMethodOptionsUsBankAccountTransac
             "services" => Ok(Services),
             "unspecified" => Ok(Unspecified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentIntentPaymentMethodOptionsUsBankAccountTransactionPurpose"
+                    "PaymentIntentPaymentMethodOptionsUsBankAccountTransactionPurpose",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -394,10 +392,9 @@ impl std::str::FromStr for PaymentIntentPaymentMethodOptionsUsBankAccountVerific
             "instant" => Ok(Instant),
             "microdeposits" => Ok(Microdeposits),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentIntentPaymentMethodOptionsUsBankAccountVerificationMethod"
+                    "PaymentIntentPaymentMethodOptionsUsBankAccountVerificationMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }

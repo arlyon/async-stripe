@@ -1112,11 +1112,7 @@ impl std::str::FromStr for IssuingCardSpendingLimitCategories {
             "womens_ready_to_wear_stores" => Ok(WomensReadyToWearStores),
             "wrecking_and_salvage_yards" => Ok(WreckingAndSalvageYards),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "IssuingCardSpendingLimitCategories"
-                );
+                stripe_types::warn_unknown_enum_value(v, "IssuingCardSpendingLimitCategories");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1212,11 +1208,7 @@ impl std::str::FromStr for IssuingCardSpendingLimitInterval {
             "weekly" => Ok(Weekly),
             "yearly" => Ok(Yearly),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "IssuingCardSpendingLimitInterval"
-                );
+                stripe_types::warn_unknown_enum_value(v, "IssuingCardSpendingLimitInterval");
                 Ok(Unknown(v.to_owned()))
             }
         }

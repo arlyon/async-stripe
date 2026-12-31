@@ -252,11 +252,7 @@ impl std::str::FromStr for IssuingPersonalizationDesignStatus {
             "rejected" => Ok(Rejected),
             "review" => Ok(Review),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "IssuingPersonalizationDesignStatus"
-                );
+                stripe_types::warn_unknown_enum_value(v, "IssuingPersonalizationDesignStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

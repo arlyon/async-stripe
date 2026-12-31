@@ -143,11 +143,7 @@ impl std::str::FromStr for PortalFlowsFlowAfterCompletionType {
             "portal_homepage" => Ok(PortalHomepage),
             "redirect" => Ok(Redirect),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PortalFlowsFlowAfterCompletionType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PortalFlowsFlowAfterCompletionType");
                 Ok(Unknown(v.to_owned()))
             }
         }

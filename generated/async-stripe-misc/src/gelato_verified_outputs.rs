@@ -205,11 +205,7 @@ impl std::str::FromStr for GelatoVerifiedOutputsIdNumberType {
             "sg_nric" => Ok(SgNric),
             "us_ssn" => Ok(UsSsn),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "GelatoVerifiedOutputsIdNumberType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "GelatoVerifiedOutputsIdNumberType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -300,7 +296,7 @@ impl std::str::FromStr for GelatoVerifiedOutputsSex {
             "male" => Ok(Male),
             "unknown" => Ok(Unknown),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "GelatoVerifiedOutputsSex");
+                stripe_types::warn_unknown_enum_value(v, "GelatoVerifiedOutputsSex");
                 Ok(_Unknown(v.to_owned()))
             }
         }

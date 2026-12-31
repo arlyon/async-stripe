@@ -125,11 +125,7 @@ impl std::str::FromStr for MandateUsBankAccountCollectionMethod {
         match s {
             "paper" => Ok(Paper),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "MandateUsBankAccountCollectionMethod"
-                );
+                stripe_types::warn_unknown_enum_value(v, "MandateUsBankAccountCollectionMethod");
                 Ok(Unknown(v.to_owned()))
             }
         }

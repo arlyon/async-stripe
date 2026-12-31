@@ -278,11 +278,7 @@ impl std::str::FromStr for BalanceTransactionBalanceType {
             "refund_and_dispute_prefunding" => Ok(RefundAndDisputePrefunding),
             "risk_reserved" => Ok(RiskReserved),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "BalanceTransactionBalanceType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "BalanceTransactionBalanceType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -522,7 +518,7 @@ impl std::str::FromStr for BalanceTransactionType {
             "transfer_failure" => Ok(TransferFailure),
             "transfer_refund" => Ok(TransferRefund),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "BalanceTransactionType");
+                stripe_types::warn_unknown_enum_value(v, "BalanceTransactionType");
                 Ok(Unknown(v.to_owned()))
             }
         }

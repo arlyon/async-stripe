@@ -537,11 +537,7 @@ impl std::str::FromStr for CreatePlanTransformUsageRound {
             "down" => Ok(Down),
             "up" => Ok(Up),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreatePlanTransformUsageRound"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreatePlanTransformUsageRound");
                 Ok(Unknown(v.to_owned()))
             }
         }

@@ -173,10 +173,9 @@ impl std::str::FromStr for TaxProductResourceTaxRateDetailsRateType {
             "flat_amount" => Ok(FlatAmount),
             "percentage" => Ok(Percentage),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TaxProductResourceTaxRateDetailsRateType"
+                    "TaxProductResourceTaxRateDetailsRateType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -342,11 +341,7 @@ impl std::str::FromStr for TaxProductResourceTaxRateDetailsTaxType {
             "utility_users_tax" => Ok(UtilityUsersTax),
             "vat" => Ok(Vat),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "TaxProductResourceTaxRateDetailsTaxType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "TaxProductResourceTaxRateDetailsTaxType");
                 Ok(Unknown(v.to_owned()))
             }
         }

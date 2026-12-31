@@ -133,10 +133,9 @@ impl std::str::FromStr for CustomerBalanceCustomerBalanceSettingsReconciliationM
             "automatic" => Ok(Automatic),
             "manual" => Ok(Manual),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CustomerBalanceCustomerBalanceSettingsReconciliationMode"
+                    "CustomerBalanceCustomerBalanceSettingsReconciliationMode",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -70,11 +70,7 @@ impl std::str::FromStr for ListTreasuryDebitReversalResolution {
             "lost" => Ok(Lost),
             "won" => Ok(Won),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "ListTreasuryDebitReversalResolution"
-                );
+                stripe_types::warn_unknown_enum_value(v, "ListTreasuryDebitReversalResolution");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -145,11 +141,7 @@ impl std::str::FromStr for ListTreasuryDebitReversalStatus {
             "completed" => Ok(Completed),
             "processing" => Ok(Processing),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "ListTreasuryDebitReversalStatus"
-                );
+                stripe_types::warn_unknown_enum_value(v, "ListTreasuryDebitReversalStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

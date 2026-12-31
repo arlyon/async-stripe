@@ -149,11 +149,7 @@ impl std::str::FromStr for AccountPaypaySiteSettingsType {
             "in_development" => Ok(InDevelopment),
             "restricted" => Ok(Restricted),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "AccountPaypaySiteSettingsType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "AccountPaypaySiteSettingsType");
                 Ok(Unknown(v.to_owned()))
             }
         }

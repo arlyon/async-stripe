@@ -144,11 +144,7 @@ impl std::str::FromStr for PortalCustomerUpdateAllowedUpdates {
             "shipping" => Ok(Shipping),
             "tax_id" => Ok(TaxId),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PortalCustomerUpdateAllowedUpdates"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PortalCustomerUpdateAllowedUpdates");
                 Ok(Unknown(v.to_owned()))
             }
         }

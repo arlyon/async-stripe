@@ -137,10 +137,9 @@ impl std::str::FromStr for CheckoutAffirmPaymentMethodOptionsCaptureMethod {
         match s {
             "manual" => Ok(Manual),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CheckoutAffirmPaymentMethodOptionsCaptureMethod"
+                    "CheckoutAffirmPaymentMethodOptionsCaptureMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -231,10 +230,9 @@ impl std::str::FromStr for CheckoutAffirmPaymentMethodOptionsSetupFutureUsage {
         match s {
             "none" => Ok(None),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CheckoutAffirmPaymentMethodOptionsSetupFutureUsage"
+                    "CheckoutAffirmPaymentMethodOptionsSetupFutureUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -159,10 +159,9 @@ impl std::str::FromStr
             "ministop" => Ok(Ministop),
             "seicomart" => Ok(Seicomart),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentsPrimitivesPaymentRecordsResourcePaymentMethodKonbiniDetailsResourceStoreChain"
+                    "PaymentsPrimitivesPaymentRecordsResourcePaymentMethodKonbiniDetailsResourceStoreChain",
                 );
                 Ok(Unknown(v.to_owned()))
             }

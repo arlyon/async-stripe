@@ -118,7 +118,7 @@ impl std::str::FromStr for ListPriceRecurringInterval {
             "week" => Ok(Week),
             "year" => Ok(Year),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ListPriceRecurringInterval");
+                stripe_types::warn_unknown_enum_value(v, "ListPriceRecurringInterval");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -186,11 +186,7 @@ impl std::str::FromStr for ListPriceRecurringUsageType {
             "licensed" => Ok(Licensed),
             "metered" => Ok(Metered),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "ListPriceRecurringUsageType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "ListPriceRecurringUsageType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -863,11 +859,7 @@ impl std::str::FromStr for CreatePriceRecurringInterval {
             "week" => Ok(Week),
             "year" => Ok(Year),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreatePriceRecurringInterval"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreatePriceRecurringInterval");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -939,11 +931,7 @@ impl std::str::FromStr for CreatePriceRecurringUsageType {
             "licensed" => Ok(Licensed),
             "metered" => Ok(Metered),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreatePriceRecurringUsageType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreatePriceRecurringUsageType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1097,11 +1085,7 @@ impl std::str::FromStr for CreatePriceTransformQuantityRound {
             "down" => Ok(Down),
             "up" => Ok(Up),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreatePriceTransformQuantityRound"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreatePriceTransformQuantityRound");
                 Ok(Unknown(v.to_owned()))
             }
         }

@@ -129,10 +129,9 @@ impl std::str::FromStr for TerminalReaderReaderResourceSetReaderDisplayActionTyp
         match s {
             "cart" => Ok(Cart),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TerminalReaderReaderResourceSetReaderDisplayActionType"
+                    "TerminalReaderReaderResourceSetReaderDisplayActionType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

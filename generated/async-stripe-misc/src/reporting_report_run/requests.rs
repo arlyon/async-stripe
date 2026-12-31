@@ -402,10 +402,9 @@ impl std::str::FromStr for CreateReportingReportRunParametersReportingCategory {
             "transfer_reversal" => Ok(TransferReversal),
             "unreconciled_customer_funds" => Ok(UnreconciledCustomerFunds),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateReportingReportRunParametersReportingCategory"
+                    "CreateReportingReportRunParametersReportingCategory",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2269,10 +2268,9 @@ impl std::str::FromStr for CreateReportingReportRunParametersTimezone {
             "WET" => Ok(Wet),
             "Zulu" => Ok(Zulu),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateReportingReportRunParametersTimezone"
+                    "CreateReportingReportRunParametersTimezone",
                 );
                 Ok(Unknown(v.to_owned()))
             }

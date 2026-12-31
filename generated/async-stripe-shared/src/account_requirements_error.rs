@@ -509,11 +509,7 @@ impl std::str::FromStr for AccountRequirementsErrorCode {
             }
             "verification_supportability" => Ok(VerificationSupportability),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "AccountRequirementsErrorCode"
-                );
+                stripe_types::warn_unknown_enum_value(v, "AccountRequirementsErrorCode");
                 Ok(Unknown(v.to_owned()))
             }
         }

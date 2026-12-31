@@ -127,10 +127,9 @@ impl std::str::FromStr for ThreeDSecureStandaloneResourceChallengeDetailsType {
             "mandated" => Ok(Mandated),
             "preferred" => Ok(Preferred),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ThreeDSecureStandaloneResourceChallengeDetailsType"
+                    "ThreeDSecureStandaloneResourceChallengeDetailsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

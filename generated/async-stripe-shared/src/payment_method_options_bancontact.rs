@@ -146,10 +146,9 @@ impl std::str::FromStr for PaymentMethodOptionsBancontactPreferredLanguage {
             "fr" => Ok(Fr),
             "nl" => Ok(Nl),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentMethodOptionsBancontactPreferredLanguage"
+                    "PaymentMethodOptionsBancontactPreferredLanguage",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -243,10 +242,9 @@ impl std::str::FromStr for PaymentMethodOptionsBancontactSetupFutureUsage {
             "none" => Ok(None),
             "off_session" => Ok(OffSession),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentMethodOptionsBancontactSetupFutureUsage"
+                    "PaymentMethodOptionsBancontactSetupFutureUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }

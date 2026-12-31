@@ -139,10 +139,9 @@ impl std::str::FromStr for PaymentPagesCheckoutSessionBrandingSettingsIconType {
             "file" => Ok(File),
             "url" => Ok(Url),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentPagesCheckoutSessionBrandingSettingsIconType"
+                    "PaymentPagesCheckoutSessionBrandingSettingsIconType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

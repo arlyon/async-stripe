@@ -390,10 +390,9 @@ impl std::str::FromStr for UpdateInvoiceLineItemPriceDataTaxBehavior {
             "inclusive" => Ok(Inclusive),
             "unspecified" => Ok(Unspecified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateInvoiceLineItemPriceDataTaxBehavior"
+                    "UpdateInvoiceLineItemPriceDataTaxBehavior",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -608,10 +607,9 @@ impl std::str::FromStr for UpdateInvoiceLineItemTaxAmountsTaxRateDataJurisdictio
             "multiple" => Ok(Multiple),
             "state" => Ok(State),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateInvoiceLineItemTaxAmountsTaxRateDataJurisdictionLevel"
+                    "UpdateInvoiceLineItemTaxAmountsTaxRateDataJurisdictionLevel",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -759,10 +757,9 @@ impl std::str::FromStr for UpdateInvoiceLineItemTaxAmountsTaxRateDataTaxType {
             "utility_users_tax" => Ok(UtilityUsersTax),
             "vat" => Ok(Vat),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateInvoiceLineItemTaxAmountsTaxRateDataTaxType"
+                    "UpdateInvoiceLineItemTaxAmountsTaxRateDataTaxType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -871,10 +868,9 @@ impl std::str::FromStr for UpdateInvoiceLineItemTaxAmountsTaxabilityReason {
             "taxable_basis_reduced" => Ok(TaxableBasisReduced),
             "zero_rated" => Ok(ZeroRated),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateInvoiceLineItemTaxAmountsTaxabilityReason"
+                    "UpdateInvoiceLineItemTaxAmountsTaxabilityReason",
                 );
                 Ok(Unknown(v.to_owned()))
             }

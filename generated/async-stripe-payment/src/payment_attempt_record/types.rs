@@ -301,11 +301,7 @@ impl std::str::FromStr for PaymentAttemptRecordCustomerPresence {
             "off_session" => Ok(OffSession),
             "on_session" => Ok(OnSession),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PaymentAttemptRecordCustomerPresence"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PaymentAttemptRecordCustomerPresence");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -389,11 +385,7 @@ impl std::str::FromStr for PaymentAttemptRecordReportedBy {
             "self" => Ok(Self_),
             "stripe" => Ok(Stripe),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PaymentAttemptRecordReportedBy"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PaymentAttemptRecordReportedBy");
                 Ok(Unknown(v.to_owned()))
             }
         }

@@ -62,7 +62,7 @@ impl std::str::FromStr for ListTaxRegistrationStatus {
             "expired" => Ok(Expired),
             "scheduled" => Ok(Scheduled),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ListTaxRegistrationStatus");
+                stripe_types::warn_unknown_enum_value(v, "ListTaxRegistrationStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -828,10 +828,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsAeStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsAeStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsAeStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -900,10 +899,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsAeType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsAeType"
+                    "CreateTaxRegistrationCountryOptionsAeType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1022,10 +1020,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsAlStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsAlStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsAlStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1094,10 +1091,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsAlType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsAlType"
+                    "CreateTaxRegistrationCountryOptionsAlType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1184,10 +1180,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsAmType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsAmType"
+                    "CreateTaxRegistrationCountryOptionsAmType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1306,10 +1301,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsAoStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsAoStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsAoStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1378,10 +1372,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsAoType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsAoType"
+                    "CreateTaxRegistrationCountryOptionsAoType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1500,10 +1493,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsAtStandardPlaceOfS
             "small_seller" => Ok(SmallSeller),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsAtStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsAtStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1581,10 +1573,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsAtType {
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsAtType"
+                    "CreateTaxRegistrationCountryOptionsAtType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1703,10 +1694,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsAuStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsAuStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsAuStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1775,10 +1765,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsAuType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsAuType"
+                    "CreateTaxRegistrationCountryOptionsAuType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1897,10 +1886,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsAwStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsAwStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsAwStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1969,10 +1957,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsAwType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsAwType"
+                    "CreateTaxRegistrationCountryOptionsAwType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2059,10 +2046,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsAzType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsAzType"
+                    "CreateTaxRegistrationCountryOptionsAzType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2181,10 +2167,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsBaStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsBaStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsBaStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2253,10 +2238,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsBaType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsBaType"
+                    "CreateTaxRegistrationCountryOptionsBaType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2375,10 +2359,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsBbStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsBbStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsBbStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2447,10 +2430,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsBbType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsBbType"
+                    "CreateTaxRegistrationCountryOptionsBbType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2569,10 +2551,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsBdStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsBdStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsBdStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2641,10 +2622,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsBdType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsBdType"
+                    "CreateTaxRegistrationCountryOptionsBdType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2763,10 +2743,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsBeStandardPlaceOfS
             "small_seller" => Ok(SmallSeller),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsBeStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsBeStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2844,10 +2823,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsBeType {
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsBeType"
+                    "CreateTaxRegistrationCountryOptionsBeType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2966,10 +2944,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsBfStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsBfStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsBfStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3038,10 +3015,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsBfType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsBfType"
+                    "CreateTaxRegistrationCountryOptionsBfType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3160,10 +3136,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsBgStandardPlaceOfS
             "small_seller" => Ok(SmallSeller),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsBgStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsBgStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3241,10 +3216,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsBgType {
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsBgType"
+                    "CreateTaxRegistrationCountryOptionsBgType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3363,10 +3337,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsBhStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsBhStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsBhStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3435,10 +3408,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsBhType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsBhType"
+                    "CreateTaxRegistrationCountryOptionsBhType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3525,10 +3497,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsBjType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsBjType"
+                    "CreateTaxRegistrationCountryOptionsBjType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3647,10 +3618,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsBsStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsBsStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsBsStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3719,10 +3689,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsBsType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsBsType"
+                    "CreateTaxRegistrationCountryOptionsBsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3809,10 +3778,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsBwType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsBwType"
+                    "CreateTaxRegistrationCountryOptionsBwType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -3899,10 +3867,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsByType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsByType"
+                    "CreateTaxRegistrationCountryOptionsByType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4018,10 +3985,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsCaType {
             "simplified" => Ok(Simplified),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsCaType"
+                    "CreateTaxRegistrationCountryOptionsCaType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4140,10 +4106,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsCdStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsCdStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsCdStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4212,10 +4177,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsCdType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsCdType"
+                    "CreateTaxRegistrationCountryOptionsCdType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4334,10 +4298,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsChStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsChStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsChStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4406,10 +4369,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsChType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsChType"
+                    "CreateTaxRegistrationCountryOptionsChType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4496,10 +4458,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsCiType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsCiType"
+                    "CreateTaxRegistrationCountryOptionsCiType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4586,10 +4547,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsClType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsClType"
+                    "CreateTaxRegistrationCountryOptionsClType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4676,10 +4636,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsCmType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsCmType"
+                    "CreateTaxRegistrationCountryOptionsCmType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4766,10 +4725,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsCoType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsCoType"
+                    "CreateTaxRegistrationCountryOptionsCoType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4856,10 +4814,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsCrType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsCrType"
+                    "CreateTaxRegistrationCountryOptionsCrType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -4946,10 +4903,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsCvType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsCvType"
+                    "CreateTaxRegistrationCountryOptionsCvType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5068,10 +5024,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsCyStandardPlaceOfS
             "small_seller" => Ok(SmallSeller),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsCyStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsCyStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5149,10 +5104,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsCyType {
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsCyType"
+                    "CreateTaxRegistrationCountryOptionsCyType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5271,10 +5225,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsCzStandardPlaceOfS
             "small_seller" => Ok(SmallSeller),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsCzStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsCzStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5352,10 +5305,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsCzType {
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsCzType"
+                    "CreateTaxRegistrationCountryOptionsCzType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5474,10 +5426,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsDeStandardPlaceOfS
             "small_seller" => Ok(SmallSeller),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsDeStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsDeStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5555,10 +5506,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsDeType {
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsDeType"
+                    "CreateTaxRegistrationCountryOptionsDeType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5677,10 +5627,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsDkStandardPlaceOfS
             "small_seller" => Ok(SmallSeller),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsDkStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsDkStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5758,10 +5707,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsDkType {
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsDkType"
+                    "CreateTaxRegistrationCountryOptionsDkType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5848,10 +5796,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsEcType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsEcType"
+                    "CreateTaxRegistrationCountryOptionsEcType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -5970,10 +5917,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsEeStandardPlaceOfS
             "small_seller" => Ok(SmallSeller),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsEeStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsEeStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6051,10 +5997,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsEeType {
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsEeType"
+                    "CreateTaxRegistrationCountryOptionsEeType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6141,10 +6086,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsEgType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsEgType"
+                    "CreateTaxRegistrationCountryOptionsEgType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6261,10 +6205,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsEsIgicPlaceOfSuppl
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsEsIgicPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsEsIgicPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6360,10 +6303,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsEsStandardPlaceOfS
             "small_seller" => Ok(SmallSeller),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsEsStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsEsStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6444,10 +6386,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsEsType {
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsEsType"
+                    "CreateTaxRegistrationCountryOptionsEsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6566,10 +6507,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsEtStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsEtStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsEtStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6638,10 +6578,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsEtType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsEtType"
+                    "CreateTaxRegistrationCountryOptionsEtType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6760,10 +6699,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsFiStandardPlaceOfS
             "small_seller" => Ok(SmallSeller),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsFiStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsFiStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6841,10 +6779,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsFiType {
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsFiType"
+                    "CreateTaxRegistrationCountryOptionsFiType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -6963,10 +6900,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsFrStandardPlaceOfS
             "small_seller" => Ok(SmallSeller),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsFrStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsFrStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7044,10 +6980,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsFrType {
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsFrType"
+                    "CreateTaxRegistrationCountryOptionsFrType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7166,10 +7101,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsGbStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsGbStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsGbStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7238,10 +7172,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsGbType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsGbType"
+                    "CreateTaxRegistrationCountryOptionsGbType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7328,10 +7261,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsGeType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsGeType"
+                    "CreateTaxRegistrationCountryOptionsGeType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7418,10 +7350,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsGhType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsGhType"
+                    "CreateTaxRegistrationCountryOptionsGhType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7540,10 +7471,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsGnStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsGnStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsGnStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7612,10 +7542,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsGnType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsGnType"
+                    "CreateTaxRegistrationCountryOptionsGnType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7734,10 +7663,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsGrStandardPlaceOfS
             "small_seller" => Ok(SmallSeller),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsGrStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsGrStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7815,10 +7743,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsGrType {
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsGrType"
+                    "CreateTaxRegistrationCountryOptionsGrType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -7937,10 +7864,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsHrStandardPlaceOfS
             "small_seller" => Ok(SmallSeller),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsHrStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsHrStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8018,10 +7944,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsHrType {
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsHrType"
+                    "CreateTaxRegistrationCountryOptionsHrType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8140,10 +8065,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsHuStandardPlaceOfS
             "small_seller" => Ok(SmallSeller),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsHuStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsHuStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8221,10 +8145,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsHuType {
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsHuType"
+                    "CreateTaxRegistrationCountryOptionsHuType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8311,10 +8234,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsIdType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsIdType"
+                    "CreateTaxRegistrationCountryOptionsIdType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8433,10 +8355,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsIeStandardPlaceOfS
             "small_seller" => Ok(SmallSeller),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsIeStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsIeStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8514,10 +8435,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsIeType {
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsIeType"
+                    "CreateTaxRegistrationCountryOptionsIeType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8604,10 +8524,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsInType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsInType"
+                    "CreateTaxRegistrationCountryOptionsInType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8726,10 +8645,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsIsStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsIsStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsIsStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8798,10 +8716,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsIsType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsIsType"
+                    "CreateTaxRegistrationCountryOptionsIsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -8920,10 +8837,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsItStandardPlaceOfS
             "small_seller" => Ok(SmallSeller),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsItStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsItStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9001,10 +8917,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsItType {
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsItType"
+                    "CreateTaxRegistrationCountryOptionsItType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9123,10 +9038,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsJpStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsJpStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsJpStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9195,10 +9109,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsJpType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsJpType"
+                    "CreateTaxRegistrationCountryOptionsJpType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9285,10 +9198,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsKeType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsKeType"
+                    "CreateTaxRegistrationCountryOptionsKeType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9375,10 +9287,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsKgType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsKgType"
+                    "CreateTaxRegistrationCountryOptionsKgType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9465,10 +9376,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsKhType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsKhType"
+                    "CreateTaxRegistrationCountryOptionsKhType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9555,10 +9465,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsKrType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsKrType"
+                    "CreateTaxRegistrationCountryOptionsKrType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9645,10 +9554,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsKzType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsKzType"
+                    "CreateTaxRegistrationCountryOptionsKzType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9735,10 +9643,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsLaType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsLaType"
+                    "CreateTaxRegistrationCountryOptionsLaType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9825,10 +9732,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsLkType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsLkType"
+                    "CreateTaxRegistrationCountryOptionsLkType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -9947,10 +9853,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsLtStandardPlaceOfS
             "small_seller" => Ok(SmallSeller),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsLtStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsLtStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10028,10 +9933,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsLtType {
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsLtType"
+                    "CreateTaxRegistrationCountryOptionsLtType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10150,10 +10054,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsLuStandardPlaceOfS
             "small_seller" => Ok(SmallSeller),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsLuStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsLuStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10231,10 +10134,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsLuType {
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsLuType"
+                    "CreateTaxRegistrationCountryOptionsLuType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10353,10 +10255,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsLvStandardPlaceOfS
             "small_seller" => Ok(SmallSeller),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsLvStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsLvStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10434,10 +10335,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsLvType {
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsLvType"
+                    "CreateTaxRegistrationCountryOptionsLvType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10524,10 +10424,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsMaType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsMaType"
+                    "CreateTaxRegistrationCountryOptionsMaType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10614,10 +10513,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsMdType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsMdType"
+                    "CreateTaxRegistrationCountryOptionsMdType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10736,10 +10634,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsMeStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsMeStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsMeStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10808,10 +10705,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsMeType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsMeType"
+                    "CreateTaxRegistrationCountryOptionsMeType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -10930,10 +10826,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsMkStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsMkStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsMkStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -11002,10 +10897,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsMkType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsMkType"
+                    "CreateTaxRegistrationCountryOptionsMkType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -11124,10 +11018,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsMrStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsMrStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsMrStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -11196,10 +11089,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsMrType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsMrType"
+                    "CreateTaxRegistrationCountryOptionsMrType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -11318,10 +11210,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsMtStandardPlaceOfS
             "small_seller" => Ok(SmallSeller),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsMtStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsMtStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -11399,10 +11290,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsMtType {
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsMtType"
+                    "CreateTaxRegistrationCountryOptionsMtType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -11489,10 +11379,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsMuType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsMuType"
+                    "CreateTaxRegistrationCountryOptionsMuType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -11579,10 +11468,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsMxType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsMxType"
+                    "CreateTaxRegistrationCountryOptionsMxType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -11669,10 +11557,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsMyType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsMyType"
+                    "CreateTaxRegistrationCountryOptionsMyType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -11759,10 +11646,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsNgType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsNgType"
+                    "CreateTaxRegistrationCountryOptionsNgType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -11881,10 +11767,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsNlStandardPlaceOfS
             "small_seller" => Ok(SmallSeller),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsNlStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsNlStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -11962,10 +11847,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsNlType {
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsNlType"
+                    "CreateTaxRegistrationCountryOptionsNlType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -12084,10 +11968,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsNoStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsNoStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsNoStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -12156,10 +12039,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsNoType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsNoType"
+                    "CreateTaxRegistrationCountryOptionsNoType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -12246,10 +12128,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsNpType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsNpType"
+                    "CreateTaxRegistrationCountryOptionsNpType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -12368,10 +12249,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsNzStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsNzStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsNzStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -12440,10 +12320,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsNzType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsNzType"
+                    "CreateTaxRegistrationCountryOptionsNzType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -12562,10 +12441,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsOmStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsOmStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsOmStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -12634,10 +12512,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsOmType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsOmType"
+                    "CreateTaxRegistrationCountryOptionsOmType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -12724,10 +12601,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsPeType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsPeType"
+                    "CreateTaxRegistrationCountryOptionsPeType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -12814,10 +12690,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsPhType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsPhType"
+                    "CreateTaxRegistrationCountryOptionsPhType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -12936,10 +12811,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsPlStandardPlaceOfS
             "small_seller" => Ok(SmallSeller),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsPlStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsPlStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -13017,10 +12891,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsPlType {
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsPlType"
+                    "CreateTaxRegistrationCountryOptionsPlType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -13139,10 +13012,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsPtStandardPlaceOfS
             "small_seller" => Ok(SmallSeller),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsPtStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsPtStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -13220,10 +13092,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsPtType {
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsPtType"
+                    "CreateTaxRegistrationCountryOptionsPtType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -13342,10 +13213,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsRoStandardPlaceOfS
             "small_seller" => Ok(SmallSeller),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsRoStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsRoStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -13423,10 +13293,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsRoType {
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsRoType"
+                    "CreateTaxRegistrationCountryOptionsRoType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -13545,10 +13414,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsRsStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsRsStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsRsStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -13617,10 +13485,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsRsType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsRsType"
+                    "CreateTaxRegistrationCountryOptionsRsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -13707,10 +13574,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsRuType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsRuType"
+                    "CreateTaxRegistrationCountryOptionsRuType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -13797,10 +13663,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsSaType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsSaType"
+                    "CreateTaxRegistrationCountryOptionsSaType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -13919,10 +13784,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsSeStandardPlaceOfS
             "small_seller" => Ok(SmallSeller),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsSeStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsSeStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -14000,10 +13864,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsSeType {
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsSeType"
+                    "CreateTaxRegistrationCountryOptionsSeType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -14122,10 +13985,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsSgStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsSgStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsSgStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -14194,10 +14056,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsSgType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsSgType"
+                    "CreateTaxRegistrationCountryOptionsSgType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -14316,10 +14177,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsSiStandardPlaceOfS
             "small_seller" => Ok(SmallSeller),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsSiStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsSiStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -14397,10 +14257,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsSiType {
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsSiType"
+                    "CreateTaxRegistrationCountryOptionsSiType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -14519,10 +14378,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsSkStandardPlaceOfS
             "small_seller" => Ok(SmallSeller),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsSkStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsSkStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -14600,10 +14458,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsSkType {
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsSkType"
+                    "CreateTaxRegistrationCountryOptionsSkType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -14690,10 +14547,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsSnType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsSnType"
+                    "CreateTaxRegistrationCountryOptionsSnType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -14812,10 +14668,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsSrStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsSrStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsSrStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -14884,10 +14739,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsSrType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsSrType"
+                    "CreateTaxRegistrationCountryOptionsSrType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -14974,10 +14828,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsThType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsThType"
+                    "CreateTaxRegistrationCountryOptionsThType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -15064,10 +14917,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsTjType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsTjType"
+                    "CreateTaxRegistrationCountryOptionsTjType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -15154,10 +15006,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsTrType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsTrType"
+                    "CreateTaxRegistrationCountryOptionsTrType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -15244,10 +15095,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsTwType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsTwType"
+                    "CreateTaxRegistrationCountryOptionsTwType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -15334,10 +15184,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsTzType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsTzType"
+                    "CreateTaxRegistrationCountryOptionsTzType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -15424,10 +15273,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsUaType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsUaType"
+                    "CreateTaxRegistrationCountryOptionsUaType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -15514,10 +15362,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsUgType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsUgType"
+                    "CreateTaxRegistrationCountryOptionsUgType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -15937,10 +15784,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsUsStateSalesTaxEle
             "simplified_sellers_use_tax" => Ok(SimplifiedSellersUseTax),
             "single_local_use_tax" => Ok(SingleLocalUseTax),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsUsStateSalesTaxElectionsType"
+                    "CreateTaxRegistrationCountryOptionsUsStateSalesTaxElectionsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -16076,10 +15922,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsUsType {
             "tourism_tax" => Ok(TourismTax),
             "utility_users_tax" => Ok(UtilityUsersTax),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsUsType"
+                    "CreateTaxRegistrationCountryOptionsUsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -16218,10 +16063,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsUyStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsUyStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsUyStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -16290,10 +16134,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsUyType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsUyType"
+                    "CreateTaxRegistrationCountryOptionsUyType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -16380,10 +16223,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsUzType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsUzType"
+                    "CreateTaxRegistrationCountryOptionsUzType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -16470,10 +16312,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsVnType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsVnType"
+                    "CreateTaxRegistrationCountryOptionsVnType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -16592,10 +16433,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsZaStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsZaStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsZaStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -16664,10 +16504,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsZaType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsZaType"
+                    "CreateTaxRegistrationCountryOptionsZaType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -16754,10 +16593,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsZmType {
         match s {
             "simplified" => Ok(Simplified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsZmType"
+                    "CreateTaxRegistrationCountryOptionsZmType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -16876,10 +16714,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsZwStandardPlaceOfS
             "inbound_goods" => Ok(InboundGoods),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsZwStandardPlaceOfSupplyScheme"
+                    "CreateTaxRegistrationCountryOptionsZwStandardPlaceOfSupplyScheme",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -16948,10 +16785,9 @@ impl std::str::FromStr for CreateTaxRegistrationCountryOptionsZwType {
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTaxRegistrationCountryOptionsZwType"
+                    "CreateTaxRegistrationCountryOptionsZwType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -838,10 +838,9 @@ impl std::str::FromStr for PaymentLinksResourceShippingAddressCollectionAllowedC
             "ZW" => Ok(Zw),
             "ZZ" => Ok(Zz),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentLinksResourceShippingAddressCollectionAllowedCountries"
+                    "PaymentLinksResourceShippingAddressCollectionAllowedCountries",
                 );
                 Ok(Unknown(v.to_owned()))
             }

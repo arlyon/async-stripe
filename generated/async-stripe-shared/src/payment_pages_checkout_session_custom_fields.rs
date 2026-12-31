@@ -168,10 +168,9 @@ impl std::str::FromStr for PaymentPagesCheckoutSessionCustomFieldsType {
             "numeric" => Ok(Numeric),
             "text" => Ok(Text),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentPagesCheckoutSessionCustomFieldsType"
+                    "PaymentPagesCheckoutSessionCustomFieldsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

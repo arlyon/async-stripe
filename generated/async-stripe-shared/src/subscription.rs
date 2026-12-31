@@ -625,7 +625,7 @@ impl std::str::FromStr for SubscriptionStatus {
             "trialing" => Ok(Trialing),
             "unpaid" => Ok(Unpaid),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "SubscriptionStatus");
+                stripe_types::warn_unknown_enum_value(v, "SubscriptionStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -719,11 +719,7 @@ impl std::str::FromStr for SubscriptionCollectionMethod {
             "charge_automatically" => Ok(ChargeAutomatically),
             "send_invoice" => Ok(SendInvoice),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "SubscriptionCollectionMethod"
-                );
+                stripe_types::warn_unknown_enum_value(v, "SubscriptionCollectionMethod");
                 Ok(Unknown(v.to_owned()))
             }
         }

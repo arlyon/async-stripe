@@ -321,11 +321,7 @@ impl std::str::FromStr for FinancialConnectionsAccountCategory {
             "investment" => Ok(Investment),
             "other" => Ok(Other),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "FinancialConnectionsAccountCategory"
-                );
+                stripe_types::warn_unknown_enum_value(v, "FinancialConnectionsAccountCategory");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -415,11 +411,7 @@ impl std::str::FromStr for FinancialConnectionsAccountPermissions {
             "payment_method" => Ok(PaymentMethod),
             "transactions" => Ok(Transactions),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "FinancialConnectionsAccountPermissions"
-                );
+                stripe_types::warn_unknown_enum_value(v, "FinancialConnectionsAccountPermissions");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -506,11 +498,7 @@ impl std::str::FromStr for FinancialConnectionsAccountStatus {
             "disconnected" => Ok(Disconnected),
             "inactive" => Ok(Inactive),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "FinancialConnectionsAccountStatus"
-                );
+                stripe_types::warn_unknown_enum_value(v, "FinancialConnectionsAccountStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -619,11 +607,7 @@ impl std::str::FromStr for FinancialConnectionsAccountSubcategory {
             "other" => Ok(Other),
             "savings" => Ok(Savings),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "FinancialConnectionsAccountSubcategory"
-                );
+                stripe_types::warn_unknown_enum_value(v, "FinancialConnectionsAccountSubcategory");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -704,10 +688,9 @@ impl std::str::FromStr for FinancialConnectionsAccountSubscriptions {
         match s {
             "transactions" => Ok(Transactions),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "FinancialConnectionsAccountSubscriptions"
+                    "FinancialConnectionsAccountSubscriptions",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -792,10 +775,9 @@ impl std::str::FromStr for FinancialConnectionsAccountSupportedPaymentMethodType
             "link" => Ok(Link),
             "us_bank_account" => Ok(UsBankAccount),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "FinancialConnectionsAccountSupportedPaymentMethodTypes"
+                    "FinancialConnectionsAccountSupportedPaymentMethodTypes",
                 );
                 Ok(Unknown(v.to_owned()))
             }

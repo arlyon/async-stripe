@@ -147,11 +147,7 @@ impl std::str::FromStr for PersonEthnicityDetailsEthnicity {
             "prefer_not_to_answer" => Ok(PreferNotToAnswer),
             "puerto_rican" => Ok(PuertoRican),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PersonEthnicityDetailsEthnicity"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PersonEthnicityDetailsEthnicity");
                 Ok(Unknown(v.to_owned()))
             }
         }

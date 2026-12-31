@@ -144,10 +144,9 @@ impl std::str::FromStr for TaxProductRegistrationsResourceCountryOptionsSpainTyp
             "oss_union" => Ok(OssUnion),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TaxProductRegistrationsResourceCountryOptionsSpainType"
+                    "TaxProductRegistrationsResourceCountryOptionsSpainType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

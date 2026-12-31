@@ -155,7 +155,7 @@ impl std::str::FromStr for CustomerTaxAutomaticTax {
             "supported" => Ok(Supported),
             "unrecognized_location" => Ok(UnrecognizedLocation),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CustomerTaxAutomaticTax");
+                stripe_types::warn_unknown_enum_value(v, "CustomerTaxAutomaticTax");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -246,7 +246,7 @@ impl std::str::FromStr for CustomerTaxProvider {
             "sphere" => Ok(Sphere),
             "stripe" => Ok(Stripe),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CustomerTaxProvider");
+                stripe_types::warn_unknown_enum_value(v, "CustomerTaxProvider");
                 Ok(Unknown(v.to_owned()))
             }
         }

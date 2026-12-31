@@ -130,10 +130,9 @@ impl std::str::FromStr for BillingMeterResourceCustomerMappingSettingsType {
         match s {
             "by_id" => Ok(ById),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "BillingMeterResourceCustomerMappingSettingsType"
+                    "BillingMeterResourceCustomerMappingSettingsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

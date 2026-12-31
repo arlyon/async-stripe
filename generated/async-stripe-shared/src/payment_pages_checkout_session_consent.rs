@@ -134,10 +134,9 @@ impl std::str::FromStr for PaymentPagesCheckoutSessionConsentPromotions {
             "opt_in" => Ok(OptIn),
             "opt_out" => Ok(OptOut),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentPagesCheckoutSessionConsentPromotions"
+                    "PaymentPagesCheckoutSessionConsentPromotions",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -221,10 +220,9 @@ impl std::str::FromStr for PaymentPagesCheckoutSessionConsentTermsOfService {
         match s {
             "accepted" => Ok(Accepted),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentPagesCheckoutSessionConsentTermsOfService"
+                    "PaymentPagesCheckoutSessionConsentTermsOfService",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -321,11 +321,7 @@ impl std::str::FromStr for ThreeDSecureAuthenticationOutcome {
             "processing_error" => Ok(ProcessingError),
             "rejected" => Ok(Rejected),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "ThreeDSecureAuthenticationOutcome"
-                );
+                stripe_types::warn_unknown_enum_value(v, "ThreeDSecureAuthenticationOutcome");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -428,10 +424,9 @@ impl std::str::FromStr for ThreeDSecureAuthenticationDirectoryServer {
             "mastercard" => Ok(Mastercard),
             "visa" => Ok(Visa),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ThreeDSecureAuthenticationDirectoryServer"
+                    "ThreeDSecureAuthenticationDirectoryServer",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -516,10 +511,9 @@ impl std::str::FromStr for ThreeDSecureAuthenticationMessageCategory {
             "non_payment_authentication" => Ok(NonPaymentAuthentication),
             "payment_authentication" => Ok(PaymentAuthentication),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ThreeDSecureAuthenticationMessageCategory"
+                    "ThreeDSecureAuthenticationMessageCategory",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -613,11 +607,7 @@ impl std::str::FromStr for ThreeDSecureAuthenticationReason {
             "processing_costs" => Ok(ProcessingCosts),
             "regulatory_compliance" => Ok(RegulatoryCompliance),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "ThreeDSecureAuthenticationReason"
-                );
+                stripe_types::warn_unknown_enum_value(v, "ThreeDSecureAuthenticationReason");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -711,11 +701,7 @@ impl std::str::FromStr for ThreeDSecureAuthenticationStatus {
             "requires_submission" => Ok(RequiresSubmission),
             "succeeded" => Ok(Succeeded),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "ThreeDSecureAuthenticationStatus"
-                );
+                stripe_types::warn_unknown_enum_value(v, "ThreeDSecureAuthenticationStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

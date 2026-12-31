@@ -312,7 +312,7 @@ impl std::str::FromStr for ProductType {
             "good" => Ok(Good),
             "service" => Ok(Service),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ProductType");
+                stripe_types::warn_unknown_enum_value(v, "ProductType");
                 Ok(Unknown(v.to_owned()))
             }
         }

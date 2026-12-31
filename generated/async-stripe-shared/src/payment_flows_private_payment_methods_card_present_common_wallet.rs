@@ -136,10 +136,9 @@ impl std::str::FromStr for PaymentFlowsPrivatePaymentMethodsCardPresentCommonWal
             "samsung_pay" => Ok(SamsungPay),
             "unknown" => Ok(Unknown),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentFlowsPrivatePaymentMethodsCardPresentCommonWalletType"
+                    "PaymentFlowsPrivatePaymentMethodsCardPresentCommonWalletType",
                 );
                 Ok(_Unknown(v.to_owned()))
             }

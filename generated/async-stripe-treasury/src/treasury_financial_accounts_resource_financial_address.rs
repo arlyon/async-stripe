@@ -144,10 +144,9 @@ impl std::str::FromStr for TreasuryFinancialAccountsResourceFinancialAddressSupp
             "rtp" => Ok(Rtp),
             "us_domestic_wire" => Ok(UsDomesticWire),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TreasuryFinancialAccountsResourceFinancialAddressSupportedNetworks"
+                    "TreasuryFinancialAccountsResourceFinancialAddressSupportedNetworks",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -241,10 +240,9 @@ impl std::str::FromStr for TreasuryFinancialAccountsResourceFinancialAddressType
         match s {
             "aba" => Ok(Aba),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TreasuryFinancialAccountsResourceFinancialAddressType"
+                    "TreasuryFinancialAccountsResourceFinancialAddressType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

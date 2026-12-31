@@ -163,10 +163,9 @@ impl std::str::FromStr for CheckoutAcssDebitMandateOptionsDefaultFor {
             "invoice" => Ok(Invoice),
             "subscription" => Ok(Subscription),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CheckoutAcssDebitMandateOptionsDefaultFor"
+                    "CheckoutAcssDebitMandateOptionsDefaultFor",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -256,10 +255,9 @@ impl std::str::FromStr for CheckoutAcssDebitMandateOptionsPaymentSchedule {
             "interval" => Ok(Interval),
             "sporadic" => Ok(Sporadic),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CheckoutAcssDebitMandateOptionsPaymentSchedule"
+                    "CheckoutAcssDebitMandateOptionsPaymentSchedule",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -346,10 +344,9 @@ impl std::str::FromStr for CheckoutAcssDebitMandateOptionsTransactionType {
             "business" => Ok(Business),
             "personal" => Ok(Personal),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CheckoutAcssDebitMandateOptionsTransactionType"
+                    "CheckoutAcssDebitMandateOptionsTransactionType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

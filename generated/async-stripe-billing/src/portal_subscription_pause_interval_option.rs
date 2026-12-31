@@ -138,10 +138,9 @@ impl std::str::FromStr for PortalSubscriptionPauseIntervalOptionInterval {
             "week" => Ok(Week),
             "year" => Ok(Year),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PortalSubscriptionPauseIntervalOptionInterval"
+                    "PortalSubscriptionPauseIntervalOptionInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }

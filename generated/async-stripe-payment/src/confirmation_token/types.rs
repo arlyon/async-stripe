@@ -272,11 +272,7 @@ impl std::str::FromStr for ConfirmationTokenSetupFutureUsage {
             "off_session" => Ok(OffSession),
             "on_session" => Ok(OnSession),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "ConfirmationTokenSetupFutureUsage"
-                );
+                stripe_types::warn_unknown_enum_value(v, "ConfirmationTokenSetupFutureUsage");
                 Ok(Unknown(v.to_owned()))
             }
         }

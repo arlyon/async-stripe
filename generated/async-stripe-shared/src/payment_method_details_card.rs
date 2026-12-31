@@ -364,11 +364,7 @@ impl std::str::FromStr for PaymentMethodDetailsCardRegulatedStatus {
             "regulated" => Ok(Regulated),
             "unregulated" => Ok(Unregulated),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PaymentMethodDetailsCardRegulatedStatus"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PaymentMethodDetailsCardRegulatedStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -455,10 +451,9 @@ impl std::str::FromStr for PaymentMethodDetailsCardSetupCredentialUsage {
             "recurring" => Ok(Recurring),
             "unscheduled" => Ok(Unscheduled),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentMethodDetailsCardSetupCredentialUsage"
+                    "PaymentMethodDetailsCardSetupCredentialUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -548,10 +543,9 @@ impl std::str::FromStr for PaymentMethodDetailsCardStoredCredentialUsage {
             "recurring" => Ok(Recurring),
             "unscheduled" => Ok(Unscheduled),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentMethodDetailsCardStoredCredentialUsage"
+                    "PaymentMethodDetailsCardStoredCredentialUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }

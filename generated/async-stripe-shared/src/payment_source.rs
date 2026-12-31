@@ -87,7 +87,7 @@ const _: () = {
                 "source" => Self::Source(FromValueOpt::from_value(Value::Object(o))?),
 
                 _ => {
-                    tracing::warn!("Unknown object type '{}' for enum '{}'", key, "PaymentSource");
+                    stripe_types::warn_unknown_object_type(key, "PaymentSource");
                     return None;
                 }
             })

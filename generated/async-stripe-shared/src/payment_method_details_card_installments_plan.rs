@@ -136,10 +136,9 @@ impl std::str::FromStr for PaymentMethodDetailsCardInstallmentsPlanInterval {
         match s {
             "month" => Ok(Month),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentMethodDetailsCardInstallmentsPlanInterval"
+                    "PaymentMethodDetailsCardInstallmentsPlanInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -230,10 +229,9 @@ impl std::str::FromStr for PaymentMethodDetailsCardInstallmentsPlanType {
             "fixed_count" => Ok(FixedCount),
             "revolving" => Ok(Revolving),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentMethodDetailsCardInstallmentsPlanType"
+                    "PaymentMethodDetailsCardInstallmentsPlanType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

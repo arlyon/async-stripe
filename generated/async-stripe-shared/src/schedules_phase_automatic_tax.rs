@@ -137,10 +137,9 @@ impl std::str::FromStr for SchedulesPhaseAutomaticTaxDisabledReason {
         match s {
             "requires_location_inputs" => Ok(RequiresLocationInputs),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SchedulesPhaseAutomaticTaxDisabledReason"
+                    "SchedulesPhaseAutomaticTaxDisabledReason",
                 );
                 Ok(Unknown(v.to_owned()))
             }

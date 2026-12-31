@@ -199,10 +199,9 @@ impl std::str::FromStr for IssuingDisputeCanceledEvidenceProductType {
             "merchandise" => Ok(Merchandise),
             "service" => Ok(Service),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "IssuingDisputeCanceledEvidenceProductType"
+                    "IssuingDisputeCanceledEvidenceProductType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -289,10 +288,9 @@ impl std::str::FromStr for IssuingDisputeCanceledEvidenceReturnStatus {
             "merchant_rejected" => Ok(MerchantRejected),
             "successful" => Ok(Successful),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "IssuingDisputeCanceledEvidenceReturnStatus"
+                    "IssuingDisputeCanceledEvidenceReturnStatus",
                 );
                 Ok(Unknown(v.to_owned()))
             }

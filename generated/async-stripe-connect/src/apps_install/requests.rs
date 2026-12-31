@@ -86,7 +86,7 @@ impl std::str::FromStr for ListAppsInstallChannel {
             "public" => Ok(Public),
             "testing" => Ok(Testing),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ListAppsInstallChannel");
+                stripe_types::warn_unknown_enum_value(v, "ListAppsInstallChannel");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -383,7 +383,7 @@ impl std::str::FromStr for CreateAppsInstallChannel {
             "public" => Ok(Public),
             "testing" => Ok(Testing),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreateAppsInstallChannel");
+                stripe_types::warn_unknown_enum_value(v, "CreateAppsInstallChannel");
                 Ok(Unknown(v.to_owned()))
             }
         }

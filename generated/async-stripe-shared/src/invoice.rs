@@ -910,7 +910,7 @@ impl std::str::FromStr for InvoiceBillingReason {
             "subscription_update" => Ok(SubscriptionUpdate),
             "upcoming" => Ok(Upcoming),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "InvoiceBillingReason");
+                stripe_types::warn_unknown_enum_value(v, "InvoiceBillingReason");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -999,7 +999,7 @@ impl std::str::FromStr for InvoiceCustomerTaxExempt {
             "none" => Ok(None),
             "reverse" => Ok(Reverse),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "InvoiceCustomerTaxExempt");
+                stripe_types::warn_unknown_enum_value(v, "InvoiceCustomerTaxExempt");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1093,7 +1093,7 @@ impl std::str::FromStr for InvoiceCollectionMethod {
             "charge_automatically" => Ok(ChargeAutomatically),
             "send_invoice" => Ok(SendInvoice),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "InvoiceCollectionMethod");
+                stripe_types::warn_unknown_enum_value(v, "InvoiceCollectionMethod");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1184,7 +1184,7 @@ impl std::str::FromStr for InvoiceStatus {
             "uncollectible" => Ok(Uncollectible),
             "void" => Ok(Void),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "InvoiceStatus");
+                stripe_types::warn_unknown_enum_value(v, "InvoiceStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

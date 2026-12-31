@@ -136,7 +136,7 @@ impl std::str::FromStr for InboundTransfersType {
         match s {
             "us_bank_account" => Ok(UsBankAccount),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "InboundTransfersType");
+                stripe_types::warn_unknown_enum_value(v, "InboundTransfersType");
                 Ok(Unknown(v.to_owned()))
             }
         }

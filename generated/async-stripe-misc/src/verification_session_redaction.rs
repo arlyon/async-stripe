@@ -129,11 +129,7 @@ impl std::str::FromStr for VerificationSessionRedactionStatus {
             "redacted" => Ok(Redacted),
             "validated" => Ok(Validated),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "VerificationSessionRedactionStatus"
-                );
+                stripe_types::warn_unknown_enum_value(v, "VerificationSessionRedactionStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

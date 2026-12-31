@@ -137,11 +137,7 @@ impl std::str::FromStr for ShippingRateCurrencyOptionTaxBehavior {
             "inclusive" => Ok(Inclusive),
             "unspecified" => Ok(Unspecified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "ShippingRateCurrencyOptionTaxBehavior"
-                );
+                stripe_types::warn_unknown_enum_value(v, "ShippingRateCurrencyOptionTaxBehavior");
                 Ok(Unknown(v.to_owned()))
             }
         }

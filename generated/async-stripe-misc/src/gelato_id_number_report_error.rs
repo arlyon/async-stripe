@@ -134,11 +134,7 @@ impl std::str::FromStr for GelatoIdNumberReportErrorCode {
             "id_number_mismatch" => Ok(IdNumberMismatch),
             "id_number_unverified_other" => Ok(IdNumberUnverifiedOther),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "GelatoIdNumberReportErrorCode"
-                );
+                stripe_types::warn_unknown_enum_value(v, "GelatoIdNumberReportErrorCode");
                 Ok(Unknown(v.to_owned()))
             }
         }

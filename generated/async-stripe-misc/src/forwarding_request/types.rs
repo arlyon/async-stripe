@@ -253,11 +253,7 @@ impl std::str::FromStr for ForwardingRequestReplacements {
             "cardholder_name" => Ok(CardholderName),
             "request_signature" => Ok(RequestSignature),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "ForwardingRequestReplacements"
-                );
+                stripe_types::warn_unknown_enum_value(v, "ForwardingRequestReplacements");
                 Ok(Unknown(v.to_owned()))
             }
         }

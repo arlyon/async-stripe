@@ -128,10 +128,9 @@ impl std::str::FromStr for PaymentMethodOptionsCardPresentRoutingRequestedPriori
             "domestic" => Ok(Domestic),
             "international" => Ok(International),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentMethodOptionsCardPresentRoutingRequestedPriority"
+                    "PaymentMethodOptionsCardPresentRoutingRequestedPriority",
                 );
                 Ok(Unknown(v.to_owned()))
             }

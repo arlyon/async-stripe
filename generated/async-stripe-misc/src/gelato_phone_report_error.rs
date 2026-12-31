@@ -131,7 +131,7 @@ impl std::str::FromStr for GelatoPhoneReportErrorCode {
             "phone_unverified_other" => Ok(PhoneUnverifiedOther),
             "phone_verification_declined" => Ok(PhoneVerificationDeclined),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "GelatoPhoneReportErrorCode");
+                stripe_types::warn_unknown_enum_value(v, "GelatoPhoneReportErrorCode");
                 Ok(Unknown(v.to_owned()))
             }
         }

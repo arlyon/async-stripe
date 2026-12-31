@@ -86,7 +86,7 @@ impl std::str::FromStr for ListAppsSecretScopeType {
             "account" => Ok(Account),
             "user" => Ok(User),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ListAppsSecretScopeType");
+                stripe_types::warn_unknown_enum_value(v, "ListAppsSecretScopeType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -274,7 +274,7 @@ impl std::str::FromStr for FindAppsSecretScopeType {
             "account" => Ok(Account),
             "user" => Ok(User),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "FindAppsSecretScopeType");
+                stripe_types::warn_unknown_enum_value(v, "FindAppsSecretScopeType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -449,7 +449,7 @@ impl std::str::FromStr for CreateAppsSecretScopeType {
             "account" => Ok(Account),
             "user" => Ok(User),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreateAppsSecretScopeType");
+                stripe_types::warn_unknown_enum_value(v, "CreateAppsSecretScopeType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -620,11 +620,7 @@ impl std::str::FromStr for DeleteWhereAppsSecretScopeType {
             "account" => Ok(Account),
             "user" => Ok(User),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "DeleteWhereAppsSecretScopeType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "DeleteWhereAppsSecretScopeType");
                 Ok(Unknown(v.to_owned()))
             }
         }

@@ -257,11 +257,7 @@ impl std::str::FromStr for TreasuryTransactionEntryFlowType {
             "received_credit" => Ok(ReceivedCredit),
             "received_debit" => Ok(ReceivedDebit),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "TreasuryTransactionEntryFlowType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "TreasuryTransactionEntryFlowType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -399,11 +395,7 @@ impl std::str::FromStr for TreasuryTransactionEntryType {
             "received_credit" => Ok(ReceivedCredit),
             "received_debit" => Ok(ReceivedDebit),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "TreasuryTransactionEntryType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "TreasuryTransactionEntryType");
                 Ok(Unknown(v.to_owned()))
             }
         }

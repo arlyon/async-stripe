@@ -202,11 +202,7 @@ impl std::str::FromStr for PaymentMethodCardWalletType {
             "samsung_pay" => Ok(SamsungPay),
             "visa_checkout" => Ok(VisaCheckout),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PaymentMethodCardWalletType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PaymentMethodCardWalletType");
                 Ok(Unknown(v.to_owned()))
             }
         }

@@ -237,10 +237,9 @@ impl std::str::FromStr for AccountBusinessProfileMinorityOwnedBusinessDesignatio
             "prefer_not_to_answer" => Ok(PreferNotToAnswer),
             "women_owned_business" => Ok(WomenOwnedBusiness),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "AccountBusinessProfileMinorityOwnedBusinessDesignation"
+                    "AccountBusinessProfileMinorityOwnedBusinessDesignation",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -207,10 +207,9 @@ impl std::str::FromStr for SubscriptionSchedulesResourceDefaultSettingsBillingCy
             "automatic" => Ok(Automatic),
             "phase_start" => Ok(PhaseStart),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SubscriptionSchedulesResourceDefaultSettingsBillingCycleAnchor"
+                    "SubscriptionSchedulesResourceDefaultSettingsBillingCycleAnchor",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -307,10 +306,9 @@ impl std::str::FromStr for SubscriptionSchedulesResourceDefaultSettingsCollectio
             "charge_automatically" => Ok(ChargeAutomatically),
             "send_invoice" => Ok(SendInvoice),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SubscriptionSchedulesResourceDefaultSettingsCollectionMethod"
+                    "SubscriptionSchedulesResourceDefaultSettingsCollectionMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }

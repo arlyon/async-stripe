@@ -298,7 +298,7 @@ impl std::str::FromStr for PreviewCreditNoteEmailType {
             "credit_note" => Ok(CreditNote),
             "none" => Ok(None),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "PreviewCreditNoteEmailType");
+                stripe_types::warn_unknown_enum_value(v, "PreviewCreditNoteEmailType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -437,7 +437,7 @@ impl std::str::FromStr for PreviewCreditNoteLinesType {
             "custom_line_item" => Ok(CustomLineItem),
             "invoice_line_item" => Ok(InvoiceLineItem),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "PreviewCreditNoteLinesType");
+                stripe_types::warn_unknown_enum_value(v, "PreviewCreditNoteLinesType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -542,11 +542,7 @@ impl std::str::FromStr for PreviewCreditNoteRefundsType {
             "payment_record_refund" => Ok(PaymentRecordRefund),
             "refund" => Ok(Refund),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PreviewCreditNoteRefundsType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PreviewCreditNoteRefundsType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -802,11 +798,7 @@ impl std::str::FromStr for PreviewLinesCreditNoteEmailType {
             "credit_note" => Ok(CreditNote),
             "none" => Ok(None),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PreviewLinesCreditNoteEmailType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PreviewLinesCreditNoteEmailType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -945,11 +937,7 @@ impl std::str::FromStr for PreviewLinesCreditNoteLinesType {
             "custom_line_item" => Ok(CustomLineItem),
             "invoice_line_item" => Ok(InvoiceLineItem),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PreviewLinesCreditNoteLinesType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PreviewLinesCreditNoteLinesType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1054,11 +1042,7 @@ impl std::str::FromStr for PreviewLinesCreditNoteRefundsType {
             "payment_record_refund" => Ok(PaymentRecordRefund),
             "refund" => Ok(Refund),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PreviewLinesCreditNoteRefundsType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PreviewLinesCreditNoteRefundsType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1333,7 +1317,7 @@ impl std::str::FromStr for CreateCreditNoteEmailType {
             "credit_note" => Ok(CreditNote),
             "none" => Ok(None),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreateCreditNoteEmailType");
+                stripe_types::warn_unknown_enum_value(v, "CreateCreditNoteEmailType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1472,7 +1456,7 @@ impl std::str::FromStr for CreateCreditNoteLinesType {
             "custom_line_item" => Ok(CustomLineItem),
             "invoice_line_item" => Ok(InvoiceLineItem),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreateCreditNoteLinesType");
+                stripe_types::warn_unknown_enum_value(v, "CreateCreditNoteLinesType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1577,11 +1561,7 @@ impl std::str::FromStr for CreateCreditNoteRefundsType {
             "payment_record_refund" => Ok(PaymentRecordRefund),
             "refund" => Ok(Refund),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreateCreditNoteRefundsType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreateCreditNoteRefundsType");
                 Ok(Unknown(v.to_owned()))
             }
         }

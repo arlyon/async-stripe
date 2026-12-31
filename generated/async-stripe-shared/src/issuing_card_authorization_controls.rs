@@ -213,10 +213,9 @@ impl std::str::FromStr for IssuingCardAuthorizationControlsAllowedCardPresences 
             "not_present" => Ok(NotPresent),
             "present" => Ok(Present),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "IssuingCardAuthorizationControlsAllowedCardPresences"
+                    "IssuingCardAuthorizationControlsAllowedCardPresences",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1277,10 +1276,9 @@ impl std::str::FromStr for IssuingCardAuthorizationControlsAllowedCategories {
             "womens_ready_to_wear_stores" => Ok(WomensReadyToWearStores),
             "wrecking_and_salvage_yards" => Ok(WreckingAndSalvageYards),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "IssuingCardAuthorizationControlsAllowedCategories"
+                    "IssuingCardAuthorizationControlsAllowedCategories",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1371,10 +1369,9 @@ impl std::str::FromStr for IssuingCardAuthorizationControlsBlockedCardPresences 
             "not_present" => Ok(NotPresent),
             "present" => Ok(Present),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "IssuingCardAuthorizationControlsBlockedCardPresences"
+                    "IssuingCardAuthorizationControlsBlockedCardPresences",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2435,10 +2432,9 @@ impl std::str::FromStr for IssuingCardAuthorizationControlsBlockedCategories {
             "womens_ready_to_wear_stores" => Ok(WomensReadyToWearStores),
             "wrecking_and_salvage_yards" => Ok(WreckingAndSalvageYards),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "IssuingCardAuthorizationControlsBlockedCategories"
+                    "IssuingCardAuthorizationControlsBlockedCategories",
                 );
                 Ok(Unknown(v.to_owned()))
             }

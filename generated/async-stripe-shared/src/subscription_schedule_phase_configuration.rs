@@ -290,10 +290,9 @@ impl std::str::FromStr for SubscriptionSchedulePhaseConfigurationBillingCycleAnc
             "automatic" => Ok(Automatic),
             "phase_start" => Ok(PhaseStart),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SubscriptionSchedulePhaseConfigurationBillingCycleAnchor"
+                    "SubscriptionSchedulePhaseConfigurationBillingCycleAnchor",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -388,10 +387,9 @@ impl std::str::FromStr for SubscriptionSchedulePhaseConfigurationCollectionMetho
             "charge_automatically" => Ok(ChargeAutomatically),
             "send_invoice" => Ok(SendInvoice),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SubscriptionSchedulePhaseConfigurationCollectionMethod"
+                    "SubscriptionSchedulePhaseConfigurationCollectionMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -486,10 +484,9 @@ impl std::str::FromStr for SubscriptionSchedulePhaseConfigurationProrationBehavi
             "create_prorations" => Ok(CreateProrations),
             "none" => Ok(None),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SubscriptionSchedulePhaseConfigurationProrationBehavior"
+                    "SubscriptionSchedulePhaseConfigurationProrationBehavior",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -141,10 +141,9 @@ impl std::str::FromStr for SubscriptionSchedulesResourceDefaultSettingsAutomatic
         match s {
             "requires_location_inputs" => Ok(RequiresLocationInputs),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SubscriptionSchedulesResourceDefaultSettingsAutomaticTaxDisabledReason"
+                    "SubscriptionSchedulesResourceDefaultSettingsAutomaticTaxDisabledReason",
                 );
                 Ok(Unknown(v.to_owned()))
             }

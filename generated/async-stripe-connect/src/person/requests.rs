@@ -679,10 +679,9 @@ impl std::str::FromStr for CreateAccountPersonUsCfpbDataEthnicityDetailsEthnicit
             "prefer_not_to_answer" => Ok(PreferNotToAnswer),
             "puerto_rican" => Ok(PuertoRican),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateAccountPersonUsCfpbDataEthnicityDetailsEthnicity"
+                    "CreateAccountPersonUsCfpbDataEthnicityDetailsEthnicity",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -846,10 +845,9 @@ impl std::str::FromStr for CreateAccountPersonUsCfpbDataRaceDetailsRace {
             "vietnamese" => Ok(Vietnamese),
             "white" => Ok(White),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateAccountPersonUsCfpbDataRaceDetailsRace"
+                    "CreateAccountPersonUsCfpbDataRaceDetailsRace",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1500,10 +1498,9 @@ impl std::str::FromStr for UpdatePersonUsCfpbDataEthnicityDetailsEthnicity {
             "prefer_not_to_answer" => Ok(PreferNotToAnswer),
             "puerto_rican" => Ok(PuertoRican),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdatePersonUsCfpbDataEthnicityDetailsEthnicity"
+                    "UpdatePersonUsCfpbDataEthnicityDetailsEthnicity",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1667,11 +1664,7 @@ impl std::str::FromStr for UpdatePersonUsCfpbDataRaceDetailsRace {
             "vietnamese" => Ok(Vietnamese),
             "white" => Ok(White),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "UpdatePersonUsCfpbDataRaceDetailsRace"
-                );
+                stripe_types::warn_unknown_enum_value(v, "UpdatePersonUsCfpbDataRaceDetailsRace");
                 Ok(Unknown(v.to_owned()))
             }
         }

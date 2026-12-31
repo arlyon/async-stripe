@@ -144,10 +144,9 @@ impl std::str::FromStr
             "invoice" => Ok(Invoice),
             "pending_invoice_item" => Ok(PendingInvoiceItem),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SubscriptionSchedulesResourcePauseSchedulePauseSettingsInvoicingBehavior"
+                    "SubscriptionSchedulesResourcePauseSchedulePauseSettingsInvoicingBehavior",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -245,10 +244,9 @@ impl std::str::FromStr for SubscriptionSchedulesResourcePauseSchedulePauseSettin
         match s {
             "subscription" => Ok(Subscription),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SubscriptionSchedulesResourcePauseSchedulePauseSettingsType"
+                    "SubscriptionSchedulesResourcePauseSchedulePauseSettingsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

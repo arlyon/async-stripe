@@ -318,10 +318,9 @@ impl std::str::FromStr for LegalEntityCompanyOwnershipExemptionReason {
             }
             "qualifies_as_financial_institution" => Ok(QualifiesAsFinancialInstitution),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "LegalEntityCompanyOwnershipExemptionReason"
+                    "LegalEntityCompanyOwnershipExemptionReason",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -473,11 +472,7 @@ impl std::str::FromStr for LegalEntityCompanyStructure {
             "unincorporated_non_profit" => Ok(UnincorporatedNonProfit),
             "unincorporated_partnership" => Ok(UnincorporatedPartnership),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "LegalEntityCompanyStructure"
-                );
+                stripe_types::warn_unknown_enum_value(v, "LegalEntityCompanyStructure");
                 Ok(Unknown(v.to_owned()))
             }
         }

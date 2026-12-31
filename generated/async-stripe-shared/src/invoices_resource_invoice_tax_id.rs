@@ -534,11 +534,7 @@ impl std::str::FromStr for InvoicesResourceInvoiceTaxIdType {
             "zm_tin" => Ok(ZmTin),
             "zw_tin" => Ok(ZwTin),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "InvoicesResourceInvoiceTaxIdType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "InvoicesResourceInvoiceTaxIdType");
                 Ok(_Unknown(v.to_owned()))
             }
         }

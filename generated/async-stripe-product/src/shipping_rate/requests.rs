@@ -340,10 +340,9 @@ impl std::str::FromStr for CreateShippingRateDeliveryEstimateMaximumUnit {
             "month" => Ok(Month),
             "week" => Ok(Week),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateShippingRateDeliveryEstimateMaximumUnit"
+                    "CreateShippingRateDeliveryEstimateMaximumUnit",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -446,10 +445,9 @@ impl std::str::FromStr for CreateShippingRateDeliveryEstimateMinimumUnit {
             "month" => Ok(Month),
             "week" => Ok(Week),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateShippingRateDeliveryEstimateMinimumUnit"
+                    "CreateShippingRateDeliveryEstimateMinimumUnit",
                 );
                 Ok(Unknown(v.to_owned()))
             }

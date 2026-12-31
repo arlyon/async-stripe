@@ -172,11 +172,7 @@ impl std::str::FromStr for DisputeEvidenceDetailsSubmissionMethod {
             "not_submitted" => Ok(NotSubmitted),
             "smart_disputes" => Ok(SmartDisputes),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "DisputeEvidenceDetailsSubmissionMethod"
-                );
+                stripe_types::warn_unknown_enum_value(v, "DisputeEvidenceDetailsSubmissionMethod");
                 Ok(Unknown(v.to_owned()))
             }
         }

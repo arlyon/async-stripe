@@ -291,7 +291,7 @@ impl std::str::FromStr for CouponDuration {
             "once" => Ok(Once),
             "repeating" => Ok(Repeating),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CouponDuration");
+                stripe_types::warn_unknown_enum_value(v, "CouponDuration");
                 Ok(Unknown(v.to_owned()))
             }
         }

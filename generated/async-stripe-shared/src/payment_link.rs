@@ -442,11 +442,7 @@ impl std::str::FromStr for PaymentLinkCustomerCreation {
             "always" => Ok(Always),
             "if_required" => Ok(IfRequired),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PaymentLinkCustomerCreation"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PaymentLinkCustomerCreation");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -530,11 +526,7 @@ impl std::str::FromStr for PaymentLinkPaymentMethodCollection {
             "always" => Ok(Always),
             "if_required" => Ok(IfRequired),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PaymentLinkPaymentMethodCollection"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PaymentLinkPaymentMethodCollection");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -628,11 +620,7 @@ impl std::str::FromStr for PaymentLinkBillingAddressCollection {
             "auto" => Ok(Auto),
             "required" => Ok(Required),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PaymentLinkBillingAddressCollection"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PaymentLinkBillingAddressCollection");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -843,11 +831,7 @@ impl std::str::FromStr for PaymentLinkPaymentMethodTypes {
             "wechat_pay" => Ok(WechatPay),
             "zip" => Ok(Zip),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PaymentLinkPaymentMethodTypes"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PaymentLinkPaymentMethodTypes");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -938,7 +922,7 @@ impl std::str::FromStr for PaymentLinkSubmitType {
             "pay" => Ok(Pay),
             "subscribe" => Ok(Subscribe),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "PaymentLinkSubmitType");
+                stripe_types::warn_unknown_enum_value(v, "PaymentLinkSubmitType");
                 Ok(Unknown(v.to_owned()))
             }
         }

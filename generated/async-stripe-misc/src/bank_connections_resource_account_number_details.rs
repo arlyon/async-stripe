@@ -153,10 +153,9 @@ impl std::str::FromStr for BankConnectionsResourceAccountNumberDetailsIdentifier
             "account_number" => Ok(AccountNumber),
             "tokenized_account_number" => Ok(TokenizedAccountNumber),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "BankConnectionsResourceAccountNumberDetailsIdentifierType"
+                    "BankConnectionsResourceAccountNumberDetailsIdentifierType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -255,10 +254,9 @@ impl std::str::FromStr for BankConnectionsResourceAccountNumberDetailsStatus {
             "pending" => Ok(Pending),
             "transactable" => Ok(Transactable),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "BankConnectionsResourceAccountNumberDetailsStatus"
+                    "BankConnectionsResourceAccountNumberDetailsStatus",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -343,10 +341,9 @@ impl std::str::FromStr for BankConnectionsResourceAccountNumberDetailsSupportedN
         match s {
             "ach" => Ok(Ach),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "BankConnectionsResourceAccountNumberDetailsSupportedNetworks"
+                    "BankConnectionsResourceAccountNumberDetailsSupportedNetworks",
                 );
                 Ok(Unknown(v.to_owned()))
             }

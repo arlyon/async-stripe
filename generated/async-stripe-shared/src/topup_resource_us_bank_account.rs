@@ -123,11 +123,7 @@ impl std::str::FromStr for TopupResourceUsBankAccountNetwork {
         match s {
             "ach" => Ok(Ach),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "TopupResourceUsBankAccountNetwork"
-                );
+                stripe_types::warn_unknown_enum_value(v, "TopupResourceUsBankAccountNetwork");
                 Ok(Unknown(v.to_owned()))
             }
         }

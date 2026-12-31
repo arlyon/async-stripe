@@ -132,11 +132,7 @@ impl std::str::FromStr for UsBankAccountNetworksSupported {
             "ach" => Ok(Ach),
             "us_domestic_wire" => Ok(UsDomesticWire),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "UsBankAccountNetworksSupported"
-                );
+                stripe_types::warn_unknown_enum_value(v, "UsBankAccountNetworksSupported");
                 Ok(Unknown(v.to_owned()))
             }
         }

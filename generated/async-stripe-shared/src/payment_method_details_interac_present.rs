@@ -290,10 +290,9 @@ impl std::str::FromStr for PaymentMethodDetailsInteracPresentReadMethod {
             "magnetic_stripe_fallback" => Ok(MagneticStripeFallback),
             "magnetic_stripe_track2" => Ok(MagneticStripeTrack2),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentMethodDetailsInteracPresentReadMethod"
+                    "PaymentMethodDetailsInteracPresentReadMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }

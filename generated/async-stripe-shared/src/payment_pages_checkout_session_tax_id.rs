@@ -534,11 +534,7 @@ impl std::str::FromStr for PaymentPagesCheckoutSessionTaxIdType {
             "zm_tin" => Ok(ZmTin),
             "zw_tin" => Ok(ZwTin),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PaymentPagesCheckoutSessionTaxIdType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PaymentPagesCheckoutSessionTaxIdType");
                 Ok(_Unknown(v.to_owned()))
             }
         }

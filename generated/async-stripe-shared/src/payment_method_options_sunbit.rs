@@ -137,11 +137,7 @@ impl std::str::FromStr for PaymentMethodOptionsSunbitCaptureMethod {
         match s {
             "manual" => Ok(Manual),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PaymentMethodOptionsSunbitCaptureMethod"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PaymentMethodOptionsSunbitCaptureMethod");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -229,10 +225,9 @@ impl std::str::FromStr for PaymentMethodOptionsSunbitSetupFutureUsage {
         match s {
             "none" => Ok(None),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentMethodOptionsSunbitSetupFutureUsage"
+                    "PaymentMethodOptionsSunbitSetupFutureUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }

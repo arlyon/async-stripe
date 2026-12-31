@@ -290,7 +290,7 @@ impl std::str::FromStr for CreatePayoutMethod {
             "instant" => Ok(Instant),
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreatePayoutMethod");
+                stripe_types::warn_unknown_enum_value(v, "CreatePayoutMethod");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -364,7 +364,7 @@ impl std::str::FromStr for CreatePayoutSourceType {
             "card" => Ok(Card),
             "fpx" => Ok(Fpx),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreatePayoutSourceType");
+                stripe_types::warn_unknown_enum_value(v, "CreatePayoutSourceType");
                 Ok(Unknown(v.to_owned()))
             }
         }

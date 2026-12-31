@@ -75,7 +75,7 @@ impl std::str::FromStr for ListTopupStatus {
             "pending" => Ok(Pending),
             "succeeded" => Ok(Succeeded),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ListTopupStatus");
+                stripe_types::warn_unknown_enum_value(v, "ListTopupStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -392,10 +392,9 @@ impl std::str::FromStr for CreateTopupPaymentMethodOptionsUsBankAccountNetwork {
         match s {
             "ach" => Ok(Ach),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTopupPaymentMethodOptionsUsBankAccountNetwork"
+                    "CreateTopupPaymentMethodOptionsUsBankAccountNetwork",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -142,7 +142,7 @@ impl std::str::FromStr for CustomerAcceptanceType {
             "offline" => Ok(Offline),
             "online" => Ok(Online),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CustomerAcceptanceType");
+                stripe_types::warn_unknown_enum_value(v, "CustomerAcceptanceType");
                 Ok(Unknown(v.to_owned()))
             }
         }

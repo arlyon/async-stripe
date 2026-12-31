@@ -128,10 +128,9 @@ impl std::str::FromStr for BankConnectionsResourceLinkAccountSessionManualEntryM
             "automatic" => Ok(Automatic),
             "disabled" => Ok(Disabled),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "BankConnectionsResourceLinkAccountSessionManualEntryMode"
+                    "BankConnectionsResourceLinkAccountSessionManualEntryMode",
                 );
                 Ok(Unknown(v.to_owned()))
             }

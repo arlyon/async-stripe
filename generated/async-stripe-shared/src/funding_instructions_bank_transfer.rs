@@ -140,11 +140,7 @@ impl std::str::FromStr for FundingInstructionsBankTransferType {
             "eu_bank_transfer" => Ok(EuBankTransfer),
             "jp_bank_transfer" => Ok(JpBankTransfer),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "FundingInstructionsBankTransferType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "FundingInstructionsBankTransferType");
                 Ok(Unknown(v.to_owned()))
             }
         }

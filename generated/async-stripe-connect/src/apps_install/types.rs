@@ -290,7 +290,7 @@ impl std::str::FromStr for AppsInstallChannel {
             "review" => Ok(Review),
             "testing" => Ok(Testing),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "AppsInstallChannel");
+                stripe_types::warn_unknown_enum_value(v, "AppsInstallChannel");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -393,7 +393,7 @@ impl std::str::FromStr for AppsInstallStatus {
             "uninstall_failed" => Ok(UninstallFailed),
             "uninstalling" => Ok(Uninstalling),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "AppsInstallStatus");
+                stripe_types::warn_unknown_enum_value(v, "AppsInstallStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

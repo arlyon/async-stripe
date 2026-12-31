@@ -289,10 +289,9 @@ impl std::str::FromStr for UpdateTreasuryOutboundTransferTrackingDetailsType {
             "ach" => Ok(Ach),
             "us_domestic_wire" => Ok(UsDomesticWire),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateTreasuryOutboundTransferTrackingDetailsType"
+                    "UpdateTreasuryOutboundTransferTrackingDetailsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -681,10 +680,9 @@ impl std::str::FromStr for ReturnOutboundTransferTreasuryOutboundTransferReturne
             "no_account" => Ok(NoAccount),
             "other" => Ok(Other),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ReturnOutboundTransferTreasuryOutboundTransferReturnedDetailsCode"
+                    "ReturnOutboundTransferTreasuryOutboundTransferReturnedDetailsCode",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -899,10 +897,9 @@ impl std::str::FromStr for CreateTreasuryOutboundTransferDestinationPaymentMetho
         match s {
             "financial_account" => Ok(FinancialAccount),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTreasuryOutboundTransferDestinationPaymentMethodDataType"
+                    "CreateTreasuryOutboundTransferDestinationPaymentMethodDataType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1036,10 +1033,9 @@ impl std::str::FromStr
             "ach" => Ok(Ach),
             "us_domestic_wire" => Ok(UsDomesticWire),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTreasuryOutboundTransferDestinationPaymentMethodOptionsUsBankAccountNetwork"
+                    "CreateTreasuryOutboundTransferDestinationPaymentMethodOptionsUsBankAccountNetwork",
                 );
                 Ok(Unknown(v.to_owned()))
             }

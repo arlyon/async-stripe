@@ -152,10 +152,9 @@ impl std::str::FromStr for UpdateCashBalanceSettingsReconciliationMode {
             "manual" => Ok(Manual),
             "merchant_default" => Ok(MerchantDefault),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "UpdateCashBalanceSettingsReconciliationMode"
+                    "UpdateCashBalanceSettingsReconciliationMode",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -145,10 +145,9 @@ impl std::str::FromStr for InsightsResourcesPaymentEvaluationUserInterventionRai
             "captcha" => Ok(Captcha),
             "custom" => Ok(Custom),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "InsightsResourcesPaymentEvaluationUserInterventionRaisedType"
+                    "InsightsResourcesPaymentEvaluationUserInterventionRaisedType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

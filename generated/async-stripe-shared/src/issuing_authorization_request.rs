@@ -277,11 +277,7 @@ impl std::str::FromStr for IssuingAuthorizationRequestReason {
             "webhook_error" => Ok(WebhookError),
             "webhook_timeout" => Ok(WebhookTimeout),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "IssuingAuthorizationRequestReason"
-                );
+                stripe_types::warn_unknown_enum_value(v, "IssuingAuthorizationRequestReason");
                 Ok(Unknown(v.to_owned()))
             }
         }

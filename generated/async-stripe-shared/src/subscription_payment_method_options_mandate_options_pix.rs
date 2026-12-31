@@ -151,10 +151,9 @@ impl std::str::FromStr for SubscriptionPaymentMethodOptionsMandateOptionsPixAmou
             "always" => Ok(Always),
             "never" => Ok(Never),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SubscriptionPaymentMethodOptionsMandateOptionsPixAmountIncludesIof"
+                    "SubscriptionPaymentMethodOptionsMandateOptionsPixAmountIncludesIof",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -260,10 +259,9 @@ impl std::str::FromStr for SubscriptionPaymentMethodOptionsMandateOptionsPixPaym
             "weekly" => Ok(Weekly),
             "yearly" => Ok(Yearly),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SubscriptionPaymentMethodOptionsMandateOptionsPixPaymentSchedule"
+                    "SubscriptionPaymentMethodOptionsMandateOptionsPixPaymentSchedule",
                 );
                 Ok(Unknown(v.to_owned()))
             }

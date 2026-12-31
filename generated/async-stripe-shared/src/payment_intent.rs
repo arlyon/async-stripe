@@ -601,11 +601,7 @@ impl std::str::FromStr for PaymentIntentCancellationReason {
             "requested_by_customer" => Ok(RequestedByCustomer),
             "void_invoice" => Ok(VoidInvoice),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PaymentIntentCancellationReason"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PaymentIntentCancellationReason");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -705,7 +701,7 @@ impl std::str::FromStr for PaymentIntentStatus {
             "requires_payment_method" => Ok(RequiresPaymentMethod),
             "succeeded" => Ok(Succeeded),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "PaymentIntentStatus");
+                stripe_types::warn_unknown_enum_value(v, "PaymentIntentStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1090,11 +1086,7 @@ impl std::str::FromStr for PaymentIntentAllowedPaymentMethodTypes {
             "wero" => Ok(Wero),
             "zip" => Ok(Zip),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PaymentIntentAllowedPaymentMethodTypes"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PaymentIntentAllowedPaymentMethodTypes");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1179,7 +1171,7 @@ impl std::str::FromStr for PaymentIntentCaptureMethod {
             "automatic_async" => Ok(AutomaticAsync),
             "manual" => Ok(Manual),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "PaymentIntentCaptureMethod");
+                stripe_types::warn_unknown_enum_value(v, "PaymentIntentCaptureMethod");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1261,11 +1253,7 @@ impl std::str::FromStr for PaymentIntentConfirmationMethod {
             "automatic" => Ok(Automatic),
             "manual" => Ok(Manual),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PaymentIntentConfirmationMethod"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PaymentIntentConfirmationMethod");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1506,11 +1494,7 @@ impl std::str::FromStr for PaymentIntentExcludedPaymentMethodTypes {
             "wechat_pay" => Ok(WechatPay),
             "zip" => Ok(Zip),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PaymentIntentExcludedPaymentMethodTypes"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PaymentIntentExcludedPaymentMethodTypes");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1592,11 +1576,7 @@ impl std::str::FromStr for PaymentIntentSetupFutureUsage {
             "off_session" => Ok(OffSession),
             "on_session" => Ok(OnSession),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PaymentIntentSetupFutureUsage"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PaymentIntentSetupFutureUsage");
                 Ok(Unknown(v.to_owned()))
             }
         }

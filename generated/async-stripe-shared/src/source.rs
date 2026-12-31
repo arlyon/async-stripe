@@ -447,7 +447,7 @@ impl std::str::FromStr for SourceAllowRedisplay {
             "limited" => Ok(Limited),
             "unspecified" => Ok(Unspecified),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "SourceAllowRedisplay");
+                stripe_types::warn_unknown_enum_value(v, "SourceAllowRedisplay");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -585,7 +585,7 @@ impl std::str::FromStr for SourceType {
             "three_d_secure" => Ok(ThreeDSecure),
             "wechat" => Ok(Wechat),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "SourceType");
+                stripe_types::warn_unknown_enum_value(v, "SourceType");
                 Ok(Unknown(v.to_owned()))
             }
         }

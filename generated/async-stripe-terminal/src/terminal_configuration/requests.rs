@@ -693,11 +693,7 @@ impl std::str::FromStr for CreateTerminalConfigurationWifiType {
             "enterprise_eap_tls" => Ok(EnterpriseEapTls),
             "personal_psk" => Ok(PersonalPsk),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreateTerminalConfigurationWifiType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreateTerminalConfigurationWifiType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1266,11 +1262,7 @@ impl std::str::FromStr for UpdateTerminalConfigurationWifiType {
             "enterprise_eap_tls" => Ok(EnterpriseEapTls),
             "personal_psk" => Ok(PersonalPsk),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "UpdateTerminalConfigurationWifiType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "UpdateTerminalConfigurationWifiType");
                 Ok(Unknown(v.to_owned()))
             }
         }

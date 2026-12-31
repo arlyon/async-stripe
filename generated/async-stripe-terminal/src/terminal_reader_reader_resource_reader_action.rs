@@ -230,10 +230,9 @@ impl std::str::FromStr for TerminalReaderReaderResourceReaderActionStatus {
             "in_progress" => Ok(InProgress),
             "succeeded" => Ok(Succeeded),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TerminalReaderReaderResourceReaderActionStatus"
+                    "TerminalReaderReaderResourceReaderActionStatus",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -338,10 +337,9 @@ impl std::str::FromStr for TerminalReaderReaderResourceReaderActionType {
             "refund_payment" => Ok(RefundPayment),
             "set_reader_display" => Ok(SetReaderDisplay),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TerminalReaderReaderResourceReaderActionType"
+                    "TerminalReaderReaderResourceReaderActionType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -171,10 +171,9 @@ impl std::str::FromStr for TaxProductResourceLineItemTaxBreakdownSourcing {
             "origin" => Ok(Origin),
             "performance" => Ok(Performance),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TaxProductResourceLineItemTaxBreakdownSourcing"
+                    "TaxProductResourceLineItemTaxBreakdownSourcing",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -301,10 +300,9 @@ impl std::str::FromStr for TaxProductResourceLineItemTaxBreakdownTaxabilityReaso
             "taxable_basis_reduced" => Ok(TaxableBasisReduced),
             "zero_rated" => Ok(ZeroRated),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TaxProductResourceLineItemTaxBreakdownTaxabilityReason"
+                    "TaxProductResourceLineItemTaxBreakdownTaxabilityReason",
                 );
                 Ok(Unknown(v.to_owned()))
             }

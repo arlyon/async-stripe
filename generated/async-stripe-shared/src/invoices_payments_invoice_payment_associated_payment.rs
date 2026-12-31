@@ -155,10 +155,9 @@ impl std::str::FromStr for InvoicesPaymentsInvoicePaymentAssociatedPaymentType {
             "payment_intent" => Ok(PaymentIntent),
             "payment_record" => Ok(PaymentRecord),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "InvoicesPaymentsInvoicePaymentAssociatedPaymentType"
+                    "InvoicesPaymentsInvoicePaymentAssociatedPaymentType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

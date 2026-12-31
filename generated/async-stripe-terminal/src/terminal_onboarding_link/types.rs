@@ -157,11 +157,7 @@ impl std::str::FromStr for TerminalOnboardingLinkLinkType {
         match s {
             "apple_terms_and_conditions" => Ok(AppleTermsAndConditions),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "TerminalOnboardingLinkLinkType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "TerminalOnboardingLinkLinkType");
                 Ok(Unknown(v.to_owned()))
             }
         }

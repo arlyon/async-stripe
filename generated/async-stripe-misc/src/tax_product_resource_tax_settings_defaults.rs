@@ -147,10 +147,9 @@ impl std::str::FromStr for TaxProductResourceTaxSettingsDefaultsProvider {
             "sphere" => Ok(Sphere),
             "stripe" => Ok(Stripe),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TaxProductResourceTaxSettingsDefaultsProvider"
+                    "TaxProductResourceTaxSettingsDefaultsProvider",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -241,10 +240,9 @@ impl std::str::FromStr for TaxProductResourceTaxSettingsDefaultsTaxBehavior {
             "inclusive" => Ok(Inclusive),
             "inferred_by_currency" => Ok(InferredByCurrency),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TaxProductResourceTaxSettingsDefaultsTaxBehavior"
+                    "TaxProductResourceTaxSettingsDefaultsTaxBehavior",
                 );
                 Ok(Unknown(v.to_owned()))
             }

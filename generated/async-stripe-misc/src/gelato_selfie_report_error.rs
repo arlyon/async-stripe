@@ -137,11 +137,7 @@ impl std::str::FromStr for GelatoSelfieReportErrorCode {
             "selfie_manipulated" => Ok(SelfieManipulated),
             "selfie_unverified_other" => Ok(SelfieUnverifiedOther),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "GelatoSelfieReportErrorCode"
-                );
+                stripe_types::warn_unknown_enum_value(v, "GelatoSelfieReportErrorCode");
                 Ok(Unknown(v.to_owned()))
             }
         }

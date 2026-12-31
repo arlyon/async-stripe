@@ -137,11 +137,7 @@ impl std::str::FromStr for TerminalReaderReaderResourceChoiceStyle {
             "primary" => Ok(Primary),
             "secondary" => Ok(Secondary),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "TerminalReaderReaderResourceChoiceStyle"
-                );
+                stripe_types::warn_unknown_enum_value(v, "TerminalReaderReaderResourceChoiceStyle");
                 Ok(Unknown(v.to_owned()))
             }
         }

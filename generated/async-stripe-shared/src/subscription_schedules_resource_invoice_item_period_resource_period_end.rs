@@ -138,10 +138,9 @@ impl std::str::FromStr for SubscriptionSchedulesResourceInvoiceItemPeriodResourc
             "phase_end" => Ok(PhaseEnd),
             "timestamp" => Ok(Timestamp),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SubscriptionSchedulesResourceInvoiceItemPeriodResourcePeriodEndType"
+                    "SubscriptionSchedulesResourceInvoiceItemPeriodResourcePeriodEndType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

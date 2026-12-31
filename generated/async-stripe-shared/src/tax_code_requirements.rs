@@ -128,11 +128,7 @@ impl std::str::FromStr for TaxCodeRequirementsPerformanceLocation {
             "optional" => Ok(Optional),
             "required" => Ok(Required),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "TaxCodeRequirementsPerformanceLocation"
-                );
+                stripe_types::warn_unknown_enum_value(v, "TaxCodeRequirementsPerformanceLocation");
                 Ok(Unknown(v.to_owned()))
             }
         }

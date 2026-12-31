@@ -83,11 +83,7 @@ const _: () = {
                 "source" => Self::Source(FromValueOpt::from_value(Value::Object(o))?),
 
                 _ => {
-                    tracing::warn!(
-                        "Unknown object type '{}' for enum '{}'",
-                        key,
-                        "AccountExternalAccountCreated"
-                    );
+                    stripe_types::warn_unknown_object_type(key, "AccountExternalAccountCreated");
                     return None;
                 }
             })
@@ -193,11 +189,7 @@ const _: () = {
                 "source" => Self::Source(FromValueOpt::from_value(Value::Object(o))?),
 
                 _ => {
-                    tracing::warn!(
-                        "Unknown object type '{}' for enum '{}'",
-                        key,
-                        "AccountExternalAccountDeleted"
-                    );
+                    stripe_types::warn_unknown_object_type(key, "AccountExternalAccountDeleted");
                     return None;
                 }
             })
@@ -303,11 +295,7 @@ const _: () = {
                 "source" => Self::Source(FromValueOpt::from_value(Value::Object(o))?),
 
                 _ => {
-                    tracing::warn!(
-                        "Unknown object type '{}' for enum '{}'",
-                        key,
-                        "AccountExternalAccountUpdated"
-                    );
+                    stripe_types::warn_unknown_object_type(key, "AccountExternalAccountUpdated");
                     return None;
                 }
             })
@@ -413,11 +401,7 @@ const _: () = {
                 "source" => Self::Source(FromValueOpt::from_value(Value::Object(o))?),
 
                 _ => {
-                    tracing::warn!(
-                        "Unknown object type '{}' for enum '{}'",
-                        key,
-                        "CustomerSourceCreated"
-                    );
+                    stripe_types::warn_unknown_object_type(key, "CustomerSourceCreated");
                     return None;
                 }
             })
@@ -523,11 +507,7 @@ const _: () = {
                 "source" => Self::Source(FromValueOpt::from_value(Value::Object(o))?),
 
                 _ => {
-                    tracing::warn!(
-                        "Unknown object type '{}' for enum '{}'",
-                        key,
-                        "CustomerSourceDeleted"
-                    );
+                    stripe_types::warn_unknown_object_type(key, "CustomerSourceDeleted");
                     return None;
                 }
             })
@@ -630,11 +610,7 @@ const _: () = {
                 "source" => Self::Source(FromValueOpt::from_value(Value::Object(o))?),
 
                 _ => {
-                    tracing::warn!(
-                        "Unknown object type '{}' for enum '{}'",
-                        key,
-                        "CustomerSourceExpiring"
-                    );
+                    stripe_types::warn_unknown_object_type(key, "CustomerSourceExpiring");
                     return None;
                 }
             })
@@ -740,11 +716,7 @@ const _: () = {
                 "source" => Self::Source(FromValueOpt::from_value(Value::Object(o))?),
 
                 _ => {
-                    tracing::warn!(
-                        "Unknown object type '{}' for enum '{}'",
-                        key,
-                        "CustomerSourceUpdated"
-                    );
+                    stripe_types::warn_unknown_object_type(key, "CustomerSourceUpdated");
                     return None;
                 }
             })

@@ -309,7 +309,7 @@ impl std::str::FromStr for IssuingDisputeLossReason {
             }
             "transaction_unattended" => Ok(TransactionUnattended),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "IssuingDisputeLossReason");
+                stripe_types::warn_unknown_enum_value(v, "IssuingDisputeLossReason");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -412,7 +412,7 @@ impl std::str::FromStr for IssuingDisputeStatus {
             "unsubmitted" => Ok(Unsubmitted),
             "won" => Ok(Won),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "IssuingDisputeStatus");
+                stripe_types::warn_unknown_enum_value(v, "IssuingDisputeStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

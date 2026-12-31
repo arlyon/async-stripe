@@ -264,7 +264,7 @@ impl std::str::FromStr for ReviewClosedReason {
             "refunded" => Ok(Refunded),
             "refunded_as_fraud" => Ok(RefundedAsFraud),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ReviewClosedReason");
+                stripe_types::warn_unknown_enum_value(v, "ReviewClosedReason");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -348,7 +348,7 @@ impl std::str::FromStr for ReviewOpenedReason {
             "manual" => Ok(Manual),
             "rule" => Ok(Rule),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ReviewOpenedReason");
+                stripe_types::warn_unknown_enum_value(v, "ReviewOpenedReason");
                 Ok(Unknown(v.to_owned()))
             }
         }

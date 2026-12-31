@@ -155,10 +155,9 @@ impl std::str::FromStr for BankConnectionsResourceTransactionRefreshStatus {
             "pending" => Ok(Pending),
             "succeeded" => Ok(Succeeded),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "BankConnectionsResourceTransactionRefreshStatus"
+                    "BankConnectionsResourceTransactionRefreshStatus",
                 );
                 Ok(Unknown(v.to_owned()))
             }

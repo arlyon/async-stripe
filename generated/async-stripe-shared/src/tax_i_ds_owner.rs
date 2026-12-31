@@ -161,7 +161,7 @@ impl std::str::FromStr for TaxIDsOwnerType {
             "customer" => Ok(Customer),
             "self" => Ok(Self_),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "TaxIDsOwnerType");
+                stripe_types::warn_unknown_enum_value(v, "TaxIDsOwnerType");
                 Ok(Unknown(v.to_owned()))
             }
         }

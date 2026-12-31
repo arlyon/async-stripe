@@ -639,7 +639,7 @@ impl std::str::FromStr for AccountCapabilitiesStatus {
             "inactive" => Ok(Inactive),
             "pending" => Ok(Pending),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "AccountCapabilitiesStatus");
+                stripe_types::warn_unknown_enum_value(v, "AccountCapabilitiesStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

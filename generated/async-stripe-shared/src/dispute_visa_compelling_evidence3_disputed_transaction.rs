@@ -188,10 +188,9 @@ impl std::str::FromStr for DisputeVisaCompellingEvidence3DisputedTransactionMerc
             "merchandise" => Ok(Merchandise),
             "services" => Ok(Services),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "DisputeVisaCompellingEvidence3DisputedTransactionMerchandiseOrServices"
+                    "DisputeVisaCompellingEvidence3DisputedTransactionMerchandiseOrServices",
                 );
                 Ok(Unknown(v.to_owned()))
             }

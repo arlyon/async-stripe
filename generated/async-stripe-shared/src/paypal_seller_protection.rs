@@ -132,11 +132,7 @@ impl std::str::FromStr for PaypalSellerProtectionDisputeCategories {
             "fraudulent" => Ok(Fraudulent),
             "product_not_received" => Ok(ProductNotReceived),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PaypalSellerProtectionDisputeCategories"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PaypalSellerProtectionDisputeCategories");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -223,11 +219,7 @@ impl std::str::FromStr for PaypalSellerProtectionStatus {
             "not_eligible" => Ok(NotEligible),
             "partially_eligible" => Ok(PartiallyEligible),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PaypalSellerProtectionStatus"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PaypalSellerProtectionStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

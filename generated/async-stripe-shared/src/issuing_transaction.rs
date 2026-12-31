@@ -320,7 +320,7 @@ impl std::str::FromStr for IssuingTransactionWallet {
             "google_pay" => Ok(GooglePay),
             "samsung_pay" => Ok(SamsungPay),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "IssuingTransactionWallet");
+                stripe_types::warn_unknown_enum_value(v, "IssuingTransactionWallet");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -414,7 +414,7 @@ impl std::str::FromStr for IssuingTransactionType {
             "capture" => Ok(Capture),
             "refund" => Ok(Refund),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "IssuingTransactionType");
+                stripe_types::warn_unknown_enum_value(v, "IssuingTransactionType");
                 Ok(Unknown(v.to_owned()))
             }
         }

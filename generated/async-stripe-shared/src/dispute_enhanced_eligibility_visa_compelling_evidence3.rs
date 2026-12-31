@@ -145,10 +145,9 @@ impl std::str::FromStr for DisputeEnhancedEligibilityVisaCompellingEvidence3Requ
             }
             "missing_prior_undisputed_transactions" => Ok(MissingPriorUndisputedTransactions),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "DisputeEnhancedEligibilityVisaCompellingEvidence3RequiredActions"
+                    "DisputeEnhancedEligibilityVisaCompellingEvidence3RequiredActions",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -246,10 +245,9 @@ impl std::str::FromStr for DisputeEnhancedEligibilityVisaCompellingEvidence3Stat
             "qualified" => Ok(Qualified),
             "requires_action" => Ok(RequiresAction),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "DisputeEnhancedEligibilityVisaCompellingEvidence3Status"
+                    "DisputeEnhancedEligibilityVisaCompellingEvidence3Status",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -211,7 +211,7 @@ impl std::str::FromStr for TaxRegistrationStatus {
             "expired" => Ok(Expired),
             "scheduled" => Ok(Scheduled),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "TaxRegistrationStatus");
+                stripe_types::warn_unknown_enum_value(v, "TaxRegistrationStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

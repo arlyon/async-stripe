@@ -180,11 +180,7 @@ impl std::str::FromStr for BalanceSettingsResourcePayoutsStatus {
             "disabled" => Ok(Disabled),
             "enabled" => Ok(Enabled),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "BalanceSettingsResourcePayoutsStatus"
-                );
+                stripe_types::warn_unknown_enum_value(v, "BalanceSettingsResourcePayoutsStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

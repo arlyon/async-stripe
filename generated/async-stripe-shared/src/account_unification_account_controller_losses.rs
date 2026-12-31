@@ -126,10 +126,9 @@ impl std::str::FromStr for AccountUnificationAccountControllerLossesPayments {
             "application" => Ok(Application),
             "stripe" => Ok(Stripe),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "AccountUnificationAccountControllerLossesPayments"
+                    "AccountUnificationAccountControllerLossesPayments",
                 );
                 Ok(Unknown(v.to_owned()))
             }

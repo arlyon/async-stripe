@@ -155,11 +155,7 @@ impl std::str::FromStr for IssuingDisputeOtherEvidenceProductType {
             "merchandise" => Ok(Merchandise),
             "service" => Ok(Service),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "IssuingDisputeOtherEvidenceProductType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "IssuingDisputeOtherEvidenceProductType");
                 Ok(Unknown(v.to_owned()))
             }
         }

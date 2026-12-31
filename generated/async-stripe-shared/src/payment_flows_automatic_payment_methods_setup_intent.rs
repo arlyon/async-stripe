@@ -138,10 +138,9 @@ impl std::str::FromStr for PaymentFlowsAutomaticPaymentMethodsSetupIntentAllowRe
             "always" => Ok(Always),
             "never" => Ok(Never),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentFlowsAutomaticPaymentMethodsSetupIntentAllowRedirects"
+                    "PaymentFlowsAutomaticPaymentMethodsSetupIntentAllowRedirects",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -126,10 +126,9 @@ impl std::str::FromStr for DisputeEnhancedEligibilityVisaComplianceStatus {
             "fee_acknowledged" => Ok(FeeAcknowledged),
             "requires_fee_acknowledgement" => Ok(RequiresFeeAcknowledgement),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "DisputeEnhancedEligibilityVisaComplianceStatus"
+                    "DisputeEnhancedEligibilityVisaComplianceStatus",
                 );
                 Ok(Unknown(v.to_owned()))
             }

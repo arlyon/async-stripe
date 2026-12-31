@@ -170,11 +170,7 @@ impl std::str::FromStr for IssuingAuthorizationFuelDataType {
             "unleaded_regular" => Ok(UnleadedRegular),
             "unleaded_super" => Ok(UnleadedSuper),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "IssuingAuthorizationFuelDataType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "IssuingAuthorizationFuelDataType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -276,11 +272,7 @@ impl std::str::FromStr for IssuingAuthorizationFuelDataUnit {
             "pound" => Ok(Pound),
             "us_gallon" => Ok(UsGallon),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "IssuingAuthorizationFuelDataUnit"
-                );
+                stripe_types::warn_unknown_enum_value(v, "IssuingAuthorizationFuelDataUnit");
                 Ok(Unknown(v.to_owned()))
             }
         }

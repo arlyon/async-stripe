@@ -190,7 +190,7 @@ impl std::str::FromStr for PortalFlowsFlowType {
             "subscription_update" => Ok(SubscriptionUpdate),
             "subscription_update_confirm" => Ok(SubscriptionUpdateConfirm),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "PortalFlowsFlowType");
+                stripe_types::warn_unknown_enum_value(v, "PortalFlowsFlowType");
                 Ok(Unknown(v.to_owned()))
             }
         }

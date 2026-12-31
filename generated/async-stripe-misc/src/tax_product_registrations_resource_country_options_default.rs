@@ -126,10 +126,9 @@ impl std::str::FromStr for TaxProductRegistrationsResourceCountryOptionsDefaultT
         match s {
             "standard" => Ok(Standard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TaxProductRegistrationsResourceCountryOptionsDefaultType"
+                    "TaxProductRegistrationsResourceCountryOptionsDefaultType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -166,10 +166,9 @@ impl std::str::FromStr for PaymentPagesCheckoutSessionAutomaticTaxAddressCollect
             "full" => Ok(Full),
             "minimal" => Ok(Minimal),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentPagesCheckoutSessionAutomaticTaxAddressCollectionPrecision"
+                    "PaymentPagesCheckoutSessionAutomaticTaxAddressCollectionPrecision",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -269,10 +268,9 @@ impl std::str::FromStr for PaymentPagesCheckoutSessionAutomaticTaxStatus {
             "failed" => Ok(Failed),
             "requires_location_inputs" => Ok(RequiresLocationInputs),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentPagesCheckoutSessionAutomaticTaxStatus"
+                    "PaymentPagesCheckoutSessionAutomaticTaxStatus",
                 );
                 Ok(Unknown(v.to_owned()))
             }

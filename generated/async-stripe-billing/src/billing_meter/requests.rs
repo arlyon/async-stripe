@@ -271,11 +271,7 @@ impl std::str::FromStr for CreateBillingMeterCustomerMappingType {
         match s {
             "by_id" => Ok(ById),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreateBillingMeterCustomerMappingType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreateBillingMeterCustomerMappingType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -365,10 +361,9 @@ impl std::str::FromStr for CreateBillingMeterDefaultAggregationFormula {
             "last" => Ok(Last),
             "sum" => Ok(Sum),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateBillingMeterDefaultAggregationFormula"
+                    "CreateBillingMeterDefaultAggregationFormula",
                 );
                 Ok(Unknown(v.to_owned()))
             }

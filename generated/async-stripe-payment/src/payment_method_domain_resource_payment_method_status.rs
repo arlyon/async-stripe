@@ -134,10 +134,9 @@ impl std::str::FromStr for PaymentMethodDomainResourcePaymentMethodStatusStatus 
             "active" => Ok(Active),
             "inactive" => Ok(Inactive),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentMethodDomainResourcePaymentMethodStatusStatus"
+                    "PaymentMethodDomainResourcePaymentMethodStatusStatus",
                 );
                 Ok(Unknown(v.to_owned()))
             }

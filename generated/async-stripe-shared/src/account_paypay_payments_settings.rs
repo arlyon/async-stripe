@@ -141,11 +141,7 @@ impl std::str::FromStr for AccountPaypayPaymentsSettingsGoodsType {
             "digital_content" => Ok(DigitalContent),
             "other" => Ok(Other),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "AccountPaypayPaymentsSettingsGoodsType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "AccountPaypayPaymentsSettingsGoodsType");
                 Ok(Unknown(v.to_owned()))
             }
         }

@@ -174,10 +174,9 @@ impl std::str::FromStr for CreateFinancialConnectionsSessionAccountHolderType {
             "account" => Ok(Account),
             "customer" => Ok(Customer),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateFinancialConnectionsSessionAccountHolderType"
+                    "CreateFinancialConnectionsSessionAccountHolderType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -291,10 +290,9 @@ impl std::str::FromStr for CreateFinancialConnectionsSessionFiltersAccountSubcat
             "mortgage" => Ok(Mortgage),
             "savings" => Ok(Savings),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateFinancialConnectionsSessionFiltersAccountSubcategories"
+                    "CreateFinancialConnectionsSessionFiltersAccountSubcategories",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -367,10 +365,9 @@ impl std::str::FromStr for CreateFinancialConnectionsSessionFiltersRequirePaymen
             "at_least_one" => Ok(AtLeastOne),
             "none" => Ok(None),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateFinancialConnectionsSessionFiltersRequirePaymentMethodSupport"
+                    "CreateFinancialConnectionsSessionFiltersRequirePaymentMethodSupport",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -489,10 +486,9 @@ impl std::str::FromStr for CreateFinancialConnectionsSessionManualEntryMode {
             "automatic" => Ok(Automatic),
             "disabled" => Ok(Disabled),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateFinancialConnectionsSessionManualEntryMode"
+                    "CreateFinancialConnectionsSessionManualEntryMode",
                 );
                 Ok(Unknown(v.to_owned()))
             }

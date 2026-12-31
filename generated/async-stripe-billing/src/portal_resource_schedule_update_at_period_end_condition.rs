@@ -127,10 +127,9 @@ impl std::str::FromStr for PortalResourceScheduleUpdateAtPeriodEndConditionType 
             "decreasing_item_amount" => Ok(DecreasingItemAmount),
             "shortening_interval" => Ok(ShorteningInterval),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PortalResourceScheduleUpdateAtPeriodEndConditionType"
+                    "PortalResourceScheduleUpdateAtPeriodEndConditionType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

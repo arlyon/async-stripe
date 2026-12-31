@@ -199,10 +199,9 @@ impl std::str::FromStr for TerminalReaderReaderResourceRefundPaymentActionReason
             "fraudulent" => Ok(Fraudulent),
             "requested_by_customer" => Ok(RequestedByCustomer),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TerminalReaderReaderResourceRefundPaymentActionReason"
+                    "TerminalReaderReaderResourceRefundPaymentActionReason",
                 );
                 Ok(Unknown(v.to_owned()))
             }

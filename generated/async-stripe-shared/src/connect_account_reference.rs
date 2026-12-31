@@ -133,11 +133,7 @@ impl std::str::FromStr for ConnectAccountReferenceType {
             "account" => Ok(Account),
             "self" => Ok(Self_),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "ConnectAccountReferenceType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "ConnectAccountReferenceType");
                 Ok(Unknown(v.to_owned()))
             }
         }

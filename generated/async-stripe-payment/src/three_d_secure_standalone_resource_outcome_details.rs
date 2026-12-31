@@ -238,10 +238,9 @@ impl std::str::FromStr for ThreeDSecureStandaloneResourceOutcomeDetailsAresTrans
             "U" => Ok(U),
             "Y" => Ok(Y),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ThreeDSecureStandaloneResourceOutcomeDetailsAresTransStatus"
+                    "ThreeDSecureStandaloneResourceOutcomeDetailsAresTransStatus",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -337,10 +336,9 @@ impl std::str::FromStr for ThreeDSecureStandaloneResourceOutcomeDetailsProtocolV
             "2.2.0" => Ok(V2_2_0),
             "2.3.1" => Ok(V2_3_1),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ThreeDSecureStandaloneResourceOutcomeDetailsProtocolVersion"
+                    "ThreeDSecureStandaloneResourceOutcomeDetailsProtocolVersion",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -446,10 +444,9 @@ impl std::str::FromStr for ThreeDSecureStandaloneResourceOutcomeDetailsRequestor
             "05" => Ok(V05),
             "06" => Ok(V06),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ThreeDSecureStandaloneResourceOutcomeDetailsRequestorChallengeIndicator"
+                    "ThreeDSecureStandaloneResourceOutcomeDetailsRequestorChallengeIndicator",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -569,10 +566,9 @@ impl std::str::FromStr for ThreeDSecureStandaloneResourceOutcomeDetailsRreqTrans
             "U" => Ok(U),
             "Y" => Ok(Y),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ThreeDSecureStandaloneResourceOutcomeDetailsRreqTransStatus"
+                    "ThreeDSecureStandaloneResourceOutcomeDetailsRreqTransStatus",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -592,10 +592,9 @@ impl std::str::FromStr for CreateProductDefaultPriceDataCurrencyOptionsTaxBehavi
             "inclusive" => Ok(Inclusive),
             "unspecified" => Ok(Unspecified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateProductDefaultPriceDataCurrencyOptionsTaxBehavior"
+                    "CreateProductDefaultPriceDataCurrencyOptionsTaxBehavior",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -757,10 +756,9 @@ impl std::str::FromStr for CreateProductDefaultPriceDataRecurringInterval {
             "week" => Ok(Week),
             "year" => Ok(Year),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateProductDefaultPriceDataRecurringInterval"
+                    "CreateProductDefaultPriceDataRecurringInterval",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -836,10 +834,9 @@ impl std::str::FromStr for CreateProductDefaultPriceDataTaxBehavior {
             "inclusive" => Ok(Inclusive),
             "unspecified" => Ok(Unspecified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateProductDefaultPriceDataTaxBehavior"
+                    "CreateProductDefaultPriceDataTaxBehavior",
                 );
                 Ok(Unknown(v.to_owned()))
             }

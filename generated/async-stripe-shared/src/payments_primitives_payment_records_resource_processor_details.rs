@@ -134,10 +134,9 @@ impl std::str::FromStr for PaymentsPrimitivesPaymentRecordsResourceProcessorDeta
         match s {
             "custom" => Ok(Custom),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentsPrimitivesPaymentRecordsResourceProcessorDetailsType"
+                    "PaymentsPrimitivesPaymentRecordsResourceProcessorDetailsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

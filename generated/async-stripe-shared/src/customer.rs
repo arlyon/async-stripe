@@ -414,7 +414,7 @@ impl std::str::FromStr for CustomerTaxExempt {
             "none" => Ok(None),
             "reverse" => Ok(Reverse),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CustomerTaxExempt");
+                stripe_types::warn_unknown_enum_value(v, "CustomerTaxExempt");
                 Ok(Unknown(v.to_owned()))
             }
         }

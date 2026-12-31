@@ -175,11 +175,7 @@ impl std::str::FromStr for MandateBacsDebitNetworkStatus {
             "refused" => Ok(Refused),
             "revoked" => Ok(Revoked),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "MandateBacsDebitNetworkStatus"
-                );
+                stripe_types::warn_unknown_enum_value(v, "MandateBacsDebitNetworkStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -272,11 +268,7 @@ impl std::str::FromStr for MandateBacsDebitRevocationReason {
             "could_not_process" => Ok(CouldNotProcess),
             "debit_not_authorized" => Ok(DebitNotAuthorized),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "MandateBacsDebitRevocationReason"
-                );
+                stripe_types::warn_unknown_enum_value(v, "MandateBacsDebitRevocationReason");
                 Ok(Unknown(v.to_owned()))
             }
         }

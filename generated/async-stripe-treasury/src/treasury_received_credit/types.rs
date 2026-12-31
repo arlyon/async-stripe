@@ -278,11 +278,7 @@ impl std::str::FromStr for TreasuryReceivedCreditFailureCode {
             "international_transaction" => Ok(InternationalTransaction),
             "other" => Ok(Other),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "TreasuryReceivedCreditFailureCode"
-                );
+                stripe_types::warn_unknown_enum_value(v, "TreasuryReceivedCreditFailureCode");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -375,11 +371,7 @@ impl std::str::FromStr for TreasuryReceivedCreditNetwork {
             "stripe" => Ok(Stripe),
             "us_domestic_wire" => Ok(UsDomesticWire),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "TreasuryReceivedCreditNetwork"
-                );
+                stripe_types::warn_unknown_enum_value(v, "TreasuryReceivedCreditNetwork");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -473,11 +465,7 @@ impl std::str::FromStr for TreasuryReceivedCreditStatus {
             "failed" => Ok(Failed),
             "succeeded" => Ok(Succeeded),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "TreasuryReceivedCreditStatus"
-                );
+                stripe_types::warn_unknown_enum_value(v, "TreasuryReceivedCreditStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

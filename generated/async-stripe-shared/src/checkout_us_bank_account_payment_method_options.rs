@@ -174,10 +174,9 @@ impl std::str::FromStr for CheckoutUsBankAccountPaymentMethodOptionsSetupFutureU
             "off_session" => Ok(OffSession),
             "on_session" => Ok(OnSession),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CheckoutUsBankAccountPaymentMethodOptionsSetupFutureUsage"
+                    "CheckoutUsBankAccountPaymentMethodOptionsSetupFutureUsage",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -270,10 +269,9 @@ impl std::str::FromStr for CheckoutUsBankAccountPaymentMethodOptionsVerification
             "automatic" => Ok(Automatic),
             "instant" => Ok(Instant),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CheckoutUsBankAccountPaymentMethodOptionsVerificationMethod"
+                    "CheckoutUsBankAccountPaymentMethodOptionsVerificationMethod",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -265,7 +265,7 @@ impl std::str::FromStr for TaxTransactionType {
             "reversal" => Ok(Reversal),
             "transaction" => Ok(Transaction),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "TaxTransactionType");
+                stripe_types::warn_unknown_enum_value(v, "TaxTransactionType");
                 Ok(Unknown(v.to_owned()))
             }
         }

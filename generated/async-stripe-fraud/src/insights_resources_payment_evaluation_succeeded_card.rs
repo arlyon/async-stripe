@@ -149,10 +149,9 @@ impl std::str::FromStr for InsightsResourcesPaymentEvaluationSucceededCardAddres
             "unavailable" => Ok(Unavailable),
             "unchecked" => Ok(Unchecked),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "InsightsResourcesPaymentEvaluationSucceededCardAddressLine1Check"
+                    "InsightsResourcesPaymentEvaluationSucceededCardAddressLine1Check",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -253,10 +252,9 @@ impl std::str::FromStr for InsightsResourcesPaymentEvaluationSucceededCardAddres
             "unavailable" => Ok(Unavailable),
             "unchecked" => Ok(Unchecked),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "InsightsResourcesPaymentEvaluationSucceededCardAddressPostalCodeCheck"
+                    "InsightsResourcesPaymentEvaluationSucceededCardAddressPostalCodeCheck",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -361,10 +359,9 @@ impl std::str::FromStr for InsightsResourcesPaymentEvaluationSucceededCardCvcChe
             "unavailable" => Ok(Unavailable),
             "unchecked" => Ok(Unchecked),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "InsightsResourcesPaymentEvaluationSucceededCardCvcCheck"
+                    "InsightsResourcesPaymentEvaluationSucceededCardCvcCheck",
                 );
                 Ok(Unknown(v.to_owned()))
             }

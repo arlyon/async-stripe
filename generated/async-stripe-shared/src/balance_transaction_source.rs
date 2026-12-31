@@ -170,11 +170,7 @@ const _: () = {
                 }
 
                 _ => {
-                    tracing::warn!(
-                        "Unknown object type '{}' for enum '{}'",
-                        key,
-                        "BalanceTransactionSource"
-                    );
+                    stripe_types::warn_unknown_object_type(key, "BalanceTransactionSource");
                     return None;
                 }
             })

@@ -81,11 +81,7 @@ const _: () = {
                 "card" => Self::Card(FromValueOpt::from_value(Value::Object(o))?),
 
                 _ => {
-                    tracing::warn!(
-                        "Unknown object type '{}' for enum '{}'",
-                        key,
-                        "ExternalAccount"
-                    );
+                    stripe_types::warn_unknown_object_type(key, "ExternalAccount");
                     return None;
                 }
             })

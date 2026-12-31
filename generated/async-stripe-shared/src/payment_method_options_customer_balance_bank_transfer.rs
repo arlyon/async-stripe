@@ -166,10 +166,9 @@ impl std::str::FromStr for PaymentMethodOptionsCustomerBalanceBankTransferReques
             "swift" => Ok(Swift),
             "zengin" => Ok(Zengin),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentMethodOptionsCustomerBalanceBankTransferRequestedAddressTypes"
+                    "PaymentMethodOptionsCustomerBalanceBankTransferRequestedAddressTypes",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -277,10 +276,9 @@ impl std::str::FromStr for PaymentMethodOptionsCustomerBalanceBankTransferType {
             "mx_bank_transfer" => Ok(MxBankTransfer),
             "us_bank_transfer" => Ok(UsBankTransfer),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentMethodOptionsCustomerBalanceBankTransferType"
+                    "PaymentMethodOptionsCustomerBalanceBankTransferType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

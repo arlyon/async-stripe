@@ -134,10 +134,9 @@ impl std::str::FromStr for InvoicePaymentMethodOptionsPixAmountIncludesIof {
             "always" => Ok(Always),
             "never" => Ok(Never),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "InvoicePaymentMethodOptionsPixAmountIncludesIof"
+                    "InvoicePaymentMethodOptionsPixAmountIncludesIof",
                 );
                 Ok(Unknown(v.to_owned()))
             }

@@ -154,10 +154,9 @@ impl std::str::FromStr for CheckoutFinancialConnectionsPaymentMethodOptionsPermi
             "payment_method" => Ok(PaymentMethod),
             "transactions" => Ok(Transactions),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CheckoutFinancialConnectionsPaymentMethodOptionsPermissions"
+                    "CheckoutFinancialConnectionsPaymentMethodOptionsPermissions",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -253,10 +252,9 @@ impl std::str::FromStr for CheckoutFinancialConnectionsPaymentMethodOptionsPrefe
             "ownership" => Ok(Ownership),
             "transactions" => Ok(Transactions),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CheckoutFinancialConnectionsPaymentMethodOptionsPrefetch"
+                    "CheckoutFinancialConnectionsPaymentMethodOptionsPrefetch",
                 );
                 Ok(Unknown(v.to_owned()))
             }

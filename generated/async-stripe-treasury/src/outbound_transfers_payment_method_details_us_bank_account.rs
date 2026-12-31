@@ -185,10 +185,9 @@ impl std::str::FromStr for OutboundTransfersPaymentMethodDetailsUsBankAccountAcc
             "company" => Ok(Company),
             "individual" => Ok(Individual),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "OutboundTransfersPaymentMethodDetailsUsBankAccountAccountHolderType"
+                    "OutboundTransfersPaymentMethodDetailsUsBankAccountAccountHolderType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -287,10 +286,9 @@ impl std::str::FromStr for OutboundTransfersPaymentMethodDetailsUsBankAccountAcc
             "checking" => Ok(Checking),
             "savings" => Ok(Savings),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "OutboundTransfersPaymentMethodDetailsUsBankAccountAccountType"
+                    "OutboundTransfersPaymentMethodDetailsUsBankAccountAccountType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -386,10 +384,9 @@ impl std::str::FromStr for OutboundTransfersPaymentMethodDetailsUsBankAccountNet
             "ach" => Ok(Ach),
             "us_domestic_wire" => Ok(UsDomesticWire),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "OutboundTransfersPaymentMethodDetailsUsBankAccountNetwork"
+                    "OutboundTransfersPaymentMethodDetailsUsBankAccountNetwork",
                 );
                 Ok(Unknown(v.to_owned()))
             }

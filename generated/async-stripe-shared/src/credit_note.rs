@@ -417,7 +417,7 @@ impl std::str::FromStr for CreditNoteStatus {
             "issued" => Ok(Issued),
             "void" => Ok(Void),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreditNoteStatus");
+                stripe_types::warn_unknown_enum_value(v, "CreditNoteStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -506,7 +506,7 @@ impl std::str::FromStr for CreditNoteType {
             "post_payment" => Ok(PostPayment),
             "pre_payment" => Ok(PrePayment),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreditNoteType");
+                stripe_types::warn_unknown_enum_value(v, "CreditNoteType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -606,7 +606,7 @@ impl std::str::FromStr for CreditNoteReason {
             "order_change" => Ok(OrderChange),
             "product_unsatisfactory" => Ok(ProductUnsatisfactory),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreditNoteReason");
+                stripe_types::warn_unknown_enum_value(v, "CreditNoteReason");
                 Ok(Unknown(v.to_owned()))
             }
         }

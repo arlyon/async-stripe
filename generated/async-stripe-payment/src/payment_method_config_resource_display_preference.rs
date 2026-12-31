@@ -142,10 +142,9 @@ impl std::str::FromStr for PaymentMethodConfigResourceDisplayPreferencePreferenc
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentMethodConfigResourceDisplayPreferencePreference"
+                    "PaymentMethodConfigResourceDisplayPreferencePreference",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -236,10 +235,9 @@ impl std::str::FromStr for PaymentMethodConfigResourceDisplayPreferenceValue {
             "off" => Ok(Off),
             "on" => Ok(On),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentMethodConfigResourceDisplayPreferenceValue"
+                    "PaymentMethodConfigResourceDisplayPreferenceValue",
                 );
                 Ok(Unknown(v.to_owned()))
             }

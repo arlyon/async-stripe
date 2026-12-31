@@ -284,7 +284,7 @@ impl std::str::FromStr for CreateRefundOrigin {
         match s {
             "customer_balance" => Ok(CustomerBalance),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreateRefundOrigin");
+                stripe_types::warn_unknown_enum_value(v, "CreateRefundOrigin");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -357,7 +357,7 @@ impl std::str::FromStr for CreateRefundReason {
             "fraudulent" => Ok(Fraudulent),
             "requested_by_customer" => Ok(RequestedByCustomer),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreateRefundReason");
+                stripe_types::warn_unknown_enum_value(v, "CreateRefundReason");
                 Ok(Unknown(v.to_owned()))
             }
         }

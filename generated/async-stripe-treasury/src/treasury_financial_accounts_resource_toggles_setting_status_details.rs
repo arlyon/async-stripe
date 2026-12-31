@@ -164,10 +164,9 @@ impl std::str::FromStr for TreasuryFinancialAccountsResourceTogglesSettingStatus
             "restricted_by_platform" => Ok(RestrictedByPlatform),
             "restricted_other" => Ok(RestrictedOther),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TreasuryFinancialAccountsResourceTogglesSettingStatusDetailsCode"
+                    "TreasuryFinancialAccountsResourceTogglesSettingStatusDetailsCode",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -265,10 +264,9 @@ impl std::str::FromStr for TreasuryFinancialAccountsResourceTogglesSettingStatus
             "provide_information" => Ok(ProvideInformation),
             "remove_restriction" => Ok(RemoveRestriction),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TreasuryFinancialAccountsResourceTogglesSettingStatusDetailsResolution"
+                    "TreasuryFinancialAccountsResourceTogglesSettingStatusDetailsResolution",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -367,10 +365,9 @@ impl std::str::FromStr for TreasuryFinancialAccountsResourceTogglesSettingStatus
             "inbound_flows" => Ok(InboundFlows),
             "outbound_flows" => Ok(OutboundFlows),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TreasuryFinancialAccountsResourceTogglesSettingStatusDetailsRestriction"
+                    "TreasuryFinancialAccountsResourceTogglesSettingStatusDetailsRestriction",
                 );
                 Ok(Unknown(v.to_owned()))
             }

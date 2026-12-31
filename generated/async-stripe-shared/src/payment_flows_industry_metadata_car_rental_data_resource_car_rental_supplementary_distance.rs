@@ -154,10 +154,9 @@ impl std::str::FromStr
             "kilometers" => Ok(Kilometers),
             "miles" => Ok(Miles),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryDistanceUnit"
+                    "PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryDistanceUnit",
                 );
                 Ok(Unknown(v.to_owned()))
             }

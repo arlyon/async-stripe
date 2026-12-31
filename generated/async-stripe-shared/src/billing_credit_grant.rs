@@ -276,7 +276,7 @@ impl std::str::FromStr for BillingCreditGrantCategory {
             "paid" => Ok(Paid),
             "promotional" => Ok(Promotional),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "BillingCreditGrantCategory");
+                stripe_types::warn_unknown_enum_value(v, "BillingCreditGrantCategory");
                 Ok(Unknown(v.to_owned()))
             }
         }

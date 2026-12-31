@@ -132,7 +132,7 @@ impl std::str::FromStr for TransformQuantityRound {
             "down" => Ok(Down),
             "up" => Ok(Up),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "TransformQuantityRound");
+                stripe_types::warn_unknown_enum_value(v, "TransformQuantityRound");
                 Ok(Unknown(v.to_owned()))
             }
         }

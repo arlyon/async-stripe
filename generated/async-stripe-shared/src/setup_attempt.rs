@@ -271,7 +271,7 @@ impl std::str::FromStr for SetupAttemptFlowDirections {
             "inbound" => Ok(Inbound),
             "outbound" => Ok(Outbound),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "SetupAttemptFlowDirections");
+                stripe_types::warn_unknown_enum_value(v, "SetupAttemptFlowDirections");
                 Ok(Unknown(v.to_owned()))
             }
         }

@@ -140,10 +140,9 @@ impl std::str::FromStr for BalanceSettingsResourceAutomaticTransferRuleType {
             "transfer_all" => Ok(TransferAll),
             "transfer_up_to_amount" => Ok(TransferUpToAmount),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "BalanceSettingsResourceAutomaticTransferRuleType"
+                    "BalanceSettingsResourceAutomaticTransferRuleType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

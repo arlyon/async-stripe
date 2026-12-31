@@ -171,10 +171,9 @@ impl std::str::FromStr for AccountUnificationAccountControllerRequirementCollect
             "application" => Ok(Application),
             "stripe" => Ok(Stripe),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "AccountUnificationAccountControllerRequirementCollection"
+                    "AccountUnificationAccountControllerRequirementCollection",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -268,11 +267,7 @@ impl std::str::FromStr for AccountUnificationAccountControllerType {
             "account" => Ok(Account),
             "application" => Ok(Application),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "AccountUnificationAccountControllerType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "AccountUnificationAccountControllerType");
                 Ok(Unknown(v.to_owned()))
             }
         }

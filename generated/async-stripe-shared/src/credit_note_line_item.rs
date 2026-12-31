@@ -262,7 +262,7 @@ impl std::str::FromStr for CreditNoteLineItemType {
             "custom_line_item" => Ok(CustomLineItem),
             "invoice_line_item" => Ok(InvoiceLineItem),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "CreditNoteLineItemType");
+                stripe_types::warn_unknown_enum_value(v, "CreditNoteLineItemType");
                 Ok(Unknown(v.to_owned()))
             }
         }

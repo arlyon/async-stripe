@@ -136,10 +136,9 @@ impl std::str::FromStr for PaymentFlowsAmountDetailsResourceErrorCode {
                 Ok(AmountDetailsTaxShippingDiscountGreaterThanAmount)
             }
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentFlowsAmountDetailsResourceErrorCode"
+                    "PaymentFlowsAmountDetailsResourceErrorCode",
                 );
                 Ok(Unknown(v.to_owned()))
             }

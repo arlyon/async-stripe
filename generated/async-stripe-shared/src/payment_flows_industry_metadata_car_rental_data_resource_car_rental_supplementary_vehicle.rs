@@ -291,10 +291,9 @@ impl std::str::FromStr
             "twenty_six_foot_truck" => Ok(TwentySixFootTruck),
             "unique" => Ok(Unique),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryVehicleType"
+                    "PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryVehicleType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -409,10 +408,9 @@ impl std::str::FromStr
             "first_class" => Ok(FirstClass),
             "premium_economy" => Ok(PremiumEconomy),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryVehicleVehicleClass"
+                    "PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryVehicleVehicleClass",
                 );
                 Ok(Unknown(v.to_owned()))
             }

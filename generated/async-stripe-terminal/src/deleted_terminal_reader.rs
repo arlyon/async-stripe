@@ -228,11 +228,7 @@ impl std::str::FromStr for DeletedTerminalReaderDeviceType {
             "verifone_v660p" => Ok(VerifoneV660p),
             "verifone_v660p_devkit" => Ok(VerifoneV660pDevkit),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "DeletedTerminalReaderDeviceType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "DeletedTerminalReaderDeviceType");
                 Ok(Unknown(v.to_owned()))
             }
         }

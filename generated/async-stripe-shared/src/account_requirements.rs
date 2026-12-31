@@ -230,11 +230,7 @@ impl std::str::FromStr for AccountRequirementsDisabledReason {
             "requirements.pending_verification" => Ok(RequirementsPendingVerification),
             "under_review" => Ok(UnderReview),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "AccountRequirementsDisabledReason"
-                );
+                stripe_types::warn_unknown_enum_value(v, "AccountRequirementsDisabledReason");
                 Ok(Unknown(v.to_owned()))
             }
         }

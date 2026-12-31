@@ -97,10 +97,9 @@ impl std::str::FromStr for ListTreasuryReceivedCreditLinkedFlowsSourceFlowType {
             "outbound_transfer" => Ok(OutboundTransfer),
             "payout" => Ok(Payout),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ListTreasuryReceivedCreditLinkedFlowsSourceFlowType"
+                    "ListTreasuryReceivedCreditLinkedFlowsSourceFlowType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -397,10 +396,9 @@ impl std::str::FromStr for CreateTreasuryReceivedCreditInitiatingPaymentMethodDe
         match s {
             "us_bank_account" => Ok(UsBankAccount),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CreateTreasuryReceivedCreditInitiatingPaymentMethodDetailsType"
+                    "CreateTreasuryReceivedCreditInitiatingPaymentMethodDetailsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -509,11 +507,7 @@ impl std::str::FromStr for CreateTreasuryReceivedCreditNetwork {
             "rtp" => Ok(Rtp),
             "us_domestic_wire" => Ok(UsDomesticWire),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CreateTreasuryReceivedCreditNetwork"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CreateTreasuryReceivedCreditNetwork");
                 Ok(Unknown(v.to_owned()))
             }
         }

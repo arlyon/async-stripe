@@ -238,11 +238,7 @@ impl std::str::FromStr for TaxTransactionLineItemTaxBehavior {
             "exclusive" => Ok(Exclusive),
             "inclusive" => Ok(Inclusive),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "TaxTransactionLineItemTaxBehavior"
-                );
+                stripe_types::warn_unknown_enum_value(v, "TaxTransactionLineItemTaxBehavior");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -326,7 +322,7 @@ impl std::str::FromStr for TaxTransactionLineItemType {
             "reversal" => Ok(Reversal),
             "transaction" => Ok(Transaction),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "TaxTransactionLineItemType");
+                stripe_types::warn_unknown_enum_value(v, "TaxTransactionLineItemType");
                 Ok(Unknown(v.to_owned()))
             }
         }

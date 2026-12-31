@@ -150,10 +150,9 @@ impl std::str::FromStr for ThreeDSecureStandaloneResourceFlowPreferenceType {
             "data_share" => Ok(DataShare),
             "frictionless" => Ok(Frictionless),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ThreeDSecureStandaloneResourceFlowPreferenceType"
+                    "ThreeDSecureStandaloneResourceFlowPreferenceType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

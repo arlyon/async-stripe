@@ -323,7 +323,7 @@ impl std::str::FromStr for TerminalReaderDeviceType {
             "verifone_v660p" => Ok(VerifoneV660p),
             "verifone_v660p_devkit" => Ok(VerifoneV660pDevkit),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "TerminalReaderDeviceType");
+                stripe_types::warn_unknown_enum_value(v, "TerminalReaderDeviceType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -405,7 +405,7 @@ impl std::str::FromStr for TerminalReaderStatus {
             "offline" => Ok(Offline),
             "online" => Ok(Online),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "TerminalReaderStatus");
+                stripe_types::warn_unknown_enum_value(v, "TerminalReaderStatus");
                 Ok(Unknown(v.to_owned()))
             }
         }

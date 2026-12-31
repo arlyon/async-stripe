@@ -953,10 +953,9 @@ impl std::str::FromStr for CollectInputsTerminalReaderInputsSelectionChoicesStyl
             "primary" => Ok(Primary),
             "secondary" => Ok(Secondary),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CollectInputsTerminalReaderInputsSelectionChoicesStyle"
+                    "CollectInputsTerminalReaderInputsSelectionChoicesStyle",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1061,10 +1060,9 @@ impl std::str::FromStr for CollectInputsTerminalReaderInputsTogglesDefaultValue 
             "disabled" => Ok(Disabled),
             "enabled" => Ok(Enabled),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CollectInputsTerminalReaderInputsTogglesDefaultValue"
+                    "CollectInputsTerminalReaderInputsTogglesDefaultValue",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1146,11 +1144,7 @@ impl std::str::FromStr for CollectInputsTerminalReaderInputsType {
             "signature" => Ok(Signature),
             "text" => Ok(Text),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "CollectInputsTerminalReaderInputsType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "CollectInputsTerminalReaderInputsType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -1355,10 +1349,9 @@ impl std::str::FromStr for CollectPaymentMethodTerminalReaderCollectConfigAllowR
             "limited" => Ok(Limited),
             "unspecified" => Ok(Unspecified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "CollectPaymentMethodTerminalReaderCollectConfigAllowRedisplay"
+                    "CollectPaymentMethodTerminalReaderCollectConfigAllowRedisplay",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1687,10 +1680,9 @@ impl std::str::FromStr for ProcessPaymentIntentTerminalReaderProcessConfigAllowR
             "limited" => Ok(Limited),
             "unspecified" => Ok(Unspecified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ProcessPaymentIntentTerminalReaderProcessConfigAllowRedisplay"
+                    "ProcessPaymentIntentTerminalReaderProcessConfigAllowRedisplay",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -1866,10 +1858,9 @@ impl std::str::FromStr for ProcessSetupIntentTerminalReaderAllowRedisplay {
             "limited" => Ok(Limited),
             "unspecified" => Ok(Unspecified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ProcessSetupIntentTerminalReaderAllowRedisplay"
+                    "ProcessSetupIntentTerminalReaderAllowRedisplay",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -2291,11 +2282,7 @@ impl std::str::FromStr for SetReaderDisplayTerminalReaderType {
         match s {
             "cart" => Ok(Cart),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "SetReaderDisplayTerminalReaderType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "SetReaderDisplayTerminalReaderType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -2553,11 +2540,7 @@ impl std::str::FromStr for PresentPaymentMethodTerminalReaderType {
             "card_present" => Ok(CardPresent),
             "interac_present" => Ok(InteracPresent),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PresentPaymentMethodTerminalReaderType"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PresentPaymentMethodTerminalReaderType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -2732,10 +2715,9 @@ impl std::str::FromStr for SucceedInputCollectionTerminalReaderSkipNonRequiredIn
             "all" => Ok(All),
             "none" => Ok(None),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "SucceedInputCollectionTerminalReaderSkipNonRequiredInputs"
+                    "SucceedInputCollectionTerminalReaderSkipNonRequiredInputs",
                 );
                 Ok(Unknown(v.to_owned()))
             }

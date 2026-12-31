@@ -409,7 +409,7 @@ impl std::str::FromStr for ApiVersion {
             "2026-10-28.endive" => Ok(V2026_10_28_endive),
             "2026-11-18.endive" => Ok(V2026_11_18_endive),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "ApiVersion");
+                stripe_types::warn_unknown_enum_value(v, "ApiVersion");
                 Ok(Unknown(v.to_owned()))
             }
         }

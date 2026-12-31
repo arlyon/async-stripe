@@ -130,10 +130,9 @@ impl std::str::FromStr for PaymentLinksResourceCustomFieldsLabelType {
         match s {
             "custom" => Ok(Custom),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentLinksResourceCustomFieldsLabelType"
+                    "PaymentLinksResourceCustomFieldsLabelType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

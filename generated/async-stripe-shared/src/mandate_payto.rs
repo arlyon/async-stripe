@@ -180,7 +180,7 @@ impl std::str::FromStr for MandatePaytoAmountType {
             "fixed" => Ok(Fixed),
             "maximum" => Ok(Maximum),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "MandatePaytoAmountType");
+                stripe_types::warn_unknown_enum_value(v, "MandatePaytoAmountType");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -282,11 +282,7 @@ impl std::str::FromStr for MandatePaytoPaymentSchedule {
             "semi_annual" => Ok(SemiAnnual),
             "weekly" => Ok(Weekly),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "MandatePaytoPaymentSchedule"
-                );
+                stripe_types::warn_unknown_enum_value(v, "MandatePaytoPaymentSchedule");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -397,7 +393,7 @@ impl std::str::FromStr for MandatePaytoPurpose {
             "tax" => Ok(Tax),
             "utility" => Ok(Utility),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "MandatePaytoPurpose");
+                stripe_types::warn_unknown_enum_value(v, "MandatePaytoPurpose");
                 Ok(Unknown(v.to_owned()))
             }
         }

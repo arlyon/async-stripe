@@ -162,10 +162,9 @@ impl std::str::FromStr for PaymentMethodUsBankAccountBlockedNetworkCode {
             "R29" => Ok(R29),
             "R31" => Ok(R31),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentMethodUsBankAccountBlockedNetworkCode"
+                    "PaymentMethodUsBankAccountBlockedNetworkCode",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -267,11 +266,7 @@ impl std::str::FromStr for PaymentMethodUsBankAccountBlockedReason {
             "debit_not_authorized" => Ok(DebitNotAuthorized),
             "tokenized_account_number_deactivated" => Ok(TokenizedAccountNumberDeactivated),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PaymentMethodUsBankAccountBlockedReason"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PaymentMethodUsBankAccountBlockedReason");
                 Ok(Unknown(v.to_owned()))
             }
         }

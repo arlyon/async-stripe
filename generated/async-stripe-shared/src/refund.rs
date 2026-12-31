@@ -358,7 +358,7 @@ impl std::str::FromStr for RefundPendingReason {
             "insufficient_funds" => Ok(InsufficientFunds),
             "processing" => Ok(Processing),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "RefundPendingReason");
+                stripe_types::warn_unknown_enum_value(v, "RefundPendingReason");
                 Ok(Unknown(v.to_owned()))
             }
         }
@@ -448,7 +448,7 @@ impl std::str::FromStr for RefundReason {
             "fraudulent" => Ok(Fraudulent),
             "requested_by_customer" => Ok(RequestedByCustomer),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "RefundReason");
+                stripe_types::warn_unknown_enum_value(v, "RefundReason");
                 Ok(Unknown(v.to_owned()))
             }
         }

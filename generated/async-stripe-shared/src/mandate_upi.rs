@@ -152,7 +152,7 @@ impl std::str::FromStr for MandateUpiAmountType {
             "fixed" => Ok(Fixed),
             "maximum" => Ok(Maximum),
             v => {
-                tracing::warn!("Unknown value '{}' for enum '{}'", v, "MandateUpiAmountType");
+                stripe_types::warn_unknown_enum_value(v, "MandateUpiAmountType");
                 Ok(Unknown(v.to_owned()))
             }
         }

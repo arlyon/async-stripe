@@ -142,10 +142,9 @@ impl std::str::FromStr
             "original_transaction_voided" => Ok(OriginalTransactionVoided),
             "unique_reference_violation" => Ok(UniqueReferenceViolation),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "TaxProductResourceTaxAssociationTransactionAttemptsResourceErroredReason"
+                    "TaxProductResourceTaxAssociationTransactionAttemptsResourceErroredReason",
                 );
                 Ok(Unknown(v.to_owned()))
             }

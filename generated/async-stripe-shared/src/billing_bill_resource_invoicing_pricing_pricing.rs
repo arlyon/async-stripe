@@ -137,10 +137,9 @@ impl std::str::FromStr for BillingBillResourceInvoicingPricingPricingType {
         match s {
             "price_details" => Ok(PriceDetails),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "BillingBillResourceInvoicingPricingPricingType"
+                    "BillingBillResourceInvoicingPricingPricingType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

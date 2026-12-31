@@ -163,10 +163,9 @@ impl std::str::FromStr
             "limited" => Ok(Limited),
             "unspecified" => Ok(Unspecified),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentPagesCheckoutSessionSavedPaymentMethodOptionsAllowRedisplayFilters"
+                    "PaymentPagesCheckoutSessionSavedPaymentMethodOptionsAllowRedisplayFilters",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -269,10 +268,9 @@ impl std::str::FromStr for PaymentPagesCheckoutSessionSavedPaymentMethodOptionsP
             "disabled" => Ok(Disabled),
             "enabled" => Ok(Enabled),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentPagesCheckoutSessionSavedPaymentMethodOptionsPaymentMethodRemove"
+                    "PaymentPagesCheckoutSessionSavedPaymentMethodOptionsPaymentMethodRemove",
                 );
                 Ok(Unknown(v.to_owned()))
             }
@@ -372,10 +370,9 @@ impl std::str::FromStr for PaymentPagesCheckoutSessionSavedPaymentMethodOptionsP
             "disabled" => Ok(Disabled),
             "enabled" => Ok(Enabled),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "PaymentPagesCheckoutSessionSavedPaymentMethodOptionsPaymentMethodSave"
+                    "PaymentPagesCheckoutSessionSavedPaymentMethodOptionsPaymentMethodSave",
                 );
                 Ok(Unknown(v.to_owned()))
             }

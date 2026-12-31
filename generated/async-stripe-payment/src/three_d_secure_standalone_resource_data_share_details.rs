@@ -127,10 +127,9 @@ impl std::str::FromStr for ThreeDSecureStandaloneResourceDataShareDetailsType {
             "ds_specific" => Ok(DsSpecific),
             "emv_standard" => Ok(EmvStandard),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
+                stripe_types::warn_unknown_enum_value(
                     v,
-                    "ThreeDSecureStandaloneResourceDataShareDetailsType"
+                    "ThreeDSecureStandaloneResourceDataShareDetailsType",
                 );
                 Ok(Unknown(v.to_owned()))
             }

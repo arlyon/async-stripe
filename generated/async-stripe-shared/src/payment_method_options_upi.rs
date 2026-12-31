@@ -142,11 +142,7 @@ impl std::str::FromStr for PaymentMethodOptionsUpiSetupFutureUsage {
             "off_session" => Ok(OffSession),
             "on_session" => Ok(OnSession),
             v => {
-                tracing::warn!(
-                    "Unknown value '{}' for enum '{}'",
-                    v,
-                    "PaymentMethodOptionsUpiSetupFutureUsage"
-                );
+                stripe_types::warn_unknown_enum_value(v, "PaymentMethodOptionsUpiSetupFutureUsage");
                 Ok(Unknown(v.to_owned()))
             }
         }
