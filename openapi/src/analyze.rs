@@ -122,7 +122,7 @@ mod tests {
 
     #[test]
     fn usage_and_traits_follow_references() {
-        let bindings = TestSpec::new()
+        let definitions = TestSpec::new()
             .component(
                 "charge",
                 "core",
@@ -141,24 +141,24 @@ mod tests {
                 json!({ "flags": object(json!({ "deep": object(json!({ "a": string() })) })) }),
                 reference("charge"),
             )
-            .bindings();
-        let api = &bindings.api;
+            .definitions();
+        let api = &definitions.api;
         let charge = model_of(api, "charge");
         let traits = |fields: &[&str]| {
-            bindings.analysis.item_traits(rust_item_at(&bindings.rust, charge, fields))
+            definitions.analysis.item_traits(rust_item_at(&definitions.rust, charge, fields))
         };
         assert_eq!(traits(&["flags"]), Traits { copy: true, eq: true });
         assert_eq!(traits(&["rate"]), Traits { copy: true, eq: false });
         assert_eq!(traits(&["names"]), Traits { copy: false, eq: true });
-        assert_eq!(bindings.analysis.item_traits(charge), Traits { copy: false, eq: false });
+        assert_eq!(definitions.analysis.item_traits(charge), Traits { copy: false, eq: false });
 
-        let received = rust_item_at(&bindings.rust, charge, &["flags", "inner"]);
-        assert_eq!(bindings.analysis.usage(received), Usage::RECEIVED);
+        let received = rust_item_at(&definitions.rust, charge, &["flags", "inner"]);
+        assert_eq!(definitions.analysis.usage(received), Usage::RECEIVED);
         let sent =
-            rust_item_at(&bindings.rust, params_of(api, "charge", "create"), &["flags", "deep"]);
-        assert_eq!(bindings.analysis.usage(sent), Usage::SENT);
+            rust_item_at(&definitions.rust, params_of(api, "charge", "create"), &["flags", "deep"]);
+        assert_eq!(definitions.analysis.usage(sent), Usage::SENT);
         // Users can do anything with a type from an override.
-        let version = bindings.rust.overrides().next().unwrap();
-        assert_eq!(bindings.analysis.usage(version), Usage::SENT.or(Usage::RECEIVED));
+        let version = definitions.rust.overrides().next().unwrap();
+        assert_eq!(definitions.analysis.usage(version), Usage::SENT.or(Usage::RECEIVED));
     }
 }

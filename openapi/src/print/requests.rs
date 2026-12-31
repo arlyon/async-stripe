@@ -78,7 +78,7 @@ impl FilePrinter<'_> {
         };
         self.write_struct(&fields, style, out);
 
-        let params = request.params.iter().flat_map(|&params| self.bindings.rust.fields(params));
+        let params = request.params.iter().flat_map(|&params| self.definitions.rust.fields(params));
         let (required, optional): (Vec<_>, Vec<_>) = params.partition(|field| field.required);
 
         let mut args = Vec::new();

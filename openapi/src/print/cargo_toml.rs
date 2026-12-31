@@ -9,7 +9,7 @@ use crate::crates::{Crate, CrateConfig};
 use crate::output::GeneratedWorkspace;
 
 pub(crate) fn write_manifests(
-    Printer { bindings, layout, config }: Printer<'_>,
+    Printer { definitions, layout, config }: Printer<'_>,
     crate_dependencies: &DiGraphMap<Crate, ()>,
     version: &str,
     output: &mut GeneratedWorkspace,
@@ -17,12 +17,12 @@ pub(crate) fn write_manifests(
     for krate in config.all() {
         let mut dependencies = crate_dependencies.neighbors(krate).collect::<Vec<_>>();
         dependencies.sort_by_key(|c| c.base_name(config));
-        let components = bindings.api.components.keys().copied();
+        let components = definitions.api.components.keys().copied();
         let request_features = components
             .filter(|&id| {
-                bindings.api.has_requests(id) && layout.component(id).request_crate() == krate
+                definitions.api.has_requests(id) && layout.component(id).request_crate() == krate
             })
-            .map(|id| bindings.names.module(id))
+            .map(|id| definitions.names.module(id))
             .collect();
         let toml = gen_crate_toml(krate, dependencies, request_features, version, config);
         output.write(PathBuf::from(krate.generated_out_path(config)).join("Cargo.toml"), toml)?;

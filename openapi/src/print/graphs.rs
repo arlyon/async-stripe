@@ -7,7 +7,7 @@ use crate::output::GeneratedWorkspace;
 
 /// Write the component and crate graphs in DOT format.
 pub(crate) fn write_graphs(
-    Printer { bindings, config, .. }: Printer<'_>,
+    Printer { definitions, config, .. }: Printer<'_>,
     crate_dependencies: &DiGraphMap<Crate, ()>,
     output: &mut GeneratedWorkspace,
 ) -> anyhow::Result<()> {
@@ -19,7 +19,7 @@ pub(crate) fn write_graphs(
         }
     }
 
-    let components = with_labels(&bindings.references, |id| bindings.api.component_name(id));
+    let components = with_labels(&definitions.references, |id| definitions.api.component_name(id));
     let crates = with_labels(crate_dependencies, |krate| CrateLabel(krate.base_name(config)));
     let dot = &[Config::EdgeNoLabel];
     output.write(

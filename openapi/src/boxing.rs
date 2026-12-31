@@ -82,50 +82,50 @@ fn break_cycles(mut graph: DiGraphMap<ItemId, ()>) -> HashSet<ItemId> {
 mod tests {
     use serde_json::{Value, json};
 
-    use crate::bindings::Bindings;
+    use crate::definitions::Definitions;
     use crate::rust_api::RustType;
     use crate::stripe_api::ItemId;
     use crate::test_spec::*;
 
-    fn bindings(error: Value, intent: Value) -> Bindings {
+    fn definitions(error: Value, intent: Value) -> Definitions {
         TestSpec::new()
             .component("intent", "core", intent)
             .component("problem", "core", error)
             .request("intent", "get", "list", "/v1/intents", json!({}), reference("intent"))
-            .bindings()
+            .definitions()
     }
 
-    fn boxed(bindings: &Bindings, item: ItemId, field: &str) -> bool {
+    fn boxed(definitions: &Definitions, item: ItemId, field: &str) -> bool {
         let field =
-            bindings.rust.fields(item).iter().find(|other| other.wire_name == field).unwrap();
+            definitions.rust.fields(item).iter().find(|other| other.wire_name == field).unwrap();
         matches!(field.typ.non_option(), RustType::Box(_))
     }
 
     #[test]
     fn a_cycle_is_broken_by_boxing_one_item() {
         let nested = with(object(json!({ "inner": reference("intent") })), "nullable", json!(true));
-        let bindings = bindings(
+        let definitions = definitions(
             json!({ "intent": nested }),
             json!({ "last": reference("problem"), "previous": reference("problem") }),
         );
-        let api = &bindings.api;
+        let api = &definitions.api;
         let [intent, problem] = ["intent", "problem"].map(|name| model_of(api, name));
-        let nested = rust_item_at(&bindings.rust, problem, &["intent"]);
+        let nested = rust_item_at(&definitions.rust, problem, &["intent"]);
         let cycle = [(intent, "last"), (problem, "intent"), (nested, "inner")];
-        let count = cycle.iter().filter(|(item, field)| boxed(&bindings, *item, field)).count();
+        let count = cycle.iter().filter(|(item, field)| boxed(&definitions, *item, field)).count();
         assert_eq!(count, 1);
         // An item is boxed wherever it is used.
-        assert_eq!(boxed(&bindings, intent, "last"), boxed(&bindings, intent, "previous"));
+        assert_eq!(boxed(&definitions, intent, "last"), boxed(&definitions, intent, "previous"));
     }
 
     #[test]
     fn items_behind_a_pointer_need_no_box() {
-        let bindings = bindings(
+        let definitions = definitions(
             json!({ "intents": { "type": "array", "items": reference("intent") } }),
             json!({ "last": reference("problem") }),
         );
-        assert!(!boxed(&bindings, model_of(&bindings.api, "problem"), "intents"));
-        assert!(!boxed(&bindings, model_of(&bindings.api, "intent"), "last"));
+        assert!(!boxed(&definitions, model_of(&definitions.api, "problem"), "intents"));
+        assert!(!boxed(&definitions, model_of(&definitions.api, "intent"), "last"));
     }
 
     #[test]

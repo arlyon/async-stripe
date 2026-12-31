@@ -14,7 +14,7 @@ pub(crate) fn write_items(
     printer: Printer<'_>,
     output: &mut GeneratedWorkspace,
 ) -> anyhow::Result<()> {
-    let rust = &printer.bindings.rust;
+    let rust = &printer.definitions.rust;
     let mut writer = FileWriter::new(printer, output);
     for (&id, component) in &rust.components {
         writer.write_model(id, component.model)?;
@@ -56,7 +56,7 @@ impl<'a> FileWriter<'a> {
         let mut text = String::new();
         printer.write_item(item, &mut text);
         self.output.append(&path, text)?;
-        for nested in self.printer.bindings.rust.nested(item) {
+        for nested in self.printer.definitions.rust.nested(item) {
             self.write_item(nested)?;
         }
         Ok(())
@@ -72,7 +72,7 @@ impl<'a> FileWriter<'a> {
     }
 
     fn write_requests(&mut self, component: ComponentId) -> anyhow::Result<()> {
-        let rust = &self.printer.bindings.rust;
+        let rust = &self.printer.definitions.rust;
         let requests = &rust.component(component).requests;
         if requests.is_empty() {
             return Ok(());

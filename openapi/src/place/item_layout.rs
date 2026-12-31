@@ -3,9 +3,9 @@ use std::path::PathBuf;
 
 use heck::ToSnakeCase;
 
-use crate::bindings::Bindings;
 use crate::component_catalog::ComponentId;
 use crate::crates::{Crate, CrateConfig};
+use crate::definitions::Definitions;
 use crate::place::component_layout::{ComponentLayout, ComponentPlacement};
 use crate::rust_api::{Role, RustApi, RustType};
 use crate::stripe_api::ItemId;
@@ -64,13 +64,13 @@ pub struct ItemLayout {
 
 impl ItemLayout {
     pub fn new(
-        bindings: &Bindings,
+        definitions: &Definitions,
         components: ComponentLayout,
         config: &CrateConfig,
     ) -> anyhow::Result<Self> {
-        let files = locate_files(bindings, &components);
-        let layout = Self { components, files, items: place_items(&bindings.rust) };
-        layout.validate_names(bindings, config)?;
+        let files = locate_files(definitions, &components);
+        let layout = Self { components, files, items: place_items(&definitions.rust) };
+        layout.validate_names(definitions, config)?;
         layout.validate_files(config)?;
         Ok(layout)
     }
@@ -117,11 +117,15 @@ impl ItemLayout {
     }
 
     /// Names come from the spec, so a new spec can introduce clashes.
-    fn validate_names(&self, bindings: &Bindings, config: &CrateConfig) -> anyhow::Result<()> {
+    fn validate_names(
+        &self,
+        definitions: &Definitions,
+        config: &CrateConfig,
+    ) -> anyhow::Result<()> {
         let mut in_file = HashSet::new();
         let mut in_crate = HashSet::new();
         for (item, ItemPlacement { file, exported }) in self.iter() {
-            let name = bindings.names.item(item);
+            let name = definitions.names.item(item);
             anyhow::ensure!(in_file.insert((file, name)), "duplicate item in {file:?}: {name}");
             if exported && let Some(krate) = self.file(file).krate {
                 anyhow::ensure!(
@@ -134,7 +138,7 @@ impl ItemLayout {
         // Everything in a types file can be named through its crate root, so
         // an item there could make the name of an exported one ambiguous.
         for (item, ItemPlacement { file, exported }) in self.iter() {
-            let name = bindings.names.item(item);
+            let name = definitions.names.item(item);
             if let SourceFile::ComponentTypes(_) = file
                 && !exported
                 && let Some(krate) = self.file(file).krate
@@ -151,7 +155,7 @@ impl ItemLayout {
 }
 
 fn locate_files(
-    bindings: &Bindings,
+    definitions: &Definitions,
     components: &ComponentLayout,
 ) -> HashMap<SourceFile, FileLocation> {
     let mut files = HashMap::new();
@@ -159,8 +163,8 @@ fn locate_files(
         let module = module.iter().map(|&name| name.to_owned()).collect();
         files.insert(file, FileLocation { krate, module });
     };
-    for (&id, component) in &bindings.rust.components {
-        let module = bindings.names.module(id);
+    for (&id, component) in &definitions.rust.components {
+        let module = definitions.names.module(id);
         let placement = components.placement(id);
         let (types, requests) = (placement.types_crate(), placement.request_crate());
         let has_requests = !component.requests.is_empty();
@@ -172,8 +176,8 @@ fn locate_files(
             if has_requests && types == requests { &[&module, "types"] } else { &[&module] };
         locate(SourceFile::ComponentTypes(id), Some(types), types_module);
     }
-    for overridden in bindings.rust.overrides() {
-        let module = bindings.names.item(overridden).to_snake_case();
+    for overridden in definitions.rust.overrides() {
+        let module = definitions.names.item(overridden).to_snake_case();
         locate(SourceFile::SharedOverride(overridden), Some(Crate::SHARED), &[&module]);
     }
     locate(SourceFile::Webhooks, None, &[]);
@@ -275,32 +279,35 @@ mod tests {
 
         let model = model_of(api, "charge");
         assert_eq!(placement(model), (types, true));
-        assert_eq!(placement(rust_item_at(&codegen.bindings.rust, model, &["id"])), (types, true));
         assert_eq!(
-            placement(rust_item_at(&codegen.bindings.rust, model, &["outcome"])),
+            placement(rust_item_at(&codegen.definitions.rust, model, &["id"])),
+            (types, true)
+        );
+        assert_eq!(
+            placement(rust_item_at(&codegen.definitions.rust, model, &["outcome"])),
             (types, false)
         );
         // Shared with requests, which are in another file.
         assert_eq!(
-            placement(rust_item_at(&codegen.bindings.rust, model, &["status"])),
+            placement(rust_item_at(&codegen.definitions.rust, model, &["status"])),
             (types, true)
         );
 
         let create = params_of(api, "charge", "create");
         assert_eq!(placement(create), (requests, false));
         assert_eq!(
-            placement(rust_item_at(&codegen.bindings.rust, create, &["own"])),
+            placement(rust_item_at(&codegen.definitions.rust, create, &["own"])),
             (requests, false)
         );
         // Shared only between requests.
-        let mode = rust_item_at(&codegen.bindings.rust, create, &["mode"]);
+        let mode = rust_item_at(&codegen.definitions.rust, create, &["mode"]);
         assert_eq!(
             mode,
-            rust_item_at(&codegen.bindings.rust, params_of(api, "charge", "capture"), &["mode"])
+            rust_item_at(&codegen.definitions.rust, params_of(api, "charge", "capture"), &["mode"])
         );
         assert_eq!(placement(mode), (requests, false));
 
-        let version = codegen.bindings.rust.overrides().next().unwrap();
+        let version = codegen.definitions.rust.overrides().next().unwrap();
         assert_eq!(placement(version), (SourceFile::SharedOverride(version), true));
         let payload = api.events[0].payload.item().unwrap();
         assert_eq!(placement(payload), (SourceFile::Webhooks, false));

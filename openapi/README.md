@@ -53,7 +53,7 @@ the stages after them only read it:
 | Place | `place/` | The crate of every component, the file and visibility of every item, and the resulting crate dependencies. |
 | Print | `print/` | Only how things are written, including how modules declare and export each other. |
 
-`Bindings::build` in `src/bindings.rs` runs everything before Place, and `CodeGen::new` in `src/codegen.rs` runs
+`Definitions::build` in `src/definitions.rs` runs everything before Place, and `CodeGen::new` in `src/codegen.rs` runs
 Place.
 
 ### Where changes belong

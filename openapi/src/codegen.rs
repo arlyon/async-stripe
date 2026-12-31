@@ -2,8 +2,8 @@ use anyhow::Context;
 use petgraph::prelude::DiGraphMap;
 use tracing::info;
 
-use crate::bindings::Bindings;
 use crate::crates::{Crate, CrateConfig};
+use crate::definitions::Definitions;
 use crate::output::GeneratedWorkspace;
 use crate::place::crate_dependencies::{crate_dependencies, validate_crate_dependencies};
 use crate::place::crate_inference::CrateInferenceWarning;
@@ -18,7 +18,7 @@ use crate::url_finder::UrlFinder;
 
 pub struct CodeGen {
     pub(crate) config: CrateConfig,
-    pub(crate) bindings: Bindings,
+    pub(crate) definitions: Definitions,
     pub(crate) layout: ItemLayout,
     pub(crate) crate_dependencies: DiGraphMap<Crate, ()>,
     api_version: String,
@@ -33,22 +33,23 @@ impl CodeGen {
         version: String,
         config: CrateConfig,
     ) -> anyhow::Result<Self> {
-        let bindings = Bindings::build(&spec, &url_finder)?;
+        let definitions = Definitions::build(&spec, &url_finder)?;
         info!("Finished deciding on types");
 
         // A component with no inferable crate is auto-assigned with a warning
         // rather than an error, so the scheduled spec-update job still produces
         // a reviewable change; it reports these through `--emit-warnings`.
-        let (request_crates, crate_inference_warnings) = bindings.infer_request_crates(&config)?;
-        let component_layout = bindings.place_components(request_crates)?;
-        let layout = ItemLayout::new(&bindings, component_layout, &config)?;
+        let (request_crates, crate_inference_warnings) =
+            definitions.infer_request_crates(&config)?;
+        let component_layout = definitions.place_components(request_crates)?;
+        let layout = ItemLayout::new(&definitions, component_layout, &config)?;
 
-        let crate_dependencies = crate_dependencies(&bindings, &layout, &config)?;
+        let crate_dependencies = crate_dependencies(&definitions, &layout, &config)?;
         validate_crate_dependencies(&crate_dependencies, &config)?;
 
         Ok(Self {
             config,
-            bindings,
+            definitions,
             layout,
             crate_dependencies,
             api_version: spec.version().to_owned(),
@@ -62,7 +63,7 @@ impl CodeGen {
     }
 
     pub fn api(&self) -> &StripeApi {
-        &self.bindings.api
+        &self.definitions.api
     }
 
     pub fn crate_inference_warnings(&self) -> &[CrateInferenceWarning] {
@@ -88,6 +89,6 @@ impl CodeGen {
     }
 
     fn printer(&self) -> Printer<'_> {
-        Printer { bindings: &self.bindings, layout: &self.layout, config: &self.config }
+        Printer { definitions: &self.definitions, layout: &self.layout, config: &self.config }
     }
 }

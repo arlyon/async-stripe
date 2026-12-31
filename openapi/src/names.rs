@@ -203,7 +203,7 @@ mod tests {
 
     #[test]
     fn items_are_named_after_where_they_were_found() {
-        let bindings = TestSpec::new()
+        let definitions = TestSpec::new()
             .component(
                 "charge",
                 "core",
@@ -222,24 +222,24 @@ mod tests {
                 }),
                 object(json!({ "ok": { "type": "boolean" } })),
             )
-            .bindings();
-        let api = &bindings.api;
-        let name = |item| bindings.names.item(item).to_string();
+            .definitions();
+        let api = &definitions.api;
+        let name = |item| definitions.names.item(item).to_string();
 
         let charge = model_of(api, "charge");
         assert_eq!(name(charge), "Charge");
-        assert_eq!(name(rust_item_at(&bindings.rust, charge, &["id"])), "ChargeId");
+        assert_eq!(name(rust_item_at(&definitions.rust, charge, &["id"])), "ChargeId");
         assert_eq!(
-            name(rust_item_at(&bindings.rust, charge, &["outcome", "rule"])),
+            name(rust_item_at(&definitions.rust, charge, &["outcome", "rule"])),
             "ChargeOutcomeRule"
         );
 
         let params = params_of(api, "charge", "create");
         assert_eq!(name(params), "CreateChargeBuilder");
-        let source = rust_item_at(&bindings.rust, params, &["source"]);
+        let source = rust_item_at(&definitions.rust, params, &["source"]);
         assert_eq!(name(source), "CreateChargeSource");
         // Named as a sibling of the union, not after it.
-        assert_eq!(name(bindings.rust.nested(source).next().unwrap()), "CreateChargeCard");
+        assert_eq!(name(definitions.rust.nested(source).next().unwrap()), "CreateChargeCard");
 
         let returned = &api.component(component(api, "charge")).requests[0].returned;
         assert_eq!(name(returned.item().unwrap()), "CreateChargeReturned");

@@ -273,13 +273,13 @@ fn remove_unused(rust: &mut RustApi) {
 mod tests {
     use serde_json::{Value, json};
 
-    use crate::bindings::Bindings;
+    use crate::definitions::Definitions;
     use crate::rust_api::Usage;
     use crate::stripe_api::ItemId;
     use crate::test_spec::*;
 
     /// A charge with one property and one request with one parameter.
-    fn charge(property: (&str, Value), param: (&str, Value)) -> Bindings {
+    fn charge(property: (&str, Value), param: (&str, Value)) -> Definitions {
         let mut properties = json!({ "id": id() });
         properties[property.0] = property.1;
         TestSpec::new()
@@ -292,13 +292,13 @@ mod tests {
                 json!({ param.0: param.1 }),
                 reference("charge"),
             )
-            .bindings()
+            .definitions()
     }
 
     /// The items that a charge's requests called `list` and `search` use for
     /// their `filter` parameter.
-    fn filters(list: Value, search: Value) -> (Bindings, ItemId, ItemId) {
-        let bindings = TestSpec::new()
+    fn filters(list: Value, search: Value) -> (Definitions, ItemId, ItemId) {
+        let definitions = TestSpec::new()
             .component("charge", "core", json!({ "id": id() }))
             .request(
                 "charge",
@@ -316,12 +316,16 @@ mod tests {
                 json!({ "filter": search }),
                 reference("charge"),
             )
-            .bindings();
+            .definitions();
         let filter = |request| {
-            rust_item_at(&bindings.rust, params_of(&bindings.api, "charge", request), &["filter"])
+            rust_item_at(
+                &definitions.rust,
+                params_of(&definitions.api, "charge", request),
+                &["filter"],
+            )
         };
         let (list, search) = (filter("list"), filter("search"));
-        (bindings, list, search)
+        (definitions, list, search)
     }
 
     fn titled(schema: Value, title: &str) -> Value {
@@ -331,26 +335,26 @@ mod tests {
     #[test]
     fn a_model_and_its_requests_share_the_enum_of_a_field() {
         let status = || string_enum(&["open", "closed"]);
-        let bindings = charge(("status", status()), ("status", status()));
-        let api = &bindings.api;
-        let merged = rust_item_at(&bindings.rust, model_of(api, "charge"), &["status"]);
+        let definitions = charge(("status", status()), ("status", status()));
+        let api = &definitions.api;
+        let merged = rust_item_at(&definitions.rust, model_of(api, "charge"), &["status"]);
         assert_eq!(
-            rust_item_at(&bindings.rust, params_of(api, "charge", "create"), &["status"]),
+            rust_item_at(&definitions.rust, params_of(api, "charge", "create"), &["status"]),
             merged
         );
-        assert_eq!(bindings.names.item(merged).as_ref(), "ChargeStatus");
-        assert_eq!(bindings.rust.component(component(api, "charge")).merged[0], merged);
-        assert_eq!(bindings.analysis.usage(merged), Usage::SENT.or(Usage::RECEIVED));
+        assert_eq!(definitions.names.item(merged).as_ref(), "ChargeStatus");
+        assert_eq!(definitions.rust.component(component(api, "charge")).merged[0], merged);
+        assert_eq!(definitions.analysis.usage(merged), Usage::SENT.or(Usage::RECEIVED));
     }
 
     #[test]
     fn equal_items_stay_separate_without_an_agreed_name() {
         let status = || string_enum(&["open", "closed"]);
-        let bindings = charge(("status", status()), ("state", status()));
-        let api = &bindings.api;
+        let definitions = charge(("status", status()), ("state", status()));
+        let api = &definitions.api;
         assert_ne!(
-            rust_item_at(&bindings.rust, model_of(api, "charge"), &["status"]),
-            rust_item_at(&bindings.rust, params_of(api, "charge", "create"), &["state"])
+            rust_item_at(&definitions.rust, model_of(api, "charge"), &["status"]),
+            rust_item_at(&definitions.rust, params_of(api, "charge", "create"), &["state"])
         );
 
         let (_, list, search) = filters(status(), status());
@@ -360,20 +364,20 @@ mod tests {
     #[test]
     fn structs_are_not_shared_between_models_and_requests() {
         let address = || titled(object(json!({ "city": string() })), "address");
-        let bindings = charge(("address", address()), ("address", address()));
-        let api = &bindings.api;
+        let definitions = charge(("address", address()), ("address", address()));
+        let api = &definitions.api;
         assert_ne!(
-            rust_item_at(&bindings.rust, model_of(api, "charge"), &["address"]),
-            rust_item_at(&bindings.rust, params_of(api, "charge", "create"), &["address"])
+            rust_item_at(&definitions.rust, model_of(api, "charge"), &["address"]),
+            rust_item_at(&definitions.rust, params_of(api, "charge", "create"), &["address"])
         );
     }
 
     #[test]
     fn a_common_title_names_shared_items() {
         let filter = || titled(object(json!({ "city": string() })), "city_filter");
-        let (bindings, list, search) = filters(filter(), filter());
+        let (definitions, list, search) = filters(filter(), filter());
         assert_eq!(list, search);
-        assert_eq!(bindings.names.item(list).as_ref(), "CityFilter");
+        assert_eq!(definitions.names.item(list).as_ref(), "CityFilter");
 
         let (_, list, search) =
             filters(filter(), titled(object(json!({ "town": string() })), "city_filter"));
@@ -386,10 +390,10 @@ mod tests {
             let mode = titled(string_enum(&["a", "b"]), "filter_mode");
             titled(object(json!({ "mode": mode })), "charge_filter")
         };
-        let (bindings, list, search) = filters(filter(), filter());
+        let (definitions, list, search) = filters(filter(), filter());
         assert_eq!(list, search);
-        let mode = rust_item_at(&bindings.rust, list, &["mode"]);
-        assert_eq!(bindings.names.item(mode).as_ref(), "FilterMode");
+        let mode = rust_item_at(&definitions.rust, list, &["mode"]);
+        assert_eq!(definitions.names.item(mode).as_ref(), "FilterMode");
     }
 
     /// Delete this along with `LegacyLabels`.

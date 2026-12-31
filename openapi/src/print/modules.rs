@@ -16,15 +16,15 @@ pub(crate) fn write_modules(
     api_version: &str,
     output: &mut GeneratedWorkspace,
 ) -> anyhow::Result<()> {
-    let Printer { bindings, layout, config } = printer;
+    let Printer { definitions, layout, config } = printer;
     let mut roots =
         config.all().map(|krate| (krate, crate_header(krate, config))).collect::<BTreeMap<_, _>>();
     let mut write_root = |krate, text: &str| {
         roots.get_mut(&krate).expect("crate is configured").push_str(text);
     };
 
-    for (&id, component) in &bindings.rust.components {
-        let module = bindings.names.module(id);
+    for (&id, component) in &definitions.rust.components {
+        let module = definitions.names.module(id);
         let placement = layout.component(id);
         let (types_crate, request_crate) = (placement.types_crate(), placement.request_crate());
         let mut folder = String::new();
@@ -53,9 +53,9 @@ pub(crate) fn write_modules(
             write_root(request_crate, &format!("pub use {types_crate}::{module}::*;"));
         }
     }
-    for item in bindings.rust.overrides() {
+    for item in definitions.rust.overrides() {
         let module = &layout.file(SourceFile::SharedOverride(item)).module[0];
-        let ident = bindings.names.item(item);
+        let ident = definitions.names.item(item);
         write_root(Crate::SHARED, &format!("pub mod {module}; pub use {module}::{ident};"));
     }
 

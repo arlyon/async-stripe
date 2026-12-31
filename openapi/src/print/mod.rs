@@ -26,9 +26,9 @@ pub(crate) use object_checks::write_object_checks;
 pub(crate) use webhook::write_webhooks;
 
 use crate::analyze::Traits;
-use crate::bindings::Bindings;
 use crate::component_catalog::ComponentId;
 use crate::crates::CrateConfig;
+use crate::definitions::Definitions;
 use crate::place::item_layout::{ItemLayout, SourceFile};
 use crate::print::utils::write_doc_comment;
 use crate::rust_api::{RustItemKind, RustType};
@@ -40,7 +40,7 @@ const STRIPE_TYPES: &str = "stripe_types";
 /// What is being generated, regardless of the file it is written to.
 #[derive(Copy, Clone)]
 pub struct Printer<'a> {
-    pub bindings: &'a Bindings,
+    pub definitions: &'a Definitions,
     pub layout: &'a ItemLayout,
     pub config: &'a CrateConfig,
 }
@@ -62,11 +62,11 @@ impl<'a> std::ops::Deref for FilePrinter<'a> {
 
 impl<'a> FilePrinter<'a> {
     fn item_name(&self, item: ItemId) -> &'a RustIdent {
-        self.bindings.names.item(item)
+        self.definitions.names.item(item)
     }
 
     fn component_name(&self, component: ComponentId) -> &'a RustIdent {
-        self.bindings.names.component(component)
+        self.definitions.names.component(component)
     }
 
     fn item_path(&self, item: ItemId) -> String {
@@ -104,7 +104,7 @@ impl<'a> FilePrinter<'a> {
     /// Write the definition of `item`, not including anything nested in it.
     fn write_item(&self, item: ItemId, out: &mut String) {
         assert_eq!(self.layout.item(item).file, self.file, "item written to the wrong file");
-        let declaration = self.bindings.rust.item(item);
+        let declaration = self.definitions.rust.item(item);
         if let Some(docs) = &declaration.docs {
             let _ = write!(out, "{}", write_doc_comment(docs, 0));
         }

@@ -3,9 +3,9 @@ use std::collections::HashMap;
 use anyhow::ensure;
 use petgraph::Direction;
 
-use crate::bindings::Bindings;
 use crate::component_catalog::ComponentId;
 use crate::crates::Crate;
+use crate::definitions::Definitions;
 
 #[derive(Debug, Copy, Clone, Eq, PartialEq)]
 pub struct ComponentPlacement {
@@ -61,7 +61,7 @@ impl ComponentLayout {
     }
 }
 
-impl Bindings {
+impl Definitions {
     /// Decide which crate holds each component's types: the crate with its
     /// requests, unless another crate needs them too.
     pub(crate) fn place_components(

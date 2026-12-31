@@ -16,7 +16,7 @@ impl FilePrinter<'_> {
         out: &mut String,
     ) {
         let ident = self.component_name(component);
-        let (id_type, id, into_id) = match &self.bindings.rust.item(model).kind {
+        let (id_type, id, into_id) = match &self.definitions.rust.item(model).kind {
             RustItemKind::ComponentEnum(options) => {
                 let ComponentEnum::Tagged(variants) = options else {
                     unreachable!("`check_object_impls` requires models to be tagged");
@@ -33,7 +33,7 @@ impl FilePrinter<'_> {
                     format!("match self {{\n{}\n}}", arms("into_inner")),
                 )
             }
-            _ => match self.bindings.rust.id_field(model) {
+            _ => match self.definitions.rust.id_field(model) {
                 Some(field) => (self.typ(&field.typ), "&self.id".to_owned(), "self.id".to_owned()),
                 None => return,
             },

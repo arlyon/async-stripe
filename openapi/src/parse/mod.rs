@@ -262,7 +262,7 @@ mod tests {
             )
             .component("customer", "core", json!({ "id": id() }))
             .request("charge", "get", "list", "/v1/charges", json!({}), reference("charge"))
-            .bindings()
+            .definitions()
             .api;
         let charge = model_of(&api, "charge");
         let typ = |field| field_type(&api, charge, field).clone();
@@ -294,7 +294,7 @@ mod tests {
                 reference("deleted_customer"),
             )
             .request("customer", "get", "list", "/v1/customers", json!({}), reference("customer"))
-            .bindings()
+            .definitions()
             .api;
         let id_of = |name| item_at(&api, model_of(&api, name), &["id"]);
         assert_eq!(id_of("deleted_customer"), id_of("customer"));
@@ -350,7 +350,7 @@ mod tests {
         let api = spec
             .component("charge", "core", json!({ "id": id() }))
             .request("charge", "get", "list", "/v1/charges", json!({}), reference("used"))
-            .bindings()
+            .definitions()
             .api;
         let kept = names.map(|name| api.components.contains_key(&component(&api, name)));
         assert_eq!(kept, [true, true, true, true, false]);

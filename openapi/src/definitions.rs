@@ -14,7 +14,7 @@ use crate::url_finder::UrlFinder;
 
 /// Everything decided about the generated types except for where they are
 /// written. Each stage only reads the results of those before it.
-pub struct Bindings {
+pub struct Definitions {
     pub api: StripeApi,
     pub rust: RustApi,
     pub analysis: Analysis,
@@ -22,7 +22,7 @@ pub struct Bindings {
     pub(crate) references: ComponentReferenceGraph,
 }
 
-impl Bindings {
+impl Definitions {
     pub fn build(spec: &Spec, url_finder: &UrlFinder) -> anyhow::Result<Self> {
         let api = parse_api(spec, url_finder)?;
 
@@ -34,11 +34,11 @@ impl Bindings {
         let analysis = Analysis::new(&rust);
         let names = Names::assign(&api, &rust, &origins);
         let references = rust.component_references();
-        let bindings = Self { api, rust, analysis, names, references };
-        bindings.check_usage()?;
-        bindings.check_object_impls()?;
-        bindings.check_members()?;
-        Ok(bindings)
+        let definitions = Self { api, rust, analysis, names, references };
+        definitions.check_usage()?;
+        definitions.check_object_impls()?;
+        definitions.check_members()?;
+        Ok(definitions)
     }
 
     /// Check that no two fields or variants of an item have the same name.
@@ -131,7 +131,7 @@ mod tests {
                     .component("refund", "core", json!({ "id": id() }))
             };
         let tagged = union([reference("charge"), reference("refund")]);
-        list_charges(spec(), tagged).bindings();
+        list_charges(spec(), tagged).definitions();
 
         let untagged = union([
             with(object(json!({ "a": string() })), "title", json!("first")),

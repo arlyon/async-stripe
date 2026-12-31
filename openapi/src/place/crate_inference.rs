@@ -9,10 +9,10 @@ use indexmap::{IndexMap, IndexSet};
 use petgraph::Direction;
 use tracing::{debug, trace, warn};
 
-use crate::bindings::Bindings;
 use crate::component_catalog::ComponentId;
 use crate::component_graph::ComponentReferenceGraph;
 use crate::crates::{Crate, CrateConfig, ResolvedCrateConfig};
+use crate::definitions::Definitions;
 use crate::place::component_layout::RequestCrates;
 use crate::types::ComponentName;
 
@@ -40,11 +40,11 @@ impl fmt::Display for CrateInferenceWarning {
 }
 
 /// Request crates while inference is still running: `None` marks a component no
-/// rule has placed yet. Only [`Bindings::infer_request_crates`] sees this
+/// rule has placed yet. Only [`Definitions::infer_request_crates`] sees this
 /// state; it hands out a total [`RequestCrates`].
 type PartialRequestCrates = HashMap<ComponentId, Option<Crate>>;
 
-impl Bindings {
+impl Definitions {
     #[tracing::instrument(skip_all)]
     pub(crate) fn infer_request_crates(
         &self,
@@ -241,17 +241,17 @@ fn common_crate(
 
 /// Assign crates using `rule` until it has nothing more to assign.
 fn apply_reference_rule(
-    bindings: &Bindings,
+    definitions: &Definitions,
     crates: &mut PartialRequestCrates,
     rule: fn(&PartialRequestCrates, ComponentId, &ComponentReferenceGraph) -> Option<Crate>,
 ) {
     loop {
         let mut new_assignments: IndexMap<ComponentId, Crate> = IndexMap::new();
-        for &component in bindings.api.components.keys() {
+        for &component in definitions.api.components.keys() {
             if crates[&component].is_some() {
                 continue;
             }
-            if let Some(assignment) = rule(crates, component, &bindings.references) {
+            if let Some(assignment) = rule(crates, component, &definitions.references) {
                 new_assignments.insert(component, assignment);
             }
         }
@@ -276,7 +276,7 @@ mod tests {
 
     #[test]
     fn deleted_objects_go_with_their_originals() {
-        let bindings = TestSpec::new()
+        let definitions = TestSpec::new()
             .schema("charge", object(json!({ "id": id() })))
             .schema("deleted_charge", object(json!({ "id": id() })))
             .request(
@@ -287,7 +287,7 @@ mod tests {
                 json!({}),
                 reference("deleted_charge"),
             )
-            .bindings();
+            .definitions();
         let krate = |name: &str, paths: &[&str], packages: &[&str]| CrateGen {
             name: name.to_owned(),
             paths: paths.iter().map(|&path| path.to_owned()).collect(),
@@ -297,8 +297,8 @@ mod tests {
         let crates = vec![krate("shared", &[], &[]), krate("core", &["charge"], &["core"])];
         let config = CrateConfig::new(CrateInfo { crates }).unwrap();
 
-        let crates = bindings.configured_request_crates(&config).unwrap();
-        let deleted = crates[&component(&bindings.api, "deleted_charge")];
+        let crates = definitions.configured_request_crates(&config).unwrap();
+        let deleted = crates[&component(&definitions.api, "deleted_charge")];
         assert_eq!(deleted.unwrap().base_name(&config), "core");
     }
 }

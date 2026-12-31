@@ -3,10 +3,10 @@
 
 use serde_json::{Value, json};
 
-use crate::bindings::Bindings;
 use crate::codegen::CodeGen;
 use crate::component_catalog::ComponentId;
 use crate::crates::{CrateConfig, CrateGen, CrateInfo};
+use crate::definitions::Definitions;
 use crate::rust_api::RustApi;
 use crate::spec::Spec;
 use crate::stripe_api::{ItemId, ItemKind, StripeApi, Type};
@@ -111,11 +111,11 @@ impl TestSpec {
         Spec::parse(&self.0).unwrap()
     }
 
-    pub fn try_bindings(&self) -> anyhow::Result<Bindings> {
-        Bindings::build(&self.spec(), &UrlFinder::default())
+    pub fn try_bindings(&self) -> anyhow::Result<Definitions> {
+        Definitions::build(&self.spec(), &UrlFinder::default())
     }
 
-    pub fn bindings(&self) -> Bindings {
+    pub fn definitions(&self) -> Definitions {
         self.try_bindings().unwrap()
     }
 

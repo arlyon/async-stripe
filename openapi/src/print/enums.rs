@@ -32,7 +32,7 @@ impl FilePrinter<'_> {
         for PayloadVariant { ident, typ } in payloads {
             let _ = writeln!(enum_body, "#[serde(untagged)]\n{ident}({}),", self.typ(typ));
         }
-        write_derives(self.bindings.analysis.item_traits(item), true, out);
+        write_derives(self.definitions.analysis.item_traits(item), true, out);
         serde_derive.write_derives(out);
         let _ = writedoc!(
             out,
@@ -74,7 +74,7 @@ impl FilePrinter<'_> {
                 variants.iter().for_each(|(tag, variant)| write_variant(variant, Some(tag)));
             }
         }
-        write_derives(self.bindings.analysis.item_traits(item), true, out);
+        write_derives(self.definitions.analysis.item_traits(item), true, out);
         serde_derive.write_derives(out);
         match options {
             ComponentEnum::MaybeDeleted { .. } => serde_derive.maybe_write_tag(out, "untagged"),
@@ -103,7 +103,7 @@ impl FilePrinter<'_> {
         out: &mut String,
     ) {
         let enum_name = self.item_name(item);
-        let usage = self.bindings.analysis.usage(item);
+        let usage = self.definitions.analysis.usage(item);
         let mut enum_def_body = String::with_capacity(128);
         let mut as_str_body = String::with_capacity(32);
         let mut from_str_body = String::with_capacity(32);
@@ -133,7 +133,7 @@ impl FilePrinter<'_> {
         // the (potentially many) strings in `as_str` and `from_str` used with the default derive.
         // These derived implementations often show up running `llvm-lines`, so easy
         // binary size + compile time win by doing this.
-        write_derives(self.bindings.analysis.item_traits(item), false, out);
+        write_derives(self.definitions.analysis.item_traits(item), false, out);
         let _ = out.write_str("#[non_exhaustive]");
         let _ = writedoc!(
             out,

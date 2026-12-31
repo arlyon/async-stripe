@@ -1,10 +1,10 @@
 mod analyze;
-mod bindings;
 mod boxing;
 mod codegen;
 mod component_catalog;
 mod component_graph;
 mod crates;
+mod definitions;
 mod lower;
 mod merge;
 mod names;
@@ -36,7 +36,7 @@ use crate::spec::Spec;
 use crate::url_finder::{UrlFinder, update_api_doc_data};
 
 #[derive(Debug, Parser)]
-#[command(about = "Generate async-stripe's OpenAPI bindings and dependency graphs")]
+#[command(about = "Generate async-stripe's OpenAPI definitions and dependency graphs")]
 struct Cli {
     #[command(subcommand)]
     command: Command,

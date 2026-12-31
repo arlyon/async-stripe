@@ -19,7 +19,7 @@ pub(crate) fn write_webhooks(
     let mut enum_body = String::new();
     let mut match_inner = String::new();
     let mut match_inner_serde = String::new();
-    for EventVariant { ident, event_type, docs, payload } in &printer.bindings.rust.events {
+    for EventVariant { ident, event_type, docs, payload } in &printer.definitions.rust.events {
         // The webhook crate does not always depend on the crates containing payloads.
         let gate = payload
             .item()
