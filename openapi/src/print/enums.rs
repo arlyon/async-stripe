@@ -4,9 +4,9 @@ use indoc::writedoc;
 
 use super::miniserde::component_enum_deserialize;
 use super::{FilePrinter, write_derives, write_redacted_debug_impl};
-use crate::api::ItemId;
 use crate::print::utils::{SerdeDeriveState, ShouldDerive};
 use crate::rust_api::{ComponentEnum, PayloadVariant, StringVariant};
+use crate::stripe_api::ItemId;
 
 impl FilePrinter<'_> {
     pub(super) fn write_param_enum(

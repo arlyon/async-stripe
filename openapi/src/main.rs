@@ -1,5 +1,4 @@
 mod analyze;
-mod api;
 mod bindings;
 mod boxing;
 mod codegen;
@@ -10,12 +9,13 @@ mod lower;
 mod merge;
 mod names;
 mod output;
+mod parse;
 mod place;
 mod print;
-mod read;
 mod rust_api;
 mod spec;
 mod spec_fetch;
+mod stripe_api;
 #[cfg(test)]
 mod test_spec;
 mod types;

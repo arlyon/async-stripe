@@ -1,21 +1,21 @@
 use anyhow::{bail, ensure};
 
 use crate::analyze::Analysis;
-use crate::api::Api;
 use crate::boxing::box_cycles;
 use crate::component_graph::ComponentReferenceGraph;
 use crate::lower::lower;
 use crate::merge::merge;
 use crate::names::{Names, Origins};
-use crate::read::read_api;
+use crate::parse::parse_api;
 use crate::rust_api::{ComponentEnum, RustApi, RustItemKind};
 use crate::spec::Spec;
+use crate::stripe_api::StripeApi;
 use crate::url_finder::UrlFinder;
 
 /// Everything decided about the generated types except for where they are
 /// written. Each stage only reads the results of those before it.
 pub struct Bindings {
-    pub api: Api,
+    pub api: StripeApi,
     pub rust: RustApi,
     pub analysis: Analysis,
     pub names: Names,
@@ -24,7 +24,7 @@ pub struct Bindings {
 
 impl Bindings {
     pub fn build(spec: &Spec, url_finder: &UrlFinder) -> anyhow::Result<Self> {
-        let api = read_api(spec, url_finder)?;
+        let api = parse_api(spec, url_finder)?;
 
         let mut rust = lower(&api)?;
         let origins = Origins::trace(&api);

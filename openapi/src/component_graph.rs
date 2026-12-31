@@ -1,9 +1,9 @@
 use indexmap::IndexSet;
 use petgraph::prelude::DiGraphMap;
 
-use crate::api::ItemId;
 use crate::component_catalog::ComponentId;
 use crate::rust_api::{Role, RustApi, RustType};
+use crate::stripe_api::ItemId;
 
 pub type ComponentReferenceGraph = DiGraphMap<ComponentId, ()>;
 

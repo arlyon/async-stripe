@@ -26,13 +26,13 @@ pub(crate) use object_checks::write_object_checks;
 pub(crate) use webhook::write_webhooks;
 
 use crate::analyze::Traits;
-use crate::api::ItemId;
 use crate::bindings::Bindings;
 use crate::component_catalog::ComponentId;
 use crate::crates::CrateConfig;
 use crate::place::item_layout::{ItemLayout, SourceFile};
 use crate::print::utils::write_doc_comment;
 use crate::rust_api::{RustItemKind, RustType};
+use crate::stripe_api::ItemId;
 use crate::types::RustIdent;
 
 const STRIPE_TYPES: &str = "stripe_types";

@@ -3,13 +3,13 @@
 
 use serde_json::{Value, json};
 
-use crate::api::{Api, ItemId, ItemKind, Type};
 use crate::bindings::Bindings;
 use crate::codegen::CodeGen;
 use crate::component_catalog::ComponentId;
 use crate::crates::{CrateConfig, CrateGen, CrateInfo};
 use crate::rust_api::RustApi;
 use crate::spec::Spec;
+use crate::stripe_api::{ItemId, ItemKind, StripeApi, Type};
 use crate::url_finder::UrlFinder;
 
 pub struct TestSpec(Value);
@@ -165,27 +165,27 @@ pub fn with(mut schema: Value, key: &str, value: Value) -> Value {
     schema
 }
 
-pub fn component(api: &Api, name: &str) -> ComponentId {
+pub fn component(api: &StripeApi, name: &str) -> ComponentId {
     api.catalog.iter().find(|(_, other)| other.as_ref() == name).unwrap().0
 }
 
-pub fn model_of(api: &Api, name: &str) -> ItemId {
+pub fn model_of(api: &StripeApi, name: &str) -> ItemId {
     api.component(component(api, name)).model
 }
 
 /// The parameters of a component's only request with this name.
-pub fn params_of(api: &Api, name: &str, request: &str) -> ItemId {
+pub fn params_of(api: &StripeApi, name: &str, request: &str) -> ItemId {
     let mut requests = api.component(component(api, name)).requests.iter();
     requests.find(|other| other.name == request).unwrap().params.unwrap()
 }
 
-pub fn field_type<'a>(api: &'a Api, item: ItemId, field: &str) -> &'a Type {
+pub fn field_type<'a>(api: &'a StripeApi, item: ItemId, field: &str) -> &'a Type {
     let ItemKind::Struct { fields, .. } = &api.item(item).kind else { panic!("not a struct") };
     &fields.iter().find(|other| other.wire_name == field).unwrap().typ
 }
 
 /// The item found by following these fields from `item`.
-pub fn item_at(api: &Api, item: ItemId, fields: &[&str]) -> ItemId {
+pub fn item_at(api: &StripeApi, item: ItemId, fields: &[&str]) -> ItemId {
     fields.iter().fold(item, |item, field| field_type(api, item, field).item().unwrap())
 }
 

@@ -6,18 +6,19 @@ use std::collections::{BTreeMap, HashSet};
 
 use indexmap::IndexMap;
 
-use crate::api::{
-    Api, Event, Field, IntegerKind, ItemKind, MapKey, PageKind, Request, Scalar, Type, Variant,
-};
 use crate::names::{component_ident, field_ident, literal_ident, request_ident};
 use crate::rust_api::{
     ComponentDeclarations, ComponentEnum, EventVariant, PayloadVariant, Role, RustApi, RustField,
     RustItem, RustItemKind, RustRequest, RustScalar, RustType, StringVariant,
 };
+use crate::stripe_api::{
+    Event, Field, IntegerKind, ItemKind, MapKey, PageKind, Request, Scalar, StripeApi, Type,
+    Variant,
+};
 use crate::types::RustIdent;
 
 /// Lower everything that requests and events lead to.
-pub fn lower(api: &Api) -> anyhow::Result<RustApi> {
+pub fn lower(api: &StripeApi) -> anyhow::Result<RustApi> {
     let mut components = IndexMap::new();
     for (&id, component) in &api.components {
         let name = component_ident(api, id);
@@ -105,7 +106,7 @@ fn lower_field(field: &Field) -> RustField {
     }
 }
 
-fn lower_item(api: &Api, kind: &ItemKind, public: bool) -> RustItemKind {
+fn lower_item(api: &StripeApi, kind: &ItemKind, public: bool) -> RustItemKind {
     match kind {
         ItemKind::Struct { fields, object_tag } => RustItemKind::Struct {
             fields: fields.iter().map(lower_field).collect(),
@@ -152,7 +153,7 @@ fn param_enum(variants: &[Variant]) -> RustItemKind {
 }
 
 /// The enum for a union of components, if there is a way to tell them apart.
-fn component_enum(api: &Api, variants: &[Variant]) -> Option<ComponentEnum> {
+fn component_enum(api: &StripeApi, variants: &[Variant]) -> Option<ComponentEnum> {
     let members = variants
         .iter()
         .map(|variant| match variant {

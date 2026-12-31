@@ -7,7 +7,7 @@ use heck::ToSnakeCase;
 use reqwest::blocking::Client;
 use tracing::{info, warn};
 
-use crate::api::Api;
+use crate::stripe_api::StripeApi;
 
 // we use a common user agent, otherwise stripe rejects the connection
 const APP_USER_AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/97.0.4692.71 Safari/537.36";
@@ -57,7 +57,7 @@ fn url_for_object(
     None
 }
 
-pub fn update_api_doc_data(api_url: &str, api: &Api) -> Result<()> {
+pub fn update_api_doc_data(api_url: &str, api: &StripeApi) -> Result<()> {
     let flattened = fetch_flattened_api_data(api_url)?;
 
     let mut new_doc_data: HashMap<String, String> = HashMap::new();

@@ -3,8 +3,8 @@
 
 use std::collections::HashMap;
 
-use crate::api::ItemId;
 use crate::rust_api::{RustApi, RustItemKind, RustScalar, RustType, Usage};
+use crate::stripe_api::ItemId;
 
 /// Traits that are derived only when everything inside an item has them.
 #[derive(Debug, Copy, Clone, Eq, PartialEq)]

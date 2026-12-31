@@ -2,7 +2,6 @@ use anyhow::Context;
 use petgraph::prelude::DiGraphMap;
 use tracing::info;
 
-use crate::api::Api;
 use crate::bindings::Bindings;
 use crate::crates::{Crate, CrateConfig};
 use crate::output::GeneratedWorkspace;
@@ -14,6 +13,7 @@ use crate::print::{
     write_object_checks, write_webhooks,
 };
 use crate::spec::Spec;
+use crate::stripe_api::StripeApi;
 use crate::url_finder::UrlFinder;
 
 pub struct CodeGen {
@@ -61,7 +61,7 @@ impl CodeGen {
         &self.config
     }
 
-    pub fn api(&self) -> &Api {
+    pub fn api(&self) -> &StripeApi {
         &self.bindings.api
     }
 

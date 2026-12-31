@@ -4,9 +4,9 @@ use indoc::{formatdoc, writedoc};
 
 use super::{FilePrinter, write_derives, write_redacted_debug_impl};
 use crate::analyze::Traits;
-use crate::api::ItemId;
 use crate::print::utils::{SerdeDeriveState, ShouldDerive, write_default_impl, write_doc_comment};
 use crate::rust_api::{RustField, RustScalar, RustType, Usage};
+use crate::stripe_api::ItemId;
 use crate::types::RustIdent;
 
 /// How to write a struct, apart from its fields.

@@ -5,8 +5,8 @@ use std::collections::HashSet;
 use petgraph::algo::{is_cyclic_directed, tarjan_scc};
 use petgraph::prelude::DiGraphMap;
 
-use crate::api::ItemId;
 use crate::rust_api::{RustApi, RustType};
+use crate::stripe_api::ItemId;
 
 /// Add a `Box` wherever a type would otherwise contain itself, which would give
 /// it an infinite size.
@@ -82,9 +82,9 @@ fn break_cycles(mut graph: DiGraphMap<ItemId, ()>) -> HashSet<ItemId> {
 mod tests {
     use serde_json::{Value, json};
 
-    use crate::api::ItemId;
     use crate::bindings::Bindings;
     use crate::rust_api::RustType;
+    use crate::stripe_api::ItemId;
     use crate::test_spec::*;
 
     fn bindings(error: Value, intent: Value) -> Bindings {

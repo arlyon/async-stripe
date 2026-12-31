@@ -3,10 +3,10 @@ use std::path::PathBuf;
 use anyhow::ensure;
 
 use super::{FilePrinter, Printer};
-use crate::api::ItemId;
 use crate::component_catalog::ComponentId;
 use crate::output::GeneratedWorkspace;
 use crate::place::item_layout::SourceFile;
+use crate::stripe_api::ItemId;
 
 /// Write every item and request. The order here is the order of declarations
 /// within each file.

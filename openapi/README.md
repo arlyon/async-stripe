@@ -35,16 +35,16 @@ No output means that nothing changed. Tests of single stages build small specs w
 
 The generator has two descriptions of the code, and one step between them:
 
-- `Api` (`src/api.rs`) is what Stripe declares, without saying how it looks in Rust.
+- `StripeApi` (`src/stripe_api.rs`) is what Stripe declares, without saying how it looks in Rust.
 - `RustApi` (`src/rust_api.rs`) is the Rust that will be generated: every struct, enum, field and type.
 
 In both, every declaration is an item with an `ItemId`, and types refer to each other only by ID. An item keeps its ID
-when it is lowered. The `Api` never changes once it is read. Lower builds the `RustApi`, Merge and Box change it, and
+when it is lowered. The `StripeApi` never changes once it is parsed. Lower builds the `RustApi`, Merge and Box change it, and
 the stages after them only read it:
 
 | Stage | Code | Decides |
 |---|---|---|
-| Read | `read/` | What the spec declares, including details it leaves to be guessed, like currencies and ID types. Drops components that no request or event leads to. |
+| Parse | `parse/` | What the spec declares, including details it leaves to be guessed, like currencies and ID types. Drops components that no request or event leads to. |
 | Lower | `lower/` | The Rust declaration of every item that is used, including the names of fields, variants and requests, and how the options of an enum are told apart. Applies overrides. |
 | Merge | `merge.rs` | Which types within a component are the same and become one, and what that one is called. |
 | Box | `boxing.rs` | Which fields hold a `Box`, so that no type contains itself. |

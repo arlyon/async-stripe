@@ -1,4 +1,4 @@
-//! Reads the spec into an [`Api`].
+//! Parses the spec into a [`StripeApi`].
 
 mod requests;
 mod schema;
@@ -10,52 +10,52 @@ use heck::ToSnakeCase;
 use indexmap::IndexMap;
 use schema::{SchemaContext, SchemaResult};
 
-use crate::api::{Api, Component, Event, Item, ItemId, ItemKind, Type};
 use crate::component_catalog::{ComponentCatalog, ComponentId};
 use crate::spec::{Schema, Spec};
+use crate::stripe_api::{Component, Event, Item, ItemId, ItemKind, StripeApi, Type};
 use crate::types::ComponentName;
 use crate::url_finder::UrlFinder;
 
 /// The items belonging to a component. Models are reserved before any schema
-/// is read, so that schemas can refer to components in any order.
+/// is parsed, so that schemas can refer to components in any order.
 struct ComponentItems {
     model: ItemId,
     /// Declared the first time something refers to it.
     id_type: Option<ItemId>,
 }
 
-struct Reader<'a> {
+struct Parser<'a> {
     spec: &'a Spec,
     catalog: &'a ComponentCatalog,
     /// Indexed by `ComponentId`.
     component_items: Vec<ComponentItems>,
-    /// `None` only for models that have not been read yet.
+    /// `None` only for models that have not been parsed yet.
     items: Vec<Option<Item>>,
 }
 
-pub(crate) fn read_api(spec: &Spec, url_finder: &UrlFinder) -> anyhow::Result<Api> {
+pub(crate) fn parse_api(spec: &Spec, url_finder: &UrlFinder) -> anyhow::Result<StripeApi> {
     let (events, components): (Vec<_>, Vec<_>) = spec
         .component_schemas()
         .keys()
         .map(|name| ComponentName::new(name.clone()))
         .partition(|name| spec.get_component_schema(name).event.is_some());
     let catalog = ComponentCatalog::from_names(components);
-    let mut reader = Reader::new(spec, &catalog);
+    let mut parser = Parser::new(spec, &catalog);
 
     // Path parameters are typed using the ID types found in the models, so
-    // models have to be read before requests.
+    // models have to be parsed before requests.
     let mut id_types = HashMap::new();
     for (component, name) in catalog.iter() {
         let docs = component_docs(spec.get_component_schema(name), url_finder, name);
-        let kind = reader.read_model(component).with_context(|| format!("invalid {name}"))?;
-        if let Some((tag, id_component)) = reader.tag_and_id(&kind)
+        let kind = parser.parse_model(component).with_context(|| format!("invalid {name}"))?;
+        if let Some((tag, id_component)) = parser.tag_and_id(&kind)
             && let Some(previous) = id_types.insert(tag.to_owned(), id_component)
         {
             // Expected for e.g. `account` and `deleted_account`.
             ensure!(previous == id_component, "`{tag}` objects have different ID types");
         }
-        let model = reader.component_items[component.index()].model;
-        reader.items[model.index()] =
+        let model = parser.component_items[component.index()].model;
+        parser.items[model.index()] =
             Some(Item { kind, component: Some(component), title: None, docs: Some(docs) });
     }
 
@@ -65,10 +65,10 @@ pub(crate) fn read_api(spec: &Spec, url_finder: &UrlFinder) -> anyhow::Result<Ap
         components.insert(
             component,
             Component {
-                model: reader.component_items[component.index()].model,
+                model: parser.component_items[component.index()].model,
                 // Set below, since requests of other components can refer to it.
                 id_type: None,
-                requests: reader.read_requests(schema, &id_types)?,
+                requests: parser.parse_requests(schema, &id_types)?,
                 package: package(schema),
                 doc_url: url_finder.url_for_object(name),
             },
@@ -77,31 +77,31 @@ pub(crate) fn read_api(spec: &Spec, url_finder: &UrlFinder) -> anyhow::Result<Ap
     let events = events
         .iter()
         .map(|name| {
-            reader
-                .read_event(spec.get_component_schema(name))
+            parser
+                .parse_event(spec.get_component_schema(name))
                 .with_context(|| format!("invalid event {name}"))
         })
         .collect::<anyhow::Result<_>>()?;
 
     for (id, component) in &mut components {
-        component.id_type = reader.component_items[id.index()].id_type;
+        component.id_type = parser.component_items[id.index()].id_type;
     }
 
-    let items = reader.items.into_iter().collect::<Option<_>>().context("model was not read")?;
-    let mut api = Api { catalog, items, components, events };
+    let items = parser.items.into_iter().collect::<Option<_>>().context("model was not parsed")?;
+    let mut api = StripeApi { catalog, items, components, events };
     remove_unused_components(&mut api);
     Ok(api)
 }
 
-impl<'a> Reader<'a> {
+impl<'a> Parser<'a> {
     fn new(spec: &'a Spec, catalog: &'a ComponentCatalog) -> Self {
-        let mut reader = Self { spec, catalog, component_items: Vec::new(), items: Vec::new() };
+        let mut parser = Self { spec, catalog, component_items: Vec::new(), items: Vec::new() };
         for _ in catalog.iter() {
-            let model = ItemId::from_index(reader.items.len());
-            reader.items.push(None);
-            reader.component_items.push(ComponentItems { model, id_type: None });
+            let model = ItemId::from_index(parser.items.len());
+            parser.items.push(None);
+            parser.component_items.push(ComponentItems { model, id_type: None });
         }
-        reader
+        parser
     }
 
     fn push(&mut self, item: Item) -> ItemId {
@@ -128,11 +128,11 @@ impl<'a> Reader<'a> {
         Type::Item(id)
     }
 
-    fn read_model(&mut self, component: ComponentId) -> anyhow::Result<ItemKind> {
+    fn parse_model(&mut self, component: ComponentId) -> anyhow::Result<ItemKind> {
         let name = self.catalog.name(component);
         let id_component = Some(self.catalog.original_of(component).unwrap_or(component));
         let context = SchemaContext { id_component, ..Default::default() };
-        match self.read_schema(context, self.spec.get_component_schema(name))? {
+        match self.parse_schema(context, self.spec.get_component_schema(name))? {
             SchemaResult::NewItem(ItemKind::Struct { mut fields, .. }) => {
                 let object_tag = self.take_object_tag(&mut fields);
                 Ok(ItemKind::Struct { fields, object_tag })
@@ -144,7 +144,7 @@ impl<'a> Reader<'a> {
 
     /// Remove a constant `object` field. It is only needed when serializing,
     /// so it should not be part of the struct users see.
-    fn take_object_tag(&self, fields: &mut Vec<crate::api::Field>) -> Option<String> {
+    fn take_object_tag(&self, fields: &mut Vec<crate::stripe_api::Field>) -> Option<String> {
         let index = fields.iter().position(|field| field.wire_name == "object")?;
         let field = &fields[index];
         let Type::Item(item) = field.typ else { return None };
@@ -168,20 +168,20 @@ impl<'a> Reader<'a> {
         }
     }
 
-    fn read_event(&mut self, schema: &Schema) -> anyhow::Result<Event> {
+    fn parse_event(&mut self, schema: &Schema) -> anyhow::Result<Event> {
         let event_type = &schema.event.as_ref().context("not an event")?.event_type;
         let docs = schema.description.clone().context("event has no description")?;
         let properties = &schema.as_object().context("expected an object")?.properties;
         ensure!(properties.len() == 1, "expected only an `object` property");
         let payload = properties.get("object").context("expected an `object` property")?;
         let context = SchemaContext::field("object", payload);
-        let payload = self.read_type(context, payload)?;
+        let payload = self.parse_type(context, payload)?;
         Ok(Event { event_type: event_type.clone(), docs, payload })
     }
 }
 
 /// Keep only components that requests or events can lead to.
-fn remove_unused_components(api: &mut Api) {
+fn remove_unused_components(api: &mut StripeApi) {
     let mut pending =
         api.events.iter().filter_map(|event| event.payload.item()).collect::<Vec<_>>();
     for (component, _) in api.catalog.iter() {
@@ -236,7 +236,7 @@ fn component_docs(schema: &Schema, url_finder: &UrlFinder, name: &str) -> String
 mod tests {
     use serde_json::json;
 
-    use crate::api::{IntegerKind, MapKey, Scalar, Type};
+    use crate::stripe_api::{IntegerKind, MapKey, Scalar, Type};
     use crate::test_spec::*;
 
     #[test]

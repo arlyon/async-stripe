@@ -1,7 +1,7 @@
 use anyhow::{Context, bail, ensure};
 
-use crate::api::{Api, HttpMethod, ItemId, ItemKind};
 use crate::rust_api::{Role, RustApi};
+use crate::stripe_api::{HttpMethod, ItemId, ItemKind, StripeApi};
 use crate::types::RustIdent;
 
 /// Gives the type of one request parameter its own public name and module in
@@ -24,7 +24,7 @@ const OVERRIDES: &[OverrideSpec] = &[
     },
 ];
 
-pub(super) fn apply(api: &Api, rust: &mut RustApi) -> anyhow::Result<()> {
+pub(super) fn apply(api: &StripeApi, rust: &mut RustApi) -> anyhow::Result<()> {
     for spec in OVERRIDES {
         let id = find_item(api, spec).with_context(|| format!("invalid override {spec:?}"))?;
         let item = rust.items.get_mut(&id).context("overridden type is unused")?;
@@ -34,7 +34,7 @@ pub(super) fn apply(api: &Api, rust: &mut RustApi) -> anyhow::Result<()> {
     Ok(())
 }
 
-fn find_item(api: &Api, spec: &OverrideSpec) -> anyhow::Result<ItemId> {
+fn find_item(api: &StripeApi, spec: &OverrideSpec) -> anyhow::Result<ItemId> {
     let mut requests = api
         .components
         .values()

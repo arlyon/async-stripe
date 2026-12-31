@@ -4,9 +4,9 @@ use std::collections::HashMap;
 
 use heck::ToSnakeCase;
 
-use crate::api::{Api, ItemId, ItemKind, Request, Variant};
 use crate::component_catalog::ComponentId;
 use crate::rust_api::{Role, RustApi};
+use crate::stripe_api::{ItemId, ItemKind, Request, StripeApi, Variant};
 use crate::types::RustIdent;
 
 /// Where an item was found in the spec. Unless something better is known, an
@@ -22,7 +22,7 @@ pub struct Origin {
 pub struct Origins(HashMap<ItemId, Origin>);
 
 impl Origins {
-    pub fn trace(api: &Api) -> Self {
+    pub fn trace(api: &StripeApi) -> Self {
         let mut tracer = Tracer { api, origins: HashMap::new() };
         for (&id, component) in &api.components {
             let ident = component_ident(api, id);
@@ -54,7 +54,7 @@ impl Origins {
 }
 
 struct Tracer<'a> {
-    api: &'a Api,
+    api: &'a StripeApi,
     origins: HashMap<ItemId, Origin>,
 }
 
@@ -111,7 +111,7 @@ pub struct Names {
 }
 
 impl Names {
-    pub fn assign(api: &Api, rust: &RustApi, origins: &Origins) -> Self {
+    pub fn assign(api: &StripeApi, rust: &RustApi, origins: &Origins) -> Self {
         let components = api
             .components
             .keys()
@@ -153,7 +153,7 @@ pub fn request_ident(request: &Request, component: &RustIdent) -> RustIdent {
     RustIdent::joined(&request.name, component)
 }
 
-pub fn component_ident(api: &Api, component: ComponentId) -> RustIdent {
+pub fn component_ident(api: &StripeApi, component: ComponentId) -> RustIdent {
     RustIdent::create(match api.component_name(component).as_ref() {
         "invoiceitem" => "invoice_item",
         "item" => "checkout_session_item",

@@ -3,12 +3,12 @@ use std::path::PathBuf;
 
 use heck::ToSnakeCase;
 
-use crate::api::ItemId;
 use crate::bindings::Bindings;
 use crate::component_catalog::ComponentId;
 use crate::crates::{Crate, CrateConfig};
 use crate::place::component_layout::{ComponentLayout, ComponentPlacement};
 use crate::rust_api::{Role, RustApi, RustType};
+use crate::stripe_api::ItemId;
 
 /// A generated source file that contains items.
 ///

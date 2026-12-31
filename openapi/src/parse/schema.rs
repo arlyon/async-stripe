@@ -1,10 +1,12 @@
 use anyhow::{Context, bail, ensure};
 use heck::ToSnakeCase;
 
-use super::Reader;
-use crate::api::{Field, IntegerKind, Item, ItemKind, MapKey, PageKind, Scalar, Type, Variant};
+use super::Parser;
 use crate::component_catalog::ComponentId;
 use crate::spec::{ExpansionResources, ObjectSchema, Schema, SchemaKind, SchemaOrRef};
+use crate::stripe_api::{
+    Field, IntegerKind, Item, ItemKind, MapKey, PageKind, Scalar, Type, Variant,
+};
 
 /// What surrounds a schema. The spec often leaves details like currencies and
 /// ID types to be guessed from these.
@@ -36,7 +38,7 @@ impl<'a> SchemaContext<'a> {
     }
 }
 
-/// The result of reading a schema.
+/// The result of parsing a schema.
 pub(super) enum SchemaResult {
     /// The schema declares something new, not yet stored as an item.
     NewItem(ItemKind),
@@ -50,9 +52,9 @@ impl From<Scalar> for SchemaResult {
     }
 }
 
-impl Reader<'_> {
-    /// Read the type of a schema, storing anything it declares as a new item.
-    pub(super) fn read_type(
+impl Parser<'_> {
+    /// Parse the type of a schema, storing anything it declares as a new item.
+    pub(super) fn parse_type(
         &mut self,
         context: SchemaContext<'_>,
         schema: &SchemaOrRef,
@@ -63,7 +65,7 @@ impl Reader<'_> {
             }
             SchemaOrRef::Schema(schema) => schema,
         };
-        let typ = match self.read_schema(context, schema)? {
+        let typ = match self.parse_schema(context, schema)? {
             SchemaResult::Type(typ) => typ,
             SchemaResult::NewItem(kind) => Type::Item(self.push(Item {
                 kind,
@@ -75,7 +77,7 @@ impl Reader<'_> {
         Ok(if schema.nullable { typ.nullable() } else { typ })
     }
 
-    pub(super) fn read_schema(
+    pub(super) fn parse_schema(
         &mut self,
         context: SchemaContext<'_>,
         schema: &Schema,
@@ -85,19 +87,19 @@ impl Reader<'_> {
             SchemaKind::Boolean { always_true: false } => Ok(Scalar::Bool.into()),
             SchemaKind::Number => Ok(Scalar::Float.into()),
             SchemaKind::Integer { format } => {
-                Ok(read_integer(context.field_name, format.as_deref()).into())
+                Ok(parse_integer(context.field_name, format.as_deref()).into())
             }
-            SchemaKind::String { values } => Ok(self.read_string(context, values)),
+            SchemaKind::String { values } => Ok(self.parse_string(context, values)),
             SchemaKind::Array { items } => {
-                let element = self.read_type(context, items)?;
+                let element = self.parse_type(context, items)?;
                 Ok(SchemaResult::Type(Type::List(Box::new(element))))
             }
-            SchemaKind::Object(object) => self.read_object(context, object),
-            SchemaKind::Union(options) => self.read_options(context, options, schema),
+            SchemaKind::Object(object) => self.parse_object(context, object),
+            SchemaKind::Union(options) => self.parse_options(context, options, schema),
         }
     }
 
-    fn read_string(&mut self, context: SchemaContext<'_>, values: &[String]) -> SchemaResult {
+    fn parse_string(&mut self, context: SchemaContext<'_>, values: &[String]) -> SchemaResult {
         let values =
             values.iter().filter(|value| !value.trim().is_empty()).cloned().collect::<Vec<_>>();
         if !values.is_empty() {
@@ -115,7 +117,7 @@ impl Reader<'_> {
         }
     }
 
-    pub(super) fn read_object(
+    pub(super) fn parse_object(
         &mut self,
         context: SchemaContext<'_>,
         object: &ObjectSchema,
@@ -127,7 +129,7 @@ impl Reader<'_> {
         };
         if let Some(page) = page {
             let element = object.list_element().context("list object has no data array")?;
-            let element = self.read_type(context, element)?;
+            let element = self.parse_type(context, element)?;
             return Ok(SchemaResult::Type(Type::Page(page, Box::new(element))));
         }
 
@@ -136,7 +138,7 @@ impl Reader<'_> {
             let by_currency =
                 context.describes("Each key must be a three-letter [ISO currency code]");
             let key = if by_currency { MapKey::Currency } else { MapKey::String };
-            let value = self.read_type(context, value)?;
+            let value = self.parse_type(context, value)?;
             return Ok(SchemaResult::Type(Type::Map(key, Box::new(value))));
         }
 
@@ -153,12 +155,12 @@ impl Reader<'_> {
                 id_component: context.id_component,
                 ..SchemaContext::field(name, property)
             };
-            fields.push(self.read_field(field, name, property, object.required.contains(name))?);
+            fields.push(self.parse_field(field, name, property, object.required.contains(name))?);
         }
         Ok(SchemaResult::NewItem(ItemKind::Struct { fields, object_tag: None }))
     }
 
-    pub(super) fn read_field(
+    pub(super) fn parse_field(
         &mut self,
         context: SchemaContext<'_>,
         name: &str,
@@ -168,12 +170,12 @@ impl Reader<'_> {
         Ok(Field {
             wire_name: name.to_owned(),
             docs: context.description.map(str::to_owned),
-            typ: self.read_type(context, schema).with_context(|| format!("in field `{name}`"))?,
+            typ: self.parse_type(context, schema).with_context(|| format!("in field `{name}`"))?,
             required,
         })
     }
 
-    fn read_options(
+    fn parse_options(
         &mut self,
         context: SchemaContext<'_>,
         options: &[SchemaOrRef],
@@ -185,10 +187,10 @@ impl Reader<'_> {
             .filter(|option| option.inline().is_none_or(|option| option.enum_values() != [""]))
             .collect::<Vec<_>>();
         if let [option] = options.as_slice() {
-            return Ok(SchemaResult::Type(self.read_type(context, option)?));
+            return Ok(SchemaResult::Type(self.parse_type(context, option)?));
         }
         if let Some(resources) = &schema.expansion {
-            let component = self.read_expansion(resources)?;
+            let component = self.parse_expansion(resources)?;
             return Ok(SchemaResult::Type(Type::Expandable(
                 self.component_items[component.index()].model,
             )));
@@ -200,13 +202,13 @@ impl Reader<'_> {
 
         let mut variants = Vec::with_capacity(options.len());
         for option in options {
-            self.read_variants(context, option, &mut variants)?;
+            self.parse_variants(context, option, &mut variants)?;
         }
         Ok(SchemaResult::NewItem(ItemKind::Union(variants)))
     }
 
-    /// Read one option of a union. A set of strings becomes several variants.
-    fn read_variants<'s>(
+    /// Parse one option of a union. A set of strings becomes several variants.
+    fn parse_variants<'s>(
         &mut self,
         mut context: SchemaContext<'s>,
         option: &'s SchemaOrRef,
@@ -221,7 +223,7 @@ impl Reader<'_> {
                 context.field_name = label.or(context.field_name);
                 if let SchemaKind::String { values } = &schema.kind
                     && let SchemaResult::NewItem(ItemKind::StringEnum(values)) =
-                        self.read_string(context, values)
+                        self.parse_string(context, values)
                 {
                     variants.extend(values.into_iter().map(Variant::Literal));
                     return Ok(());
@@ -229,7 +231,7 @@ impl Reader<'_> {
                 label.map(str::to_owned)
             }
         };
-        let typ = self.read_type(context, option)?;
+        let typ = self.parse_type(context, option)?;
         ensure!(
             label.is_some() || matches!(typ, Type::Scalar(_)),
             "could not infer a variant name for {option:?}"
@@ -238,7 +240,7 @@ impl Reader<'_> {
         Ok(())
     }
 
-    fn read_expansion(&self, resources: &ExpansionResources) -> anyhow::Result<ComponentId> {
+    fn parse_expansion(&self, resources: &ExpansionResources) -> anyhow::Result<ComponentId> {
         let mut components = Vec::new();
         for resource in &resources.one_of {
             let component = self.catalog.resolve_reference(&resource.reference)?;
@@ -265,7 +267,7 @@ fn option_label(schema: &Schema) -> Option<&str> {
         .map(|_| "Id")
 }
 
-fn read_integer(field_name: Option<&str>, format: Option<&str>) -> Scalar {
+fn parse_integer(field_name: Option<&str>, format: Option<&str>) -> Scalar {
     if format == Some("unix-time") {
         return Scalar::Timestamp;
     }

@@ -4,14 +4,14 @@ use anyhow::{Context, bail, ensure};
 use heck::ToSnakeCase;
 use tracing::debug;
 
-use super::Reader;
+use super::Parser;
 use super::schema::{SchemaContext, SchemaResult};
-use crate::api::{HttpMethod, Item, ItemKind, PathParam, Request, Scalar, Type};
 use crate::component_catalog::ComponentId;
 use crate::names::field_ident;
 use crate::spec::{
     ObjectSchema, Parameter, ParameterLocation, ResourceOperation, Schema, SchemaOrRef,
 };
+use crate::stripe_api::{HttpMethod, Item, ItemKind, PathParam, Request, Scalar, Type};
 
 /// Should we skip a currently unsupported request?
 fn is_unsupported(operation: &ResourceOperation) -> bool {
@@ -36,8 +36,8 @@ struct RequestSpec<'a> {
     form: Option<&'a ObjectSchema>,
 }
 
-impl Reader<'_> {
-    pub(super) fn read_requests(
+impl Parser<'_> {
+    pub(super) fn parse_requests(
         &mut self,
         component: &Schema,
         id_types: &HashMap<String, ComponentId>,
@@ -57,7 +57,7 @@ impl Reader<'_> {
             .iter()
             .zip(names)
             .map(|(details, name)| {
-                self.read_request(details, name, id_types).with_context(|| {
+                self.parse_request(details, name, id_types).with_context(|| {
                     let ResourceOperation { method, path, .. } = details.operation;
                     format!("invalid request {method:?} {path}")
                 })
@@ -104,20 +104,20 @@ impl Reader<'_> {
         })
     }
 
-    fn read_request(
+    fn parse_request(
         &mut self,
         details: &RequestSpec<'_>,
         name: String,
         id_types: &HashMap<String, ComponentId>,
     ) -> anyhow::Result<Request> {
         let path = details.operation.path.trim_start_matches("/v1").to_owned();
-        let returned = self.read_type(SchemaContext::default(), details.returned)?;
-        let error = details.error.map(|error| self.read_type(SchemaContext::default(), error));
-        let params = self.read_params(details)?;
+        let returned = self.parse_type(SchemaContext::default(), details.returned)?;
+        let error = details.error.map(|error| self.parse_type(SchemaContext::default(), error));
+        let params = self.parse_params(details)?;
         let path_params = details
             .path_params
             .iter()
-            .map(|param| self.read_path_param(param, &path, params.as_ref(), id_types))
+            .map(|param| self.parse_path_param(param, &path, params.as_ref(), id_types))
             .collect::<anyhow::Result<_>>()?;
         let params =
             params.map(|kind| self.push(Item { kind, component: None, title: None, docs: None }));
@@ -133,7 +133,7 @@ impl Reader<'_> {
         })
     }
 
-    fn read_path_param(
+    fn parse_path_param(
         &mut self,
         param: &Parameter,
         path: &str,
@@ -141,7 +141,7 @@ impl Reader<'_> {
         id_types: &HashMap<String, ComponentId>,
     ) -> anyhow::Result<PathParam> {
         let name = param.name.clone();
-        let typ = self.read_type(param_context(param), &param.schema)?;
+        let typ = self.parse_type(param_context(param), &param.schema)?;
         ensure!(typ == Type::Scalar(Scalar::String), "expected `{name}` to be a string");
         // The name is also used for variables and arguments in Rust, where the
         // required parameters are arguments too.
@@ -162,9 +162,9 @@ impl Reader<'_> {
         Ok(PathParam { name, typ })
     }
 
-    fn read_params(&mut self, details: &RequestSpec<'_>) -> anyhow::Result<Option<ItemKind>> {
+    fn parse_params(&mut self, details: &RequestSpec<'_>) -> anyhow::Result<Option<ItemKind>> {
         if let Some(form) = details.form {
-            return match self.read_object(SchemaContext::default(), form)? {
+            return match self.parse_object(SchemaContext::default(), form)? {
                 SchemaResult::NewItem(kind @ ItemKind::Struct { .. }) => Ok(Some(kind)),
                 _ => bail!("expected form parameters to be a struct"),
             };
@@ -174,7 +174,7 @@ impl Reader<'_> {
         }
         let mut fields = Vec::with_capacity(details.query_params.len());
         for param in &details.query_params {
-            fields.push(self.read_field(
+            fields.push(self.parse_field(
                 param_context(param),
                 &param.name,
                 &param.schema,

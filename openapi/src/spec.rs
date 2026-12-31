@@ -10,7 +10,7 @@ use serde::de::value::MapAccessDeserializer;
 use serde::de::{Deserializer, IgnoredAny, MapAccess, Visitor};
 use serde_json::Value;
 
-use crate::api::HttpMethod;
+use crate::stripe_api::HttpMethod;
 use crate::types::ComponentName;
 
 #[derive(Debug, Deserialize)]

@@ -5,15 +5,15 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use indexmap::IndexMap;
 use tracing::debug;
 
-use crate::api::{Api, ItemId};
 use crate::component_catalog::ComponentId;
 use crate::names::{Origin, Origins};
 use crate::rust_api::{Role, RustApi, RustItemKind, RustType};
+use crate::stripe_api::{ItemId, StripeApi};
 use crate::types::RustIdent;
 
 /// Merge duplicate items within each component. What the spec says about an
 /// item, like its title, helps to decide whether duplicates mean the same thing.
-pub(crate) fn merge(rust: &mut RustApi, api: &Api, origins: &Origins) {
+pub(crate) fn merge(rust: &mut RustApi, api: &StripeApi, origins: &Origins) {
     for component in rust.components.keys().copied().collect::<Vec<_>>() {
         let occurrences = Occurrences::find(rust, component);
         let merges = find_merges(rust, api, origins, &occurrences);
@@ -118,7 +118,7 @@ struct LegacyLabel<'a> {
 impl<'a> LegacyLabels<'a> {
     fn new(
         rust: &RustApi,
-        api: &'a Api,
+        api: &'a StripeApi,
         origins: &'a Origins,
         item: ItemId,
         merges: &[Merge],
@@ -140,7 +140,7 @@ impl<'a> LegacyLabels<'a> {
 
 fn find_merges(
     rust: &RustApi,
-    api: &Api,
+    api: &StripeApi,
     origins: &Origins,
     occurrences: &Occurrences,
 ) -> Vec<Merge> {
@@ -175,7 +175,7 @@ fn find_merges(
 /// Items can look the same by coincidence, so something in the spec has to
 /// suggest the same name for all of them.
 fn merged_name(
-    api: &Api,
+    api: &StripeApi,
     origins: &Origins,
     kind: &RustItemKind,
     group: &[Occurrence],
@@ -273,9 +273,9 @@ fn remove_unused(rust: &mut RustApi) {
 mod tests {
     use serde_json::{Value, json};
 
-    use crate::api::ItemId;
     use crate::bindings::Bindings;
     use crate::rust_api::Usage;
+    use crate::stripe_api::ItemId;
     use crate::test_spec::*;
 
     /// A charge with one property and one request with one parameter.

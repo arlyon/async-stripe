@@ -40,7 +40,7 @@ Run `cargo run -- --help` or a subcommand's `--help` for its options.
 
 The generator runs in these stages:
 
-1. **Read**: Parses schemas and operations into items that refer to each other by ID, and drops components that no request or event leads to.
+1. **Parse**: Turns schemas and operations into items that refer to each other by ID, and drops components that no request or event leads to.
 2. **Lower & Merge**: Declares every type in Rust, with the names of its fields and variants. Then merges duplicates within each component and boxes recursive fields.
 3. **Analyze & Name**: Works out which types are sent or received and which traits they can derive, and names the types.
 4. **Place**: Chooses the crate and file of everything, starting from `gen_crates.toml`, and moves types into `async-stripe-shared` when another crate needs them.

@@ -5,9 +5,9 @@ use indoc::{formatdoc, writedoc};
 use super::FilePrinter;
 use super::structs::StructStyle;
 use crate::analyze::Traits;
-use crate::api::HttpMethod;
 use crate::print::utils::{write_default_impl, write_doc_comment};
 use crate::rust_api::{RustField, RustRequest, RustType, Usage};
+use crate::stripe_api::HttpMethod;
 
 impl FilePrinter<'_> {
     pub(super) fn write_request(&self, request: &RustRequest, out: &mut String) {

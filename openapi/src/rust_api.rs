@@ -1,4 +1,4 @@
-//! The Rust declarations that are generated for the [`Api`](crate::api::Api).
+//! The Rust declarations that are generated for the [`StripeApi`](crate::stripe_api::StripeApi).
 //!
 //! `lower` builds this, then `merge` and `boxing` change it. Everything after
 //! those only reads it, rather than working out how a type of the API would be written.
@@ -11,8 +11,8 @@ use std::collections::BTreeMap;
 
 use indexmap::IndexMap;
 
-use crate::api::{HttpMethod, ItemId};
 use crate::component_catalog::ComponentId;
+use crate::stripe_api::{HttpMethod, ItemId};
 use crate::types::RustIdent;
 
 pub struct RustApi {

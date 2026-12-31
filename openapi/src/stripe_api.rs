@@ -1,7 +1,7 @@
 //! What Stripe's API contains, independent of how it will look in Rust.
 //!
 //! Every declaration is an [`Item`] with an [`ItemId`], and types refer to each
-//! other only by ID. Nothing changes this after it is read: `lower` builds the Rust
+//! other only by ID. Nothing changes this after it is parsed: `lower` builds the Rust
 //! declarations in `rust_api` from it, using the same IDs.
 
 use indexmap::IndexMap;
@@ -10,7 +10,7 @@ use crate::component_catalog::{ComponentCatalog, ComponentId};
 use crate::types::{ComponentName, index_id};
 
 index_id! {
-    /// Identity of one declaration, allocated when its schema is read.
+    /// Identity of one declaration, allocated when its schema is parsed.
     ItemId
 }
 
@@ -196,14 +196,14 @@ pub struct Event {
     pub payload: Type,
 }
 
-pub struct Api {
+pub struct StripeApi {
     pub catalog: ComponentCatalog,
     pub items: Vec<Item>,
     pub components: IndexMap<ComponentId, Component>,
     pub events: Vec<Event>,
 }
 
-impl Api {
+impl StripeApi {
     #[track_caller]
     pub fn item(&self, item: ItemId) -> &Item {
         &self.items[item.index()]
