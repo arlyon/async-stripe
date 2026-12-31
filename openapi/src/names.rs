@@ -244,4 +244,25 @@ mod tests {
         let returned = &api.component(component(api, "charge")).requests[0].returned;
         assert_eq!(name(returned.item().unwrap()), "CreateChargeReturned");
     }
+
+    #[test]
+    fn a_union_and_its_payload_get_different_names() {
+        let card = with(object(json!({ "number": string() })), "title", json!("Card"));
+        let definitions = TestSpec::new()
+            .component("charge", "core", json!({ "id": id() }))
+            .request(
+                "charge",
+                "post",
+                "create",
+                "/v1/charges",
+                json!({ "card": { "anyOf": [card, string_enum(&["none"])] } }),
+                reference("charge"),
+            )
+            .definitions();
+        let params = params_of(&definitions.api, "charge", "create");
+        let union = rust_item_at(&definitions.rust, params, &["card"]);
+        let payload = definitions.rust.nested(union).next().unwrap();
+        assert_eq!(definitions.names.item(union).as_ref(), "CreateChargeCard");
+        assert_eq!(definitions.names.item(payload).as_ref(), "CreateChargeCardCard");
+    }
 }
