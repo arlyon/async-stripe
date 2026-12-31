@@ -1,4 +1,3 @@
-use anyhow::Context;
 use petgraph::prelude::DiGraphMap;
 use tracing::info;
 
@@ -13,7 +12,6 @@ use crate::print::{
     write_object_checks, write_webhooks,
 };
 use crate::spec::Spec;
-use crate::stripe_api::StripeApi;
 use crate::url_finder::UrlFinder;
 
 pub struct CodeGen {
@@ -23,7 +21,7 @@ pub struct CodeGen {
     pub(crate) crate_dependencies: DiGraphMap<Crate, ()>,
     api_version: String,
     version: String,
-    crate_inference_warnings: Vec<CrateInferenceWarning>,
+    pub(crate) crate_inference_warnings: Vec<CrateInferenceWarning>,
 }
 
 impl CodeGen {
@@ -57,25 +55,13 @@ impl CodeGen {
         })
     }
 
-    pub fn crate_config(&self) -> &CrateConfig {
-        &self.config
-    }
-
-    pub fn api(&self) -> &StripeApi {
-        &self.definitions.api
-    }
-
-    pub fn crate_inference_warnings(&self) -> &[CrateInferenceWarning] {
-        &self.crate_inference_warnings
-    }
-
     pub fn print_workspace(&self) -> anyhow::Result<GeneratedWorkspace> {
         let printer = self.printer();
         let mut output = GeneratedWorkspace::default();
         write_manifests(printer, &self.crate_dependencies, &self.version, &mut output)?;
         write_modules(printer, &self.api_version, &mut output)?;
         write_items(printer, &mut output)?;
-        write_webhooks(printer, &mut output).context("Could not write webhook generated code")?;
+        write_webhooks(printer, &mut output);
         write_crate_table(printer, &mut output)?;
         write_object_checks(printer, &mut output)?;
         Ok(output)

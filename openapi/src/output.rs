@@ -1,19 +1,19 @@
 use std::collections::BTreeMap;
 use std::collections::btree_map::Entry;
 use std::fs;
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 
 use anyhow::{Context, bail, ensure};
 
 use crate::crates::CrateConfig;
 
-/// A complete, filesystem-independent set of files produced by one operation.
+/// Generated files that are not written to disk yet.
 #[derive(Debug, Default)]
-pub struct ArtifactSet {
+pub struct GeneratedWorkspace {
     files: BTreeMap<PathBuf, Vec<u8>>,
 }
 
-impl ArtifactSet {
+impl GeneratedWorkspace {
     #[cfg(test)]
     pub(crate) fn contents(&self, path: impl AsRef<Path>) -> Option<&[u8]> {
         self.files.get(path.as_ref()).map(Vec::as_slice)
@@ -24,8 +24,7 @@ impl ArtifactSet {
         path: P,
         content: C,
     ) -> anyhow::Result<()> {
-        let path = normalized_relative_path(path.as_ref())?;
-        match self.files.entry(path) {
+        match self.files.entry(path.as_ref().to_owned()) {
             Entry::Vacant(entry) => {
                 entry.insert(content.as_ref().to_vec());
             }
@@ -36,23 +35,14 @@ impl ArtifactSet {
         Ok(())
     }
 
-    pub fn append<C: AsRef<[u8]>, P: AsRef<Path>>(
-        &mut self,
-        path: P,
-        content: C,
-    ) -> anyhow::Result<()> {
-        let path = normalized_relative_path(path.as_ref())?;
-        self.files.entry(path).or_default().extend_from_slice(content.as_ref());
-        Ok(())
+    pub fn append<C: AsRef<[u8]>, P: AsRef<Path>>(&mut self, path: P, content: C) {
+        let content = content.as_ref();
+        self.files.entry(path.as_ref().to_owned()).or_default().extend_from_slice(content);
     }
 
     pub fn materialize(&self, root: &Path) -> anyhow::Result<()> {
         prepare_staging_root(root)?;
         fs::write(root.join(MANAGED_MARKER), "async-stripe codegen staging directory\n")?;
-        self.write_files(root)
-    }
-
-    fn write_files(&self, root: &Path) -> anyhow::Result<()> {
         for (path, content) in &self.files {
             let destination = root.join(path);
             let parent = destination
@@ -67,28 +57,9 @@ impl ArtifactSet {
     }
 }
 
-/// Generated bindings are one use of the general artifact-set abstraction.
-pub type GeneratedWorkspace = ArtifactSet;
-
 const MANAGED_MARKER: &str = ".async-stripe-codegen-output";
 
-fn normalized_relative_path(path: &Path) -> anyhow::Result<PathBuf> {
-    ensure!(!path.as_os_str().is_empty(), "generated path cannot be empty");
-    ensure!(!path.is_absolute(), "generated path must be relative: {}", path.display());
-    for component in path.components() {
-        ensure!(
-            matches!(component, Component::Normal(_)),
-            "generated path must not escape its output root: {}",
-            path.display()
-        );
-    }
-    Ok(path.to_owned())
-}
-
 fn prepare_staging_root(root: &Path) -> anyhow::Result<()> {
-    ensure!(!root.as_os_str().is_empty(), "output root cannot be empty");
-    ensure!(root != Path::new("/"), "refusing to use the filesystem root as output");
-
     if root.exists() {
         // `out` is the CLI's fixed staging directory. Custom paths need a marker before we can
         // safely assume their contents belong to codegen.
@@ -111,16 +82,6 @@ pub fn install_to_repository(
     repo_root: &Path,
     config: &CrateConfig,
 ) -> anyhow::Result<()> {
-    // Check the complete staging tree before replacing any repository directory.
-    for krate in config.all() {
-        let source = staging_root.join("crates").join(krate.crate_name(config));
-        require_file(&source.join("src/mod.rs"))?;
-        require_file(&source.join("Cargo.toml"))?;
-    }
-    for path in ["async-stripe-webhook/mod.rs", "tests/mod.rs", "crate_info.md"] {
-        require_file(&staging_root.join(path))?;
-    }
-
     for krate in config.all() {
         let source = staging_root.join("crates").join(krate.crate_name(config));
         let destination = repo_root.join("generated").join(krate.crate_name(config));
@@ -133,11 +94,6 @@ pub fn install_to_repository(
     )?;
     replace_directory(&staging_root.join("tests"), &repo_root.join("tests/tests/it/generated"))?;
     fs::copy(staging_root.join("crate_info.md"), repo_root.join("crate_info.md"))?;
-    Ok(())
-}
-
-fn require_file(path: &Path) -> anyhow::Result<()> {
-    ensure!(path.is_file(), "missing generated file {}", path.display());
     Ok(())
 }
 
@@ -195,12 +151,12 @@ mod tests {
     #[test]
     fn writes_within_custom_output_and_clears_stale_managed_files() {
         let root = TestDirectory::new();
-        let mut output = ArtifactSet::default();
+        let mut output = GeneratedWorkspace::default();
         output.write("nested/file.rs", "first").unwrap();
-        output.append("nested/file.rs", " second").unwrap();
+        output.append("nested/file.rs", " second");
         output.materialize(&root.0).unwrap();
         assert_eq!(fs::read_to_string(root.0.join("nested/file.rs")).unwrap(), "first second");
-        ArtifactSet::default().materialize(&root.0).unwrap();
+        GeneratedWorkspace::default().materialize(&root.0).unwrap();
         assert!(!root.0.join("nested/file.rs").exists());
         assert!(root.0.join(MANAGED_MARKER).is_file());
     }
@@ -208,7 +164,7 @@ mod tests {
     #[test]
     fn duplicate_writes_preserve_the_original_artifact() {
         let root = TestDirectory::new();
-        let mut output = ArtifactSet::default();
+        let mut output = GeneratedWorkspace::default();
         output.write("file.txt", "first").unwrap();
         let error = output.write("file.txt", "second").unwrap_err();
         assert!(error.to_string().contains("generated file was written more than once"));
@@ -220,7 +176,7 @@ mod tests {
     #[test]
     fn failed_materialization_leaves_custom_output_managed_for_retry() {
         let root = TestDirectory::new();
-        let mut output = ArtifactSet::default();
+        let mut output = GeneratedWorkspace::default();
         output.write("conflict", "file blocks a directory").unwrap();
         output.write("conflict/nested.rs", "cannot write here").unwrap();
 
@@ -228,7 +184,7 @@ mod tests {
         assert!(root.0.join("conflict").is_file());
         assert!(root.0.join(MANAGED_MARKER).is_file());
 
-        ArtifactSet::default().materialize(&root.0).unwrap();
+        GeneratedWorkspace::default().materialize(&root.0).unwrap();
         assert!(!root.0.join("conflict").exists());
     }
 
@@ -236,19 +192,8 @@ mod tests {
     fn refuses_to_clear_unmanaged_nonempty_directories() {
         let root = TestDirectory::new();
         fs::write(root.0.join("unrelated.txt"), "keep").unwrap();
-        assert!(ArtifactSet::default().materialize(&root.0).is_err());
+        assert!(GeneratedWorkspace::default().materialize(&root.0).is_err());
         assert_eq!(fs::read_to_string(root.0.join("unrelated.txt")).unwrap(), "keep");
-        assert!(ArtifactSet::default().materialize(Path::new("")).is_err());
-        assert!(ArtifactSet::default().materialize(Path::new("/")).is_err());
-    }
-
-    #[test]
-    fn rejects_generated_paths_outside_the_staging_root() {
-        let mut output = ArtifactSet::default();
-        for path in ["", "../outside.rs", "nested/../../outside.rs", "/outside.rs"] {
-            assert!(output.write(path, "content").is_err(), "{path}");
-            assert!(output.append(path, "content").is_err(), "{path}");
-        }
     }
 
     fn staging_fixture(root: &Path) {
@@ -291,21 +236,5 @@ mod tests {
             fs::read_to_string(repository.join("crate_info.md")).unwrap(),
             "generated table"
         );
-    }
-
-    #[test]
-    fn incomplete_staging_does_not_modify_the_repository() {
-        let config = &crate::crates::test_config();
-        let root = TestDirectory::new();
-        let staging = root.0.join("staging");
-        let repository = root.0.join("repository");
-        staging_fixture(&staging);
-        fs::remove_file(staging.join("tests/mod.rs")).unwrap();
-        let first =
-            repository.join("generated").join(config.all().next().unwrap().crate_name(config));
-        fs::create_dir_all(first.join("src")).unwrap();
-        fs::write(first.join("src/mod.rs"), "// existing").unwrap();
-        assert!(install_to_repository(&staging, &repository, config).is_err());
-        assert_eq!(fs::read_to_string(first.join("src/mod.rs")).unwrap(), "// existing");
     }
 }

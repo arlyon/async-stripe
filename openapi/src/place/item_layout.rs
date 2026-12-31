@@ -268,7 +268,7 @@ mod tests {
             .request("charge", "post", "capture", "/v1/charges/all", params(), reference("charge"))
             .event("charge.odd", object(json!({ "a": string() })))
             .codegen();
-        let api = codegen.api();
+        let api = &codegen.definitions.api;
         let charge = component(api, "charge");
         let types = SourceFile::ComponentTypes(charge);
         let requests = SourceFile::ComponentRequests(charge);
@@ -322,9 +322,9 @@ mod tests {
             .request("invoice", "get", "list", "/v1/invoices", json!({}), reference("invoice"))
             .codegen();
         let crates = |name| {
-            let placement = codegen.layout.component(component(codegen.api(), name));
+            let placement = codegen.layout.component(component(&codegen.definitions.api, name));
             [placement.request_crate(), placement.types_crate()]
-                .map(|krate| krate.base_name(codegen.crate_config()).to_owned())
+                .map(|krate| krate.base_name(&codegen.config).to_owned())
         };
         assert_eq!(crates("charge"), ["core", "shared"]);
         assert_eq!(crates("invoice"), ["billing", "billing"]);
@@ -358,7 +358,7 @@ mod tests {
             .request("invoice", "get", "list", path, json!({}), reference("invoice"))
             .path_param(path, "get", "charge")
             .codegen();
-        let layout = codegen.layout.component(component(codegen.api(), "charge"));
+        let layout = codegen.layout.component(component(&codegen.definitions.api, "charge"));
         assert_eq!(layout.types_crate(), crate::crates::Crate::SHARED);
     }
 

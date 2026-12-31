@@ -319,7 +319,7 @@ mod tests {
             .component("deleted_coupon", "core", json!({ "id": id() }))
             .request("charge", "get", "list", "/v1/charges", json!({}), reference("deleted_coupon"))
             .codegen();
-        let api = codegen.api();
+        let api = &codegen.definitions.api;
         let id = item_at(api, model_of(api, "deleted_coupon"), &["id"]);
         assert_eq!(api.component(component(api, "coupon")).id_type, Some(id));
         codegen.print_workspace().unwrap();

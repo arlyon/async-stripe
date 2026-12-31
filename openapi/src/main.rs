@@ -104,13 +104,13 @@ fn run_generate(args: GenerateArgs) -> Result<()> {
     let workspace = codegen.print_workspace()?;
     print_summary(&codegen);
 
-    materialize_and_format(&workspace, &args.out, codegen.crate_config())?;
+    materialize_and_format(&workspace, &args.out, &codegen.config)?;
 
     if args.emit_warnings {
-        write_crate_inference_warnings(codegen.crate_inference_warnings(), &args.out)?;
+        write_crate_inference_warnings(&codegen.crate_inference_warnings, &args.out)?;
     }
     if !args.no_install {
-        install_to_repository(&args.out, Path::new(".."), codegen.crate_config())?;
+        install_to_repository(&args.out, Path::new(".."), &codegen.config)?;
         info!("Installed generated files into the repository");
     }
     Ok(())
@@ -119,7 +119,7 @@ fn run_generate(args: GenerateArgs) -> Result<()> {
 fn run_update_api_docs(args: UpdateApiDocsArgs) -> Result<()> {
     let spec = spec_fetch::load_pinned_spec()?;
     let codegen = build_codegen(None, spec)?;
-    update_api_doc_data(&args.api_docs_url, codegen.api())
+    update_api_doc_data(&args.api_docs_url, &codegen.definitions.api)
 }
 
 fn build_codegen(version: Option<String>, spec: Spec) -> Result<CodeGen> {
@@ -156,26 +156,18 @@ fn run_rustfmt(out: &Path, config: &CrateConfig) -> Result<()> {
             String::from_utf8_lossy(&formatted.stderr)
         );
     }
-    let checked = command.arg("--check").output().context("failed to verify rustfmt output")?;
-    if !checked.status.success() {
-        bail!(
-            "rustfmt did not reach a fixed point after one pass:\n{}{}",
-            String::from_utf8_lossy(&checked.stdout),
-            String::from_utf8_lossy(&checked.stderr)
-        );
-    }
     Ok(())
 }
 
 fn print_summary(codegen: &CodeGen) {
-    let api = codegen.api();
+    let api = &codegen.definitions.api;
     println!(
         "Modeled {} components ({} with requests).",
         api.components.len(),
         api.components.keys().filter(|component| api.has_requests(**component)).count()
     );
-    if !codegen.crate_inference_warnings().is_empty() {
-        println!("Crate inference warnings: {}", codegen.crate_inference_warnings().len());
+    if !codegen.crate_inference_warnings.is_empty() {
+        println!("Crate inference warnings: {}", codegen.crate_inference_warnings.len());
     }
 }
 

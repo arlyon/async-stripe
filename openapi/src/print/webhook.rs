@@ -10,10 +10,7 @@ use crate::place::item_layout::SourceFile;
 use crate::print::utils::write_doc_comment;
 use crate::rust_api::EventVariant;
 
-pub(crate) fn write_webhooks(
-    printer: Printer<'_>,
-    output: &mut GeneratedWorkspace,
-) -> anyhow::Result<()> {
+pub(crate) fn write_webhooks(printer: Printer<'_>, output: &mut GeneratedWorkspace) {
     let file = FilePrinter { printer, file: SourceFile::Webhooks };
     let mut out = String::new();
     let mut enum_body = String::new();
@@ -104,7 +101,7 @@ pub(crate) fn write_webhooks(
     }}
     "#};
 
-    output.append(printer.layout.file(file.file).path(printer.config), out)
+    output.append(printer.layout.file(file.file).path(printer.config), out);
 }
 
 #[cfg(test)]
