@@ -15,24 +15,24 @@ pub(super) fn component_enum_deserialize(ident: &RustIdent, options: &ComponentE
     let inner = build_inner(ident, &builder_name, options);
     formatdoc! {
         r#"
-    #[derive(Default)]
-    pub struct {builder_name} {{
-        inner: stripe_types::miniserde_helpers::{inner_builder_type},
-    }}
+        #[derive(Default)]
+        pub struct {builder_name} {{
+            inner: stripe_types::miniserde_helpers::{inner_builder_type},
+        }}
 
-    const _: () = {{
-        use miniserde::de::{{Map, Visitor}};
-        use miniserde::{{make_place, Deserialize, Result}};
-        use stripe_types::MapBuilder;
-        use miniserde::json::Value;
-        use super::*;
-        use stripe_types::miniserde_helpers::FromValueOpt;
+        const _: () = {{
+            use miniserde::de::{{Map, Visitor}};
+            use miniserde::{{make_place, Deserialize, Result}};
+            use stripe_types::MapBuilder;
+            use miniserde::json::Value;
+            use super::*;
+            use stripe_types::miniserde_helpers::FromValueOpt;
 
-        make_place!(Place);
+            make_place!(Place);
 
-        {inner}
-    }};
-    "#
+            {inner}
+        }};
+        "#
     }
 }
 
