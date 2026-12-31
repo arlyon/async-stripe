@@ -8,7 +8,8 @@ use crate::place::item_layout::{ItemLayout, SourceFile};
 use crate::rust_api::RustType;
 
 /// Dependencies needed by items, requests and reexports. Fails if a file refers
-/// to an item that is only visible in another file.
+/// to an item that is only visible in another file, or if crates depend on each
+/// other.
 pub(crate) fn crate_dependencies(
     definitions: &Definitions,
     layout: &ItemLayout,
@@ -53,6 +54,7 @@ pub(crate) fn crate_dependencies(
             }
         }
     }
+    check_for_cycles(&graph, config)?;
     Ok(graph)
 }
 
@@ -89,10 +91,7 @@ fn add_dependency(
 
 /// Cargo rejects cycles between crates, so catch them before writing manifests.
 /// Every crate depends on the shared one, so this includes any dependency of it.
-pub(crate) fn validate_crate_dependencies(
-    graph: &DiGraphMap<Crate, ()>,
-    config: &CrateConfig,
-) -> anyhow::Result<()> {
+fn check_for_cycles(graph: &DiGraphMap<Crate, ()>, config: &CrateConfig) -> anyhow::Result<()> {
     if let Some(cycle) = tarjan_scc(graph).iter().find(|crates| crates.len() > 1) {
         let names = cycle.iter().map(|krate| krate.base_name(config)).collect::<Vec<_>>();
         anyhow::bail!("crates depend on each other: {}", names.join(", "));
@@ -104,7 +103,7 @@ pub(crate) fn validate_crate_dependencies(
 mod tests {
     use petgraph::prelude::DiGraphMap;
 
-    use super::validate_crate_dependencies;
+    use super::check_for_cycles;
 
     #[test]
     fn crate_cycles_are_rejected() {
@@ -113,8 +112,8 @@ mod tests {
         let (a, b) = (crates[0], crates[1]);
         let mut graph = DiGraphMap::new();
         graph.add_edge(a, b, ());
-        validate_crate_dependencies(&graph, &config).unwrap();
+        check_for_cycles(&graph, &config).unwrap();
         graph.add_edge(b, a, ());
-        assert!(validate_crate_dependencies(&graph, &config).is_err());
+        assert!(check_for_cycles(&graph, &config).is_err());
     }
 }

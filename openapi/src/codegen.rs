@@ -5,7 +5,7 @@ use tracing::info;
 use crate::crates::{Crate, CrateConfig};
 use crate::definitions::Definitions;
 use crate::output::GeneratedWorkspace;
-use crate::place::crate_dependencies::{crate_dependencies, validate_crate_dependencies};
+use crate::place::crate_dependencies::crate_dependencies;
 use crate::place::crate_inference::CrateInferenceWarning;
 use crate::place::item_layout::ItemLayout;
 use crate::print::{
@@ -45,7 +45,6 @@ impl CodeGen {
         let layout = ItemLayout::new(&definitions, component_layout, &config)?;
 
         let crate_dependencies = crate_dependencies(&definitions, &layout, &config)?;
-        validate_crate_dependencies(&crate_dependencies, &config)?;
 
         Ok(Self {
             config,
