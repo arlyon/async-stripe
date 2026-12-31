@@ -30,7 +30,7 @@ use tracing::info;
 
 use crate::codegen::CodeGen;
 use crate::crates::CrateConfig;
-use crate::output::{GeneratedWorkspace, install_to_repository};
+use crate::output::{GeneratedWorkspace, copy_to_repository};
 use crate::place::crate_inference::CrateInferenceWarning;
 use crate::spec::Spec;
 use crate::url_finder::{UrlFinder, update_api_doc_data};
@@ -44,7 +44,7 @@ struct Cli {
 
 #[derive(Debug, Subcommand)]
 enum Command {
-    /// Generate, format, and install bindings into the repository.
+    /// Generate and format code, then copy it into the repository.
     Generate(GenerateArgs),
     /// Write the component and crate graphs to out/graphs.
     Graph(VersionArgs),
@@ -63,13 +63,13 @@ struct VersionArgs {
 struct GenerateArgs {
     #[command(flatten)]
     version: VersionArgs,
-    /// Staging directory for generated code.
+    /// Output directory for generated code.
     #[arg(long, default_value = "out")]
     out: PathBuf,
     /// Update the pinned Stripe OpenAPI spec to `latest` or a release such as `v171`.
     #[arg(long, value_parser = spec_fetch::parse_spec_update)]
     update_spec: Option<spec_fetch::SpecUpdate>,
-    /// Generate and format staging output without installing it into the repository.
+    /// Only write to the output directory, without copying the result into the repository.
     #[arg(long, alias = "dry-run")]
     no_install: bool,
     /// Write crate inference warnings to <out>/crate_warnings.md.
@@ -92,7 +92,7 @@ fn main() -> Result<()> {
         Command::Graph(args) => {
             let spec = spec_fetch::load_pinned_spec()?;
             let codegen = build_codegen(args.version, spec)?;
-            codegen.print_graphs()?.materialize(Path::new("out"))
+            codegen.print_graphs()?.write_to(Path::new("out"))
         }
         Command::UpdateApiDocs(args) => run_update_api_docs(args),
     }
@@ -104,14 +104,14 @@ fn run_generate(args: GenerateArgs) -> Result<()> {
     let workspace = codegen.print_workspace()?;
     print_summary(&codegen);
 
-    materialize_and_format(&workspace, &args.out, &codegen.config)?;
+    write_and_format(&workspace, &args.out, &codegen.config)?;
 
     if args.emit_warnings {
         write_crate_inference_warnings(&codegen.crate_inference_warnings, &args.out)?;
     }
     if !args.no_install {
-        install_to_repository(&args.out, Path::new(".."), &codegen.config)?;
-        info!("Installed generated files into the repository");
+        copy_to_repository(&args.out, Path::new(".."), &codegen.config)?;
+        info!("Copied generated files into the repository");
     }
     Ok(())
 }
@@ -128,13 +128,13 @@ fn build_codegen(version: Option<String>, spec: Spec) -> Result<CodeGen> {
     CodeGen::new(spec, url_finder, version, CrateConfig::load(Path::new("gen_crates.toml"))?)
 }
 
-fn materialize_and_format(
+fn write_and_format(
     workspace: &GeneratedWorkspace,
     out: &Path,
     config: &CrateConfig,
 ) -> Result<()> {
-    info!(output = %out.display(), "Materializing generated workspace");
-    workspace.materialize(out)?;
+    info!(output = %out.display(), "Writing generated files");
+    workspace.write_to(out)?;
     run_rustfmt(out, config)
 }
 

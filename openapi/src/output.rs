@@ -40,9 +40,10 @@ impl GeneratedWorkspace {
         self.files.entry(path.as_ref().to_owned()).or_default().extend_from_slice(content);
     }
 
-    pub fn materialize(&self, root: &Path) -> anyhow::Result<()> {
-        prepare_staging_root(root)?;
-        fs::write(root.join(MANAGED_MARKER), "async-stripe codegen staging directory\n")?;
+    /// Write all files to a folder, replacing what an earlier run left there.
+    pub fn write_to(&self, root: &Path) -> anyhow::Result<()> {
+        prepare_output_directory(root)?;
+        fs::write(root.join(MANAGED_MARKER), "async-stripe codegen output directory\n")?;
         for (path, content) in &self.files {
             let destination = root.join(path);
             let parent = destination
@@ -59,9 +60,9 @@ impl GeneratedWorkspace {
 
 const MANAGED_MARKER: &str = ".async-stripe-codegen-output";
 
-fn prepare_staging_root(root: &Path) -> anyhow::Result<()> {
+fn prepare_output_directory(root: &Path) -> anyhow::Result<()> {
     if root.exists() {
-        // `out` is the CLI's fixed staging directory. Custom paths need a marker before we can
+        // `out` is the CLI's default output directory. Custom paths need a marker before we can
         // safely assume their contents belong to codegen.
         let is_managed = root == Path::new("out") || root.join(MANAGED_MARKER).is_file();
         let is_empty = fs::read_dir(root)?.next().is_none();
@@ -77,23 +78,24 @@ fn prepare_staging_root(root: &Path) -> anyhow::Result<()> {
         .with_context(|| format!("could not create output directory {}", root.display()))
 }
 
-pub fn install_to_repository(
-    staging_root: &Path,
+/// Replace the generated files in the repository with the ones written to `out`.
+pub fn copy_to_repository(
+    out: &Path,
     repo_root: &Path,
     config: &CrateConfig,
 ) -> anyhow::Result<()> {
     for krate in config.all() {
-        let source = staging_root.join("crates").join(krate.crate_name(config));
+        let source = out.join("crates").join(krate.crate_name(config));
         let destination = repo_root.join("generated").join(krate.crate_name(config));
         replace_directory(&source.join("src"), &destination.join("src"))?;
         fs::copy(source.join("Cargo.toml"), destination.join("Cargo.toml"))?;
     }
     replace_directory(
-        &staging_root.join("async-stripe-webhook"),
+        &out.join("async-stripe-webhook"),
         &repo_root.join("async-stripe-webhook/src/generated"),
     )?;
-    replace_directory(&staging_root.join("tests"), &repo_root.join("tests/tests/it/generated"))?;
-    fs::copy(staging_root.join("crate_info.md"), repo_root.join("crate_info.md"))?;
+    replace_directory(&out.join("tests"), &repo_root.join("tests/tests/it/generated"))?;
+    fs::copy(out.join("crate_info.md"), repo_root.join("crate_info.md"))?;
     Ok(())
 }
 
@@ -154,9 +156,9 @@ mod tests {
         let mut output = GeneratedWorkspace::default();
         output.write("nested/file.rs", "first").unwrap();
         output.append("nested/file.rs", " second");
-        output.materialize(&root.0).unwrap();
+        output.write_to(&root.0).unwrap();
         assert_eq!(fs::read_to_string(root.0.join("nested/file.rs")).unwrap(), "first second");
-        GeneratedWorkspace::default().materialize(&root.0).unwrap();
+        GeneratedWorkspace::default().write_to(&root.0).unwrap();
         assert!(!root.0.join("nested/file.rs").exists());
         assert!(root.0.join(MANAGED_MARKER).is_file());
     }
@@ -169,22 +171,22 @@ mod tests {
         let error = output.write("file.txt", "second").unwrap_err();
         assert!(error.to_string().contains("generated file was written more than once"));
 
-        output.materialize(&root.0).unwrap();
+        output.write_to(&root.0).unwrap();
         assert_eq!(fs::read_to_string(root.0.join("file.txt")).unwrap(), "first");
     }
 
     #[test]
-    fn failed_materialization_leaves_custom_output_managed_for_retry() {
+    fn a_failed_write_leaves_custom_output_managed_for_retry() {
         let root = TestDirectory::new();
         let mut output = GeneratedWorkspace::default();
         output.write("conflict", "file blocks a directory").unwrap();
         output.write("conflict/nested.rs", "cannot write here").unwrap();
 
-        assert!(output.materialize(&root.0).is_err());
+        assert!(output.write_to(&root.0).is_err());
         assert!(root.0.join("conflict").is_file());
         assert!(root.0.join(MANAGED_MARKER).is_file());
 
-        GeneratedWorkspace::default().materialize(&root.0).unwrap();
+        GeneratedWorkspace::default().write_to(&root.0).unwrap();
         assert!(!root.0.join("conflict").exists());
     }
 
@@ -192,11 +194,11 @@ mod tests {
     fn refuses_to_clear_unmanaged_nonempty_directories() {
         let root = TestDirectory::new();
         fs::write(root.0.join("unrelated.txt"), "keep").unwrap();
-        assert!(GeneratedWorkspace::default().materialize(&root.0).is_err());
+        assert!(GeneratedWorkspace::default().write_to(&root.0).is_err());
         assert_eq!(fs::read_to_string(root.0.join("unrelated.txt")).unwrap(), "keep");
     }
 
-    fn staging_fixture(root: &Path) {
+    fn output_fixture(root: &Path) {
         let config = &crate::crates::test_config();
         for krate in config.all() {
             let destination = root.join("crates").join(krate.crate_name(config));
@@ -212,18 +214,18 @@ mod tests {
     }
 
     #[test]
-    fn installation_replaces_owned_files_and_preserves_other_crate_files() {
+    fn copying_replaces_owned_files_and_preserves_other_crate_files() {
         let config = &crate::crates::test_config();
         let root = TestDirectory::new();
-        let staging = root.0.join("staging");
+        let out = root.0.join("out");
         let repository = root.0.join("repository");
-        staging_fixture(&staging);
+        output_fixture(&out);
         let first = config.all().next().unwrap().crate_name(config);
         let crate_root = repository.join("generated").join(first);
         fs::create_dir_all(crate_root.join("src")).unwrap();
         fs::write(crate_root.join("src/stale.rs"), "// stale").unwrap();
         fs::write(crate_root.join("README.md"), "keep").unwrap();
-        install_to_repository(&staging, &repository, config).unwrap();
+        copy_to_repository(&out, &repository, config).unwrap();
         assert!(!crate_root.join("src/stale.rs").exists());
         assert_eq!(fs::read_to_string(crate_root.join("README.md")).unwrap(), "keep");
         assert_eq!(

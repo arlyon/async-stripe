@@ -6,7 +6,7 @@ commands from this directory. Generated code is formatted with nightly rustfmt, 
 ## Commands
 
 ```sh
-# Generate, format, and install the result into the repository
+# Generate and format code in `out`, then copy it into the repository
 cargo run --release -- generate
 # Only write the result to `out`
 cargo run --release -- generate --no-install

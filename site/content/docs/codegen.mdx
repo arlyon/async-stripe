@@ -26,9 +26,9 @@ Commands use the release pinned in `openapi/version.json`. A matching local spec
 
 | Command or option | Description |
 |-------------------|-------------|
-| `generate` | Regenerates and installs bindings using the pinned release. |
+| `generate` | Regenerates the library using the pinned release. |
 | `generate --update-spec <VERSION>` | Updates to `latest` or an exact release such as `v171`. The pin advances after both the spec and fixtures are available. |
-| `generate --no-install` | Generates staging output without installing it. `--dry-run` is an alias. |
+| `generate --no-install` | Only writes to the output directory, without copying the result into the repository. `--dry-run` is an alias. |
 | `generate --out <DIR>` | Selects the output directory; defaults to `out`. Other directories must be empty or belong to an earlier generator run. |
 | `generate --emit-warnings` | Writes crate inference warnings to `out/crate_warnings.md`. |
 | `graph` | Writes `out/graphs/crate_graph.txt` and `out/graphs/components_graph.txt`. |
@@ -44,7 +44,7 @@ The generator runs in these stages:
 2. **Lower & Merge**: Declares every type in Rust, with the names of its fields and variants. Then merges duplicates within each component and boxes recursive fields.
 3. **Analyze & Name**: Works out which types are sent or received and which traits they can derive, and names the types.
 4. **Place**: Chooses the crate and file of everything, starting from `gen_crates.toml`, and moves types into `async-stripe-shared` when another crate needs them.
-5. **Print & Install**: Writes bindings into staging, formats them with nightly rustfmt, and installs them unless `--no-install` was requested.
+5. **Print**: Writes the generated files to `openapi/out`, formats them with nightly rustfmt, then copies them into the repository. `--no-install` skips the copy.
 
 ### Configuration (gen_crates.toml)
 
