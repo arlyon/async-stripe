@@ -266,7 +266,7 @@ mod tests {
                 reference("charge"),
             )
             .codegen()
-            .render_workspace()
+            .print_workspace()
             .unwrap();
         let file = output.contents("crates/async-stripe-core/src/charge/requests.rs").unwrap();
         let file = std::str::from_utf8(file).unwrap();

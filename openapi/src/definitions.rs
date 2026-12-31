@@ -137,7 +137,7 @@ mod tests {
             with(object(json!({ "a": string() })), "title", json!("first")),
             with(object(json!({ "b": string() })), "title", json!("second")),
         ]);
-        let error = list_charges(spec(), untagged).try_bindings().err().unwrap();
+        let error = list_charges(spec(), untagged).try_definitions().err().unwrap();
         assert!(error.to_string().starts_with("union ListChargeReturned is not supported"));
     }
 
@@ -145,7 +145,7 @@ mod tests {
     fn values_with_the_same_name_are_rejected() {
         let mode = string_enum(&["all", "*"]);
         let spec = TestSpec::new().component("mode", "core", json!({ "mode": mode }));
-        let error = list_charges(spec, reference("mode")).try_bindings().err().unwrap();
+        let error = list_charges(spec, reference("mode")).try_definitions().err().unwrap();
         assert_eq!(error.to_string(), "ModeMode has several members named All");
     }
 }

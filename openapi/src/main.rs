@@ -92,7 +92,7 @@ fn main() -> Result<()> {
         Command::Graph(args) => {
             let spec = spec_fetch::load_pinned_spec()?;
             let codegen = build_codegen(args.version, spec)?;
-            codegen.render_graphs()?.materialize(Path::new("out"))
+            codegen.print_graphs()?.materialize(Path::new("out"))
         }
         Command::UpdateApiDocs(args) => run_update_api_docs(args),
     }
@@ -101,7 +101,7 @@ fn main() -> Result<()> {
 fn run_generate(args: GenerateArgs) -> Result<()> {
     let spec = spec_fetch::load_generation_spec(args.update_spec)?;
     let codegen = build_codegen(args.version.version, spec)?;
-    let workspace = codegen.render_workspace()?;
+    let workspace = codegen.print_workspace()?;
     print_summary(&codegen);
 
     materialize_and_format(&workspace, &args.out, codegen.crate_config())?;

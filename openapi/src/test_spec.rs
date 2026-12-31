@@ -108,15 +108,15 @@ impl TestSpec {
     }
 
     fn spec(&self) -> Spec {
-        Spec::parse(&self.0).unwrap()
+        Spec::from_json(&self.0).unwrap()
     }
 
-    pub fn try_bindings(&self) -> anyhow::Result<Definitions> {
+    pub fn try_definitions(&self) -> anyhow::Result<Definitions> {
         Definitions::build(&self.spec(), &UrlFinder::default())
     }
 
     pub fn definitions(&self) -> Definitions {
-        self.try_bindings().unwrap()
+        self.try_definitions().unwrap()
     }
 
     /// Generate with one crate for each of the packages `core` and `billing`.

@@ -121,7 +121,7 @@ mod tests {
             .event("charge.made", reference("charge"))
             .event("event.made", reference("event"))
             .codegen()
-            .render_workspace()
+            .print_workspace()
             .unwrap();
         let file = output.contents("async-stripe-webhook/mod.rs").unwrap();
         let file = std::str::from_utf8(file).unwrap();

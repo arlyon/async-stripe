@@ -39,8 +39,8 @@ The generator has two descriptions of the code, and one step between them:
 - `RustApi` (`src/rust_api.rs`) is the Rust that will be generated: every struct, enum, field and type.
 
 In both, every declaration is an item with an `ItemId`, and types refer to each other only by ID. An item keeps its ID
-when it is lowered. The `StripeApi` never changes once it is parsed. Lower builds the `RustApi`, Merge and Box change it, and
-the stages after them only read it:
+when it is lowered. The `StripeApi` never changes once it is parsed. Lower builds the `RustApi`, Merge and Box change
+it, and the stages after them only read it:
 
 | Stage | Code | Decides |
 |---|---|---|

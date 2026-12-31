@@ -305,7 +305,7 @@ mod tests {
     fn errors_say_where_the_problem_is() {
         let error = TestSpec::new()
             .component("charge", "core", json!({ "source": { "anyOf": [] } }))
-            .try_bindings()
+            .try_definitions()
             .err()
             .unwrap();
         assert_eq!(format!("{error:#}"), "invalid charge: in field `source`: union has no options");
@@ -322,7 +322,7 @@ mod tests {
         let api = codegen.api();
         let id = item_at(api, model_of(api, "deleted_coupon"), &["id"]);
         assert_eq!(api.component(component(api, "coupon")).id_type, Some(id));
-        codegen.render_workspace().unwrap();
+        codegen.print_workspace().unwrap();
     }
 
     #[test]
@@ -332,7 +332,7 @@ mod tests {
             .component("charge", "core", json!({ "id": id() }))
             .request("charge", "get", "retrieve", path, json!({}), reference("charge"))
             .path_param(path, "get", "type")
-            .try_bindings()
+            .try_definitions()
             .err()
             .unwrap();
         assert!(format!("{error:#}").contains("unsupported name for path parameter `type`"));

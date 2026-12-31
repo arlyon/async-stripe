@@ -282,7 +282,7 @@ impl TryFrom<RawSchema> for Schema {
 }
 
 impl Spec {
-    pub fn parse(spec: &Value) -> anyhow::Result<Self> {
+    pub fn from_json(spec: &Value) -> anyhow::Result<Self> {
         serde_path_to_error::deserialize(spec).context("could not parse the OpenAPI spec")
     }
 
@@ -394,7 +394,7 @@ mod tests {
                 "properties": { "source": schema },
             } } },
         });
-        let error = Spec::parse(&spec).unwrap_err().root_cause().to_string();
+        let error = Spec::from_json(&spec).unwrap_err().root_cause().to_string();
         error.strip_prefix("components.schemas.charge.properties.source").unwrap().to_owned()
     }
 

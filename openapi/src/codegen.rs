@@ -70,7 +70,7 @@ impl CodeGen {
         &self.crate_inference_warnings
     }
 
-    pub fn render_workspace(&self) -> anyhow::Result<GeneratedWorkspace> {
+    pub fn print_workspace(&self) -> anyhow::Result<GeneratedWorkspace> {
         let printer = self.printer();
         let mut output = GeneratedWorkspace::default();
         write_manifests(printer, &self.crate_dependencies, &self.version, &mut output)?;
@@ -82,7 +82,7 @@ impl CodeGen {
         Ok(output)
     }
 
-    pub fn render_graphs(&self) -> anyhow::Result<GeneratedWorkspace> {
+    pub fn print_graphs(&self) -> anyhow::Result<GeneratedWorkspace> {
         let mut output = GeneratedWorkspace::default();
         write_graphs(self.printer(), &self.crate_dependencies, &mut output)?;
         Ok(output)

@@ -93,7 +93,7 @@ fn load_spec_version(
     let path = root.join(SPEC_FILE_PATH);
     let cached = fs::read(&path).ok().and_then(|file| serde_json::from_slice::<Value>(&file).ok());
     if let Some(json) = cached.filter(|json| json["info"]["x-stripeTag"] == version)
-        && let Ok(spec) = Spec::parse(&json)
+        && let Ok(spec) = Spec::from_json(&json)
     {
         info!("Using cached OpenAPI spec version {version}");
         return Ok(spec);
@@ -104,7 +104,7 @@ fn load_spec_version(
         "https://raw.githubusercontent.com/stripe/openapi/{version}/openapi/spec3.sdk.json"
     );
     let mut json = fetch(&url)?;
-    let spec = Spec::parse(&json)?;
+    let spec = Spec::from_json(&json)?;
     json["info"]["x-stripeTag"] = version.into();
     write_json(path, &json)?;
     Ok(spec)

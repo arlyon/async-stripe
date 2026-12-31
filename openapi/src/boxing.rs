@@ -136,7 +136,7 @@ mod tests {
             .schema("source", json!({ "anyOf": [reference("card"), reference("bank")] }))
             .request("card", "get", "list", "/v1/cards", json!({}), reference("card"))
             .codegen()
-            .render_workspace()
+            .print_workspace()
             .unwrap();
         let file = output.contents("crates/async-stripe-core/src/source.rs").unwrap();
         let file = std::str::from_utf8(file).unwrap();
@@ -154,7 +154,7 @@ mod tests {
             .component("charge", "core", json!({ "id": id(), "parent": reference("charge") }))
             .request("charge", "get", "list", "/v1/charges", json!({ "limit": string() }), page)
             .codegen()
-            .render_workspace()
+            .print_workspace()
             .unwrap();
         let file = |name| {
             let path = format!("crates/async-stripe-core/src/charge/{name}.rs");

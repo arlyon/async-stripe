@@ -1,8 +1,8 @@
 //! What Stripe's API contains, independent of how it will look in Rust.
 //!
 //! Every declaration is an [`Item`] with an [`ItemId`], and types refer to each
-//! other only by ID. Nothing changes this after it is parsed: `lower` builds the Rust
-//! declarations in `rust_api` from it, using the same IDs.
+//! other only by ID. Nothing changes this after it is parsed: `lower` builds the
+//! Rust declarations in `rust_api` from it, using the same IDs.
 
 use indexmap::IndexMap;
 
