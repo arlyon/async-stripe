@@ -55,6 +55,7 @@ jobs:
         run: cargo clippy
 
       - name: Run tests
+        # Use `--release` since the next step needs a release build anyway.
         run: cargo test --release
 
       - name: Run codegen
