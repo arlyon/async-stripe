@@ -34,10 +34,15 @@ impl ComponentCatalog {
         self.by_name.get(name).copied()
     }
 
-    /// The component that `id` describes once it is deleted, like `customer` for
+    /// The component whose deleted form `id` is, like `customer` for
     /// `deleted_customer`.
-    pub fn original_of(&self, id: ComponentId) -> Option<ComponentId> {
+    pub fn base_of_deleted(&self, id: ComponentId) -> Option<ComponentId> {
         self.id(self.name(id).as_ref().strip_prefix("deleted_")?)
+    }
+
+    /// Whether `id` is the deleted form of another component.
+    pub fn is_deleted(&self, id: ComponentId) -> bool {
+        self.base_of_deleted(id).is_some()
     }
 
     pub fn resolve_reference(&self, reference: &str) -> anyhow::Result<ComponentId> {

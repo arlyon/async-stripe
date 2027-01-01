@@ -116,9 +116,9 @@ impl Definitions {
                 None => {
                     let name = self.api.component_name(id);
                     debug!("No package for {name}. Using path name for inference instead");
-                    // Deleted objects go with their originals
+                    // Deleted objects go with their bases
                     crate_config.crate_for_component(id).or_else(|| {
-                        crate_config.crate_for_component(self.api.catalog.original_of(id)?)
+                        crate_config.crate_for_component(self.api.catalog.base_of_deleted(id)?)
                     })
                 }
             };
@@ -275,7 +275,7 @@ mod tests {
     use crate::test_spec::{TestSpec, component, id, object, reference};
 
     #[test]
-    fn deleted_objects_go_with_their_originals() {
+    fn deleted_objects_go_with_their_bases() {
         let definitions = TestSpec::new()
             .schema("charge", object(json!({ "id": id() })))
             .schema("deleted_charge", object(json!({ "id": id() })))

@@ -130,7 +130,7 @@ impl<'a> Parser<'a> {
 
     fn parse_model(&mut self, component: ComponentId) -> anyhow::Result<ItemKind> {
         let name = self.catalog.name(component);
-        let id_component = Some(self.catalog.original_of(component).unwrap_or(component));
+        let id_component = Some(self.catalog.base_of_deleted(component).unwrap_or(component));
         let context = SchemaContext { id_component, ..Default::default() };
         match self.parse_schema(context, self.spec.get_component_schema(name))? {
             SchemaResult::NewItem(ItemKind::Struct { mut fields, .. }) => {
@@ -281,7 +281,7 @@ mod tests {
     }
 
     #[test]
-    fn a_deleted_object_uses_the_id_of_the_original() {
+    fn a_deleted_object_uses_the_id_of_its_base() {
         let api = TestSpec::new()
             .component("customer", "core", json!({ "id": id() }))
             .component("deleted_customer", "core", json!({ "id": id() }))

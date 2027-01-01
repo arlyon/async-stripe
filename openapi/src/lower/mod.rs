@@ -174,7 +174,7 @@ fn component_enum(api: &StripeApi, variants: &[Variant]) -> Option<ComponentEnum
         let variants = variants.map(|(tag, &member)| (tag.to_owned(), payload(member)));
         return Some(ComponentEnum::Tagged(variants.collect()));
     }
-    let is_deleted = |deleted, base| api.catalog.original_of(deleted) == Some(base);
+    let is_deleted = |deleted, base| api.catalog.base_of_deleted(deleted) == Some(base);
     let (base, deleted) = match *members.as_slice() {
         [base, deleted] if is_deleted(deleted, base) => (base, deleted),
         [deleted, base] if is_deleted(deleted, base) => (base, deleted),

@@ -245,7 +245,7 @@ impl Parser<'_> {
         for resource in &resources.one_of {
             let component = self.catalog.resolve_reference(&resource.reference)?;
             // Expanding a deleted object is not supported.
-            if self.catalog.original_of(component).is_none() {
+            if !self.catalog.is_deleted(component) {
                 components.push(component);
             }
         }
