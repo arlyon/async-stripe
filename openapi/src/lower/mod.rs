@@ -17,6 +17,22 @@ use crate::stripe_api::{
 };
 use crate::types::RustIdent;
 
+/// Components held in a `Box` by every field, since they would otherwise
+/// contain themselves and have an infinite size.
+///
+/// An error contains the `PaymentIntent` or `SetupIntent` that failed, and both
+/// of those contain their last error. Stripe otherwise refers back to an object
+/// with an expandable ID or a list, which are already behind a pointer. This has
+/// been the only such cycle in every version of the spec we checked, from v100
+/// to v2608, including the beta and preview ones.
+///
+/// Cycles could be found automatically, but any of their members can be boxed.
+/// The choice is part of the public API, so a change to the spec should not be
+/// able to silently move the `Box` from `ApiErrors` to, say, `PaymentIntent`.
+/// If Stripe adds another cycle, the generated code does not compile (E0072,
+/// "infinite size") until one of its members is added here.
+const BOXED_COMPONENTS: &[&str] = &["api_errors"];
+
 /// Lower everything that requests and events lead to.
 pub fn lower(api: &StripeApi) -> anyhow::Result<RustApi> {
     let mut components = IndexMap::new();
@@ -93,10 +109,22 @@ fn lower_scalar(scalar: Scalar) -> RustScalar {
     }
 }
 
-fn lower_field(field: &Field) -> RustField {
-    let typ = lower_type(&field.typ);
+fn lower_field(api: &StripeApi, field: &Field) -> RustField {
+    let (value, nullable) = match &field.typ {
+        Type::Nullable(value) => (&**value, true),
+        value => (value, false),
+    };
+    let mut typ = lower_type(value);
+    if let Type::Item(item) = value
+        && let Some(component) = api.component_of_model(*item)
+        && BOXED_COMPONENTS.contains(&api.component_name(component).as_ref())
+    {
+        typ = RustType::Box(typ.into());
+    }
     // Leaving a value out and sending null are both `None`.
-    let typ = if field.required || typ.is_option() { typ } else { RustType::Option(typ.into()) };
+    if nullable || !field.required {
+        typ = RustType::Option(typ.into());
+    }
     RustField {
         ident: field_ident(&field.wire_name),
         wire_name: field.wire_name.clone(),
@@ -109,7 +137,7 @@ fn lower_field(field: &Field) -> RustField {
 fn lower_item(api: &StripeApi, kind: &ItemKind, public: bool) -> RustItemKind {
     match kind {
         ItemKind::Struct { fields, object_tag } => RustItemKind::Struct {
-            fields: fields.iter().map(lower_field).collect(),
+            fields: fields.iter().map(|field| lower_field(api, field)).collect(),
             object_tag: object_tag.clone(),
             public,
         },

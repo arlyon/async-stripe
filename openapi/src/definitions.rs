@@ -1,7 +1,6 @@
 use anyhow::{bail, ensure};
 
 use crate::analyze::Analysis;
-use crate::boxing::box_cycles;
 use crate::component_graph::ComponentReferenceGraph;
 use crate::lower::lower;
 use crate::merge::merge;
@@ -29,7 +28,6 @@ impl Definitions {
         let mut rust = lower(&api)?;
         let origins = Origins::trace(&api);
         merge(&mut rust, &api, &origins);
-        box_cycles(&mut rust);
 
         let analysis = Analysis::new(&rust);
         let names = Names::assign(&api, &rust, &origins);

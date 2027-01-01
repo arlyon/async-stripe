@@ -1,5 +1,4 @@
 mod analyze;
-mod boxing;
 mod codegen;
 mod component_catalog;
 mod component_graph;

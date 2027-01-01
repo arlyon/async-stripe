@@ -1,7 +1,7 @@
 //! The Rust declarations that are generated for the [`StripeApi`](crate::stripe_api::StripeApi).
 //!
-//! `lower` builds this, then `merge` and `boxing` change it. Everything after
-//! those only reads it, rather than working out how a type of the API would be written.
+//! `lower` builds this, then `merge` changes it. Everything after that only
+//! reads it, rather than working out how a type of the API would be written.
 //!
 //! Most types here stand for a piece of generated code, like a [`RustItem`] or
 //! a [`RustField`]. [`RustApi`] and [`ComponentDeclarations`] only group those,
