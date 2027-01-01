@@ -29,30 +29,26 @@ cargo run --release -- generate
 git -C .. status --short -- ':(exclude)openapi'
 ```
 
-No output means that nothing changed. Tests of single stages build small specs with `src/test_spec.rs`.
-
 ## Pipeline
 
-The generator has two descriptions of the code, and one step between them:
+The generator lowers the spec through 2 representations:
 
 - `StripeApi` (`src/stripe_api.rs`) is what Stripe declares, without saying how it looks in Rust.
-- `RustApi` (`src/rust_api.rs`) is the Rust that will be generated: every struct, enum, field and type.
+- `RustApi` (`src/rust_api.rs`) is the above converted to a representation as Rust code.
 
-In both, every declaration is an item with an `ItemId`, and types refer to each other only by ID. An item keeps its ID
-when it is lowered. The `StripeApi` never changes once it is parsed. Lower builds the `RustApi`, Merge changes it,
-and the stages after that only read it:
+In both, every declaration is an item with an `ItemId`, and types refer to each other only by ID. 
 
 | Stage | Code | Decides |
 |---|---|---|
 | Parse | `parse/` | What the spec declares, including details it leaves to be guessed, like currencies and ID types. Drops components that no request or event leads to. |
 | Lower | `lower/` | The Rust declaration of every item that is used, including the names of fields, variants and requests, and how the options of an enum are told apart. Boxes the one type that would contain itself, and applies overrides. |
-| Merge | `merge.rs` | Which types within a component are the same and become one, and what that one is called. |
+| Merge | `merge.rs` | Which types within a component are the same and become one, and what that one is called (matching legacy behavior for now, subject to simplification in the future). |
 | Analyze | `analyze.rs` | Which items are sent or received, and which can be `Copy` or `Eq`. |
 | Name | `names.rs` | The names of all other types, after where they were found in the spec. |
 | Place | `place/` | The crate of every component, the file and visibility of every item, and the resulting crate dependencies. |
 | Print | `print/` | Only how things are written, including how modules declare and export each other. |
 
-`Definitions::build` in `src/definitions.rs` runs everything before Place, and `CodeGen::new` in `src/codegen.rs` runs
+`Definitions::build` in `src/definitions.rs` runs everything stage before Place, and `CodeGen::new` in `src/codegen.rs` runs
 Place.
 
 ### Where changes belong
@@ -62,7 +58,6 @@ Place.
 - **Merging more types**: `merge.rs`. `Shape` is what has to match, and `merged_name` decides whether matching items
   mean the same thing.
 - **Different crates or files**: `place/`. Moving a type does not rename it.
-- **A public name for the type of one request parameter**: `lower/overrides.rs`.
 
 ### Legacy behavior
 
