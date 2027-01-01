@@ -188,10 +188,9 @@ mod tests {
     use crate::types::ComponentName;
 
     fn catalog() -> ComponentCatalog {
-        ComponentCatalog::from_names([
-            ComponentName::new("charge".into()),
-            ComponentName::new("invoice".into()),
-        ])
+        ComponentCatalog::from_names(
+            [ComponentName::new("charge".into()), ComponentName::new("invoice".into())].into(),
+        )
     }
 
     fn config(crates: Vec<CrateGen>) -> CrateConfig {

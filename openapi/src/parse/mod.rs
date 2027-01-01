@@ -3,7 +3,7 @@
 mod requests;
 mod schema;
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 use anyhow::{Context, bail, ensure};
 use heck::ToSnakeCase;
@@ -34,7 +34,7 @@ struct Parser<'a> {
 }
 
 pub(crate) fn parse_api(spec: &Spec, url_finder: &UrlFinder) -> anyhow::Result<StripeApi> {
-    let (events, components): (Vec<_>, Vec<_>) = spec
+    let (events, components): (BTreeSet<_>, BTreeSet<_>) = spec
         .component_schemas()
         .keys()
         .map(|name| ComponentName::new(name.clone()))

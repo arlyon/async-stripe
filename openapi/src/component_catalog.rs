@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 
 use anyhow::Context;
 
@@ -23,8 +23,7 @@ pub struct ComponentCatalog {
 }
 
 impl ComponentCatalog {
-    /// `names` have to be different.
-    pub fn from_names(names: impl IntoIterator<Item = ComponentName>) -> Self {
+    pub fn from_names(names: BTreeSet<ComponentName>) -> Self {
         let names = names.into_iter().collect::<Vec<_>>();
         let by_name = names.iter().cloned().enumerate();
         let by_name = by_name.map(|(index, name)| (name, ComponentId::from_index(index))).collect();
@@ -71,8 +70,8 @@ mod tests {
     }
 
     #[test]
-    fn preserves_order_and_round_trips_ids() {
-        let catalog = ComponentCatalog::from_names([name("charge"), name("invoice")]);
+    fn ids_are_in_alphabetical_order_and_round_trip() {
+        let catalog = ComponentCatalog::from_names([name("invoice"), name("charge")].into());
         let entries = catalog.iter().collect::<Vec<_>>();
 
         assert_eq!(entries.len(), 2);
@@ -84,7 +83,7 @@ mod tests {
 
     #[test]
     fn resolves_component_schema_references() {
-        let catalog = ComponentCatalog::from_names([name("charge")]);
+        let catalog = ComponentCatalog::from_names([name("charge")].into());
         let id = catalog.resolve_reference("#/components/schemas/charge").unwrap();
 
         assert_eq!(catalog.name(id).as_ref(), "charge");
